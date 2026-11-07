@@ -53,7 +53,7 @@ for reasons that were never written down.
 
 | Guide says | We do | Why |
 |---|---|---|
-| Vendor the source stylesheet unmodified + overrides file | Purpose-built token CSS | ~7 pages, one layout; a full Hestia vendor ships unused SOW/Elementor rules for every visitor. Every visual decision is still traceable — to this file, not to a diff against 200 KB of vendor CSS. |
+| Vendor the source stylesheet unmodified + overrides file | Purpose-built token CSS | ~7 pages, one layout; a full Hestia vendor ships unused SOW/Elementor rules for every visitor. Every visual decision is still traceable — to this file, not to a diff against 200 KB of vendor CSS. **Known residual risk:** long-tail states (hover, open dropdowns, form focus) that the archive doesn't exercise. Mitigation: pixel-diff + keyboard pass on every change; any missed state is added to our CSS and logged here. |
 | Reproduce the framework's DOM/class names exactly | Keep our semantic DOM | That rule exists so vendored CSS hits the right selectors. We don't vendor, so it doesn't bind. |
 | Read stored settings, not the rendered page | **Done** — customizer CSS + hestia-child files read directly; pixel measurements where settings are silent | Agreed with the guide. |
 | Self-host the webfont the theme loaded from a third party | **N/A — the theme loads none** | The guide assumes a third-party font is actually served. Ours is declared-but-never-loaded; porting the *render* means porting the fallback. Flagged to client (§ differences, #1). |
@@ -67,7 +67,10 @@ for reasons that were never written down.
    visitors actually see on the WP site. **Client decision open:** keep the
    fallback, self-host a real serif, or ship the *declared* Open Sans
    (what Hestia's author probably intended). Default until told: port
-   fidelity (fallback).
+   fidelity (fallback). **Constraint if a font is chosen (per the guide):**
+   self-hosted, source-controlled files only — no runtime CDN and no
+   build-time provider fetch. `fonts: false` in `astro.config.mjs` already
+   enforces the build side; the files go in `public/fonts/`.
 2. **Navy-band h1/h2 are sans mint `#defce4`** (the two SOW headline rows),
    while h3/h4 stay serif cream. Matches the reference render.
 3. **Mobile: row images go full-bleed** edge-to-edge above the copy
