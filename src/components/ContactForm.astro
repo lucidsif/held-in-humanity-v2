@@ -1,0 +1,157 @@
+---
+// Contact form — posts to the EmDash site API at POST /api/contact
+// (src/pages/api/contact.ts). Rendered on the /contact page.
+//
+// a11y #10 (forms): every field has an explicit <label for>, required fields use
+// the native `required` (+ a visual * that is aria-hidden so it's not read
+// twice), and the submission result is announced through a role="status"
+// (aria-live="polite") region so screen-reader users hear success or the error.
+---
+<section class="contact-form-wrap">
+	<form class="contact-form" method="post" action="/api/contact">
+		<div class="cf-row">
+			<div class="cf-field">
+				<label for="cf-first">First name</label>
+				<input type="text" id="cf-first" name="firstName" autocomplete="given-name" />
+			</div>
+			<div class="cf-field">
+				<label for="cf-last">Last name</label>
+				<input type="text" id="cf-last" name="lastName" autocomplete="family-name" />
+			</div>
+		</div>
+
+		<div class="cf-field">
+			<label for="cf-email">Email <span class="cf-req" aria-hidden="true">*</span></label>
+			<input
+				type="email"
+				id="cf-email"
+				name="email"
+				autocomplete="email"
+				required
+				aria-required="true"
+				placeholder="What email address should we use to respond?"
+			/>
+		</div>
+
+		<div class="cf-field">
+			<label for="cf-org">Organization</label>
+			<input
+				type="text"
+				id="cf-org"
+				name="organization"
+				placeholder="What organization do you represent? (if relevant)"
+			/>
+		</div>
+
+		<div class="cf-field">
+			<label for="cf-msg">Message <span class="cf-req" aria-hidden="true">*</span></label>
+			<textarea
+				id="cf-msg"
+				name="message"
+				rows="5"
+				required
+				aria-required="true"
+				placeholder="What would you like us to know?"
+			></textarea>
+		</div>
+
+		<div class="cf-field">
+			<label for="cf-access">Access needs</label>
+			<textarea
+				id="cf-access"
+				name="accessNeeds"
+				rows="3"
+				placeholder="Do you have any access needs we should keep in mind when getting back to you?"
+			></textarea>
+		</div>
+
+		<button type="submit" class="btn btn--primary">Send message</button>
+		<p id="cf-status" class="cf-status" role="status" aria-live="polite"></p>
+	</form>
+</section>
+
+<script>
+	const form = document.querySelector<HTMLFormElement>(".contact-form");
+	const status = document.getElementById("cf-status");
+	if (form && status) {
+		form.addEventListener("submit", async (e) => {
+			e.preventDefault();
+			const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+			if (btn) btn.disabled = true;
+			status.textContent = "Sending…";
+			try {
+				const res = await fetch("/api/contact", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+				});
+				const data = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string };
+				if (res.ok && data.success) {
+					status.textContent = "Thanks — your message has been sent. We'll be in touch soon.";
+					form.reset();
+				} else {
+					status.textContent = data.error || "Something went wrong. Please email us directly.";
+				}
+			} catch {
+				status.textContent = "Something went wrong sending your message. Please email us directly.";
+			} finally {
+				if (btn) btn.disabled = false;
+			}
+		});
+	}
+</script>
+
+<style>
+	.contact-form-wrap {
+		margin: var(--space-6) 0;
+	}
+	.contact-form {
+		display: grid;
+		gap: var(--space-4);
+		max-width: 560px;
+	}
+	.cf-row {
+		display: grid;
+		gap: var(--space-4);
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	}
+	.cf-field {
+		display: grid;
+		gap: 0.4rem;
+		align-content: start;
+	}
+	.cf-field > label {
+		font-weight: 600;
+		color: var(--ink);
+	}
+	.contact-form input,
+	.contact-form textarea {
+		width: 100%;
+		box-sizing: border-box;
+		font: inherit;
+		color: var(--ink);
+		padding: 0.7rem 0.9rem;
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		background: #fff;
+	}
+	.contact-form textarea {
+		resize: vertical;
+		min-height: 5.5rem;
+	}
+	.contact-form ::placeholder {
+		color: var(--muted);
+		opacity: 1;
+	}
+	.cf-req {
+		color: #a4352f;
+	}
+	.cf-status {
+		min-height: 1.4rem;
+		margin: 0;
+		font-weight: 600;
+	}
+	.cf-status:not(:empty) {
+		color: var(--navy);
+	}
+</style>

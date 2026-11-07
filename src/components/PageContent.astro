@@ -1,0 +1,213 @@
+---
+/**
+ * PageContent — renders a page's Portable Text `content` field.
+ *
+ * Top-level custom block types are rendered directly here (band / row / cards /
+ * figure / cta). Their nested `children` are standard Portable Text (headings,
+ * paragraphs, lists, links) and are delegated to a nested <PortableText>.
+ *
+ * Custom block shapes (see reference/PORT-CONTENT-MODEL.md):
+ *   band   { variant, align?, children[] }            full-width colour band
+ *   row    { variant, mediaSide, media{src,alt}, children[] }
+ *   cards  { heading?, columns[{heading,body,image,cta}] }
+ *   cta    { items[{label,href,style}], align }
+ *   figure { media{src,alt}, align, caption? }
+ */
+import { PortableText } from "emdash/ui";
+import Cta from "./Cta";
+
+interface Props {
+	value: unknown;
+}
+
+// a11y #9 — guarantee exactly one <h1> per page. EmDash renders a text block's
+// style "h1".."h6" as the matching <h1>..</h6>. The Elementor export left
+// several body blocks styled h1 (therapeutic-art: 4, family-education: 2) and
+// none on privacy-policy (it starts at h3). WP's theme always showed the page's
+// top heading as the single H1 and the rest as sub-headings, so: promote the
+// first h1/h2 (or the first heading of any level, if the page has neither) to
+// h1, and demote every other h1 to h2. Result: one H1, valid descending order.
+function* headingBlocks(blocks: any[]): Generator<any> {
+  for (const b of blocks) {
+    if (!b || typeof b !== "object") continue;
+    if (b._type === "band" || b._type === "row") {
+      yield* headingBlocks(b.children || []);
+    } else if (b._type === "block" && /^h[1-6]$/.test(b.style || "")) {
+      yield b;
+    }
+  }
+}
+function normalizeHeadings(value: unknown) {
+  if (value == null) return value;
+  const clone = structuredClone(value);
+  const arr: any[] = Array.isArray(clone) ? clone : [clone];
+  const heads = Array.from(headingBlocks(arr));
+  if (!heads.length) return clone;
+  const promote =
+    heads.find((h) => h.style === "h1" || h.style === "h2") || heads[0];
+  for (const h of heads) if (h.style === "h1") h.style = "h2";
+  promote.style = "h1";
+  return clone;
+}
+
+const value = normalizeHeadings(Astro.props.value);
+const blocks: any[] = Array.isArray(value) ? value : value ? [value] : [];
+
+// Leaf custom type used inside a band/row's standard children.
+const innerComponents = { type: { cta: Cta } };
+
+function btnClass(style?: string) {
+	if (style === "wire") return "btn--wire";
+	if (style === "cream") return "btn--cream";
+	if (style === "outline") return "btn--outline";
+	return "btn--flat";
+}
+---
+
+<div class="page-content">
+	{blocks.map((b) => {
+		if (!b || !b._type) return null;
+		switch (b._type) {
+			case "band":
+				return (
+					<section
+						class={`band band--${b.variant || "white"}${b.align === "center" ? " band--center" : ""}`}
+					>
+						<div class="container band-inner">
+							<PortableText value={b.children || []} components={innerComponents} onMissingComponent={false} />
+						</div>
+					</section>
+				);
+			case "row":
+				return (
+					<section class={`band band--${b.variant || "white"}`}>
+						<div class="container">
+							<div class={`row-2col row-2col--image-${b.mediaSide || "right"}`}>
+								<div class="row-copy">
+									<PortableText value={b.children || []} components={innerComponents} onMissingComponent={false} />
+								</div>
+								{b.media?.src && (
+									<div class="row-media">
+										<img src={b.media.src} alt={b.media.alt || ""} loading="lazy" />
+									</div>
+								)}
+							</div>
+						</div>
+					</section>
+				);
+			case "cards":
+				return (
+					<section class="band band--white">
+						<div class="container">
+							{b.heading && <h2 class="cards__title">{b.heading}</h2>}
+							<div class="cards">
+								{b.columns?.map((c: any, i: number) => (
+									<article class="card">
+										{c.image?.src && (
+											<div class="card__media">
+												<img src={c.image.src} alt={c.image.alt || ""} loading="lazy" />
+											</div>
+										)}
+										{c.heading && <h3 class="card__title">{c.heading}</h3>}
+										{c.body && <p class="card__body">{c.body}</p>}
+										{c.cta?.href && (
+											<a class={`btn ${btnClass(c.cta.style)}`} href={c.cta.href} aria-label={c.cta.label}>
+												{c.cta.label}
+											</a>
+										)}
+									</article>
+								))}
+							</div>
+						</div>
+					</section>
+				);
+			case "figure":
+				return (
+					<section class="band band--white">
+						<div class="container">
+							<figure class={`figure figure--${b.align || "center"}`}>
+								{b.media?.src && <img src={b.media.src} alt={b.media.alt || ""} loading="lazy" />}
+								{b.caption && <figcaption>{b.caption}</figcaption>}
+							</figure>
+						</div>
+					</section>
+				);
+			case "cta":
+				return <Cta node={b} />;
+			default:
+				// standard block (heading / paragraph / list)
+				return <PortableText value={[b]} onMissingComponent={false} />;
+		}
+	})}
+</div>
+
+<style>
+	.page-content > .band + .band {
+		margin-top: 0;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 32px;
+		text-align: center;
+	}
+	@media (min-width: 768px) {
+		.cards {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	.cards__title {
+		text-align: center;
+		margin-bottom: 32px;
+	}
+	.card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 16px;
+	}
+	.card__title {
+		margin: 0;
+		font-size: var(--h3);
+	}
+	.card__body {
+		margin: 0;
+		color: var(--ink-soft);
+	}
+	.card__media {
+		width: 100%;
+		max-width: 320px;
+	}
+	.card__media img {
+		width: 100%;
+		height: auto;
+		display: block;
+	}
+
+	.cta {
+		margin-top: 24px;
+		display: flex;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+	.cta--center {
+		justify-content: center;
+	}
+
+	.figure {
+		margin: 0 auto;
+	}
+	.figure--center {
+		text-align: center;
+	}
+	.figure img {
+		max-width: 100%;
+		height: auto;
+	}
+	.figure figcaption {
+		font-size: 14px;
+		color: var(--ink-soft);
+		margin-top: 8px;
+	}
+</style>

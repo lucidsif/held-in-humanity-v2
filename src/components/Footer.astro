@@ -1,0 +1,53 @@
+---
+/**
+ * Footer — alphabetical page menu + centred brand + © line.
+ * Mirrors Hestia .footer-big (white). ThemeIsle credit intentionally dropped.
+ */
+import { getEmDashCollection } from "emdash";
+
+const FRONT = "homepage-2";
+
+const { entries: rawPages } = await getEmDashCollection("pages");
+const pages = rawPages
+	.filter((p) => p.data.status === "published")
+	.sort((a, b) => (a.data.title || "").localeCompare(b.data.title || ""));
+
+function hrefFor(slug: string) {
+	return slug === FRONT ? "/" : `/${slug}`;
+}
+const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+---
+
+<footer class="site-footer">
+	<div class="container">
+		<nav aria-label="Footer" class="footer-menu-wrap">
+			<ul class="footer-menu" role="list">
+				{
+					pages.map((p) => {
+						const href = hrefFor(p.data.slug || "");
+						const current = pathname === href.replace(/\/+$/, "");
+						return (
+							<li>
+								<a
+									href={href}
+									aria-current={current ? "page" : undefined}
+								>
+									{p.data.title}
+								</a>
+							</li>
+						);
+					})
+				}
+			</ul>
+		</nav>
+
+		<div class="footer-brand">
+			<p class="footer-brand__name">
+				Held in <strong>Humanity</strong>
+			</p>
+			<p class="footer-brand__copy">©2024 All Rights Reserved</p>
+		</div>
+
+		<hr aria-hidden="true" />
+	</div>
+</footer>

@@ -1,0 +1,17 @@
+---
+import { getEmDashEntry, getSiteSettings } from "emdash";
+import Base from "../layouts/Base.astro";
+import PageContent from "../components/PageContent.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+
+// The site front page is the "homepage-2" entry (the WP front page).
+const { entry: home, cacheHint } = await getEmDashEntry("pages", "homepage-2");
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(
+	await getSiteSettings(),
+);
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+<Base title={siteTitle} description={siteTagline}>
+	<PageContent value={home?.data.content} />
+</Base>

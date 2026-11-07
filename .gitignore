@@ -1,0 +1,19 @@
+node_modules
+dist
+.astro
+.emdash/migrations.json
+uploads
+data.db
+data.db-*
+
+# Contact-form submissions (real PII — never commit)
+data/contact-messages.jsonl
+data/contact-messages.*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# WP port reference material (never deploy)
+reference/
