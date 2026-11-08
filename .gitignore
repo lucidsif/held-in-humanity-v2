@@ -17,3 +17,6 @@ data/contact-messages.*
 
 # WP port reference material (never deploy)
 reference/
+
+# local working files
+.scratch/

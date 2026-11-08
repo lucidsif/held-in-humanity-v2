@@ -16,6 +16,7 @@
 import { PortableText } from "emdash/ui";
 import Cta from "./Cta";
 import Cards from "./Cards";
+import ContactForm from "./ContactForm.astro";
 
 interface Props {
 	value: unknown;
@@ -149,6 +150,10 @@ function splitCards(children: any[]) {
 				);
 			case "cta":
 				return <Cta node={b} />;
+			case "contact_form":
+				// Inline contact form (the /contact page places this block right after
+				// the "Send a Note" heading, matching the WP reference layout).
+				return <ContactForm />;
 			default:
 				// standard block (heading / paragraph / list)
 				return <PortableText value={[b]} onMissingComponent={false} />;
