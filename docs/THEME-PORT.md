@@ -139,6 +139,27 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
       other ported pages (about, accessibility, contact, …) — the skill in
       `.agents/skills/reference-fidelity-port/` is written for this
 
+## Follow-up fixes (post home pass)
+
+- [x] **Footer full-bleed strip** — the 37px bottom strip was nested inside
+      the 1090px container, so on desktop it read as a centred grey bar
+      instead of running edge-to-edge. Moved it out of the container.
+- [x] **Mobile submenu double-toggle** — a tap on a Services/About toggle ran
+      both the mobile handler (expand) and the desktop handler (which read
+      `aria-expanded="true"` and closed it). Gated the desktop click/keydown
+      handlers to `isDesktop()` (`src/scripts/disclosure-nav.ts`). See
+      `docs/ACCESSIBILITY.md`.
+- [x] **Contact form inline** — the `/contact` form was hard-appended at the
+      bottom by `[slug].astro`, detached from the copy. It's now a
+      `contact_form` block in the page content, placed right after "Send a
+      Note" (WP order). `ContactForm.astro` is unchanged. Block model:
+      `docs/SITE-ARCHITECTURE.md`.
+- [x] **therapeutic-art content** (data, not style) — the top navy section had
+      lost its painting block and was duplicated 3× with the intro paragraph
+      and "Reach out" button missing. Rebuilt as one `row` (image left, clean
+      copy right, button) and dropped the two spurious duplicate white bands.
+      Now 2 sections, matching the reference.
+
 ## Verification
 
 - Dev server: `pnpm dev` → `http://localhost:4321/` (picks up edits live).

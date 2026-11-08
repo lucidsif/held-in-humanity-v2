@@ -45,8 +45,11 @@ visitor sees them:
 
 - **Only the Contact page has a form** (name/email/message). The home
   page intentionally has no form — that matches the old WordPress site.
-  The form's email delivery is set up on the server side; changing where
-  messages go is a developer task.
+  On the Contact page the form is a **Contact form** block (it sits between
+  “Send a Note” and “Email Us”); if the form ever disappears, that block was
+  removed — ask a developer to put it back. The form fields themselves
+  (labels, required markers, error/confirmation text) and where messages are
+  delivered aren't editable in the admin; that's a developer task.
 - **What you see in the admin is what visitors get**, except for the
   admin bar. Preview from the page's normal URL (e.g. `http://localhost:4321/about-and-approach`).
 - **Colors and fonts are system-wide** (navy #00193e, cream #f9f6ef,

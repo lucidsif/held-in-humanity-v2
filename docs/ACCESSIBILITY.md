@@ -17,7 +17,11 @@ the client's child theme, not from us.
   pattern, not a JS hover menu: each submenu is a real `<button>` with
   `aria-expanded`/`aria-controls`; CSS opens the panel; the vanilla script
   (`src/scripts/disclosure-nav.ts`) handles Escape, arrow keys, and focus
-  return. Mobile hamburger is the same contract. *(ported — this was the
+  return. Mobile hamburger is the same contract. The desktop click/keydown
+  handlers are gated to `isDesktop()`, so a mobile tap/Enter runs only the
+  mobile handler — without the gate, both handlers fired and the second read
+  `aria-expanded="true"` and closed the submenu the first had just opened.
+  *(ported — this was the
   main accessibility improvement over the stock Hestia hover menu.)*
 - **Focus visibility** — double-ring `:focus-visible` on links, buttons,
   and form fields, tuned per background (light bands and navy bands);

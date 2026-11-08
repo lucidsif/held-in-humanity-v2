@@ -41,6 +41,7 @@ these custom types; their `children` are standard Portable Text
 | `cards` | `{ heading?, columns[{heading,body,image,cta}] }` | card grid (services band) via `Cards.tsx` |
 | `cta` | `{ items[{label,href,style}], align }` | button row (`Cta.tsx`) |
 | `figure` | `{ media{src,alt}, align, caption? }` | captioned image |
+| `contact_form` | `{}` | the `/contact` form (`ContactForm.astro`) — a marker block with no editable fields; renders the fixed form wherever it sits in the page |
 
 Geometry fields (`mediaWidth`, `mediaSide`, …) live in the content JSON on
 purpose: per-page layout is an editing decision, not a CSS special case.
@@ -92,7 +93,7 @@ don't have the nvm bin dir on PATH — `pnpm: No such file`. Prefix with
 ## Pages
 
 15 pages ported (slug → URL): `homepage-2` → `/`; `about-and-approach`,
-`accessibility`, `bio`, `contact` (has the only form — `ContactForm.astro`),
+`accessibility`, `bio`, `contact` (has the only form — a `contact_form` block in its content, rendered by `ContactForm.astro`),
 `family-education-and-advising`, `mutual-aid-fund`, `one-on-one-support`,
 `privacy-policy`, `reiki`, `resources`, `teen-and-adult-services`,
 `therapeutic-art`, `training-and-consulting`, `values`; `2392-2` is a
