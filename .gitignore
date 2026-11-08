@@ -5,6 +5,7 @@ dist
 uploads
 data.db
 data.db-*
+data.db.bak-*
 
 # Contact-form submissions (real PII — never commit)
 data/contact-messages.jsonl
