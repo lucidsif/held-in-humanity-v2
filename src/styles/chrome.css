@@ -31,7 +31,8 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 24px;
+	flex-wrap: wrap;
+	gap: 10px 24px;
 	min-height: var(--nav-h);
 	padding-block: 6px;
 	/* Header runs wider than the content container: reference measures
@@ -39,6 +40,12 @@
 	   contact) vs main content at x100. 1260 - 2×22 = 1216 content. */
 	max-width: 1260px;
 	padding-inline: 22px;
+}
+/* Mobile: the nav drops to its own full-width line under the brand/toggle, so the
+   opened menu is a panel below the header row (matches WP's .collapse), not an
+   inline column to the right of the hamburger. */
+.site-nav {
+	flex: 1 0 100%;
 }
 
 /* Brand / wordmark --------------------------------------------------------- */
@@ -166,6 +173,7 @@
 	.site-nav {
 		display: flex;
 		align-items: center;
+		flex: 0 0 auto;
 	}
 
 	.nav-menu {
@@ -213,15 +221,19 @@
 	}
 
 	.dropdown-menu li a {
+		display: block; /* fill the whole row so :focus-visible wraps the entire
+		                 option, not just the inline link text */
 		padding: 10px 24px;
 		white-space: nowrap;
 		text-decoration: none;
 	}
 
+	/* Whole-row hover/focus highlight (the anchor is a block, so a background
+	   lights up the entire option; the global .site-header :focus-visible outline
+	   adds the keyboard focus ring around that same full row). */
 	.dropdown-menu li a:hover,
 	.dropdown-menu li a:focus-visible {
-		text-decoration: underline;
-		text-underline-offset: 3px;
+		background: var(--cream);
 	}
 }
 
@@ -244,6 +256,15 @@
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
+	row-gap: 12px;
+}
+/* Desktop: the reference (home-1280.png) spreads the 12 links edge-to-edge
+   on a single row, first link at the container's left edge, last at the right
+   → space-between. Mobile keeps the clean centred wrap. */
+@media (min-width: 768px) {
+	.footer-menu {
+		justify-content: space-between;
+	}
 }
 
 .footer-menu li a {
@@ -299,3 +320,4 @@
 	outline: 2px solid var(--navy);
 	outline-offset: 2px;
 }
+

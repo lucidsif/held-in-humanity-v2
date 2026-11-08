@@ -22,7 +22,6 @@
  *                           button; CSS opens it on aria-expanded)
  */
 import type { MenuItem } from "emdash";
-import "../scripts/disclosure-nav";
 
 interface Props {
 	menu?: {
@@ -150,3 +149,11 @@ const itemsHtml = menu?.items?.length ? renderChildren(menu.items) : "";
 		</nav>
 	</div>
 </header>
+
+<script>
+	// Ship the disclosure-nav IIFE to the browser. A frontmatter `import` only
+	// executes it server-side (where the `typeof window === "undefined"` guard
+	// makes it a no-op), so the hamburger + desktop dropdown toggles were dead.
+	// Astro bundles this into a module script and injects it into every page.
+	import "../scripts/disclosure-nav";
+</script>

@@ -28,4 +28,12 @@ export default defineConfig({
 		}),
 	],
 	devToolbar: { enabled: false },
+	vite: {
+		server: {
+			allowedHosts: [
+				"tawsifs-macbook-air",
+				"tawsifs-macbook-air.tailb76e24.ts.net",
+			],
+		},
+	},
 });

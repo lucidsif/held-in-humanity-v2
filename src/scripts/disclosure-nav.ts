@@ -85,7 +85,11 @@
   /* ---------------------------- DESKTOP --------------------------------- */
   function bindDesktop(root) {
     // Toggle on click (native button behaviour covers Enter/Space).
+    // Guarded to desktop only: on mobile the bindMobile handler owns the
+    // toggle, and letting both fire would double-toggle (open, then the
+    // desktop handler reads aria-expanded=true and immediately closes it).
     root.addEventListener("click", function (e) {
+      if (!isDesktop()) return;
       var btn = e.target.closest(".dropdown-toggle");
       if (!btn) return;
       var li = btn.closest(".nav-item.has-dropdown");

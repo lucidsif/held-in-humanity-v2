@@ -1,0 +1,39 @@
+11:03:21 [@astrojs/node] Enabling sessions with filesystem storage
+
+
+  [1m[36m— E M D A S H —[39m[22m  [2mv1.4.0[22m
+   
+11:03:21 [vite] connected.
+11:03:21 [types] Generated 0ms
+11:03:21 [vite] connected.
+
+  [2m›[22m Admin UI    [36mhttp://127.0.0.1:8000/_emdash/admin[39m
+  [2m›[22m MCP server  [36mhttp://127.0.0.1:8000/_emdash/api/mcp[39m
+  [2m›[22m Dev bypass  [36mhttp://127.0.0.1:8000/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin[39m
+    [2mSkips passkey setup/auth and signs you in as a dev admin[22m
+
+ astro  v7.4.7 ready in 219 ms
+┃ Local    http://127.0.0.1:8000/
+11:03:21 watching for file changes...
+(node:11094) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+11:03:23 [200] POST /_emdash/api/typegen 2031ms
+11:03:34 [200] / 721ms
+11:04:01 [200] / 25ms
+11:04:32 [200] / 23ms
+11:06:30 [200] / 68ms
+11:06:45 [200] /mutual-aid-fund 39ms
+11:07:09 [200] / 49ms
+11:09:28 [200] / 51ms
+11:09:33 [200] /mutual-aid-fund 27ms
+11:09:42 [200] / 24ms
+11:23:14 [200] / 56ms
+11:23:21 [200] / 37ms
+11:31:45 [200] / 66ms
+11:31:49 [200] /teen-and-adult-services 36ms
+11:31:55 [200] /resources 37ms
+11:31:58 [200] /mutual-aid-fund 33ms
+11:31:59 [200] / 37ms
+11:32:00 [200] /contact 28ms
+11:32:03 [200] / 39ms
+11:39:32 [200] / 60ms
