@@ -1,208 +1,242 @@
 /* ==========================================================================
-   Site chrome — header, disclosure nav, footer
+   chrome.css — site chrome: header/nav + footer.
+
+   Port from hestia (Hestia 6.1) + hestia-child (3.3.0.2).
+
+   The WHITE header design comes from the WP customizer, which is NOT
+   reflected in the hestia css (the hestia.css :root has $header-bgcolor:
+   #00193e -- a navy header -- but every screenshot and the resolved
+   stylesheet render white). Verified strip by strip from
+   reference/screens/wp/home-1280.png (y0-75) and home-390.png (y0-50):
+   - header: white, full-width gutter ~20px, ~75px tall, NO bottom border
+   - wordmark: "Held in " 400 + "Humanity" 700, ~28px, serif, navy
+   - nav: 5 top-level items (Home, Services ▾, About ▾, Mutual Aid Fund,
+     Contact), links ~18px 400 serif navy, chevron carets on parents
+   - nav font = the site body font. The customizer says "Open Sans 18px"
+     for the menu, but Hestia never loads Open Sans, so it resolves to
+     the body font (Lora on this site) -- see docs/THEME-PORT.md.
+   - mobile: white, wordmark ~24px, 3-bar navy hamburger; expanded panel
+     white, stacked full-width rows, submenus expand in place
+
+   The disclosure script (src/scripts/disclosure-nav.ts) only sets
+   aria-expanded on .dropdown-toggle and .is-open on #main-navigation,
+   so all open-state styling below keys off those two hooks.
    ========================================================================== */
 
-/* ---- Header ------------------------------------------------------------- */
 .site-header {
-	position: fixed;
-	inset: 0 0 auto 0;
-	z-index: 100;
 	background: var(--white);
-	border-bottom: 1px solid rgba(0, 25, 62, 0.08);
 }
 
-.site-nav {
+.site-header__inner {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 24px;
 	min-height: var(--nav-h);
+	padding-block: 6px;
+	/* Header runs wider than the content container: reference measures
+	   brand-left x22 → nav-right x1248 on every page (home, about,
+	   contact) vs main content at x100. 1260 - 2×22 = 1216 content. */
+	max-width: 1260px;
+	padding-inline: 22px;
 }
 
-.brand {
+/* Brand / wordmark --------------------------------------------------------- */
+
+.site-header__brand {
+	flex-shrink: 0;
+	font-family: var(--font-body);
+	font-weight: 400;
+	font-size: 28px;
+	line-height: 1.1;
+	color: var(--navy);
+	text-decoration: none; /* chrome, not body copy — matches the reference */
+}
+
+.site-header__brand strong {
+	font-weight: 700;
+}
+
+.site-header__brand img {
+	display: block;
+	max-height: 48px;
+	width: auto;
+}
+
+/* Nav (mobile-first) -------------------------------------------------------- */
+
+.nav-toggle {
 	display: inline-flex;
 	align-items: center;
-	text-decoration: none;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	background: none;
+	border: 0;
+	cursor: pointer;
 }
-.brand img {
-	height: 56px;
-	width: auto;
+
+.nav-toggle svg {
 	display: block;
 }
 
-/* ---- Nav list (desktop) ------------------------------------------------- */
-.nav-list {
-	display: flex;
-	align-items: center;
-	gap: 4px;
+.nav-menu {
 	list-style: none;
 	margin: 0;
 	padding: 0;
+	display: none;
 }
 
-.nav-item {
-	position: relative;
+/* mobile: opened panel */
+#main-navigation.is-open {
+	display: block;
 }
 
-.nav-item > a,
-.dropdown-toggle {
-	display: inline-flex;
+.nav-menu .nav-item {
+	border-bottom: 1px solid rgb(0 25 62 / 0.12);
+}
+
+.nav-menu .nav-item > a,
+.nav-menu .nav-item > .dropdown-toggle {
+	display: flex;
 	align-items: center;
-	gap: 8px;
-	padding: 12px 16px;
-	font-family: var(--font-sans);
-	font-size: 16.5px;
-	font-weight: 500;
-	line-height: 1;
-	color: var(--navy);
-	text-decoration: none;
-	background: none;
-	border: 0;
-	cursor: pointer;
-	border-radius: 4px;
-}
-.nav-item > a:hover,
-.dropdown-toggle:hover {
-	color: var(--accent);
-}
-.nav-item > a[aria-current="page"] {
-	color: var(--accent);
-	box-shadow: inset 0 -3px 0 var(--accent);
-}
-
-.caret {
-	transition: transform 0.15s ease;
-}
-.dropdown-toggle[aria-expanded="true"] .caret {
-	transform: rotate(180deg);
-}
-
-/* Dropdown menu */
-.dropdown-menu {
-	position: absolute;
-	top: 100%;
-	left: 0;
-	min-width: 240px;
-	margin: 6px 0 0;
-	padding: 8px 0;
-	list-style: none;
-	background: var(--white);
-	border-radius: 6px;
-	box-shadow: 0 10px 30px rgba(0, 25, 62, 0.18);
-	display: none;
-}
-.nav-item.has-dropdown > .dropdown-toggle[aria-expanded="true"] + .dropdown-menu {
-	display: block;
-}
-.dropdown-menu a {
-	display: block;
-	padding: 11px 20px;
-	font-size: 15.5px;
+	justify-content: space-between;
+	width: 100%;
+	padding: 14px 4px;
+	font-family: var(--font-body);
 	font-weight: 400;
-	color: var(--ink);
-	text-decoration: none;
-}
-.dropdown-menu a:hover {
-	background: var(--cream);
+	font-size: 18px;
+	line-height: 1.3;
 	color: var(--navy);
-}
-
-/* ---- Hamburger (mobile) ------------------------------------------------- */
-.nav-toggle {
-	display: none;
-	flex-direction: column;
-	justify-content: center;
-	gap: 5px;
-	width: 48px;
-	height: 48px;
-	padding: 10px;
 	background: none;
 	border: 0;
 	cursor: pointer;
+	text-align: left;
 }
-.nav-toggle__bar {
+
+/* submenu — closed by default; the script sets aria-expanded on the button */
+.dropdown-menu {
+	list-style: none;
+	margin: 0;
+	padding: 0 0 8px;
+	display: none;
+}
+
+.dropdown-toggle[aria-expanded="true"] + .dropdown-menu {
 	display: block;
-	width: 26px;
-	height: 3px;
-	background: var(--navy);
-	border-radius: 2px;
-	transition: transform 0.15s ease, opacity 0.15s ease;
-}
-.nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(1) {
-	transform: translateY(8px) rotate(45deg);
-}
-.nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(2) {
-	opacity: 0;
-}
-.nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(3) {
-	transform: translateY(-8px) rotate(-45deg);
 }
 
-/* ---- Mobile layout ------------------------------------------------------ */
-@media (max-width: 991px) {
+.dropdown-menu li a {
+	display: block;
+	padding: 10px 4px 10px 24px;
+	font-family: var(--font-body);
+	font-size: 16px;
+	color: var(--navy);
+}
+
+.dropdown-menu li a[aria-current="page"] {
+	font-weight: 700;
+}
+
+/* caret — border-drawn chevron so it scales with font size */
+.nav-caret {
+	flex-shrink: 0;
+	margin-left: 10px;
+	width: 0.5em;
+	height: 0.5em;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(45deg) translateY(-0.15em);
+	opacity: 0.85;
+	transition: transform 160ms ease;
+}
+
+.dropdown-toggle[aria-expanded="true"] .nav-caret {
+	transform: rotate(225deg) translateY(0.1em);
+}
+
+/* Desktop (>= 992px, matching disclosure-nav.js DESKTOP) -------------------- */
+
+@media (min-width: 992px) {
 	.nav-toggle {
+		display: none;
+	}
+
+	.site-nav {
+		display: flex;
+		align-items: center;
+	}
+
+	.nav-menu {
+		display: flex;
+		align-items: center;
+	}
+
+	.nav-menu .nav-item {
+		position: relative;
+		border-bottom: 0;
+	}
+
+	.nav-menu .nav-item > a,
+	.nav-menu .nav-item > .dropdown-toggle {
 		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: auto;
+		padding: 8px 24px;
+		font-size: 18px;
+		text-decoration: none; /* chrome, not body copy — matches the reference */
 	}
-	.main-navigation {
-		display: none;
-		position: absolute;
-		top: var(--nav-h);
-		left: 0;
-		right: 0;
-		background: var(--white);
-		border-bottom: 1px solid rgba(0, 25, 62, 0.1);
-		box-shadow: 0 12px 24px rgba(0, 25, 62, 0.12);
+
+	.nav-menu .nav-item > a:hover,
+	.nav-menu .nav-item > .dropdown-toggle:hover {
+		text-decoration: underline;
+		text-underline-offset: 5px;
 	}
-	.main-navigation.is-open {
-		display: block;
+
+	.nav-menu .nav-item > a[aria-current="page"],
+	.nav-menu .nav-item > .dropdown-toggle[aria-current="page"] {
+		font-weight: 700;
 	}
-	.nav-list {
-		flex-direction: column;
-		align-items: stretch;
-		gap: 0;
-		padding: 8px 0;
-	}
-	.nav-item {
-		width: 100%;
-	}
-	.nav-item > a,
-	.dropdown-toggle {
-		width: 100%;
-		justify-content: space-between;
-		padding: 15px 20px;
-		border-bottom: 1px solid rgba(0, 25, 62, 0.06);
-		border-radius: 0;
-	}
-	.nav-item > a[aria-current="page"] {
-		box-shadow: inset 3px 0 0 var(--accent);
-	}
+
+	/* dropdown panel */
 	.dropdown-menu {
-		position: static;
-		display: none;
-		box-shadow: none;
-		border-radius: 0;
-		padding: 0 0 8px 12px;
-		background: var(--cream);
+		position: absolute;
+		top: 100%;
+		left: 0;
+		min-width: 250px;
+		padding: 8px 0;
+		background: var(--white);
+		box-shadow: 0 8px 24px rgb(0 25 62 / 0.14);
+		z-index: 100;
 	}
-	.nav-item.has-dropdown > .dropdown-toggle[aria-expanded="true"] + .dropdown-menu {
-		display: block;
+
+	.dropdown-menu li a {
+		padding: 10px 24px;
+		white-space: nowrap;
+		text-decoration: none;
 	}
-	.dropdown-menu a {
-		padding: 13px 20px;
-		border-bottom: 1px solid rgba(0, 25, 62, 0.06);
+
+	.dropdown-menu li a:hover,
+	.dropdown-menu li a:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 }
 
-/* ---- Footer ------------------------------------------------------------- */
+/* ==========================================================================
+   Footer — white, centred alphabetical menu + wordmark + ©, then the
+   ~37px light-gray strip full-width at the very bottom (measured from
+   home-1280.png y6284-6321; the WP strip carries no text).
+   ========================================================================== */
+
 .site-footer {
 	background: var(--white);
-	border-top: 1px solid rgba(0, 25, 62, 0.08);
-	padding: 40px 0 32px;
-	margin-top: 0;
+	text-align: center;
+	padding: 64px 0 0;
 }
-.footer-menu-wrap {
-	margin-bottom: 28px;
-}
+
 .footer-menu {
 	list-style: none;
 	margin: 0;
@@ -210,40 +244,58 @@
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: 8px 22px;
 }
-.footer-menu a {
-	font-size: 15px;
-	font-weight: 500;
+
+.footer-menu li a {
+	display: inline-block;
+	padding: 8px 10px;
+	font-family: var(--font-body);
+	font-size: 14px;
 	color: var(--navy);
-	text-decoration: none;
+	text-decoration: none; /* reference footer menu has no underlines */
 }
-.footer-menu a:hover,
-.footer-menu a[aria-current="page"] {
-	color: var(--accent);
+
+.footer-menu li a:hover,
+.footer-menu li a:focus-visible {
 	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+.footer-menu li a[aria-current="page"] {
+	font-weight: 700;
 }
 
 .footer-brand {
-	text-align: center;
+	margin-top: 32px;
 }
+
 .footer-brand__name {
-	margin: 0 0 4px;
-	font-size: 20px;
-	font-weight: 700;
+	margin: 0;
+	font-family: var(--font-body);
+	font-size: 24px;
+	line-height: 1.2;
 	color: var(--navy);
 }
+
 .footer-brand__name strong {
 	font-weight: 700;
 }
+
 .footer-brand__copy {
-	margin: 0;
-	font-size: 16px;
-	color: var(--navy-deep);
+	margin: 12px 0 0;
+	font-family: var(--font-body);
+	font-size: 18px;
+	color: var(--navy);
 }
-.site-footer hr {
-	border: 0;
-	border-top: 1px solid rgba(0, 25, 62, 0.12);
-	margin: 28px auto 0;
-	max-width: var(--container);
+
+.site-footer__bottom {
+	height: 37px;
+	background: var(--footer-strip);
+}
+
+/* focus visibility (WCAG 2.4.7) */
+.site-header :focus-visible,
+.site-footer :focus-visible {
+	outline: 2px solid var(--navy);
+	outline-offset: 2px;
 }

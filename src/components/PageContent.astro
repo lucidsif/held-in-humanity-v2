@@ -15,6 +15,7 @@
  */
 import { PortableText } from "emdash/ui";
 import Cta from "./Cta";
+import Cards from "./Cards";
 
 interface Props {
 	value: unknown;
@@ -62,27 +63,58 @@ function btnClass(style?: string) {
 	if (style === "outline") return "btn--outline";
 	return "btn--flat";
 }
+
+/** Split a band's children into cards blocks and everything else (cards are
+ *  a custom block the stock PortableText renderer would drop). */
+function splitCards(children: any[]) {
+	const cards = children.filter((b) => b?._type === "cards");
+	const rest = children.filter((b) => b?._type !== "cards");
+	return { cards, rest };
+}
 ---
 
 <div class="page-content">
 	{blocks.map((b) => {
 		if (!b || !b._type) return null;
 		switch (b._type) {
-			case "band":
+			case "band": {
+				const { cards, rest } = splitCards(b.children || []);
+				const padStyle =
+					b.padTop || b.padBottom
+						? { style: {
+								...(b.padTop ? { "--band-pad-top": `${b.padTop}px` } : {}),
+								...(b.padBottom ? { "--band-pad-bottom": `${b.padBottom}px` } : {}),
+							} as Record<string, string> }
+						: {};
 				return (
 					<section
-						class={`band band--${b.variant || "white"}${b.align === "center" ? " band--center" : ""}`}
+						class={`band band--${b.variant || "white"}${b.align === "center" ? " band--center" : ""}${b.width === "narrow" ? " band--narrow" : ""}`}
+						{...padStyle}
 					>
 						<div class="container band-inner">
-							<PortableText value={b.children || []} components={innerComponents} onMissingComponent={false} />
+							<PortableText value={rest} components={innerComponents} onMissingComponent={false} />
+							{cards.map((cb) => <Cards node={cb} />)}
 						</div>
 					</section>
 				);
-			case "row":
+			}
+			case "row": {
+				const rowVars: Record<string, string> = {};
+				if (b.mediaWidth) rowVars["--media-w"] = `${b.mediaWidth}px`;
+				if (b.mediaHeight) rowVars["--media-h"] = `${b.mediaHeight}px`;
+				if (b.gap) rowVars["--row-gap"] = `${b.gap}px`;
+				const rowPad =
+					b.padTop || b.padBottom
+						? { style: {
+							...(b.padTop ? { "--band-pad-top": `${b.padTop}px` } : {}),
+							...(b.padBottom ? { "--band-pad-bottom": `${b.padBottom}px` } : {}),
+						} as Record<string, string> }
+						: {};
 				return (
-					<section class={`band band--${b.variant || "white"}`}>
+					<section class={`band band--${b.variant || "white"}${b.hero ? " band--hero" : ""}`} {...rowPad}>
 						<div class="container">
-							<div class={`row-2col row-2col--image-${b.mediaSide || "right"}`}>
+							<div class={`row-2col row-2col--image-${b.mediaSide || "right"}${b.headingTone === "mint" ? " row--heading-mint" : ""}${b.hero ? " row-2col--hero" : ""}`}
+								style={Object.keys(rowVars).length ? (rowVars as Record<string, string>) : undefined}>
 								<div class="row-copy">
 									<PortableText value={b.children || []} components={innerComponents} onMissingComponent={false} />
 								</div>
@@ -95,29 +127,12 @@ function btnClass(style?: string) {
 						</div>
 					</section>
 				);
+			}
 			case "cards":
 				return (
-					<section class="band band--white">
+					<section class={`band band--${b.variant || "white"}`}>
 						<div class="container">
-							{b.heading && <h2 class="cards__title">{b.heading}</h2>}
-							<div class="cards">
-								{b.columns?.map((c: any, i: number) => (
-									<article class="card">
-										{c.image?.src && (
-											<div class="card__media">
-												<img src={c.image.src} alt={c.image.alt || ""} loading="lazy" />
-											</div>
-										)}
-										{c.heading && <h3 class="card__title">{c.heading}</h3>}
-										{c.body && <p class="card__body">{c.body}</p>}
-										{c.cta?.href && (
-											<a class={`btn ${btnClass(c.cta.style)}`} href={c.cta.href} aria-label={c.cta.label}>
-												{c.cta.label}
-											</a>
-										)}
-									</article>
-								))}
-							</div>
+							<Cards node={b} />
 						</div>
 					</section>
 				);
@@ -144,45 +159,6 @@ function btnClass(style?: string) {
 <style>
 	.page-content > .band + .band {
 		margin-top: 0;
-	}
-
-	.cards {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 32px;
-		text-align: center;
-	}
-	@media (min-width: 768px) {
-		.cards {
-			grid-template-columns: repeat(3, 1fr);
-		}
-	}
-	.cards__title {
-		text-align: center;
-		margin-bottom: 32px;
-	}
-	.card {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 16px;
-	}
-	.card__title {
-		margin: 0;
-		font-size: var(--h3);
-	}
-	.card__body {
-		margin: 0;
-		color: var(--ink-soft);
-	}
-	.card__media {
-		width: 100%;
-		max-width: 320px;
-	}
-	.card__media img {
-		width: 100%;
-		height: auto;
-		display: block;
 	}
 
 	.cta {

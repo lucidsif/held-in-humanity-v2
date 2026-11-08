@@ -35,14 +35,6 @@ export default function Cards({ node }: CardsProps) {
 					<article className="card" key={i}>
 						{c.heading && <h3 className="card__title">{c.heading}</h3>}
 						{c.body && <p className="card__body">{c.body}</p>}
-						{c.cta?.href && (
-							<a
-								className={`btn ${btnClass(c.cta.style)}`}
-								href={c.cta.href}
-							>
-								{c.cta.label}
-							</a>
-						)}
 						{c.image?.src && (
 							<div className="card__media">
 								<img
@@ -51,6 +43,14 @@ export default function Cards({ node }: CardsProps) {
 									loading="lazy"
 								/>
 							</div>
+						)}
+						{c.cta?.href && (
+							<a
+								className={`btn ${btnClass(c.cta.style)}`}
+								href={c.cta.href}
+							>
+								{c.cta.label}
+							</a>
 						)}
 					</article>
 				))}

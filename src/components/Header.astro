@@ -1,299 +1,152 @@
 ---
 /**
- * Header — Hestia site-header: logo left, primary nav right.
- * Desktop: APG disclosure dropdowns (see scripts/disclosure-nav.ts).
- * Mobile (<992px): hamburger collapses the whole nav; rows expand in place.
- * Menu is the EmDash "primary" menu (seed mirrors the WP mega-menu).
+ * Header — port from hestia (header-main layout) + hestia-child.
+ *
+ * Reference: reference/screens/wp/home-1280.png (strip y0-75) and
+ * home-390.png. The white header, wordmark, and link styling come from
+ * the WP customizer (header bg #ffffff, menu font = site body font,
+ * 18px) -- NOT from the hestia css defaults (navy). The menu is the
+ * EmDash "main" menu (ported from the WP header menu): Home, Services ▾
+ * (Overview / Individual Support / Expressive Art / Family Services),
+ * About ▾ (About & Approach / Who We Are / FAQs / Values /
+ * Accessibility), Mutual Aid Fund, Contact.
+ *
+ * Markup contract (do not change the hooks — src/scripts/disclosure-nav.ts
+ * is a vanilla port of hestia-child's APG disclosure model and binds to):
+ *   #nav-toggle        hamburger button (mobile)
+ *   #main-navigation   the top-level <ul> (gets .is-open on mobile)
+ *   #site-nav          the <nav> (desktop keyboard model root)
+ *   .nav-item.has-dropdown  top-level rows with submenus
+ *   .dropdown-toggle        native <button> for dropdown parents
+ *   .dropdown-menu          the submenu <ul> (adjacent sibling of the
+ *                           button; CSS opens it on aria-expanded)
  */
-import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import type { MenuItem } from "emdash";
+import "../scripts/disclosure-nav";
 
 interface Props {
-	menu: any;
-	settings: any;
+	menu?: {
+		id?: string;
+		name?: string;
+		items?: MenuItem[];
+	} | null;
+	settings?: { title?: string; tagline?: string } | null;
 }
-const { menu, settings } = Astro.props;
-const { siteLogo, siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
 
-async function renderNav(items: any[]): Promise<string> {
-	if (!items?.length) return "";
-	const lis = await Promise.all(
-		items.map(async (item) => {
-			const hasChildren = item.children?.length;
-			const label = item.label ?? item.title ?? "";
-			const url = item.url ?? "#";
-			const children = hasChildren
-				? `<ul class="dropdown-menu">${await renderNav(item.children)}</ul>`
-				: "";
-			if (hasChildren) {
-				const panelId = `menu-${item.id ?? url.replace(/[^a-z0-9]/gi, "")}`;
-				return `<li class="nav-item has-dropdown">
-					<button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="${panelId}">
-						<span>${label}</span><span class="caret" aria-hidden="true"></span>
+const { menu, settings } = Astro.props;
+
+// Wordmark: regular weight with the final word bold, matching the WP
+// header logo text ("Held in Humanity" with "Humanity" bold).
+const siteTitle = settings?.title || "Held in Humanity";
+const words = siteTitle.split(" ");
+const lastWord = words.length > 1 ? words.pop() : null;
+const brandHtml = `${esc(words.join(" "))}${lastWord ? ` <strong>${esc(lastWord)}</strong>` : ""}`;
+
+const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+
+function esc(s: string) {
+	return s
+		.replace(/&#038;/g, "&")
+		.replace(/&amp;/g, "&")
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;");
+}
+
+function pathOf(url?: string) {
+	if (!url) return "";
+	return (
+		url
+			.split("#")[0]
+			.split("?")[0]
+			.replace(/\/+$/, "") || "/"
+	);
+}
+
+// A row is "current" when any leaf under it points at this page.
+// (The parent's own URL is ignored: "Services" links to "/" but should
+// not claim the current page on the front page — Home does.)
+function rowIsActive(item: MenuItem): boolean {
+	const walk = (i: MenuItem, top: boolean): boolean => {
+		if (!top && pathOf(i.url) === pathname) return true;
+		return i.children.some((c) => walk(c, false));
+	};
+	return walk(item, true);
+}
+
+function renderChildren(items: MenuItem[]): string {
+	return items
+		.map((item) => {
+			const kids = item.children || [];
+			const active = rowIsActive(item);
+			if (kids.length) {
+				return `
+				<li class="nav-item has-dropdown${active ? " is-current" : ""}">
+					<button
+						type="button"
+						class="dropdown-toggle"
+						aria-expanded="false"
+						aria-controls="dm-${item.id}"
+					>
+						${esc(item.label)}
+						<span class="nav-caret" aria-hidden="true"></span>
 					</button>
-					${children.replace('<ul class="dropdown-menu">', `<ul class="dropdown-menu" id="${panelId}">`)}
+					<ul id="dm-${item.id}" class="dropdown-menu" role="list">
+						${renderChildren(kids)}
+					</ul>
 				</li>`;
 			}
-			return `<li class="nav-item"><a class="nav-link" href="${url}">${label}</a></li>`;
-		}),
-	);
-	return lis.join("");
+			const href = pathOf(item.url) || item.url || "/";
+			const current = pathOf(item.url) === pathname;
+			return `
+				<li class="nav-item${current ? " is-current" : ""}">
+					<a href="${esc(href)}" aria-current="${current ? "page" : undefined}">
+						${esc(item.label)}
+					</a>
+				</li>`;
+		})
+		.join("");
 }
-const navHtml = await renderNav(menu?.items ?? []);
+
+const itemsHtml = menu?.items?.length ? renderChildren(menu.items) : "";
 ---
 
-<header class="site-header">
-	<div class="container site-header-inner">
-		<div class="brand">
-			{
-				siteLogo && siteLogo.url && (
-					<a class="brand-link" href="/" aria-label={`${siteTitle} — home`}>
-						<img
-							src={siteLogo.url}
-							alt=""
-							width="160"
-							height="32"
-						/>
-					</a>
-				)
-			}
-			{
-				!siteLogo && (
-					<a class="brand-text" href="/">
-						<span class="brand-name">{siteTitle}</span>
-						{siteTagline && <span class="brand-tagline">{siteTagline}</span>}
-					</a>
-				)
-			}
-		</div>
+<header class="site-header" id="masthead">
+	<div class="container site-header__inner">
+		<a href="/" class="site-header__brand" aria-label={siteTitle}
+			set:html={brandHtml}></a>
 
-		<div id="site-nav" class="site-nav">
-			<button
-				id="nav-toggle"
-				class="nav-toggle"
-				type="button"
-				aria-expanded="false"
-				aria-controls="main-navigation"
+		<button
+			class="nav-toggle"
+			id="nav-toggle"
+			type="button"
+			aria-expanded="false"
+			aria-controls="main-navigation"
+			aria-label="Menu"
+		>
+			<!-- 3-bar hamburger, measured from home-390.png (~26px bars) -->
+			<svg
+				width="26"
+				height="20"
+				viewBox="0 0 26 20"
+				fill="none"
+				aria-hidden="true"
+				focusable="false"
 			>
-				<span class="nav-toggle-label">Menu</span>
-				<span class="nav-icon" aria-hidden="true"></span>
-			</button>
-			<nav id="main-navigation" class="primary-nav" aria-label="Primary">
-				<ul class="nav-menu" set:html={navHtml}></ul>
-			</nav>
-		</div>
+				<rect width="26" height="2" fill="var(--navy)" />
+				<rect y="9" width="26" height="2" fill="var(--navy)" />
+				<rect y="18" width="26" height="2" fill="var(--navy)" />
+			</svg>
+		</button>
+
+		<nav class="site-nav" id="site-nav" aria-label="Primary">
+			<ul
+				class="nav-menu"
+				id="main-navigation"
+				role="list"
+				set:html={itemsHtml}
+			></ul>
+		</nav>
 	</div>
 </header>
-
-<script>
-	import "../scripts/disclosure-nav.ts";
-</script>
-
-<style>
-	.site-header {
-		position: sticky;
-		top: 0;
-		z-index: 100;
-		background: var(--cream);
-		border-bottom: 1px solid rgba(0, 25, 62, 0.12);
-	}
-	.site-header-inner {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 24px;
-		min-height: var(--nav-h);
-		padding-block: 10px;
-	}
-
-	/* Brand */
-	.brand {
-		display: inline-flex;
-		flex-direction: column;
-		line-height: 1.1;
-	}
-	.brand-link img {
-		height: 40px;
-		width: auto;
-	}
-	.brand-text {
-		display: inline-flex;
-		flex-direction: column;
-		text-decoration: none;
-	}
-	.brand-name {
-		font-family: var(--font-sans);
-		font-weight: 700;
-		font-size: 24px;
-		color: var(--navy);
-	}
-	.brand-tagline {
-		font-size: 12px;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--ink-soft);
-	}
-
-	/* Nav container */
-	.site-nav {
-		display: flex;
-		align-items: center;
-	}
-	.nav-menu {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		gap: 4px;
-		align-items: center;
-	}
-
-	.nav-item {
-		position: relative;
-	}
-	.nav-link,
-	.dropdown-toggle {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		font-family: var(--font-sans);
-		font-size: 15px;
-		font-weight: 400;
-		color: var(--navy);
-		text-decoration: none;
-		padding: 10px 12px;
-		background: none;
-		border: 0;
-		cursor: pointer;
-	}
-	.nav-link {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		text-decoration-color: transparent;
-	}
-	.nav-link:hover,
-	.dropdown-toggle:hover {
-		text-decoration-color: currentColor;
-	}
-	.dropdown-toggle {
-		text-decoration: none;
-	}
-	.caret {
-		width: 0;
-		height: 0;
-		border-left: 4px solid transparent;
-		border-right: 4px solid transparent;
-		border-top: 5px solid currentColor;
-	}
-
-	/* Dropdown (desktop) */
-	.dropdown-menu {
-		list-style: none;
-		margin: 0;
-		padding: 8px 0;
-		display: none;
-		position: absolute;
-		top: 100%;
-		left: 0;
-		min-width: 220px;
-		background: var(--white);
-		border: 1px solid rgba(0, 25, 62, 0.12);
-		box-shadow: 0 8px 24px rgba(0, 25, 62, 0.12);
-		z-index: 110;
-	}
-	.nav-item.has-dropdown > .dropdown-menu a {
-		display: block;
-		padding: 10px 16px;
-		color: var(--navy);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		font-size: 15px;
-	}
-	.nav-item.has-dropdown > .dropdown-menu a:hover {
-		background: var(--aqua);
-		text-decoration: none;
-	}
-	.nav-item.has-dropdown[aria-expanded="true"] > .dropdown-menu,
-	.nav-item.has-dropdown:has(.dropdown-toggle[aria-expanded="true"]) > .dropdown-menu {
-		display: block;
-	}
-
-	/* Hamburger */
-	.nav-toggle {
-		display: none;
-		align-items: center;
-		gap: 10px;
-		background: none;
-		border: 1px solid var(--navy);
-		color: var(--navy);
-		padding: 8px 12px;
-		font-family: var(--font-sans);
-		font-size: 14px;
-		cursor: pointer;
-	}
-	.nav-icon,
-	.nav-icon::before,
-	.nav-icon::after {
-		content: "";
-		display: block;
-		width: 20px;
-		height: 2px;
-		background: currentColor;
-		position: relative;
-	}
-	.nav-icon::before {
-		position: absolute;
-		top: -6px;
-	}
-	.nav-icon::after {
-		position: absolute;
-		top: 6px;
-	}
-
-	@media (max-width: 991px) {
-		.nav-toggle {
-			display: inline-flex;
-		}
-		.primary-nav {
-			display: none;
-			position: absolute;
-			top: 100%;
-			left: 0;
-			right: 0;
-			background: var(--cream);
-			border-bottom: 1px solid rgba(0, 25, 62, 0.12);
-			box-shadow: 0 12px 24px rgba(0, 25, 62, 0.1);
-			padding: 8px var(--gutter) 16px;
-		}
-		.primary-nav.is-open {
-			display: block;
-		}
-		.nav-menu {
-			flex-direction: column;
-			align-items: stretch;
-			gap: 0;
-		}
-		.nav-link,
-		.dropdown-toggle {
-			width: 100%;
-			justify-content: space-between;
-			padding: 14px 4px;
-			border-bottom: 1px solid rgba(0, 25, 62, 0.08);
-			text-align: left;
-		}
-		.dropdown-menu {
-			position: static;
-			display: none;
-			box-shadow: none;
-			border: 0;
-			padding: 0 0 0 16px;
-		}
-		.nav-item.has-dropdown[aria-expanded="true"] > .dropdown-menu,
-		.nav-item.has-dropdown:has(.dropdown-toggle[aria-expanded="true"]) > .dropdown-menu {
-			display: block;
-		}
-		.nav-item.has-dropdown > .dropdown-menu a {
-			padding: 12px 4px;
-			border-bottom: 1px solid rgba(0, 25, 62, 0.06);
-		}
-	}
-</style>

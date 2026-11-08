@@ -22,6 +22,13 @@
 	--cream: #f9f6ef;
 	--white: #ffffff;
 	--mint: #defce4;
+	/* the two SOW headline rows on navy ("I'm Liz…", "What Are ND-affirming
+	   Practices?") — measured #defc9c from home-1280.png, applied per-row via
+	   .row--heading-mint, NOT to all navy headings ("Shifting the Paradigm"
+	   stays cream). */
+	--mint-soft: #defc9c;
+	/* footer bottom strip, measured (229,229,229) */
+	--footer-strip: #e5e5e5;
 
 	--ink: #00193e;
 	--ink-soft: #3c4858;
@@ -43,7 +50,7 @@
 	--h3: 27px;
 	--h4: 22px;
 
-	--container: 1090px;
+	--container: 1120px; /* content 1080 + 2×20 gutter → left edge x100 @1280, measured from the Liz photo in home-1280.png */
 	--container-wide: 1262px;
 	--gutter: 20px;
 
@@ -79,8 +86,7 @@ body {
 	font-weight: 400;
 	color: var(--ink);
 	background: var(--white);
-	/* offset for the fixed header (see Header.astro height) */
-	padding-top: var(--nav-h);
+	/* header is static (not fixed) — no top offset */
 }
 
 img {
@@ -103,15 +109,23 @@ h6 {
 }
 h1 {
 	font-size: var(--h1);
+	line-height: 1.6; /* Elementor "normal" 68px line on the 42px hero H1 */
 }
 h2 {
 	font-size: var(--h2);
+	line-height: 1.4;
 }
 h3 {
 	font-size: var(--h3);
+	line-height: 1.35;
 }
 h4 {
 	font-size: var(--h4);
+}
+
+.band--center h2,
+.band--center h3 {
+	line-height: 1.4;
 }
 
 @media (max-width: 767px) {
@@ -157,7 +171,7 @@ a:hover {
 }
 
 .band {
-	padding-block: 96px;
+	padding-block: var(--band-pad-top, 96px) var(--band-pad-bottom, 96px);
 }
 @media (max-width: 767px) {
 	.band {
@@ -174,18 +188,18 @@ a:hover {
 	background: var(--navy);
 	color: var(--cream);
 }
-/* Navy-band headings: the reference shows the two SOW-headline rows
-   ("I'm Liz…", "What Are Neurodiversity-affirming Practices?") as bold
-   sans in mint #defce4. Applied to h1/h2 on navy; h3 stays serif cream
-   ("Neurodiversity-affirming Practices:", "They Do Not:"). */
+/* Navy-band headings default to cream ("Shifting the Paradigm"); the two
+   SOW headline rows carry .row--heading-mint per-row (seed field
+   headingTone) and go mint #defc9c. Font stays the body serif. */
 .band--navy h1,
-.band--navy h2 {
-	color: var(--mint);
-	font-family: var(--font-nav);
-}
+.band--navy h2,
 .band--navy h3,
 .band--navy h4 {
 	color: var(--cream);
+}
+.row--heading-mint .row-copy h2,
+.row--heading-mint .row-copy h1 {
+	color: var(--mint-soft);
 }
 .band--navy p,
 .band--navy li {
@@ -201,44 +215,117 @@ a:hover {
 .band--center .band-inner {
 	text-align: center;
 }
+/* lists stay left-aligned inside a centered band (matches the WP reference:
+   the bullet block is centered, the item text is not) */
+.band--center .band-inner ul,
+.band--center .band-inner ol {
+	text-align: left;
+}
 .band--center .band-inner > *:last-child {
 	margin-bottom: 0;
 }
+/* narrow centred column ("I provide:" + FAQs bands; measured ~610px wide) */
+.band--narrow > .band-inner,
+.band--narrow .band-inner {
+	max-width: 640px;
+	margin-inline: auto;
+}
 
-/* two-column row (text + image) */
+/* two-column row (text + image). Geometry is per-row: the seed may set
+   --media-w / --media-h / --row-gap inline (measured from home-1280.png:
+   Liz 318x652, books 442x402, tree 378 natural, hero 554 square). */
 .row-2col {
 	display: grid;
 	grid-template-columns: 1fr;
 	gap: 32px;
 	align-items: start;
 }
-@media (min-width: 768px) {
+@media (min-width: 992px) {
 	.row-2col {
-		grid-template-columns: 1.05fr 0.95fr;
-		gap: 64px;
+		/* measured: books 440px, tree ~378, Liz ~318-440, text column ~530-570 */
+		grid-template-columns: minmax(0, 1fr) var(--media-w, minmax(280px, 460px));
+		gap: var(--row-gap, 48px);
+		align-items: start;
 	}
 	.row-2col--image-right > .row-media {
 		order: 2;
 	}
+	.row-2col--image-left {
+		/* mirror the columns: the fixed --media-w track belongs to the media
+		   column, whatever side it lands on */
+		grid-template-columns: var(--media-w, minmax(280px, 460px)) minmax(0, 1fr);
+	}
 	.row-2col--image-left > .row-media {
 		order: -1;
 	}
+	.row-2col--image-left > .row-copy {
+		order: 2;
+	}
+}
+.row-media {
+	min-width: 0;
 }
 .row-media img {
 	width: 100%;
-	max-width: 480px;
-	height: auto;
+	max-width: 100%;
+	height: var(--media-h, auto);
+	object-fit: cover;
 	display: block;
 	border-radius: 0;
 }
+.row-copy {
+	min-width: 0;
+}
+
+/* ---- Hero row (homepage block 0) — SOW "full-width-stretch" port -----
+   Measured from home-1280.png: photo 560×566, flush to the viewport
+   right edge, 3px below the band top (x720-1279, y73-639); copy column
+   at x141, max-width ~440 (H1 wraps to 5 lines at 42px/1.6), eyebrow
+   208px below the band top, empty-paragraph gap before the CTA.
+   Mobile (home-390.png): photo full-bleed right under the header, copy
+   below it — the shared <992 row-media rule already does the bleed, so
+   only the band padding needs zeroing. */
+.band--hero {
+	position: relative;
+	padding-top: 0;
+}
+@media (min-width: 992px) {
+	.band--hero {
+		padding-block: 0 40px;
+	}
+	.row-2col--hero {
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+	.row-2col--hero .row-copy {
+		max-width: 440px;
+		margin-left: 41px; /* 141 - 100 (container content edge) */
+		padding-top: 208px;
+	}
+	.row-2col--hero .row-media {
+		order: 2;
+		position: absolute;
+		top: 3px;
+		right: 0;
+		width: var(--media-w, 560px);
+		max-width: 46%;
+	}
+	.row-2col--hero .row-media img {
+		width: 100%;
+		height: auto;
+	}
+	.row-2col--hero .cta {
+		margin-top: 40px;
+	}
+}
 /* Mobile: photo goes full-bleed above the copy (matches the 390px
    reference, where the hero image runs edge-to-edge). */
-@media (max-width: 767px) {
+@media (max-width: 991px) {
 	.row-2col {
 		gap: 0;
 	}
 	.row-media {
-		order: -1;
+		order: -1 !important;
 		width: 100vw;
 		margin-inline: calc(50% - 50vw);
 		margin-bottom: 40px;
@@ -264,6 +351,83 @@ a:hover {
 	border: 1px solid transparent;
 	transition: background-color 0.15s ease, color 0.15s ease,
 		border-color 0.15s ease;
+}
+
+/* card CTAs sit on cream and use the deeper indigo (measured #06014a on the
+   "Services" band, vs #00193e for the page-level flat buttons). */
+
+/* cards block layout — global on purpose: the block is rendered by a React
+   component (Cards.tsx) whose server output doesn't pick up scoped CSS.
+   Measurements from reference/screens/wp/home-1280.png "Services" band. */
+.cards {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 48px;
+	text-align: center;
+}
+@media (min-width: 768px) {
+	.cards {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+.cards__title {
+	grid-column: 1 / -1;
+	text-align: center;
+	margin-bottom: 16px;
+}
+.cards__grid {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 48px;
+}
+@media (min-width: 768px) {
+	.cards__grid {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+.card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 24px;
+}
+.card .btn {
+	width: 100%;
+	max-width: 340px;
+}
+.card__title {
+	margin: 0;
+	font-size: var(--h3);
+}
+.card__body {
+	margin: 0;
+	color: var(--ink-soft);
+}
+.card__media {
+	width: 100%;
+	max-width: 250px;
+}
+.card__media img {
+	width: 100%;
+	height: 285px;
+	object-fit: cover;
+	display: block;
+	/* arch top (PNGs are already arch-cropped; radius guards raw photos) */
+	border-radius: 125px 125px 0 0;
+}
+
+.cards .btn--flat,
+.cards .btn--outline {
+	background: var(--navy-deep);
+	border-color: var(--navy-deep);
+}
+.cards .btn--flat:hover,
+.cards .btn--flat:focus,
+.cards .btn--outline:hover,
+.cards .btn--outline:focus {
+	background: var(--navy);
+	border-color: var(--navy);
 }
 .btn + .btn {
 	margin-inline-start: 0.75em;
