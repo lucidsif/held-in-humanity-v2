@@ -4,16 +4,45 @@
    Palette, type and layout values extracted from reference/screens/wp/.
    ==========================================================================
 
-   Type note (matches the live reference exactly):
-   The WP customizer sets `body, ul, h1..h6 { font-family: Open Sans }` but
-   the site never loads an Open Sans webfont and the capture machine has no
-   local Open Sans — so every visitor sees the browser's default SERIF
-   (Times) for body copy and headings. The navbar is the one exception
-   (Hestia hardcodes a Roboto stack, which falls back to Helvetica/Arial
-   sans). We port that behaviour verbatim: no self-hosted Open Sans, so the
-   same fallback happens here. (public/fonts/open-sans-*.woff2 kept but
-   unused.)
-   ========================================================================== */
+   Type (matches the live WP site, not just the capture):
+   The WP customizer sets `body, ul, h1..h6 { font-family: Open Sans }` and
+   links Google's Open Sans 300/400/500/700. The Nov-6 capture machine could
+   not fetch that webfont, so the reference screenshots show the browser's
+   default SERIF fallback — matching the screenshots kept serif, but a
+   connected browser on the WP site renders Open Sans. We therefore load the
+   self-hosted OFL Open Sans woff2 below so this site matches the live WP
+   rendering, not the offline capture artefact. The navbar is the one
+   exception (Hestia hardcodes a Roboto stack, which falls back to
+   Helvetica/Arial sans). ==========================================================================*/
+
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 300;
+	font-display: swap;
+	src: url("/fonts/open-sans-latin-300-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("/fonts/open-sans-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url("/fonts/open-sans-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url("/fonts/open-sans-latin-700-normal.woff2") format("woff2");
+}
 
 /* ---- Tokens ------------------------------------------------------------- */
 :root {
@@ -38,7 +67,7 @@
 
 	/* Body + headings: the WP "Open Sans" chain, which falls back to the
 	   browser default serif everywhere (see note above). */
-	--font-body: "Open Sans", "Times New Roman", Times, serif;
+	--font-body: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
 	/* Navbar: Hestia's Roboto chain, falling back to Helvetica/Arial. */
 	--font-nav: Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
 
