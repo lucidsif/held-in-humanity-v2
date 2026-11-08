@@ -1,0 +1,88 @@
+# Accessibility
+
+Target: **WCAG 2.x AA**. The client wrote their own accessibility layer on
+the original WordPress site (the `hestia-child` theme); that layer was
+ported as first-class features, and the port keeps everything it had plus
+several improvements. Anything in this file that says "ported" came from
+the client's child theme, not from us.
+
+## What is implemented
+
+### Keyboard
+
+- **Skip link** — "Skip to content" is the first focusable element on every
+  page (`Base.astro` → `#main`); visible only on focus. *(ported)*
+- **Disclosure navigation** — the primary menu is a native
+  [APG disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)
+  pattern, not a JS hover menu: each submenu is a real `<button>` with
+  `aria-expanded`/`aria-controls`; CSS opens the panel; the vanilla script
+  (`src/scripts/disclosure-nav.ts`) handles Escape, arrow keys, and focus
+  return. Mobile hamburger is the same contract. *(ported — this was the
+  main accessibility improvement over the stock Hestia hover menu.)*
+- **Focus visibility** — double-ring `:focus-visible` on links, buttons,
+  and form fields, tuned per background (light bands and navy bands);
+  a `@supports not selector(:focus-visible)` fallback for older engines.
+  *(ported)*
+- All interactive elements are real `<a>`/`<button>`/`<form>` elements —
+  no `div onclick` widgets anywhere in the ported UI.
+
+### Structure & semantics
+
+- **One H1 per page, valid heading order.** The Elementor export left
+  several pages with multiple H1s (or starting at H3);
+  `PageContent.astro` promotes the page's first heading to H1 and demotes
+  the rest so the document outline is always clean.
+- Landmarks: `<header>`, `<nav aria-label="Primary">`, `<main id="main">`,
+  `<footer>`; footer menu and every list keep `role="list"` (Safari +
+  VoiceOver drops list semantics on `list-style: none`).
+- Colour bands are `section`s with semantic class names, not decorative
+  divs.
+
+### Colour & type
+
+- Tokens in `src/styles/theme.css`: navy `#00193e`, cream `#f9f6ef`,
+  mint `#defce4`. Navy-on-cream and cream-on-navy both clear 4.5:1 for
+  body text; the mint headline rows clear it as large text.
+- Open Sans (OFL, self-hosted) 18px/1.55 body — same as the live WP site.
+- Meaning is never conveyed by colour alone (bold/underline carry the
+  distinction in the ported body styles).
+
+### Motion
+
+- `@media (prefers-reduced-motion: reduce)` disables the transition
+  effects. *(ported)*
+
+### Forms
+
+- The only form (`/contact`, `ContactForm.astro`) uses a real `<label>`
+  per field, required markers, and a visible error/confirmation region.
+
+## What to check when adding or changing a block
+
+1. It is reachable by keyboard (Tab through; no dead-ends).
+2. Every image has alt text; decorative images get `alt=""`.
+3. New headings keep one-H1 order (the normaliser helps, but don't fight
+   it).
+4. Text on the new background keeps 4.5:1 (check navy/cream/mint first).
+5. Any JS added must respect `prefers-reduced-motion` and not trap focus.
+6. Re-run the verification below.
+
+## Verification (do this before handoff)
+
+- **Keyboard pass** (not yet done live — tracked in
+  `docs/THEME-PORT.md`): skip link → nav disclosure open/close/Escape/
+  arrow keys → focus return → form fields → footer; double ring visible on
+  every background.
+- **Screen reader pass**: VoiceOver (macOS) or NVDA on the home + one
+  content page: landmarks announced, one H1, lists announced as lists.
+- **Contrast**: automated (axe or browser devtools) on every band colour
+  pair.
+- **Reduced motion**: OS setting on — no transitions.
+
+## Divergence note (honest gap)
+
+The original WP site's *rendered* body/headings fell back to a browser
+serif because its Google Fonts request failed on the capture machine; a
+connected browser shows Open Sans there. We match the live (Open Sans)
+render — this is a visual improvement over the archived screenshots, not a
+regression. Full context: `docs/THEME-PORT.md` principle 2.

@@ -1,0 +1,72 @@
+# Editing content (non-technical guide)
+
+This site runs on EmDash, a CMS built into the site. Everything a visitor
+sees on a page can be edited from a browser — no code, no files.
+
+## Getting in
+
+1. Start the site: in the project folder run `pnpm dev` (or ask a
+   developer).
+2. Open the admin: **http://localhost:4321/_emdash/admin**
+3. Pick **Pages** in the side panel. Each page lists its title; click one
+   to edit. The home page is `homepage-2`.
+
+## What you're looking at when you edit a page
+
+A page is a list of **blocks**, top to bottom, exactly in the order the
+visitor sees them:
+
+- **Colour band** — a full-width section in white, navy, or cream. Text
+  lives inside bands.
+- **Text row** — a block of writing next to a photo. You can change the
+  writing, swap the photo, and flip which side the photo sits on.
+- **Cards** — the columns of titled boxes (e.g. the services). Each card:
+  title, text, optional photo, optional button.
+- **Button row** — one or more buttons with a label and a link.
+- **Image** — a photo on its own, with an optional caption.
+- Standard text — headings, paragraphs, bullet lists, bold/italic, links.
+
+## Everyday tasks
+
+- **Change words:** click into the text and edit, like a document.
+  Save when done.
+- **Swap a photo:** open the row/card that holds it, replace the image
+  file. Give every image an **alt text** in plain words describing what the
+  photo shows — screen readers read it out loud.
+- **Reorder sections:** drag blocks up/down in the page editor.
+- **Move a photo to the other side of its text:** change the row's
+  *media side* (left/right).
+- **Resize a photo within its row:** the row's *media width* field (in
+  pixels, e.g. 318, 440). Leave blank for the default.
+- **Change a button's destination:** open the button block and edit its
+  link.
+
+## Things to know
+
+- **Only the Contact page has a form** (name/email/message). The home
+  page intentionally has no form — that matches the old WordPress site.
+  The form's email delivery is set up on the server side; changing where
+  messages go is a developer task.
+- **What you see in the admin is what visitors get**, except for the
+  admin bar. Preview from the page's normal URL (e.g. `http://localhost:4321/about-and-approach`).
+- **Colors and fonts are system-wide** (navy #00193e, cream #f9f6ef,
+  Open Sans). They are set once in the theme, not per page. If a change
+  there is wanted, it's a developer task — see `docs/THEME-PORT.md` for
+  the decisions behind the current look.
+- **Headings:** use Heading 1 for the page's main title only; the system
+  normalises this automatically, but editing it as a normal heading keeps
+  the page healthy.
+
+## When something looks wrong
+
+1. Screenshot it (with the URL visible) and send it.
+2. Tell a developer which page and which section.
+3. The developer compares against the archived original
+   (`reference/screens/wp/`) using the documented process
+   (`.agents/skills/reference-fidelity-port/`).
+
+## Backups
+
+The content database is `data.db` in the project folder. A pre-port backup
+is at `reference/data.db.bak-2026-11-06`. Ask a developer for a fresh
+backup before big edits.

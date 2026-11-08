@@ -1,0 +1,111 @@
+# Site architecture — Held in Humanity (EmDash/Astro port)
+
+For developers. Non-technical content editing: `docs/CONTENT-EDITING.md`.
+Design decisions + reference values: `docs/THEME-PORT.md`.
+
+## What this is
+
+An Astro + EmDash CMS site ported from the client's WordPress site
+(Hestia 7.1.4 theme + their own `hestia-child` accessibility layer).
+Every page is server-rendered. Content lives in `data.db` (EmDash); the
+WordPress archive lives in gitignored `reference/`.
+
+## The WP → EmDash port, in short
+
+1. The live WP site was archived: HTML per page (`reference/screens/wp/*.html`),
+   1:1 screenshots at 1280 and 390, plus the full theme + child theme
+   (`reference/wp/hestia*`) and resolved CSS.
+2. Elementor/SOW page markup was parsed (`reference/parse_builder.py`,
+   `assemble_pt.py`) into **Portable Text** with custom block types
+   (`reference/pt/`) and imported into EmDash's SQLite (`data.db`,
+   `ec_pages.content` — one JSON array of blocks per page). Media was
+   copied to `public/media/` with a URL map (`reference/wp_url_to_media.json`).
+3. Instead of vendoring Hestia's ~200 KB of page-builder CSS, we wrote
+   purpose-built token CSS for our own semantic DOM
+   (`src/styles/theme.css` + `chrome.css`), value by value, measured from
+   the 1:1 screenshots and the stored customizer CSS.
+4. `src/components/PageContent.astro` renders the block model; the
+   hestia-child a11y layer (skip link, disclosure nav, double focus ring,
+   reduced motion) was ported as real features, not CSS cosmetics.
+
+## Block model
+
+Page `content` is a JSON array of blocks. `PageContent.astro` renders
+these custom types; their `children` are standard Portable Text
+(headings, paragraphs, lists, links) rendered by `<PortableText>`:
+
+| Block | Shape | Renders |
+|---|---|---|
+| `band` | `{ variant, align?, width?, children[] }` | full-width colour band (`white`/`navy`/`cream`) |
+| `row` | `{ variant, mediaSide, media{src,alt}, mediaWidth?, mediaHeight?, rowGap?, headingTone?, hero?, children[] }` | text + image row; `hero` = homepage flush-right hero |
+| `cards` | `{ heading?, columns[{heading,body,image,cta}] }` | card grid (services band) via `Cards.tsx` |
+| `cta` | `{ items[{label,href,style}], align }` | button row (`Cta.tsx`) |
+| `figure` | `{ media{src,alt}, align, caption? }` | captioned image |
+
+Geometry fields (`mediaWidth`, `mediaSide`, …) live in the content JSON on
+purpose: per-page layout is an editing decision, not a CSS special case.
+Rows fall back to CSS defaults (media track `minmax(280px, 460px)`) when
+unset.
+
+**H1 rule:** WP showed each page's top heading as the single H1.
+`PageContent.astro` promotes the first heading to `h1` and demotes any
+other `h1` to `h2` so every page has exactly one H1 in valid order.
+
+## Data flow
+
+```
+admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)
+                                          │
+                npx astro build / pnpm dev│
+                                          ▼
+        PageContent.astro  ──▶  band/row/cards DOM  ──▶  theme.css + chrome.css
+        public/media/*       (images copied from WP)
+```
+
+- `data.db` is the live source of truth for content (no revisions table is
+  used for `pages` here). Programmatic content edits: update the JSON in
+  python + `UPDATE ec_pages SET content=...` (verify round-trip).
+- `emdash-env.d.ts` regenerates from a running dev server (`npx emdash types`).
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Dev server (official) | `pnpm dev` → `http://localhost:4321/`, admin at `/_emdash/admin` |
+| Build | `npx astro build` (or `pnpm build`) |
+| Serve the build | `pnpm start` (or `HOST=127.0.0.1 PORT=4401 node dist/server/entry.mjs`) |
+| Types | `npx emdash types` (needs a running site) |
+
+Dev-server gotcha: non-login shells (approval commands, some sandboxes)
+don't have the nvm bin dir on PATH — `pnpm: No such file`. Prefix with
+`PATH=/Users/lucid_ego/.nvm/versions/node/v24.0.1/bin:$PATH`.
+
+## Ports & processes (this machine)
+
+- **4321** — dev server (`pnpm dev`). This is what humans look at.
+- **4401** — throwaway port used by the screenshot script (built `dist/`).
+- Screenshot process: `.agents/skills/reference-fidelity-port/`
+  (build → headless Chrome on throwaway profile → band-scan → compare).
+- Sandboxes from other sessions squat ports and own processes: verify port
+  owner pid before trusting a shot; `kill` across sandboxes needs approval.
+
+## Pages
+
+15 pages ported (slug → URL): `homepage-2` → `/`; `about-and-approach`,
+`accessibility`, `bio`, `contact` (has the only form — `ContactForm.astro`),
+`family-education-and-advising`, `mutual-aid-fund`, `one-on-one-support`,
+`privacy-policy`, `reiki`, `resources`, `teen-and-adult-services`,
+`therapeutic-art`, `training-and-consulting`, `values`; `2392-2` is a
+misc leftover. `src/pages/[slug].astro` renders any `pages` entry;
+`index.astro` renders the homepage.
+
+## Known content facts (verified, don't re-investigate)
+
+- **The home page has no contact form** (verified against the WP archive
+  HTML and screenshot: zero `<form>/<input>` tags; the form is only on
+  `/contact`). WPForms plugin CSS is present in the archive but no form
+  markup.
+- Fonts: self-hosted Open Sans (OFL) in `public/fonts/` via `@font-face`;
+  `fonts: false` in `astro.config.mjs` (no build-time fetches). The serif
+  look in the reference screenshots is a capture-environment artefact —
+  see `docs/THEME-PORT.md` principle 2.

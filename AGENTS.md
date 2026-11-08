@@ -46,6 +46,26 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 
 A general-purpose starting point with posts, pages, categories, and tags. Less opinionated than the themed templates -- a base for sites that want to define their own design.
 
+## Held in Humanity port (this checkout)
+
+This is the client project: the Hestia + hestia-child WordPress site ported to EmDash/Astro. Before styling or content work here, read:
+
+| Doc | For |
+|---|---|
+| `docs/THEME-PORT.md` | Design decisions, measured reference values, intentional differences (don't "fix" those), task list |
+| `docs/SITE-ARCHITECTURE.md` | How the app works: block model, data flow, commands, ports, gotchas |
+| `docs/CONTENT-EDITING.md` | Non-technical editing guide (admin, blocks, photos, forms) |
+| `docs/ACCESSIBILITY.md` | WCAG AA state: what's ported from the client's hestia-child layer, what to check, verification |
+
+Key facts (verified -- don't re-investigate):
+
+- Reference truth is the gitignored `reference/` dir (WP HTML + 1:1 screenshots + themes). Fidelity bar: **reasonably close, not 99%** -- no hacky/brittle changes for pixel-perfection; log residuals in `docs/THEME-PORT.md`.
+- Home page has **no contact form** (WP verified: zero form markup); the only form is on `/contact`.
+- Fonts: self-hosted Open Sans (`public/fonts/`, OFL); the serif look in the reference screenshots is a capture fetch-failure artefact, not the intended design.
+- Content lives in `data.db` (`ec_pages.content`, JSON block arrays) -- the admin UI, not files, is the editing surface. Per-row geometry (`mediaWidth`/`mediaSide`) is content, not CSS.
+- Screenshot/compare workflow: `.agents/skills/reference-fidelity-port/` (build → headless Chrome on throwaway profile → band scan → side-by-side).
+- Dev server: official `pnpm dev` on 4321; approval commands need `PATH=.../nvm/.../bin:$PATH` or pnpm is missing.
+
 There is intentionally no `theme.css`, no custom font configuration, no styled layouts beyond browser defaults. The home, posts index, post detail, page, category, and tag pages all render with minimal styling. Start here if you want full control over the visual language; start with `blog`, `portfolio`, or `marketing` if you want a designed template to customise.
 
 ## Pages

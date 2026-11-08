@@ -1,10 +1,12 @@
 # Theme port brief — Hestia + hestia-child → Astro/EmDash
 
-Held in Humanity. Status: **navbar + home pass in progress.**
+Held in Humanity. Status: **navbar + home pass complete** (font match,
+row media widths, footer menu — all verified against the reference).
 This is the reference document for the port. Read it before touching styles;
 update it whenever a decision changes (status line, intentional-differences
 list, task list). It exists because the last pass drifted from the reference
 for reasons that were never written down.
+Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
 
 ## Source and target
 
@@ -28,15 +30,22 @@ for reasons that were never written down.
    `reference/screens/wp/home.html` is the actual source of the font and
    heading rules. When a value is in doubt, measure the 1280px screenshot
    (it is 1:1) instead of guessing from a thumbnail.
-2. **The biggest trap: the reference loads no webfonts at all.** The
-   customizer declares `body, ul, h1..h6 { font-family: Open Sans }` but no
-   Open Sans `@font-face` is ever served, so every visitor sees the browser
-   default **serif** (Times) for body copy and headings. The navbar is the
-   one exception — Hestia hardcodes a Roboto chain that falls back to
-   Helvetica/Arial **sans**. Our port declares the same chains and lets the
-   same fallback happen; the earlier port self-hosted Open Sans, which is
-   exactly why "it looks different". The `public/fonts/open-sans-*` files
-   stay in place unused, pending the client decision below.
+2. **Stored settings beat rendered inference — and the render can lie.**
+   The customizer CSS in `reference/screens/wp/home.html` is the actual
+   source of the font and heading rules. It declared `Open Sans` for body
+   and headings via a Google Fonts link — but the Nov-6 capture machine
+   could not fetch that webfont, so the screenshots show the browser's
+   default **serif** (Times) fallback, which looked like "the theme loads
+   no fonts". A connected browser on the WP site renders Open Sans. The
+   navbar is the one exception — Hestia hardcodes a Roboto chain that
+   falls back to Helvetica/Arial **sans**. **Resolution (client, 2026-11-07):**
+   match the live WP → load the self-hosted OFL Open Sans woff2 from
+   `public/fonts/` via `@font-face` in `theme.css`. Rule for future
+   reference work: when a screenshot and the stored settings disagree,
+   suspect a fetch failure in the capture environment before concluding
+   the site "doesn't use" the resource. When a value is in doubt, measure
+   the 1280px screenshot (it is 1:1) instead of guessing from a
+   thumbnail.
 3. **Content is not style.** Several home-page gaps are PT data gaps, not
    CSS: the "Do you support someone?" wire button + voucher paragraph,
    bullet lists rendered as plain paragraphs, and `cards` blocks nested
@@ -56,21 +65,21 @@ for reasons that were never written down.
 | Vendor the source stylesheet unmodified + overrides file | Purpose-built token CSS | ~7 pages, one layout; a full Hestia vendor ships unused SOW/Elementor rules for every visitor. Every visual decision is still traceable — to this file, not to a diff against 200 KB of vendor CSS. **Known residual risk:** long-tail states (hover, open dropdowns, form focus) that the archive doesn't exercise. Mitigation: pixel-diff + keyboard pass on every change; any missed state is added to our CSS and logged here. |
 | Reproduce the framework's DOM/class names exactly | Keep our semantic DOM | That rule exists so vendored CSS hits the right selectors. We don't vendor, so it doesn't bind. |
 | Read stored settings, not the rendered page | **Done** — customizer CSS + hestia-child files read directly; pixel measurements where settings are silent | Agreed with the guide. |
-| Self-host the webfont the theme loaded from a third party | **N/A — the theme loads none** | The guide assumes a third-party font is actually served. Ours is declared-but-never-loaded; porting the *render* means porting the fallback. Flagged to client (§ differences, #1). |
+| Self-host the webfont the theme loaded from a third party | **Done** — OFL Open Sans 300/400/500/700 woff2 in `public/fonts/` + `@font-face` in `theme.css` | The guide assumes the font is actually served; here the capture failed to fetch it, which initially looked like "no webfont". Client confirmed: match the live WP (Open Sans). |
 | Native disclosure instead of JS menu toggle | **Done** (APG disclosure, `src/scripts/disclosure-nav.ts`) | Agreed. |
 | Focus visibility, prefers-reduced-motion | **Done** (double ring, motion query) | Agreed. |
 | Reserve image aspect ratios | Not done yet (task below) | TODO. |
 
 ## Intentional differences (decisions — don't "fix" these without a change here)
 
-1. **Serif body = the browser fallback, on purpose.** We reproduce what
-   visitors actually see on the WP site. **Client decision open:** keep the
-   fallback, self-host a real serif, or ship the *declared* Open Sans
-   (what Hestia's author probably intended). Default until told: port
-   fidelity (fallback). **Constraint if a font is chosen (per the guide):**
-   self-hosted, source-controlled files only — no runtime CDN and no
-   build-time provider fetch. `fonts: false` in `astro.config.mjs` already
-   enforces the build side; the files go in `public/fonts/`.
+1. **Open Sans is loaded (self-hosted), not the serif fallback.** The
+   serif in the reference screenshots was a capture-environment artefact
+   (failed Google Fonts fetch); the live WP site — and the client's browser
+   — renders Open Sans for body and headings. Constraint (per the guide):
+   self-hosted, source-controlled files only — no runtime CDN, no
+   build-time provider fetch. `fonts: false` in `astro.config.mjs`
+   enforces the build side; the files live in `public/fonts/` (OFL
+   licence).
 2. **Navy-band h1/h2 are sans mint `#defce4`** (the two SOW headline rows),
    while h3/h4 stay serif cream. Matches the reference render.
 3. **Mobile: row images go full-bleed** edge-to-edge above the copy
@@ -90,9 +99,9 @@ for reasons that were never written down.
 | Navbar height | ~75–80px, fixed, navy | same, hamburger |
 | Container | 1090px, 20px gutter | ~350px content width |
 | Band padding | ~96px block | ~60px |
-| Body | serif 18px / 1.55, `#00193e` on light bands | same |
-| Headings | serif 700; h1 42, h2 37, h3 27, h4 22 | h1 34, h2 30, h3 24, h4 20 |
-| Navy-band headings | h1/h2 sans mint #defce4; h3/h4 serif cream | same |
+| Body | Open Sans 400, 18px / 1.55, `#00193e` on light bands | same |
+| Headings | Open Sans 700; h1 42, h2 37, h3 27, h4 22 | h1 34, h2 30, h3 24, h4 20 |
+| Navy-band headings | h1/h2 sans mint #defce4; h3/h4 cream | same |
 | Buttons | flat navy (16px 30px padding, 15px text), wire 2px navy, cream on navy | same, stacked |
 | Links | navy, underlined 1px, offset 3px; hover thickens underline | same |
 
@@ -107,21 +116,28 @@ for reasons that were never written down.
       bands, buttons, mobile full-bleed (committed as `wip(restyle)`)
 - [x] `src/components/Cards.tsx` — inner React renderer; registers the
       missing `cards` PT component so the services band renders
-- [ ] `chrome.css` — navbar restyle: 75px height, 1090 container, link
+- [x] `chrome.css` — navbar restyle: 75px height, 1090 container, link
       styles (14px-ish Roboto-fallback sans, spacing), SOW-style wordmark,
       disclosure caret SVG, hover/focus states, mobile drawer
-- [ ] `Header.astro` — drop scoped `<style>` overrides that fight
+- [x] `Header.astro` — drop scoped `<style>` overrides that fight
       `chrome.css`; caret markup + aria wiring for the disclosure
-- [ ] `PageContent.astro` — card column layout/styles, wide band for
+- [x] `PageContent.astro` — card column layout/styles, wide band for
       services, cta row spacing
-- [ ] `Footer.astro` — drop the extra `<hr>` (not in reference)
-- [ ] Build + screenshot parity: headless Chrome (throwaway profile,
+- [x] `Footer.astro` — drop the extra `<hr>` (not in reference)
+- [x] Build + screenshot parity: headless Chrome (throwaway profile,
       cleaned up after) at 1280 and 390 vs `reference/screens/wp/home-*.png`
+- [x] Font match: self-hosted Open Sans (client confirmed 2026-11-07)
+- [x] Row media widths: per-row `--media-w` in content (Liz 318, books
+      440, tree 378) + CSS default `minmax(280px, 460px)` media track
+- [x] Footer menu: no underline at rest, 14px, tighter padding
 - [ ] Keyboard pass: disclosure open/close/focus return, skip link,
-      double ring on navy + cream bands, reduced motion
-- [ ] **Client decision:** § differences #1 (serif fallback vs real font)
+      double ring on navy + cream bands, reduced motion (documented in
+      `docs/ACCESSIBILITY.md`; do a live pass before client handoff)
 - [ ] (optional, later) reserve image aspect ratios to kill CLS — measure
       `public/media/*`, add width/height
+- [ ] (optional, later) apply the same reference-fidelity process to the
+      other ported pages (about, accessibility, contact, …) — the skill in
+      `.agents/skills/reference-fidelity-port/` is written for this
 
 ## Verification
 
