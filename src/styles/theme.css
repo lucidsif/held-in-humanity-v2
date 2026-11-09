@@ -65,6 +65,16 @@
 	--link: #00193e;
 	--link-on-dark: #f9f6ef;
 
+	/* Contact form fields: WP measured --wpforms-field-border-color
+	   rgba(0,0,0,0.25) in reference/screens/wp/contact.html — that is 1.9:1 on
+	   white, which fails WCAG 1.4.11 (3:1 for input boundaries), so the port
+	   strengthens it to 0.45 (~4.8:1), same approach as the focus-ring
+	   override. (The port's form originally used these vars before they were
+	   defined, so inputs rendered borderless and unspaced — fixed 2026-11-09.) */
+	--line: rgba(0, 0, 0, 0.45);
+	/* secondary text (form placeholders); WP field text was rgba(0,0,0,0.7) */
+	--muted: rgba(0, 0, 0, 0.5);
+
 	/* Body + headings: the WP "Open Sans" chain, which falls back to the
 	   browser default serif everywhere (see note above). */
 	--font-body: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;

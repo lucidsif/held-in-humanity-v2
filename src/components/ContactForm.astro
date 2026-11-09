@@ -65,7 +65,7 @@
 			></textarea>
 		</div>
 
-		<button type="submit" class="btn btn--primary">Send message</button>
+		<button type="submit" class="btn btn--flat">Send message</button>
 		<p id="cf-status" class="cf-status" role="status" aria-live="polite"></p>
 	</form>
 </section>
@@ -103,16 +103,18 @@
 
 <style>
 	.contact-form-wrap {
-		margin: var(--space-6) 0;
+		margin: 2.5rem 0;
 	}
 	.contact-form {
 		display: grid;
-		gap: var(--space-4);
+		/* 24px between fields — WP .wpforms-field padding-bottom, measured in
+		   reference/screens/wp/contact.html */
+		gap: 1.5rem;
 		max-width: 560px;
 	}
 	.cf-row {
 		display: grid;
-		gap: var(--space-4);
+		gap: 1.5rem;
 		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 	}
 	.cf-field {
@@ -143,6 +145,12 @@
 		color: var(--muted);
 		opacity: 1;
 	}
+	.contact-form input:focus,
+	.contact-form textarea:focus {
+		border-color: var(--navy);
+	}
+	/* keyboard focus ring: the site-wide amber/black double ring (theme.css)
+	   applies here too — no extra outline needed */
 	.cf-req {
 		color: #a4352f;
 	}

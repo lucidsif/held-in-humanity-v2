@@ -64,6 +64,9 @@ the client's child theme, not from us.
 
 - The only form (`/contact`, `ContactForm.astro`) uses a real `<label>`
   per field, required markers, and a visible error/confirmation region.
+- Input boundaries meet WCAG 1.4.11: 1px border at `rgba(0,0,0,0.45)`
+  (~4.8:1 on white — WP's own `rgba(0,0,0,0.25)` measured value was 1.9:1 and
+  fails). Keyboard focus on inputs shows a 2px navy outline (2.4.7).
 
 ## What to check when adding or changing a block
 
