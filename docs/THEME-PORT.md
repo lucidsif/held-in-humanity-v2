@@ -88,9 +88,18 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
 4. **Container 1090px** (Hestia), not the 1170px the earlier port used.
    Wide variant 1262px for the services card row.
 5. **a11y improvements over live WP are kept** (child-theme layer): focus
-   double ring, keyboard disclosure nav, skip link, `prefers-reduced-motion`.
+   double ring, keyboard disclosure nav, skip link, `prefers-reduced-motion`,
+   and form input borders at 1.4.11 contrast (WP measured
+   rgba(0,0,0,0.25) = 1.9:1; the port uses rgba(0,0,0,0.45) ≈ 4.8:1).
 6. **Content gaps stay with content, not CSS**: bullets, the support-someone
    button, the voucher paragraph (see principle 3).
+7. **390-px mobile screenshots lie about width — don't "fix" what you see
+   there.** Headless Chrome clamps the layout viewport to ~500px despite
+   `--window-size=390`, then crops the capture to 390: any full-width element
+   appears to run off the right edge (seen on the /contact form, 2026-11-09).
+   CDP rect probes (`.scratch/probe-layout.mjs`) verified the form fills its
+   container exactly at every width — 20px gutters both sides, no element
+   past `innerWidth`. Verify mobile layout with the probe, not the 390 shots.
 
 ## Measured reference values (quick lookup)
 
@@ -182,6 +191,21 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
       `contact_form` block in the page content, placed right after "Send a
       Note" (WP order). `ContactForm.astro` is unchanged. Block model:
       `docs/SITE-ARCHITECTURE.md`.
+- [x] **Contact form invisible** — `ContactForm.astro` referenced CSS vars
+      that were never defined (`--line`, `--muted`, `--space-4`, `--space-6`)
+      and a nonexistent `btn--primary` class: inputs rendered borderless and
+      unspaced, and the submit button was plain text. Defined `--line`/
+      `--muted` in the theme tokens (values from the WPForms field CSS in the
+      reference HTML; border strengthened for WCAG 1.4.11 — see intentional
+      difference 5), switched submit to the site's existing `btn--flat`,
+      added 24px field spacing (WP value); keyboard focus keeps the
+      site-wide amber/black double ring from theme.css. The `contact_form`
+      block in `PageContent.astro` was also rendering full-bleed (no
+      `.container`, flush against the viewport edge while every other band
+      sits in the gutter) — now wrapped in `band band--white` +
+      `.container` like the other blocks. Note:
+      the reference screenshots show the WP form region blank (capture
+      artefact), so the stored HTML's field CSS is the ground truth here.
 - [x] **therapeutic-art content** (data, not style) — the top navy section had
       lost its painting block and was duplicated 3× with the intro paragraph
       and "Reach out" button missing. Rebuilt as one `row` (image left, clean

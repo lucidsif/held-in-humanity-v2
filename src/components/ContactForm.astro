@@ -116,11 +116,15 @@
 		display: grid;
 		gap: 1.5rem;
 		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		/* the input's non-wrapping intrinsic width otherwise forces the 1fr
+		   track (and the whole form) past the container on narrow screens */
+		min-width: 0;
 	}
 	.cf-field {
 		display: grid;
 		gap: 0.4rem;
 		align-content: start;
+		min-width: 0;
 	}
 	.cf-field > label {
 		font-weight: 600;

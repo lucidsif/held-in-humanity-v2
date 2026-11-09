@@ -153,7 +153,16 @@ function splitCards(children: any[]) {
 			case "contact_form":
 				// Inline contact form (the /contact page places this block right after
 				// the "Send a Note" heading, matching the WP reference layout).
-				return <ContactForm />;
+				// Wrapped in band + container like every other block — without the
+				// container the form renders full-bleed, flush against the viewport
+				// edge while all other page content sits in the ~116px gutter.
+				return (
+					<section class="band band--white">
+						<div class="container">
+							<ContactForm />
+						</div>
+					</section>
+				);
 			default:
 				// standard block (heading / paragraph / list)
 				return <PortableText value={[b]} onMissingComponent={false} />;

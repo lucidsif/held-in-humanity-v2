@@ -77,8 +77,16 @@ admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)
   fails it falls back to appending `data/contact-messages.jsonl`
   (gitignored) so no message is lost; the response is `{ success, id }`
   either way. **No email notification fires for new submissions** — an
-  admin has to check the collection (the WP archive does not preserve the
-  WPForms notification config, so whether WP emailed anyone is unverified).
+  admin has to check the collection. The WP form (WPForms Pro 1.9.5.2)
+  almost certainly emailed staff on submission, but its Notifications-tab
+  config (recipient/from/subject) is unrecoverable: it lives in the WP
+  database, and the only copies on this machine are the three Local `.wpress`
+  backups, whose DB members are truncated/corrupt (verified 2026-11-09),
+  plus the repo's `public-remote.wpress` (corrupt tar). To confirm, check
+  Notifications in the live WPForms admin; if it pointed at
+  info@heldinhumanity.org, mirroring that on the new site (e.g. an SMTP
+  step in the API route) is the outstanding gap. Fields map 1:1 (first,
+  last, email, organization, message, access needs).
 
 ## Commands
 
