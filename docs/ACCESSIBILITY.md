@@ -30,7 +30,19 @@ the client's child theme, not from us.
 - **Focus visibility** — double-ring `:focus-visible` on links, buttons,
   and form fields, tuned per background (light bands and navy bands);
   a `@supports not selector(:focus-visible)` fallback for older engines.
-  *(ported)*
+  In the open desktop dropdown, the ring follows the **entire option row**:
+  submenu anchors are blocks filling the 250px panel, so both the ring and
+  the cream highlight light up the whole option. This regressed silently in
+  an earlier pass — the top-level row rule (`.nav-menu .nav-item > a`,
+  specificity 0,2,1) out-matched the option rule and shrank each option to
+  its text width, so the ring wrapped only the text, offset left of the
+  option. Fixed by scoping the row rule to direct children
+  (`.nav-menu > .nav-item > …`, `src/styles/chrome.css`, 2026-11-09); the
+  CDP probe `.scratch/focus-probe.mjs` pins the geometry (option anchor
+  `display:block`, width = panel width, 8/16px box-shadow rings). The black
+  ring overshoots the panel edge by its 16px on all sides — the reference
+  child theme's ring behaves the same (see intentional difference 9 in
+  `docs/THEME-PORT.md`). *(ported)*
 - All interactive elements are real `<a>`/`<button>`/`<form>` elements —
   no `div onclick` widgets anywhere in the ported UI.
 

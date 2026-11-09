@@ -200,8 +200,8 @@
 		border-bottom: 0;
 	}
 
-	.nav-menu .nav-item > a,
-	.nav-menu .nav-item > .dropdown-toggle {
+	.nav-menu > .nav-item > a,
+	.nav-menu > .nav-item > .dropdown-toggle {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -211,14 +211,14 @@
 		text-decoration: none; /* chrome, not body copy — matches the reference */
 	}
 
-	.nav-menu .nav-item > a:hover,
-	.nav-menu .nav-item > .dropdown-toggle:hover {
+	.nav-menu > .nav-item > a:hover,
+	.nav-menu > .nav-item > .dropdown-toggle:hover {
 		text-decoration: underline;
 		text-underline-offset: 5px;
 	}
 
-	.nav-menu .nav-item > a[aria-current="page"],
-	.nav-menu .nav-item > .dropdown-toggle[aria-current="page"] {
+	.nav-menu > .nav-item > a[aria-current="page"],
+	.nav-menu > .nav-item > .dropdown-toggle[aria-current="page"] {
 		font-weight: 700;
 	}
 
@@ -234,7 +234,18 @@
 		z-index: 100;
 	}
 
-	.dropdown-menu li a {
+	/* NOTE: the top-level row rules above are scoped to
+	   `.nav-menu > .nav-item > …` (direct children). The descendant form
+	   (`.nav-menu .nav-item > …`) matched the submenu anchors too and won
+	   on specificity ((0,2,1) beats (0,1,2)), so each option shrank to its
+	   text width (inline-flex, 8px 24px) and the double focus ring + cream
+	   highlight wrapped only the text instead of the whole row — the ring
+	   appeared offset left of the option (2026-11-09, user-reported).
+	   The option selector below is prefixed with `.nav-menu` for the same
+	   reason: without it, the *mobile* base row rule (0,2,1, still matching
+	   nested anchors on purpose) would win over (0,1,2) and style the
+	   desktop options with the mobile row metrics (18px, 4px padding). */
+	.nav-menu .dropdown-menu li a {
 		display: block; /* fill the whole row so :focus-visible wraps the entire
 		                 option, not just the inline link text */
 		padding: 10px 24px;
@@ -242,9 +253,11 @@
 		text-decoration: none;
 	}
 
-	/* Whole-row hover/focus highlight (the anchor is a block, so a background
-	   lights up the entire option; the global .site-header :focus-visible outline
-	   adds the keyboard focus ring around that same full row). */
+	/* Whole-row hover/focus highlight (the anchor is a block filling the
+	   panel, so the background lights up the entire option; the global
+	   double-ring box-shadow on :focus-visible wraps that same full row,
+	   overshooting the panel edge by its 16px black ring on all sides —
+	   same as the reference child theme's ring technique). */
 	.dropdown-menu li a:hover,
 	.dropdown-menu li a:focus-visible {
 		background: var(--cream);
