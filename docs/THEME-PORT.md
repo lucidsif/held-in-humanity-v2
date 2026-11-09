@@ -116,6 +116,8 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
       bands, buttons, mobile full-bleed (committed as `wip(restyle)`)
 - [x] `src/components/Cards.tsx` — inner React renderer; registers the
       missing `cards` PT component so the services band renders
+      (cleanup pass: converted to `Cards.astro` / `Cta.astro`, React removed
+      — see Follow-up fixes)
 - [x] `chrome.css` — navbar restyle: 75px height, 1090 container, link
       styles (14px-ish Roboto-fallback sans, spacing), SOW-style wordmark,
       disclosure caret SVG, hover/focus states, mobile drawer
@@ -141,6 +143,32 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
 
 ## Follow-up fixes (post home pass)
 
+- [x] **React removed** (cleanup pass) — `Cards.tsx`/`Cta.tsx` converted to
+      `.astro` components (identical markup, no state). Verified: `pnpm build`,
+      HTML snapshot baselines, axe, and the `scripts/nav-behavior.mjs` suite
+      (41 checks, desktop + mobile) all pass.
+- [x] **…but the `@astrojs/react` integration had to stay** — the assumption
+      that the two static components were React's only consumer was wrong:
+      the EmDash admin UI is itself React and refuses to hydrate without the
+      integration (`@astrojs/react is not registered … page stays on
+      "Loading EmDash…"`; dev even 500s without it). So `react()`, `react`,
+      `react-dom` remain in `astro.config.mjs`/`package.json` — they power
+      the admin, not the site pages. The `.astro` conversion of the two
+      components stands and is still a win (site content ships no React
+      hydration). If a future EmDash release decouples its admin from the
+      integration, revisit removal.
+- [x] **Mobile burger tap reset submenu rows** — the port's outside-click
+      close handler was not gated to desktop, and the burger (`#nav-toggle`)
+      sits outside `#site-nav`, so on mobile every burger tap ran
+      `closeAll()` and wiped open rows (state lost on panel reopen). Gated
+      the handler to `isDesktop()`; mobile close paths are now Escape,
+      focusin-outside, and the burger toggle itself (reference model).
+      Found by the behavior suite's "reopened panel: state restored" check.
+- [x] **Nav script modernized + behavior-locked** (cleanup pass) —
+      `src/scripts/disclosure-nav.ts` rewritten as modern typed TS with the
+      same hooks/keys/focus moves; `scripts/nav-behavior.mjs` (CDP, desktop +
+      mobile) pins the keyboard contract, including the intentional
+      desktop-only ArrowLeft/Right/Escape semantics. See `docs/ACCESSIBILITY.md`.
 - [x] **Footer full-bleed strip** — the 37px bottom strip was nested inside
       the 1090px container, so on desktop it read as a centred grey bar
       instead of running edge-to-edge. Moved it out of the container.

@@ -80,7 +80,6 @@
 	--h4: 22px;
 
 	--container: 1120px; /* content 1080 + 2×20 gutter → left edge x100 @1280, measured from the Liz photo in home-1280.png */
-	--container-wide: 1262px;
 	--gutter: 20px;
 
 	--nav-h: 75px;
@@ -193,10 +192,6 @@ a:hover {
 	max-width: var(--container);
 	margin-inline: auto;
 	padding-inline: var(--gutter);
-}
-.container--wide {
-	max-width: var(--container-wide);
-	padding-inline: 10px;
 }
 
 .band {
@@ -385,8 +380,9 @@ a:hover {
 /* card CTAs sit on cream and use the deeper indigo (measured #06014a on the
    "Services" band, vs #00193e for the page-level flat buttons). */
 
-/* cards block layout — global on purpose: the block is rendered by a React
-   component (Cards.tsx) whose server output doesn't pick up scoped CSS.
+/* cards block layout — global on purpose: the block is rendered by a custom
+   component (Cards.astro) registered in the PortableText components map,
+   so its markup is not part of any page's scoped styles.
    Measurements from reference/screens/wp/home-1280.png "Services" band. */
 .cards {
 	display: grid;
@@ -600,19 +596,6 @@ a:hover {
 .skip-link:focus {
 	top: 0;
 	color: var(--white);
-}
-
-/* ---- Utilities ----------------------------------------------------------- */
-.sr-only {
-	position: absolute !important;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
-	border: 0;
 }
 
 /* ---- Reduced motion ------------------------------------------------------ */

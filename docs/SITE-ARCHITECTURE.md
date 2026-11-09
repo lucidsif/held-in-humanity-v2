@@ -67,6 +67,18 @@ admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)
   used for `pages` here). Programmatic content edits: update the JSON in
   python + `UPDATE ec_pages SET content=...` (verify round-trip).
 - `emdash-env.d.ts` regenerates from a running dev server (`npx emdash types`).
+- Contact form: `POST /api/contact` (`src/pages/api/contact.ts`) validates
+  JSON/urlencoded submissions and writes them to the `contact_messages`
+  EmDash collection via `handleContentCreate(db, …)` — `db` from `getDb()`
+  (`emdash/runtime`, the same accessor the content loader uses; the
+  request-context `db` and `locals.emdash` are not populated on plain site
+  routes). Submissions are browsable in the admin UI (“Contact Messages”);
+  slugs are `msg-<uuid>`, status `published`. If the collection write
+  fails it falls back to appending `data/contact-messages.jsonl`
+  (gitignored) so no message is lost; the response is `{ success, id }`
+  either way. **No email notification fires for new submissions** — an
+  admin has to check the collection (the WP archive does not preserve the
+  WPForms notification config, so whether WP emailed anyone is unverified).
 
 ## Commands
 

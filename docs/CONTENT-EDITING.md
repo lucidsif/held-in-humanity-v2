@@ -50,6 +50,11 @@ visitor sees them:
   removed — ask a developer to put it back. The form fields themselves
   (labels, required markers, error/confirmation text) and where messages are
   delivered aren't editable in the admin; that's a developer task.
+- **Where messages go:** form submissions appear in the admin under
+  **Contact Messages** (left sidebar) — sender’s name, email, organization,
+  message and access needs, in the order submitted. Nothing emails anyone
+  automatically, so check there regularly. Deleting an entry there deletes
+  the message.
 - **What you see in the admin is what visitors get**, except for the
   admin bar. Preview from the page's normal URL (e.g. `http://localhost:4321/about-and-approach`).
 - **Colors and fonts are system-wide** (navy #00193e, cream #f9f6ef,

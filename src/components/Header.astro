@@ -98,9 +98,13 @@ function renderChildren(items: MenuItem[]): string {
 			}
 			const href = pathOf(item.url) || item.url || "/";
 			const current = pathOf(item.url) === pathname;
+			// Template string (not Astro markup), so an omitted attribute must be
+			// left out of the string itself — `aria-current="undefined"` is an
+			// invalid ARIA value and was being emitted for every inactive link.
+			const currentAttr = current ? ' aria-current="page"' : "";
 			return `
 				<li class="nav-item${current ? " is-current" : ""}">
-					<a href="${esc(href)}" aria-current="${current ? "page" : undefined}">
+					<a href="${esc(href)}"${currentAttr}>
 						${esc(item.label)}
 					</a>
 				</li>`;
@@ -151,9 +155,9 @@ const itemsHtml = menu?.items?.length ? renderChildren(menu.items) : "";
 </header>
 
 <script>
-	// Ship the disclosure-nav IIFE to the browser. A frontmatter `import` only
-	// executes it server-side (where the `typeof window === "undefined"` guard
-	// makes it a no-op), so the hamburger + desktop dropdown toggles were dead.
-	// Astro bundles this into a module script and injects it into every page.
+	// Ship the disclosure-nav module to the browser. A frontmatter `import`
+	// only executes it server-side (where it is a no-op), so the hamburger +
+	// desktop dropdown toggles would be dead. Astro bundles this into a
+	// module script and injects it into every page.
 	import "../scripts/disclosure-nav";
 </script>

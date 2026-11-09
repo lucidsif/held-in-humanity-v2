@@ -5,6 +5,26 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
+export interface ContactMessage {
+  id: string;
+  slug: string | null;
+  status: string;
+  email: string;
+  organization?: string;
+  message: string;
+  ip?: string;
+  first_name?: string;
+  last_name?: string;
+  access_needs?: string;
+  user_agent?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Page {
   id: string;
   slug: string | null;
@@ -41,6 +61,7 @@ export interface Post {
 
 declare module "emdash" {
   interface EmDashCollections {
+    contact_messages: ContactMessage;
     pages: Page;
     posts: Post;
   }

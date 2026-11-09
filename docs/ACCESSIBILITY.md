@@ -21,6 +21,10 @@ the client's child theme, not from us.
   handlers are gated to `isDesktop()`, so a mobile tap/Enter runs only the
   mobile handler — without the gate, both handlers fired and the second read
   `aria-expanded="true"` and closed the submenu the first had just opened.
+  The same gate applies to the outside-click close handler, because the
+  burger (`#nav-toggle`) sits outside `#site-nav`: ungated, every burger tap
+  on mobile ran `closeAll()` and reset all open submenu rows. Mobile close
+  paths are Escape, focus-in outside the menu, and the burger toggle.
   *(ported — this was the
   main accessibility improvement over the stock Hestia hover menu.)*
 - **Focus visibility** — double-ring `:focus-visible` on links, buttons,

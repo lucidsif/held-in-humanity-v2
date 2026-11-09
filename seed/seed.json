@@ -64,6 +64,57 @@
 					"searchable": true
 				}
 			]
+		},
+		{
+			"slug": "contact_messages",
+			"label": "Contact Messages",
+			"labelSingular": "Contact Message",
+			"description": "Contact form submissions written by POST /api/contact. Machine data — browsable, not part of the site.",
+			"supports": ["drafts", "revisions"],
+			"fields": [
+				{
+					"slug": "email",
+					"label": "Email",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "first_name",
+					"label": "First name",
+					"type": "string"
+				},
+				{
+					"slug": "last_name",
+					"label": "Last name",
+					"type": "string"
+				},
+				{
+					"slug": "organization",
+					"label": "Organization",
+					"type": "string"
+				},
+				{
+					"slug": "message",
+					"label": "Message",
+					"type": "text",
+					"required": true
+				},
+				{
+					"slug": "access_needs",
+					"label": "Access needs",
+					"type": "text"
+				},
+				{
+					"slug": "ip",
+					"label": "IP address",
+					"type": "string"
+				},
+				{
+					"slug": "user_agent",
+					"label": "User agent",
+					"type": "string"
+				}
+			]
 		}
 	],
 	"taxonomies": [
