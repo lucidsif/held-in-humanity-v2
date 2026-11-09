@@ -21,3 +21,6 @@ reference/
 
 # local working files
 .scratch/
+
+# pnpm local store (accidentally created in-repo)
+.pnpm-store/
