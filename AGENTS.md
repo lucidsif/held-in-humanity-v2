@@ -61,6 +61,8 @@ Key facts (verified -- don't re-investigate):
 
 - Reference truth is the gitignored `reference/` dir (WP HTML + 1:1 screenshots + themes). Fidelity bar: **reasonably close, not 99%** -- no hacky/brittle changes for pixel-perfection; log residuals in `docs/THEME-PORT.md`.
 - Home page has **no contact form** (WP verified: zero form markup); the only form is on `/contact`.
+- Contact form: `POST /api/contact` persists to the `contact_messages` EmDash collection (admin: "Contact Messages", table `ec_contact_messages`); `data/contact-messages.jsonl` is a fallback that only fires when the collection write fails.
+- The React packages are required by EmDash (declared peer dependencies for the admin UI) -- do not remove them; the public site itself uses zero React (`Cta.astro`/`Cards.astro` are Astro).
 - Fonts: self-hosted Open Sans (`public/fonts/`, OFL); the serif look in the reference screenshots is a capture fetch-failure artefact, not the intended design.
 - Content lives in `data.db` (`ec_pages.content`, JSON block arrays) -- the admin UI, not files, is the editing surface. Per-row geometry (`mediaWidth`/`mediaSide`) is content, not CSS.
 - Screenshot/compare workflow: `.agents/skills/reference-fidelity-port/` (build → headless Chrome on throwaway profile → band scan → side-by-side).
