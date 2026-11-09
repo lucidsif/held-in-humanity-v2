@@ -100,6 +100,14 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
    CDP rect probes (`.scratch/probe-layout.mjs`) verified the form fills its
    container exactly at every width — 20px gutters both sides, no element
    past `innerWidth`. Verify mobile layout with the probe, not the 390 shots.
+8. **The gray strip at the bottom of the reference captures is not part of
+   the WP site — don't port it.** `home-1280.png` ends with a 37px #e5e5e5
+   full-width strip (and `home-390.png` shows ~14,000px of it below the
+   content), but #e5e5e5 appears in none of the delivered WP HTML or any
+   archived CSS — it is the capture tool's below-content fill. The port
+   originally reproduced it as `.site-footer__bottom`; removed 2026-11-09
+   after the client flagged it on the live site. The 37px it occupied is kept
+   as `.site-footer` bottom padding.
 
 ## Measured reference values (quick lookup)
 
@@ -178,9 +186,10 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
       same hooks/keys/focus moves; `scripts/nav-behavior.mjs` (CDP, desktop +
       mobile) pins the keyboard contract, including the intentional
       desktop-only ArrowLeft/Right/Escape semantics. See `docs/ACCESSIBILITY.md`.
-- [x] **Footer full-bleed strip** — the 37px bottom strip was nested inside
-      the 1090px container, so on desktop it read as a centred grey bar
-      instead of running edge-to-edge. Moved it out of the container.
+- [x] **Footer "strip" removed** — the 37px bottom strip ported from
+      `home-1280.png` turned out to be a capture artefact (intentional
+      difference 8). Dropped `.site-footer__bottom` and `--footer-strip`
+      (2026-11-09, client-flagged).
 - [x] **Mobile submenu double-toggle** — a tap on a Services/About toggle ran
       both the mobile handler (expand) and the desktop handler (which read
       `aria-expanded="true"` and closed it). Gated the desktop click/keydown

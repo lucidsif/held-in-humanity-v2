@@ -252,15 +252,16 @@
 }
 
 /* ==========================================================================
-   Footer — white, centred alphabetical menu + wordmark + ©, then the
-   ~37px light-gray strip full-width at the very bottom (measured from
-   home-1280.png y6284-6321; the WP strip carries no text).
+   Footer — white, centred alphabetical menu + wordmark + ©.
+   The light-gray strip at the bottom of the reference capture was a capture
+   artefact (absent from the WP markup and CSS), so it is not ported; the
+   37px it occupied becomes bottom padding. See docs/THEME-PORT.md.
    ========================================================================== */
 
 .site-footer {
 	background: var(--white);
 	text-align: center;
-	padding: 64px 0 0;
+	padding: 64px 0 37px;
 }
 
 .footer-menu {
@@ -321,11 +322,6 @@
 	font-family: var(--font-body);
 	font-size: 18px;
 	color: var(--navy);
-}
-
-.site-footer__bottom {
-	height: 37px;
-	background: var(--footer-strip);
 }
 
 /* focus visibility (WCAG 2.4.7) */
