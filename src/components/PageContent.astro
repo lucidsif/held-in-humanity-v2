@@ -18,6 +18,7 @@ import { PortableText } from "emdash/ui";
 import Cta from "./Cta.astro";
 import Cards from "./Cards.astro";
 import ContactForm from "./ContactForm.astro";
+import PageContentBlock from "./PageContentBlock.astro";
 
 interface Props {
 	value: unknown;
@@ -75,7 +76,10 @@ const value = normalizeHeadings(Astro.props.value);
 const blocks: any[] = Array.isArray(value) ? value : value ? [value] : [];
 
 // Leaf custom type used inside a band/row's standard children.
-const innerComponents = { type: { cta: Cta } };
+// `block: PageContentBlock` lets WP-paginated sub-headings carry a
+// `headingColor` field (h2/h6 teal/green on the service pages) while every
+// other block renders exactly as EmDash's stock Block does.
+const innerComponents = { type: { cta: Cta }, block: PageContentBlock };
 
 /** Per-band geometry overrides. padTop/padBottom are px numbers; 0 is a real
  *  value (flush edge) and must apply, so test with != null, not truthiness. */
@@ -214,7 +218,10 @@ function splitCards(children: any[]) {
 					</section>
 				);
 			default:
-				// standard block (heading / paragraph / list)
+				// standard top-level block (heading / paragraph / list). Heading
+				// colors are applied inside the nested PortableText (band / row /
+				// column content) by PageContentBlock, so top-level headings carry no
+				// headingColor field and render here normally.
 				return <PortableText value={[b]} onMissingComponent={false} />;
 		}
 	})}
@@ -233,6 +240,29 @@ function splitCards(children: any[]) {
 	}
 	.cta--center {
 		justify-content: center;
+	}
+	/* WP re-ported subheading colours (theme.css :root tokens). The color class
+	   sits directly on the heading element (set by PageContentBlock), so the
+	   selector targets the element itself — never a descendant. `.heading-color`
+	   adds the weight; `<name>` adds the color. safe: only headings carrying a
+           headingColor field get a class.
+           teal = the Hestia subhead default; teal-deep = darker solid teal;
+           green = soft green subhead on a light band; cream = light text on navy.
+        */
+	.heading-color {
+		font-weight: 600;
+	}
+	.heading-color--teal {
+		color: var(--teal);
+	}
+	.heading-color--teal-deep {
+		color: var(--teal-deep);
+	}
+	.heading-color--green {
+		color: var(--green-soft);
+	}
+	.heading-color--cream {
+		color: var(--cream);
 	}
 	/* full-width CTA row (contact sidebar "Schedule" button) */
 	.cta--block {

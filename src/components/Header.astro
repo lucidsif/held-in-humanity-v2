@@ -116,7 +116,11 @@ const itemsHtml = menu?.items?.length ? renderChildren(menu.items) : "";
 ---
 
 <header class="site-header" id="masthead">
-	<div class="container site-header__inner">
+	<!-- No `.container` here on purpose: the WP header full-bleeds (custom CSS
+		forces Hestia's .container to width:100%, dropping the max-width centre).
+		.site-header__inner supplies its own padding-inline:22px so the brand sits
+		far-left and justify-content:space-between pushes the nav to far-right. -->
+	<div class="site-header__inner">
 		<a href="/" class="site-header__brand" aria-label={siteTitle}
 			set:html={brandHtml}></a>
 

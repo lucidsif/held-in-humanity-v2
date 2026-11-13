@@ -305,6 +305,18 @@ async function main() {
   await navTo("/", 390, 844, true);
   check("no console/page errors (mobile load)", errors.length, 0);
   check("burger visible", await evalJS(`(()=>{const r=document.getElementById("nav-toggle").getBoundingClientRect();return r.width>0&&r.height>0})()`), true);
+  // Regression guard (2026-11-13 "mobile nav is gone"): the mobile full-bleed
+  // bleed rule once over-bleed the hero image over the static header —
+  // elementFromPoint at the burger centre returned the IMG and real clicks
+  // never reached the toggle. Geometry must keep the band media below the
+  // header AND the burger itself must be the topmost element at its centre.
+  const geom = JSON.parse(
+    await evalJS(
+      `(()=>{const h=document.querySelector(".site-header");const b=document.querySelector(".band");const m=document.querySelector(".band .row-media");const t=document.getElementById("nav-toggle");const r=t.getBoundingClientRect();const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return JSON.stringify({headerBottom:Math.round(h.getBoundingClientRect().bottom),bandTop:Math.round(b.getBoundingClientRect().top),mediaTop:Math.round(m.getBoundingClientRect().top),hit:e?!!e.closest("#nav-toggle"):false})})()`
+    )
+  );
+  check("media does not cover the header (bleed ≤ band padding)", geom.mediaTop, Math.max(geom.headerBottom, geom.bandTop));
+  check("burger is the topmost element at its centre", geom.hit, true);
   let m = await state();
   check("menu closed initially", m.panelOpen, "false");
 

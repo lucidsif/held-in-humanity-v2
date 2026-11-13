@@ -27,6 +27,7 @@ async function reachable() {
 
 const steps = [
   ["HTML snapshots (structure/links/images/copy)", path.join(__dirname, "snapshot.mjs")],
+  ["Internal links & CTAs resolve", path.join(__dirname, "links.mjs")],
   ["Nav keyboard/click behavior (WP hestia-child port)", path.join(__dirname, "nav-behavior.mjs")],
   ["axe-core WCAG 2 A/AA on every route", path.join(__dirname, "axe.mjs")],
 ];

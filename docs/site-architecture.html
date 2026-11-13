@@ -580,7 +580,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
 </section>
 
 <section id="run">
-  <div class="sec-head"><p class="ve-label caps">Run it</p><h2>Four commands, two ports</h2></div>
+  <div class="sec-head"><p class="ve-label caps">Run it</p><h2>Five commands, two ports</h2></div>
   <div class="tbl">
     <table>
       <thead><tr><th>Task</th><th>Command</th></tr></thead>
@@ -589,6 +589,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
         <tr><td>Build</td><td><code>npx astro build</code> (or <code>pnpm build</code>)</td></tr>
         <tr><td>Serve the build</td><td><code>pnpm start</code> (or <code>HOST=127.0.0.1 PORT=4401 node dist/server/entry.mjs</code>)</td></tr>
         <tr><td>Types</td><td><code>npx emdash types</code> — needs a running site; regenerates <code>emdash-env.d.ts</code></td></tr>
+        <tr><td>Regression tests</td><td><code>pnpm test</code> — four steps: HTML snapshots vs <code>scripts/baselines/html/</code>, every internal link resolves (live), nav behavior on desktop + mobile 390, axe-core A/AA on all routes. <code>BASE=http://…</code> to point at another server</td></tr>
       </tbody>
     </table>
   </div>
@@ -596,6 +597,10 @@ pre, .callout p code { overflow-wrap: anywhere; }
     <span class="chip warn">Gotcha</span>
     <p>Non-login shells (approval commands, some sandboxes) lack the nvm bin dir — <code>pnpm: No such file</code>. Prefix with the full path:</p>
     <pre>PATH=/Users/lucid_ego/.nvm/versions/node/v24.0.1/bin:$PATH pnpm dev</pre>
+  </div>
+  <div class="callout" style="margin-top: var(--s-4);">
+    <span class="chip ok">Guards</span>
+    <p>The suite exists because the port broke twice in ways a screenshot wouldn't flag: a hero CTA pointing at <code>/about</code> (a route that never existed) and a mobile hero-photo bleed that covered the header — hiding the nav. The link step fails on any dead internal href; the mobile nav step fails if the band media overlaps the header or the burger isn't the topmost element at its centre. After an intentional markup change: <code>node scripts/snapshot.mjs save [URL]</code>, then review the baseline diff.</p>
   </div>
   <div class="tbl" style="margin-top: var(--s-4);">
     <table>

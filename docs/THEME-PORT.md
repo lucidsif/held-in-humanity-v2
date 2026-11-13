@@ -177,6 +177,54 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
 
 ## Follow-up fixes (post home pass)
 
+- [x] **Mobile: “nav and hamburger gone” (regression, root-caused and fixed)** — at ≤767px the hero photo rendered *over the white site header* on every hero page (home, MAF, therapeutic-art, …), covering the brand and the nav toggle — `elementFromPoint` at the burger centre returned the `<img>`, so real clicks never reached the toggle and the menu looked gone. Root cause (in `src/styles/theme.css`): the shared mobile bleed rule lifts band media to the band's top edge with `margin-top: calc(-1 * var(--band-pad-top, 96px))` (−60px at ≤767px, matching the flat mobile band padding) — correct for normal bands, but `.band--hero` hard-codes `padding-top: 0` (its top edge *is* the header's bottom), so the negative margin pulled the photo up **over the entire header** instead. Fix: inside the ≤991px media, `.band--hero .row-media { margin-top: 0 }` — the hero photo bleeds by zero and starts flush directly below the white header, exactly as `reference/screens/wp/home-390.png` and `mutual-aid-fund-390.png` show (photo top at the header's bottom edge, no overlap, no gap). Verified against both reference crops at 390 and against live geometry (hero media top == header bottom). Guard: the mobile (390×844) section of `scripts/nav-behavior.mjs` (run by `pnpm test`) asserts the band media does not cover the header and `elementFromPoint` at the burger centre returns the burger — this exact regression now fails the suite. (2026-11-13)
+- [x] **Dead hero CTA `/about` (content, fixed in data.db)** — the home hero's wire CTA “About Held in Humanity” pointed at `/about`, which never existed (WP: 404; our `[slug].astro` has no such page; the nav “About” is a dropdown parent with no link). Fixed in `data.db` (`ec_pages`, `homepage-2`, the `c4at_buttons` hero block) to `/about-and-approach` — the first child of the nav “About” dropdown, so CTA and menu now land on the same page. This was the only internal link in any page content that pointed at a non-existent route; `scripts/links.mjs` (part of `node scripts/test.mjs`) now guards against a repeat. The nav dropdown parent remains a linkless disclosure button (APG-correct, unchanged). (2026-11-13)
+- [x] **Truncated external CTA URLs (content, fixed in data.db — found by the links regression test)** — the EmDash content import stripped the protocol+host off two external CTA URLs, turning them into dead relative links: the MAF “Contribute” button pointed at `/mutualaidfund` (WP: `https://donorbox.org/mutualaidfund`) and the contact “Schedule” button at `/schedule/d46d3685` (WP: `https://app.acuityscheduling.com/schedule/d46d3685`, `new_window: true`). `panels_data` (the original SiteOrigin JSON) always held the true URLs, so `content` was restored from it; the `cta` block model gained an optional `target` field rendered as `target="_blank" rel="noopener"` (set on Schedule, matching WP `new_window`). Both now open in the live site; `scripts/links.mjs` external links are format-checked and the snapshot baselines were re-saved. (2026-11-13)
+- [x] **Header made full-bleed (matched to WordPress)** — at wide viewports
+      the EmDash navbar sat centered (brand ~x142 / nav ~x1358 at 1500px) while
+      the reference sat brand-to-far-left / nav-to-far-right. Root cause:
+      `.site-header__inner { max-width: 1260px; margin-inline: auto }` capped
+      and centred the header above 1260px. WordPress/Hestia wraps brand + nav in
+      a `.container` that the site's custom CSS forces to `width: 100%`
+      (site-wide `.container { width: 100% }`), so the header is full-bleed at
+      every width. Confirmed on the live WP site (brand-left x15, nav-right
+      x785 at logical-800 / x1265 at 1280 / x1485 at 1500 — edges to the very
+      margins). Fix: removed `max-width` + `margin-inline: auto` from
+      `chrome.css` `.site-header__inner`, leaving `padding-inline: 22px`
+      (brand-left x22, matching the reference). At 1280 the two were already
+      near-equal (nav-right 1248 on both) so the regression only showed above
+      1260px. NOTE: the dev server served a stale bundle after this edit
+      (`max-width:1260px` still in served CSS until a fresh `pnpm dev`); a
+      plain `touch`/cache clear did not bust it — restart the dev server.
+      (2026-11-12)
+- [x] **CTA hover/focus resolved to the exact SiteOrigin wire widget** — the
+      four home-page CTAs had "wrong" interaction colors: flat CTAs filled
+      dark navy on hover; wire just tinted; cards added a faint navy shadow.
+      Root cause was a mismatch with the real WordPress SOW buttons, parsed
+      from the resolved WP CSS on the home page.
+
+      - **flat** (`--btn-flat`, e.g. "Free Consultation", "More FAQs", "More
+        about me"): WP base is a solid dark fill with cream text (`#00193e` /
+        cream); the SOW hover resolves to `#ffffff` fill / `#06014a` (navy-deep)
+        text. **Now:** flat fills white on hover/focus with navy-deep text (was
+        `--navy`-fill + white). `theme.css` `.btn--flat`.
+      - **wire** (`--btn-wire`, hero "About Held in Humanity"): base is
+        transparent with a `2px` navy-deep border + `#06014a` text; hover is a
+        solid `#06014a` fill + white. **Now:** wire solid-fills navy-deep /
+        white (was a `rgba` tint). `theme.css` `.btn--wire`.
+      - **card / "Explore Individual Support"**: resolves to the SOW flat
+        widget in the *indigo* family — resolved hover was `#1b155b` fill /
+        white, not plain navy. **Now:** card hover/fill is `#1b155b` /
+        white (a `--navy-hover` token). `theme.css` `.cards .btn--flat:focus`.
+      - **flat on navy band** ("More about me", band background `#00193e`): base
+        cream fill + `#00193e` text; hover `#ffffff` fill + `#06014a` text
+        (guard rule `.band--navy .btn--flat:focus`). `theme.css`.
+
+      Verification: the port's resting + hover/focus `background-color`/`color`
+      were read via the headless CDP on a fresh `pnpm dev` (DevTools
+      `getComputedStyle` can't read `:focus` transitions synchronously, so a
+      real `click()` + `focus()` after `transition: none` was used). All four
+      now match the WP reference within the port tolerance. (2026-11-12)
 - [x] **React removed** (cleanup pass) — `Cards.tsx`/`Cta.tsx` converted to
       `.astro` components (identical markup, no state). Verified: `pnpm build`,
       HTML snapshot baselines, axe, and the `scripts/nav-behavior.mjs` suite
@@ -308,6 +356,9 @@ pass (values H1 139–167 in both; contact H1 128–155 vs 128–157, intro −3
 
 ## Verification
 
+- Regression suite: `node scripts/test.mjs [URL]` (axe, mobile-390 geometry
+  incl. the header-overlap guard, keyboard, link resolution) — see
+  `docs/SITE-ARCHITECTURE.md` § Regression tests.
 - Dev server: `pnpm dev` → `http://localhost:4321/` (picks up edits live).
   A static `dist/` preview is a build artifact — it only changes after
   `pnpm build`; don't read it as "the port wasn't updated".

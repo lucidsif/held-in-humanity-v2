@@ -35,10 +35,13 @@
 	gap: 10px 24px;
 	min-height: var(--nav-h);
 	padding-block: 6px;
-	/* Header runs wider than the content container: reference measures
-	   brand-left x22 → nav-right x1248 on every page (home, about,
-	   contact) vs main content at x100. 1260 - 2×22 = 1216 content. */
-	max-width: 1260px;
+	/* Full-bleed header, matching the WordPress source. Hestia's header wraps
+	   its brand + nav in a .container that the site's custom CSS forces to
+	   width:100%, so the brand sits near the far-left and the nav near the
+	   far-right at every viewport width. The old max-width:1260px centred the
+	   header above 1260px -- that was the cause of the 1500px divergence
+	   reported in the comparison (brand to far-left, nav to far-right on WP).
+	   brand-left stays at padding-inline:22px, matching the reference x22. */
 	padding-inline: 22px;
 }
 /* Mobile: the nav drops to its own full-width line under the brand/toggle, so the
@@ -343,4 +346,3 @@
 	outline: 2px solid var(--navy);
 	outline-offset: 2px;
 }
-
