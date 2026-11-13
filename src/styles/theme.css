@@ -48,6 +48,9 @@
 :root {
 	--navy: #00193e;
 	--navy-deep: #06014a;
+	/* SOW flat-CTA hover (resolved widget sow-button-flat-*.css, e.g. the
+	   "Explore" services cards): a lighter indigo lift, NOT a darker navy. */
+	--navy-hover: #1b155b;
 	--cream: #f9f6ef;
 	--white: #ffffff;
 	--mint: #defce4;
@@ -56,6 +59,14 @@
 	   .row--heading-mint, NOT to all navy headings ("Shifting the Paradigm"
 	   stays cream). */
 	--mint-soft: #defc9c;
+
+	/* Hestia subheading colours (port 2026-11): the service-page subheadings
+	   render in WP teal, not navy. #7ac1c5 from the live Hestia customizer
+	   subhead colour; #2a7e82 the darker "solid" teal used on a few deeper
+	   subheads; #defc9c repeats the mint for solid-heading-on-teal pairs. */
+	--teal: #7ac1c5;
+	--teal-deep: #2a7e82;
+	--green-soft: #defc9c;
 
 	--ink: #00193e;
 	--ink-soft: #3c4858;
@@ -411,6 +422,23 @@ a:hover {
 	.row-media img {
 		max-width: none;
 	}
+	/* At ≤767px .band normalises its top padding to a flat 60px (see the
+		.band rule above), not var(--band-pad-top) — bleed exactly that much
+		or the image overshoots into the content above it by a few px. */
+	@media (max-width: 767px) {
+		.row-media {
+			margin-top: -60px;
+		}
+	}
+	/* The hero band hard-codes padding-top: 0 (its top edge IS the header's
+		bottom), so bleeding by the 96px fallback lifted the photo up over the
+		entire site header — covering the nav toggle and brand (the "mobile
+		nav is gone" regression; nav-behavior fails with "pointer never settled
+		over #nav-toggle"). Bleed by zero instead: home-390 / mutual-aid-fund-390
+		show the photo flush directly below the white header. */
+	.band--hero .row-media {
+		margin-top: 0;
+	}
 }
 
 /* ---- Buttons (SOW flat / wire / cream, extracted from the reference) ---- */
@@ -505,8 +533,9 @@ a:hover {
 .cards .btn--flat:focus,
 .cards .btn--outline:hover,
 .cards .btn--outline:focus {
-	background: var(--navy);
-	border-color: var(--navy);
+	background: var(--navy-hover);
+	border-color: var(--navy-hover);
+	color: var(--white);
 }
 .btn + .btn {
 	margin-inline-start: 0.75em;
@@ -518,22 +547,28 @@ a:hover {
 	color: var(--cream);
 	border-color: var(--navy);
 }
+/* Flat CTAs on light bands (SOW flat widget, e.g. "Free Consultation").
+   Hover FILLS WHITE and inverts the text to navy — not a darker fill. Matches
+   the resolved widget :hover (background:#ffffff, color:#06014a). */
 .btn--flat:hover,
 .btn--flat:focus,
 .btn--outline:hover,
 .btn--outline:focus {
-	background: var(--navy-deep);
-	color: var(--white);
+	background: var(--white);
+	color: var(--navy-deep);
 }
-/* wire: transparent bg, navy border + text (hero "About Held in Humanity") */
+/* wire: transparent bg, navy-deep border + text (hero "About Held in
+   Humanity"). Hover SOLID-fills navy-deep with white text — the SiteOrigin
+   wire widget :hover, not the faint tint it previously used. */
 .btn--wire {
 	background: transparent;
-	color: var(--navy);
-	border: 2px solid var(--navy);
+	color: var(--navy-deep);
+	border: 2px solid var(--navy-deep);
 }
 .btn--wire:hover,
 .btn--wire:focus {
-	background: rgba(0, 25, 62, 0.06);
+	background: var(--navy-deep);
+	color: var(--white);
 }
 /* cream — CTAs sitting on navy bands */
 .btn--cream {
@@ -544,6 +579,7 @@ a:hover {
 .btn--cream:hover,
 .btn--cream:focus {
 	background: var(--white);
+	color: var(--navy-deep);
 }
 
 /* CTAs on navy bands: flat/outline read as cream there (defensive — the
@@ -559,7 +595,7 @@ a:hover {
 .band--navy .btn--outline:hover,
 .band--navy .btn--outline:focus {
 	background: var(--white);
-	color: var(--navy);
+	color: var(--navy-deep);
 }
 .band--navy .btn--wire {
 	color: var(--cream);

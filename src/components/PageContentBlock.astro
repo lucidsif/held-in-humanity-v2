@@ -1,0 +1,85 @@
+---
+/**
+ * PageContentBlock — Portable Text "block" component for PageContent's nested
+ * <PortableText> (band / row / column inner content).
+ *
+ * This mirrors EmDash's stock Block.astro byte-for-byte (style → h1..h6 /
+ * blockquote / p, plus the WordPress-style textAlign class) and adds one thing:
+ * an optional `headingColor` field on the block is rendered as a
+ * `heading-color heading-color--<name>` class directly on the heading, so
+ * WP-paginated sub-headings can be styled to match the reference site.
+ *
+ * Why an override and not a CSS trick: band/row/column children are rendered by
+ * EmDash's own PortableText, which maps a block's `style` to the heading tag and
+ * ignores any custom field. astro-portabletext resolves block styling through
+ * the top-level `components.block` (keyed by `node.style`), so the only way to
+ * inject a class onto the rendered <h2>/<h6> is to supply the "block" component.
+ *
+ * Non-heading blocks render identically to EmDash, so other pages are
+ * byte-for-byte unchanged; only blocks that actually carry `headingColor`
+ * gain the class.
+ */
+const props = Astro.props as unknown as {
+	node?: { style?: string; textAlign?: string; headingColor?: string };
+	index?: unknown;
+	isInline?: unknown;
+	[key: string]: unknown;
+};
+
+const { node, index: _index, isInline: _isInline, ...attrs } = props;
+
+const style = node?.style ?? "normal";
+
+// WordPress-style textAlign class (allowlist-only, mirrors EmDash).
+const ALIGN_CLASS_MAP: Record<string, string> = {
+	center: "has-text-align-center",
+	right: "has-text-align-right",
+	justify: "has-text-align-justify",
+};
+const alignClass =
+	node?.textAlign && Object.hasOwn(ALIGN_CLASS_MAP, node.textAlign)
+		? ALIGN_CLASS_MAP[node.textAlign]
+		: undefined;
+
+// headingColor only affects headings; it is additive (never replaces alignClass).
+const headingColor = node?.headingColor;
+const colorClass = headingColor
+	? ` heading-color heading-color--${headingColor}`
+	: "";
+const blockClass = [alignClass, colorClass].filter(Boolean).join(" ");
+const spread = attrs as Record<string, unknown>;
+---
+
+{style === "h1" ? (
+	<h1 className={blockClass} {...spread}>
+		<slot />
+	</h1>
+) : style === "h2" ? (
+	<h2 className={blockClass} {...spread}>
+		<slot />
+	</h2>
+) : style === "h3" ? (
+	<h3 className={blockClass} {...spread}>
+		<slot />
+	</h3>
+) : style === "h4" ? (
+	<h4 className={blockClass} {...spread}>
+		<slot />
+	</h4>
+) : style === "h5" ? (
+	<h5 className={blockClass} {...spread}>
+		<slot />
+	</h5>
+) : style === "h6" ? (
+	<h6 className={blockClass} {...spread}>
+		<slot />
+	</h6>
+) : style === "blockquote" ? (
+	<blockquote className={blockClass} {...spread}>
+		<slot />
+	</blockquote>
+) : (
+	<p className={blockClass} {...spread}>
+		<slot />
+	</p>
+)}

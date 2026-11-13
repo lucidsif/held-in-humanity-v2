@@ -21,30 +21,14 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ROUTES } from "./lib/routes.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MODE = process.argv[2] || "check";
 const BASE = (process.argv[3] || process.env.BASE || "http://127.0.0.1:4321").replace(/\/$/, "");
 const DIR = path.join(__dirname, "baselines", "html");
 
-// Draft pages 404 by design — asserted so a future publish/republish flips the
-// result and shows up here.
-const ROUTES = [
-  "/",
-  "/contact",
-  "/posts",
-  "/about-and-approach",
-  "/resources",
-  "/accessibility",
-  "/mutual-aid-fund",
-  "/privacy-policy",
-  "/family-education-and-advising",
-  "/values",
-  "/bio",
-  "/teen-and-adult-services",
-  "/therapeutic-art",
-  { path: "/reiki", status: 404, note: "draft — must stay hidden" },
-];
+// (ROUTES imported from ./lib/routes.mjs — shared with links.mjs)
 
 function slug(p) {
   return p === "/" ? "home" : p.replace(/\W/g, "");

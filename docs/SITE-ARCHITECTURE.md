@@ -38,8 +38,8 @@ these custom types; their `children` are standard Portable Text
 |---|---|---|
 | `band` | `{ variant, align?, width?, children[] }` | full-width colour band (`white`/`navy`/`cream`) |
 | `row` | `{ variant, mediaSide, media{src,alt}, mediaWidth?, mediaHeight?, rowGap?, headingTone?, hero?, children[] }` | text + image row; `hero` = homepage flush-right hero |
-| `cards` | `{ heading?, columns[{heading,body,image,cta}] }` | card grid (services band) via `Cards.tsx` |
-| `cta` | `{ items[{label,href,style}], align }` | button row (`Cta.tsx`) |
+| `cards` | `{ heading?, columns[{heading,body,image,cta}] }` | card grid (services band) via `Cards.astro` |
+| `cta` | `{ items[{label,href,style?,target?}], align }` | button row (`Cta.astro`); `target:"blank"` → `target="_blank" rel="noopener"` (external buttons like “Schedule”/“Contribute”) |
 | `figure` | `{ media{src,alt}, align, caption? }` | captioned image |
 | `cols` | `{ variant, columns[(PT[] | {align?, blocks: PT[]})], gap?, widths?[], inset?, padTop?, padBottom? }` | independent text columns in one colour band (values 2-up, contact form + sidebar); columns may contain a `contact_form` marker, which renders the form inline in that column |
 | `contact_form` | `{}` | the `/contact` form (`ContactForm.astro`) — a marker block with no editable fields; renders the fixed form wherever it sits in the page |
@@ -97,6 +97,7 @@ admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)
 | Build | `npx astro build` (or `pnpm build`) |
 | Serve the build | `pnpm start` (or `HOST=127.0.0.1 PORT=4401 node dist/server/entry.mjs`) |
 | Types | `npx emdash types` (needs a running site) |
+| Regression tests | `pnpm test` — `node scripts/test.mjs` (playwright; needs a running server, `BASE=` to override) |
 
 Dev-server gotcha: non-login shells (approval commands, some sandboxes)
 don't have the nvm bin dir on PATH — `pnpm: No such file`. Prefix with
@@ -110,6 +111,23 @@ don't have the nvm bin dir on PATH — `pnpm: No such file`. Prefix with
   (build → headless Chrome on throwaway profile → band-scan → compare).
 - Sandboxes from other sessions squat ports and own processes: verify port
   owner pid before trusting a shot; `kill` across sandboxes needs approval.
+
+## Regression tests (playwright)
+
+`pnpm test` (or `node scripts/test.mjs`) — one entry point over all the
+check scripts. Requires a running server: `pnpm dev` on 4321 by default,
+or point it elsewhere with `BASE=http://127.0.0.1:PORT` (each individual
+script also takes a base URL as its first argument).
+
+| Step | Script | What it proves |
+|---|---|---|
+| HTML snapshots | `scripts/snapshot.mjs` | Every route's rendered HTML matches the normalized baseline in `scripts/baselines/html/` (dev-server asset URLs stripped, class hashes masked, host → `__server__`) — structure, links, images and copy can't drift silently. `snapshot.mjs save [URL]` re-records baselines after an intentional markup change (review the git diff!). |
+| Links | `scripts/links.mjs` | Follows **every internal `href`** (nav, footer, cards, CTAs, content) on every route and requires a 200 — a missing destination is a content bug, so this step is **live-only — no baseline**; failures name the anchor text and the linking page. External `http(s)`, `mailto:` and `tel:` links are counted but not followed (network flakiness is not a content regression). Also asserts: no `javascript:`/malformed hrefs anywhere; every button-styled anchor (`a.btn`) is a real, named link (a CTA must go somewhere and be announced); and the owner-verified hero CTA “About Held in Humanity” links to `/about-and-approach`. This is the check that caught the dead `/about` hero CTA and the two host-stripped external CTA URLs (content fixes 2026-11-13). |
+| Nav behavior | `scripts/nav-behavior.mjs` | The ported hestia-child disclosure contract, behavior-tested on a real page: desktop keyboard (arrows, Home/End, Enter/Space navigation + focus return to `#main`), click behavior (single-open invariant, click-outside, Escape), and a **mobile 390×844 section** — burger visible, menu open/close/row toggles with live-region announcements, plus the regression guard for the 2026-11-13 “mobile nav is gone” bug: band media must not cover the header, and `elementFromPoint` at the burger centre must return the burger (real clicks must reach the toggle). |
+| axe | `scripts/axe.mjs` | axe-core WCAG 2 A/AA injected on every route; failures are reported per rule with impact. |
+
+**Routes.** The route list is shared: `scripts/lib/routes.mjs`. Adding a
+page = one entry there (snapshot, links and axe all walk it).
 
 ## Pages
 

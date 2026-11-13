@@ -630,6 +630,9 @@
 :root {
 	--navy: #00193e;
 	--navy-deep: #06014a;
+	/* SOW flat-CTA hover (resolved widget sow-button-flat-*.css, e.g. the
+	   "Explore" services cards): a lighter indigo lift, NOT a darker navy. */
+	--navy-hover: #1b155b;
 	--cream: #f9f6ef;
 	--white: #ffffff;
 	--mint: #defce4;
@@ -638,14 +641,30 @@
 	   .row--heading-mint, NOT to all navy headings ("Shifting the Paradigm"
 	   stays cream). */
 	--mint-soft: #defc9c;
-	/* footer bottom strip, measured (229,229,229) */
-	--footer-strip: #e5e5e5;
+
+	/* Hestia subheading colours (port 2026-11): the service-page subheadings
+	   render in WP teal, not navy. #7ac1c5 from the live Hestia customizer
+	   subhead colour; #2a7e82 the darker "solid" teal used on a few deeper
+	   subheads; #defc9c repeats the mint for solid-heading-on-teal pairs. */
+	--teal: #7ac1c5;
+	--teal-deep: #2a7e82;
+	--green-soft: #defc9c;
 
 	--ink: #00193e;
 	--ink-soft: #3c4858;
 
 	--link: #00193e;
 	--link-on-dark: #f9f6ef;
+
+	/* Contact form fields: WP measured --wpforms-field-border-color
+	   rgba(0,0,0,0.25) in reference/screens/wp/contact.html — that is 1.9:1 on
+	   white, which fails WCAG 1.4.11 (3:1 for input boundaries), so the port
+	   strengthens it to 0.45 (~4.8:1), same approach as the focus-ring
+	   override. (The port's form originally used these vars before they were
+	   defined, so inputs rendered borderless and unspaced — fixed 2026-11-09.) */
+	--line: rgba(0, 0, 0, 0.45);
+	/* secondary text (form placeholders); WP field text was rgba(0,0,0,0.7) */
+	--muted: rgba(0, 0, 0, 0.5);
 
 	/* Body + headings: the WP "Open Sans" chain, which falls back to the
 	   browser default serif everywhere (see note above). */
@@ -779,6 +798,28 @@ a:hover {
 .band {
 	padding-block: var(--band-pad-top, 96px) var(--band-pad-bottom, 96px);
 }
+/* Band containers are a BFC so a flush-edge band (padTop/padBottom 0) does
+   not let a heading's bottom margin collapse out of the band (a white hairline
+   appeared between the values H1 band and the columns band). */
+.band > .container {
+	display: flow-root;
+}
+/* Compact Elementor typography on the values page, measured from
+   reference/screens/wp/values-1280.png: H1 ink 28px (~36px font), h2 ink 32px
+   (32px font, asc+desc = 1.0em), body ink 15px (15px font), p line pitch 29px
+   (1.6). Other pages keep the site-wide 42/37/18 scale. */
+.band--type-compact h1 {
+	font-size: 36px;
+	line-height: 1.5;
+}
+.band--type-compact h2 {
+	font-size: 32px;
+	line-height: 1.3;
+}
+.band--type-compact p {
+	font-size: 15px;
+	line-height: 1.6;
+}
 @media (max-width: 767px) {
 	.band {
 		padding-block: 60px;
@@ -868,6 +909,26 @@ a:hover {
 		order: 2;
 	}
 }
+/* multi-column text band (SOW multi-cell rows): values 2x45% + spacer,
+   contact form 47% + sidebar 44%. Geometry is per-band, same convention as
+   the row block: --cols-gap px, --cols-templates fr tracks, --cols-inset %. */
+.cols-inner {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 40px;
+	align-items: start;
+}
+.cols-col--center {
+	text-align: center;
+}
+@media (min-width: 992px) {
+	.cols-inner {
+		grid-template-columns: var(--cols-templates, repeat(2, minmax(0, 1fr)));
+		gap: var(--cols-gap, 48px);
+		padding-inline: var(--cols-inset, 0%);
+	}
+}
+
 .row-media {
 	min-width: 0;
 }
@@ -934,10 +995,31 @@ a:hover {
 		order: -1 !important;
 		width: 100vw;
 		margin-inline: calc(50% - 50vw);
+		/* the image lands at the band's top edge, so cancel the band's top
+			padding — 390px reference runs (MAF, therapeutic art, bio) start the
+			hero image flush under the header, no navy strip above it */
+		margin-top: calc(-1 * var(--band-pad-top, 96px));
 		margin-bottom: 40px;
 	}
 	.row-media img {
 		max-width: none;
+	}
+	/* At ≤767px .band normalises its top padding to a flat 60px (see the
+		.band rule above), not var(--band-pad-top) — bleed exactly that much
+		or the image overshoots into the content above it by a few px. */
+	@media (max-width: 767px) {
+		.row-media {
+			margin-top: -60px;
+		}
+	}
+	/* The hero band hard-codes padding-top: 0 (its top edge IS the header's
+		bottom), so bleeding by the 96px fallback lifted the photo up over the
+		entire site header — covering the nav toggle and brand (the "mobile
+		nav is gone" regression; nav-behavior fails with "pointer never settled
+		over #nav-toggle"). Bleed by zero instead: home-390 / mutual-aid-fund-390
+		show the photo flush directly below the white header. */
+	.band--hero .row-media {
+		margin-top: 0;
 	}
 }
 
@@ -1033,8 +1115,9 @@ a:hover {
 .cards .btn--flat:focus,
 .cards .btn--outline:hover,
 .cards .btn--outline:focus {
-	background: var(--navy);
-	border-color: var(--navy);
+	background: var(--navy-hover);
+	border-color: var(--navy-hover);
+	color: var(--white);
 }
 .btn + .btn {
 	margin-inline-start: 0.75em;
@@ -1046,22 +1129,28 @@ a:hover {
 	color: var(--cream);
 	border-color: var(--navy);
 }
+/* Flat CTAs on light bands (SOW flat widget, e.g. "Free Consultation").
+   Hover FILLS WHITE and inverts the text to navy — not a darker fill. Matches
+   the resolved widget :hover (background:#ffffff, color:#06014a). */
 .btn--flat:hover,
 .btn--flat:focus,
 .btn--outline:hover,
 .btn--outline:focus {
-	background: var(--navy-deep);
-	color: var(--white);
+	background: var(--white);
+	color: var(--navy-deep);
 }
-/* wire: transparent bg, navy border + text (hero "About Held in Humanity") */
+/* wire: transparent bg, navy-deep border + text (hero "About Held in
+   Humanity"). Hover SOLID-fills navy-deep with white text — the SiteOrigin
+   wire widget :hover, not the faint tint it previously used. */
 .btn--wire {
 	background: transparent;
-	color: var(--navy);
-	border: 2px solid var(--navy);
+	color: var(--navy-deep);
+	border: 2px solid var(--navy-deep);
 }
 .btn--wire:hover,
 .btn--wire:focus {
-	background: rgba(0, 25, 62, 0.06);
+	background: var(--navy-deep);
+	color: var(--white);
 }
 /* cream — CTAs sitting on navy bands */
 .btn--cream {
@@ -1072,6 +1161,7 @@ a:hover {
 .btn--cream:hover,
 .btn--cream:focus {
 	background: var(--white);
+	color: var(--navy-deep);
 }
 
 /* CTAs on navy bands: flat/outline read as cream there (defensive — the
@@ -1087,7 +1177,7 @@ a:hover {
 .band--navy .btn--outline:hover,
 .band--navy .btn--outline:focus {
 	background: var(--white);
-	color: var(--navy);
+	color: var(--navy-deep);
 }
 .band--navy .btn--wire {
 	color: var(--cream);
@@ -1229,10 +1319,13 @@ a:hover {
 	gap: 10px 24px;
 	min-height: var(--nav-h);
 	padding-block: 6px;
-	/* Header runs wider than the content container: reference measures
-	   brand-left x22 → nav-right x1248 on every page (home, about,
-	   contact) vs main content at x100. 1260 - 2×22 = 1216 content. */
-	max-width: 1260px;
+	/* Full-bleed header, matching the WordPress source. Hestia's header wraps
+	   its brand + nav in a .container that the site's custom CSS forces to
+	   width:100%, so the brand sits near the far-left and the nav near the
+	   far-right at every viewport width. The old max-width:1260px centred the
+	   header above 1260px -- that was the cause of the 1500px divergence
+	   reported in the comparison (brand to far-left, nav to far-right on WP).
+	   brand-left stays at padding-inline:22px, matching the reference x22. */
 	padding-inline: 22px;
 }
 /* Mobile: the nav drops to its own full-width line under the brand/toggle, so the
@@ -1394,8 +1487,8 @@ a:hover {
 		border-bottom: 0;
 	}
 
-	.nav-menu .nav-item > a,
-	.nav-menu .nav-item > .dropdown-toggle {
+	.nav-menu > .nav-item > a,
+	.nav-menu > .nav-item > .dropdown-toggle {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -1405,14 +1498,14 @@ a:hover {
 		text-decoration: none; /* chrome, not body copy — matches the reference */
 	}
 
-	.nav-menu .nav-item > a:hover,
-	.nav-menu .nav-item > .dropdown-toggle:hover {
+	.nav-menu > .nav-item > a:hover,
+	.nav-menu > .nav-item > .dropdown-toggle:hover {
 		text-decoration: underline;
 		text-underline-offset: 5px;
 	}
 
-	.nav-menu .nav-item > a[aria-current="page"],
-	.nav-menu .nav-item > .dropdown-toggle[aria-current="page"] {
+	.nav-menu > .nav-item > a[aria-current="page"],
+	.nav-menu > .nav-item > .dropdown-toggle[aria-current="page"] {
 		font-weight: 700;
 	}
 
@@ -1428,7 +1521,18 @@ a:hover {
 		z-index: 100;
 	}
 
-	.dropdown-menu li a {
+	/* NOTE: the top-level row rules above are scoped to
+	   `.nav-menu > .nav-item > …` (direct children). The descendant form
+	   (`.nav-menu .nav-item > …`) matched the submenu anchors too and won
+	   on specificity ((0,2,1) beats (0,1,2)), so each option shrank to its
+	   text width (inline-flex, 8px 24px) and the double focus ring + cream
+	   highlight wrapped only the text instead of the whole row — the ring
+	   appeared offset left of the option (2026-11-09, user-reported).
+	   The option selector below is prefixed with `.nav-menu` for the same
+	   reason: without it, the *mobile* base row rule (0,2,1, still matching
+	   nested anchors on purpose) would win over (0,1,2) and style the
+	   desktop options with the mobile row metrics (18px, 4px padding). */
+	.nav-menu .dropdown-menu li a {
 		display: block; /* fill the whole row so :focus-visible wraps the entire
 		                 option, not just the inline link text */
 		padding: 10px 24px;
@@ -1436,9 +1540,11 @@ a:hover {
 		text-decoration: none;
 	}
 
-	/* Whole-row hover/focus highlight (the anchor is a block, so a background
-	   lights up the entire option; the global .site-header :focus-visible outline
-	   adds the keyboard focus ring around that same full row). */
+	/* Whole-row hover/focus highlight (the anchor is a block filling the
+	   panel, so the background lights up the entire option; the global
+	   double-ring box-shadow on :focus-visible wraps that same full row,
+	   overshooting the panel edge by its 16px black ring on all sides —
+	   same as the reference child theme's ring technique). */
 	.dropdown-menu li a:hover,
 	.dropdown-menu li a:focus-visible {
 		background: var(--cream);
@@ -1446,15 +1552,16 @@ a:hover {
 }
 
 /* ==========================================================================
-   Footer — white, centred alphabetical menu + wordmark + ©, then the
-   ~37px light-gray strip full-width at the very bottom (measured from
-   home-1280.png y6284-6321; the WP strip carries no text).
+   Footer — white, centred alphabetical menu + wordmark + ©.
+   The light-gray strip at the bottom of the reference capture was a capture
+   artefact (absent from the WP markup and CSS), so it is not ported; the
+   37px it occupied becomes bottom padding. See docs/THEME-PORT.md.
    ========================================================================== */
 
 .site-footer {
 	background: var(--white);
 	text-align: center;
-	padding: 64px 0 0;
+	padding: 64px 0 37px;
 }
 
 .footer-menu {
@@ -1517,38 +1624,38 @@ a:hover {
 	color: var(--navy);
 }
 
-.site-footer__bottom {
-	height: 37px;
-	background: var(--footer-strip);
-}
-
 /* focus visibility (WCAG 2.4.7) */
 .site-header :focus-visible,
 .site-footer :focus-visible {
 	outline: 2px solid var(--navy);
 	outline-offset: 2px;
 }
-
 </style><style data-vite-dev-id="__REPO__/src/components/ContactForm.astro?astro&amp;type=style&amp;index=0&amp;lang.css">.contact-form-wrap[data-astro-cid-vekgkm42] {
-  margin: var(--space-6) 0;
+  margin: 1.5rem 0 0;
 }
 
 .contact-form[data-astro-cid-vekgkm42] {
   display: grid;
-  gap: var(--space-4);
+  gap: 1.1rem;
   max-width: 560px;
 }
 
 .cf-row[data-astro-cid-vekgkm42] {
   display: grid;
-  gap: var(--space-4);
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  min-width: 0;
 }
 
 .cf-field[data-astro-cid-vekgkm42] {
   display: grid;
   gap: .4rem;
   align-content: start;
+  min-width: 0;
+}
+
+.cf-row[data-astro-cid-vekgkm42] .cf-field[data-astro-cid-vekgkm42] input[data-astro-cid-vekgkm42] {
+  min-width: 0;
 }
 
 .cf-field[data-astro-cid-vekgkm42] > label[data-astro-cid-vekgkm42] {
@@ -1561,24 +1668,53 @@ a:hover {
   box-sizing: border-box;
   font: inherit;
   color: var(--ink);
-  padding: .7rem .9rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #fff;
+  padding: .15rem 0 .45rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
 }
 
 .contact-form[data-astro-cid-vekgkm42] textarea[data-astro-cid-vekgkm42] {
   resize: vertical;
-  min-height: 5.5rem;
+  min-height: 2.5rem;
 }
 
 .contact-form[data-astro-cid-vekgkm42] [data-astro-cid-vekgkm42]::placeholder {
   color: var(--muted);
+  font-style: italic;
   opacity: 1;
+}
+
+.contact-form[data-astro-cid-vekgkm42] input[data-astro-cid-vekgkm42]:focus, .contact-form[data-astro-cid-vekgkm42] textarea[data-astro-cid-vekgkm42]:focus {
+  border-bottom-color: var(--navy);
 }
 
 .cf-req[data-astro-cid-vekgkm42] {
   color: #a4352f;
+}
+
+.cf-actions[data-astro-cid-vekgkm42] {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: .5rem;
+}
+
+.btn--submit[data-astro-cid-vekgkm42] {
+  background: #066ab1;
+  color: var(--white);
+  border-color: #066ab1;
+  padding: 12px 26px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.btn--submit[data-astro-cid-vekgkm42]:hover, .btn--submit[data-astro-cid-vekgkm42]:focus {
+  background: #05578f;
+  border-color: #05578f;
+  color: var(--white);
 }
 
 .cf-status[data-astro-cid-vekgkm42] {
@@ -1605,6 +1741,35 @@ a:hover {
   justify-content: center;
 }
 
+.heading-color[data-astro-cid-7nvwkkkq] {
+  font-weight: 600;
+}
+
+.heading-color--teal[data-astro-cid-7nvwkkkq] {
+  color: var(--teal);
+}
+
+.heading-color--teal-deep[data-astro-cid-7nvwkkkq] {
+  color: var(--teal-deep);
+}
+
+.heading-color--green[data-astro-cid-7nvwkkkq] {
+  color: var(--green-soft);
+}
+
+.heading-color--cream[data-astro-cid-7nvwkkkq] {
+  color: var(--cream);
+}
+
+.cta--block[data-astro-cid-7nvwkkkq] {
+  justify-content: stretch;
+}
+
+.cta--block[data-astro-cid-7nvwkkkq] .btn[data-astro-cid-7nvwkkkq] {
+  flex: 1;
+  text-align: center;
+}
+
 .figure[data-astro-cid-7nvwkkkq] {
   margin: 0 auto;
 }
@@ -1623,7 +1788,10 @@ a:hover {
   color: var(--ink-soft);
   margin-top: 8px;
 }
-</style><script type="module" src="/@vite/client"></script><script type="module" src="/@id/__x00__virtual:astro:image-styles.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=1&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Block.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Image.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Code.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Embed.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Gallery.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Columns.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Break.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlockFrame.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlock.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Iframe.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Video.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Table.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Button.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Buttons.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Cover.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/File.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Pullquote.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/styles/theme.css"></script><script type="module" src="/src/styles/chrome.css"></script><script type="module" src="/src/components/ContactForm.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/components/PageContent.astro?astro&type=style&index=0&lang.css"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" id="masthead"><div class="container site-header__inner"><a href="/" class="site-header__brand" aria-label="Held in Humanity">Held in <strong>Humanity</strong></a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation" aria-label="Menu"><!-- 3-bar hamburger, measured from home-390.png (~26px bars) --><svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true" focusable="false"><rect width="26" height="2" fill="var(--navy)"></rect><rect y="9" width="26" height="2" fill="var(--navy)"></rect><rect y="18" width="26" height="2" fill="var(--navy)"></rect></svg></button><nav class="site-nav" id="site-nav" aria-label="Primary"><ul class="nav-menu" id="main-navigation" role="list">
+</style><script type="module" src="/@vite/client"></script><script type="module" src="/@id/__x00__virtual:astro:image-styles.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=1&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Block.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Image.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Code.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Embed.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Gallery.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Columns.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Break.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlockFrame.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlock.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Iframe.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Video.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Table.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Button.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Buttons.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Cover.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/File.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Pullquote.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/styles/theme.css"></script><script type="module" src="/src/styles/chrome.css"></script><script type="module" src="/src/components/ContactForm.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/components/PageContent.astro?astro&type=style&index=0&lang.css"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" id="masthead"><!-- No `.container` here on purpose: the WP header full-bleeds (custom CSS
+		forces Hestia's .container to width:100%, dropping the max-width centre).
+		.site-header__inner supplies its own padding-inline:22px so the brand sits
+		far-left and justify-content:space-between pushes the nav to far-right. --><div class="site-header__inner"><a href="/" class="site-header__brand" aria-label="Held in Humanity">Held in <strong>Humanity</strong></a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation" aria-label="Menu"><!-- 3-bar hamburger, measured from home-390.png (~26px bars) --><svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true" focusable="false"><rect width="26" height="2" fill="var(--navy)"></rect><rect y="9" width="26" height="2" fill="var(--navy)"></rect><rect y="18" width="26" height="2" fill="var(--navy)"></rect></svg></button><nav class="site-nav" id="site-nav" aria-label="Primary"><ul class="nav-menu" id="main-navigation" role="list">
 				<li class="nav-item">
 					<a href="/">
 						Home
@@ -1711,4 +1879,4 @@ a:hover {
 					<a href="/contact">
 						Contact
 					</a>
-				</li></ul></nav></div></header><script type="module" src="/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><div class="page-content" data-astro-cid-7nvwkkkq><section class="band band--navy" data-astro-cid-7nvwkkkq><div class="container" data-astro-cid-7nvwkkkq><div class="row-2col row-2col--image-left" data-astro-cid-7nvwkkkq><div class="row-copy" data-astro-cid-7nvwkkkq><h1 data-astro-cid-jzfxvyb4><strong>Mutual Aid Fund</strong></h1><p data-astro-cid-jzfxvyb4>We believe in community care through the redistribution of individualized wealth and resources. We strive to increase the financial accessibility of services and understand that accessibility is about more than cost.</p><p data-astro-cid-jzfxvyb4>Mutual aid fund contributions help us to offer reduced rates that are accessible to clients with less access to financial resources, while providing sustainable income.</p><div class="cta cta--left"><a class="btn btn--flat" href="/mutualaidfund">Contribute</a></div></div><div class="row-media" data-astro-cid-7nvwkkkq><img src="/media/7DFB85F3-03DC-4F49-BBB3-2E71F7C3A96B.jpeg" alt="Heart of flowers." loading="lazy" data-astro-cid-7nvwkkkq></div></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li><a href="/about-and-approach">About &amp; Approach</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/contact">Contact</a></li><li><a href="/therapeutic-art">Expressive Art</a></li><li><a href="/family-education-and-advising">Family Services</a></li><li><a href="/resources">FAQs</a></li><li><a href="/">Homepage</a></li><li><a href="/teen-and-adult-services">Individual Support</a></li><li><a href="/mutual-aid-fund" aria-current="page">Mutual Aid Fund</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/values">Values</a></li><li><a href="/bio">Who We Are</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div><!-- Full-bleed strip, outside the content container (measured from home-1280.png) --><div class="site-footer__bottom" aria-hidden="true"></div></footer></body></html>
+				</li></ul></nav></div></header><script type="module" src="/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><div class="page-content" data-astro-cid-7nvwkkkq><section class="band band--navy" style="--band-pad-top:65px;--band-pad-bottom:110px" data-astro-cid-7nvwkkkq><div class="container" data-astro-cid-7nvwkkkq><div class="row-2col row-2col--image-left" style="--media-w:324px;--row-gap:102px" data-astro-cid-7nvwkkkq><div class="row-copy" data-astro-cid-7nvwkkkq><h1 class=""><strong>Mutual Aid Fund</strong></h1><p class="">We believe in community care through the redistribution of individualized wealth and resources. We strive to increase the financial accessibility of services and understand that accessibility is about more than cost.</p><p class="">Mutual aid fund contributions help us to offer reduced rates that are accessible to clients with less access to financial resources, while providing sustainable income.</p><div class="cta cta--left"><a class="btn btn--flat" href="https://donorbox.org/mutualaidfund">Contribute</a></div></div><div class="row-media" data-astro-cid-7nvwkkkq><img src="/media/7DFB85F3-03DC-4F49-BBB3-2E71F7C3A96B.jpeg" alt="Heart of flowers." loading="lazy" data-astro-cid-7nvwkkkq></div></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li><a href="/about-and-approach">About &amp; Approach</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/contact">Contact</a></li><li><a href="/therapeutic-art">Expressive Art</a></li><li><a href="/family-education-and-advising">Family Services</a></li><li><a href="/resources">FAQs</a></li><li><a href="/">Homepage</a></li><li><a href="/teen-and-adult-services">Individual Support</a></li><li><a href="/mutual-aid-fund" aria-current="page">Mutual Aid Fund</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/values">Values</a></li><li><a href="/bio">Who We Are</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>

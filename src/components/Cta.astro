@@ -8,6 +8,8 @@ interface CtaItem {
 	label: string;
 	href: string;
 	style?: string;
+	/** "blank" → target="_blank" rel="noopener" (WP sow-button new_window). */
+	target?: string;
 }
 
 interface Props {
@@ -28,7 +30,9 @@ const items = node.items || [];
 
 <div class={`cta cta--${align}`}>
 	{items.map((b, i) => (
-		<a class={`btn ${btnClass(b.style)}`} href={b.href}>
+		<a class={`btn ${btnClass(b.style)}`} href={b.href}
+			target={b.target === "blank" ? "_blank" : undefined}
+			rel={b.target === "blank" ? "noopener" : undefined}>
 			{b.label}
 		</a>
 	))}

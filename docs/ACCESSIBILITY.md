@@ -101,6 +101,19 @@ the client's child theme, not from us.
 - **Contrast**: automated (axe or browser devtools) on every band colour
   pair.
 - **Reduced motion**: OS setting on — no transitions.
+- **Links**: `node scripts/links.mjs [URL]` follows every internal href on
+  all live pages (nav, footer, cards, CTAs, content) and requires a 200 —
+  external links are counted, not followed. This is the check that caught
+  the dead `/about` hero CTA and the two host-stripped external CTA URLs
+  (content fixes 2026-11-13).
+- **Automated suite**: `pnpm test` (`node scripts/test.mjs`, `BASE=…` to
+  point at another server) runs, in order: HTML snapshot check against
+  `scripts/baselines/html/`, the link-resolution pass, nav behavior
+  (`scripts/nav-behavior.mjs` — desktop disclosure keyboard/click contract
+  **and** a mobile 390×844 section whose regression guard asserts the band
+  media does not cover the header and the burger is the topmost element at
+  its centre — the 2026-11-13 “mobile nav is gone” guard), and axe-core
+  A/AA on every route. Run it after any header/nav/CSS change.
 
 ## Divergence note (honest gap)
 
