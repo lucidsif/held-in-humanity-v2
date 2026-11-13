@@ -354,6 +354,17 @@ line-wrap-specific offsets. Heading *positions* match within 1–5px after the
 pass (values H1 139–167 in both; contact H1 128–155 vs 128–157, intro −3px,
 "Send a Note" −5px). Home's other bands sit within ±70px of the reference.
 
+**Residual (logged, not fixed) — stand-in hero photos:** the home and
+family-education heroes use `public/media/pexels-alliefeeley-20671757-scaled.jpg`
+(representative forest image) because the originals were not in the reference
+assets. In WP, "Find authentic access" is text *overlaid on* the hero photo
+(compact ~255px band); in the port it is a standalone H1 below a much larger
+stand-in figure, so family-education renders ~3000px taller than the
+reference (7173 vs 4015 @1280) while section order and content match. Swapping
+in the client's real hero photos + restoring the overlay layout closes this.
+(The `"Findauthentic access"` missing-space typo in that H1 was fixed in
+content on 2026-07-14.)
+
 ## Verification
 
 - Regression suite: `node scripts/test.mjs [URL]` (axe, mobile-390 geometry
