@@ -12,6 +12,7 @@
  *   cards  { heading?, columns[{heading,body,image,cta}] }
  *   cta    { items[{label,href,style}], align }
  *   figure { media{src,alt}, align, caption? }
+ *   cols   { variant, columns[(PT[] | {align?, blocks: PT[]})], gap?, widths?[], inset?, padTop?, padBottom? }
  */
 import { PortableText } from "emdash/ui";
 import Cta from "./Cta.astro";
@@ -34,6 +35,9 @@ function* headingBlocks(blocks: any[]): Generator<any> {
     if (!b || typeof b !== "object") continue;
     if (b._type === "band" || b._type === "row") {
       yield* headingBlocks(b.children || []);
+    } else if (b._type === "cols") {
+      for (const col of b.columns || [])
+        yield* headingBlocks(Array.isArray(col) ? col : col.blocks || []);
     } else if (b._type === "block" && /^h[1-6]$/.test(b.style || "")) {
       yield b;
     }
@@ -52,11 +56,35 @@ function normalizeHeadings(value: unknown) {
   return clone;
 }
 
+/** Group a cols column's children into runs of standard PT blocks separated
+ *  by standalone contact_form nodes, preserving source order. */
+function colSegments(col: any[]) {
+  const segs: { form: boolean; blocks: any[] }[] = [];
+  const push = (form: boolean, blocks: any[] = []) => segs.push({ form, blocks });
+  for (const child of col || []) {
+    if (!child) continue;
+    if (child._type === "contact_form") push(true);
+    else if (segs.length && segs[segs.length - 1].form) push(false, [child]);
+    else if (segs.length) segs[segs.length - 1].blocks.push(child);
+    else push(false, [child]);
+  }
+  return segs;
+}
+
 const value = normalizeHeadings(Astro.props.value);
 const blocks: any[] = Array.isArray(value) ? value : value ? [value] : [];
 
 // Leaf custom type used inside a band/row's standard children.
 const innerComponents = { type: { cta: Cta } };
+
+/** Per-band geometry overrides. padTop/padBottom are px numbers; 0 is a real
+ *  value (flush edge) and must apply, so test with != null, not truthiness. */
+function padVars(b: any): Record<string, string> | undefined {
+	const v: Record<string, string> = {};
+	if (typeof b?.padTop === "number") v["--band-pad-top"] = `${b.padTop}px`;
+	if (typeof b?.padBottom === "number") v["--band-pad-bottom"] = `${b.padBottom}px`;
+	return Object.keys(v).length ? v : undefined;
+}
 
 function btnClass(style?: string) {
 	if (style === "wire") return "btn--wire";
@@ -80,17 +108,10 @@ function splitCards(children: any[]) {
 		switch (b._type) {
 			case "band": {
 				const { cards, rest } = splitCards(b.children || []);
-				const padStyle =
-					b.padTop || b.padBottom
-						? { style: {
-								...(b.padTop ? { "--band-pad-top": `${b.padTop}px` } : {}),
-								...(b.padBottom ? { "--band-pad-bottom": `${b.padBottom}px` } : {}),
-							} as Record<string, string> }
-						: {};
 				return (
 					<section
-						class={`band band--${b.variant || "white"}${b.align === "center" ? " band--center" : ""}${b.width === "narrow" ? " band--narrow" : ""}`}
-						{...padStyle}
+						class={`band band--${b.variant || "white"}${b.align === "center" ? " band--center" : ""}${b.width === "narrow" ? " band--narrow" : ""}${b.type ? ` band--type-${b.type}` : ""}`}
+						style={padVars(b)}
 					>
 						<div class="container band-inner">
 							<PortableText value={rest} components={innerComponents} onMissingComponent={false} />
@@ -104,15 +125,9 @@ function splitCards(children: any[]) {
 				if (b.mediaWidth) rowVars["--media-w"] = `${b.mediaWidth}px`;
 				if (b.mediaHeight) rowVars["--media-h"] = `${b.mediaHeight}px`;
 				if (b.gap) rowVars["--row-gap"] = `${b.gap}px`;
-				const rowPad =
-					b.padTop || b.padBottom
-						? { style: {
-							...(b.padTop ? { "--band-pad-top": `${b.padTop}px` } : {}),
-							...(b.padBottom ? { "--band-pad-bottom": `${b.padBottom}px` } : {}),
-						} as Record<string, string> }
-						: {};
 				return (
-					<section class={`band band--${b.variant || "white"}${b.hero ? " band--hero" : ""}`} {...rowPad}>
+					<section class={`band band--${b.variant || "white"}${b.hero ? " band--hero" : ""}`}
+						style={padVars(b)}>
 						<div class="container">
 							<div class={`row-2col row-2col--image-${b.mediaSide || "right"}${b.headingTone === "mint" ? " row--heading-mint" : ""}${b.hero ? " row-2col--hero" : ""}`}
 								style={Object.keys(rowVars).length ? (rowVars as Record<string, string>) : undefined}>
@@ -150,6 +165,41 @@ function splitCards(children: any[]) {
 				);
 			case "cta":
 				return <Cta node={b} />;
+			case "cols": {
+				// Independent text columns in one colour band — the port of SOW's
+			// multi-cell grid rows (values: 2 x 45% + spacer; contact: form 47%
+			// + sidebar 44%). Geometry fields follow the row block conventions:
+			// gap px, widths [fr...], inset % (padding-inline), padTop/padBottom px.
+				const colVars: Record<string, string> = {};
+				if (b.gap) colVars["--cols-gap"] = `${b.gap}px`;
+				if (Array.isArray(b.widths) && b.widths.length)
+					colVars["--cols-templates"] = b.widths.map((w) => `${w}fr`).join(" ");
+				if (b.inset) colVars["--cols-inset"] = `${b.inset}%`;
+				const normCols = (b.columns || []).map((c: any) =>
+					c && !Array.isArray(c) ? { align: c.align, blocks: c.blocks || [] } : { align: null, blocks: c || [] }
+				);
+				return (
+					<section class={`band band--${b.variant || "white"}${b.type ? ` band--type-${b.type}` : ""}`}
+						style={padVars(b)}>
+						<div
+							class="container cols-inner"
+							style={Object.keys(colVars).length ? (colVars as Record<string, string>) : undefined}
+						>
+							{normCols.map((col, ci) => (
+								<div class={`cols-col${col.align ? ` cols-col--${col.align}` : ""}`} key={ci}>
+									{colSegments(col.blocks).map((seg, si) =>
+										seg.form ? (
+											<ContactForm key={si} />
+										) : (
+											<PortableText key={si} value={seg.blocks} components={innerComponents} onMissingComponent={false} />
+										)
+									)}
+								</div>
+							))}
+						</div>
+					</section>
+				);
+			}
 			case "contact_form":
 				// Inline contact form (the /contact page places this block right after
 				// the "Send a Note" heading, matching the WP reference layout).
@@ -183,6 +233,14 @@ function splitCards(children: any[]) {
 	}
 	.cta--center {
 		justify-content: center;
+	}
+	/* full-width CTA row (contact sidebar "Schedule" button) */
+	.cta--block {
+		justify-content: stretch;
+	}
+	.cta--block .btn {
+		flex: 1;
+		text-align: center;
 	}
 
 	.figure {

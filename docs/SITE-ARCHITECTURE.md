@@ -41,6 +41,7 @@ these custom types; their `children` are standard Portable Text
 | `cards` | `{ heading?, columns[{heading,body,image,cta}] }` | card grid (services band) via `Cards.tsx` |
 | `cta` | `{ items[{label,href,style}], align }` | button row (`Cta.tsx`) |
 | `figure` | `{ media{src,alt}, align, caption? }` | captioned image |
+| `cols` | `{ variant, columns[(PT[] | {align?, blocks: PT[]})], gap?, widths?[], inset?, padTop?, padBottom? }` | independent text columns in one colour band (values 2-up, contact form + sidebar); columns may contain a `contact_form` marker, which renders the form inline in that column |
 | `contact_form` | `{}` | the `/contact` form (`ContactForm.astro`) — a marker block with no editable fields; renders the fixed form wherever it sits in the page |
 
 Geometry fields (`mediaWidth`, `mediaSide`, …) live in the content JSON on

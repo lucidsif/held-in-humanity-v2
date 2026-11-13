@@ -43,16 +43,19 @@
 			/>
 		</div>
 
+		<!-- WP renders the Message field as a single-line underline (measured in
+		     reference/screens/wp/contact-1280.png); kept an <input> to match the
+		     reference exactly. The API accepts any string. -->
 		<div class="cf-field">
 			<label for="cf-msg">Message <span class="cf-req" aria-hidden="true">*</span></label>
-			<textarea
+			<input
+				type="text"
 				id="cf-msg"
 				name="message"
-				rows="5"
 				required
 				aria-required="true"
 				placeholder="What would you like us to know?"
-			></textarea>
+			/>
 		</div>
 
 		<div class="cf-field">
@@ -60,12 +63,14 @@
 			<textarea
 				id="cf-access"
 				name="accessNeeds"
-				rows="3"
+				rows="1"
 				placeholder="Do you have any access needs we should keep in mind when getting back to you?"
 			></textarea>
 		</div>
 
-		<button type="submit" class="btn btn--flat">Send message</button>
+		<div class="cf-actions">
+			<button type="submit" class="btn btn--submit">Submit</button>
+		</div>
 		<p id="cf-status" class="cf-status" role="status" aria-live="polite"></p>
 	</form>
 </section>
@@ -103,19 +108,19 @@
 
 <style>
 	.contact-form-wrap {
-		margin: 2.5rem 0;
+		margin: 1.5rem 0 0;
 	}
 	.contact-form {
-		display: grid;
-		/* 24px between fields — WP .wpforms-field padding-bottom, measured in
-		   reference/screens/wp/contact.html */
-		gap: 1.5rem;
+			display: grid;
+		/* ~18px between field groups — measured field pitch in
+		   reference/screens/wp/contact-1280.png (label-to-label ≈ 45px) */
+		gap: 1.1rem;
 		max-width: 560px;
 	}
 	.cf-row {
 		display: grid;
 		gap: 1.5rem;
-		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
 		/* the input's non-wrapping intrinsic width otherwise forces the 1fr
 		   track (and the whole form) past the container on narrow screens */
 		min-width: 0;
@@ -126,37 +131,70 @@
 		align-content: start;
 		min-width: 0;
 	}
+	/* the input's ~170px intrinsic width would otherwise set the auto track
+	   minimum, defeating the 140px minmax (and the WP-style side-by-side name
+	   pair at 390px) */
+	.cf-row .cf-field input {
+		min-width: 0;
+	}
 	.cf-field > label {
 		font-weight: 600;
 		color: var(--ink);
 	}
+	/* WP contact fields are underline-style: no box, no left padding, one hairline
+	   under the value (measured in reference/screens/wp/contact-1280.png). */
 	.contact-form input,
 	.contact-form textarea {
 		width: 100%;
 		box-sizing: border-box;
 		font: inherit;
 		color: var(--ink);
-		padding: 0.7rem 0.9rem;
-		border: 1px solid var(--line);
-		border-radius: 6px;
-		background: #fff;
+		padding: 0.15rem 0 0.45rem;
+		border: 0;
+		border-bottom: 1px solid var(--line);
+		border-radius: 0;
+		background: transparent;
 	}
 	.contact-form textarea {
 		resize: vertical;
-		min-height: 5.5rem;
+		min-height: 2.5rem;
 	}
 	.contact-form ::placeholder {
 		color: var(--muted);
+		font-style: italic;
 		opacity: 1;
 	}
 	.contact-form input:focus,
 	.contact-form textarea:focus {
-		border-color: var(--navy);
+		border-bottom-color: var(--navy);
 	}
 	/* keyboard focus ring: the site-wide amber/black double ring (theme.css)
 	   applies here too — no extra outline needed */
 	.cf-req {
 		color: #a4352f;
+	}
+	/* WP SUBMIT: solid #066ab1, white uppercase, ~130×40, right-aligned under the
+	   fields (measured x536-665, y879-919 in contact-1280.png). */
+	.cf-actions {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 0.5rem;
+	}
+	.btn--submit {
+		background: #066ab1;
+		color: var(--white);
+		border-color: #066ab1;
+		padding: 12px 26px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.btn--submit:hover,
+	.btn--submit:focus {
+		background: #05578f;
+		border-color: #05578f;
+		color: var(--white);
 	}
 	.cf-status {
 		min-height: 1.4rem;

@@ -115,6 +115,16 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
    outline, offset 3px, on `#main-navigation .dropdown-menu a:focus-visible`)
    overshoots the same way — the ring belongs to the focused link, not the
    panel. Not a bug; don't clip it to the panel.
+10. **Contact form fields are single-line (2026-07-18).** The reference
+    renders *every* field — Message and Access needs included — as a single
+    underline (measured in `reference/screens/wp/contact-1280.png`), so the
+    port uses a single-line `input` for Message and a 1-row (resizable)
+    `textarea` for Access needs. Don't "fix" this back to a tall textarea
+    without re-measuring against the reference.
+11. **Contact name field uses two real labels (2026-07-18).** WP has one
+    `Name (Required) *` label over First/Last *placeholders*; the port keeps
+    separate `First name` / `Last name` labels — an a11y improvement in the
+    same class as intentional difference 5 (labels, not placeholders).
 
 ## Measured reference values (quick lookup)
 
@@ -244,6 +254,57 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
       `display:block`, w = panel w, 8/16px box-shadow rings on the full row).
       Mobile menu is untouched (its base row rule still applies to the
       options; the mobile ring already tracked the full-width rows).
+
+### Mobile sweep 2026-07-18 (all 10 reference pages @390)
+
+All 16 `*-390.png` reference captures re-compared page by page (home,
+about, bio, MAF, therapeutic-art, values, contact, family-education,
+teen-and-adult, resources, post, search, 404, privacy, accessibility,
+archive). Three real gaps found and fixed:
+
+| Fix | What changed |
+|---|---|
+| Mobile hero: navy strip above full-bleed image | The ≤991px full-bleed rule moved the image above the copy but the band's top padding (e.g. MAF `padTop: 65`) still painted a navy strip between header and image. `.row-media` now cancels it: `margin-top: calc(-1 * var(--band-pad-top, 96px))` (theme.css, mobile block). Verified flush against the 390 references on home, about, MAF, therapeutic-art, bio. |
+| Contact: name fields stacked on mobile | `minmax(200px,1fr)` forced one column at 390 (WP renders First/Last side-by-side). Now `minmax(140px,1fr)` + `min-width: 0` on the row inputs (the input's ~170px intrinsic width otherwise sets the auto track minimum). Verified side-by-side at a true 390 viewport (CDP probe: 163px + 163px tracks). |
+| Content: "Support Sessionswith a Disability Doula" | The teen-and-adult H2 span pair was missing the space the WP source keeps at the end of the `<strong>` span ("Support Sessions "). Span text corrected in `data.db` (content, not CSS). |
+
+Note: the "contact form missing on mobile" report was not reproducible —
+the form is the page's second block and renders at 390 in every capture
+(built server and dev). Most likely a stale browser state or a pre-fix
+build on the reporter's side; the two fixes above are the only mobile
+gaps the sweep found.
+
+### Fidelity pass 2026-07-18 (home / MAF / values / contact @1280 + mobile)
+
+Band-scan pass (`.agents/skills/reference-fidelity-port/`) against
+`reference/screens/wp/*.png`. Verified captures: `.scratch/screens/`
+(`verify4-values`, `verify5-home`, `verify5-maf`, `verify6-contact`,
+`verify6-maf`).
+
+| Fix | What changed |
+|---|---|
+| Home: Shifting-the-Paradigm empty band | Dropped `padBottom: 400` on the row — the port drew ~420px of empty navy band below the text; WP ends 65px after it. |
+| MAF: hero photo geometry | Hero row `mediaWidth: 324`, `gap: 102`, `padTop: 65`, `padBottom: 110` — photo box measured 324×239 at x100–423, title at x525 in the reference. (First measured as 370/135; re-measured against the re-capture and corrected.) |
+| Values: new `cols` block | The single 25-child navy band was split into an H1 band + a `cols` block (gap 130, pad 32/121) holding the two value columns. `cols` is a new content block type — see the block-model table in `docs/SITE-ARCHITECTURE.md`. |
+| Values + Contact: compact type | New `band--type-compact` scale (h1 36 / h2 32 / p 15 — measured; these pages use a compact scale vs the home's 64/40), opt-in via `bandType: "compact"`. |
+| Renderer: `0` padding dropped | `padTop`/`padBottom` of `0` were silently dropped by a truthy check in `PageContent.astro`; now `typeof === "number"`. Root cause of the values hairline: `padBottom: 0` never applied, so the last column's 1rem margin-bottom collapsed through the band and painted a 1px hairline at the band edge. `.band > .container { display: flow-root }` also stops the collapse. |
+| Contact: two-column form layout | Rebuilt as `cols` (widths 47/44, inset 2.8, cream): form column left, centered sidebar right (`Email Us` / email / `Book an Appointment` / flat-navy `Schedule`). Layout source: `reference/screens/wp/contact-1280.png`. |
+| Contact: form restyle | Underline fields (border-bottom only, no boxes), italic placeholders, `1.1rem` field gap, blue `#066ab1` `SUBMIT` (12px / 26px uppercase, right-aligned). See intentional differences 10–11. |
+| Content: removed invented copy | An earlier draft added a "Our appointments are held over video call…" paragraph to the contact sidebar; it is not in the reference (`grep`-verified against `reference/screens/wp/contact.html`) and was removed. |
+
+**Residual (logged, not fixed):** band heights still differ from WP by up to
+~160px — values +113, contact +129, home's final navy band (Shifting the
+Paradigm) −157. Two causes: (1) the reference's serif type (the fetch-failure
+artefact, see intentional difference 1) wrapped onto more lines, so reference
+band *content* is taller/shorter than Open Sans at the same box — the Shifting
+band's paddings match (text ends 91px above the band edge in both; first text
+within 24px) but its text block is 139px taller in the reference; (2) contact's
+extra height is form internals: the port keeps two real name labels and slightly
+taller field/gap metrics than WP's single-label + placeholders (intentional
+differences 10–11). Per-band paddings can't compensate (1) without hardcoding
+line-wrap-specific offsets. Heading *positions* match within 1–5px after the
+pass (values H1 139–167 in both; contact H1 128–155 vs 128–157, intro −3px,
+"Send a Note" −5px). Home's other bands sit within ±70px of the reference.
 
 ## Verification
 

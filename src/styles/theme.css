@@ -205,6 +205,28 @@ a:hover {
 .band {
 	padding-block: var(--band-pad-top, 96px) var(--band-pad-bottom, 96px);
 }
+/* Band containers are a BFC so a flush-edge band (padTop/padBottom 0) does
+   not let a heading's bottom margin collapse out of the band (a white hairline
+   appeared between the values H1 band and the columns band). */
+.band > .container {
+	display: flow-root;
+}
+/* Compact Elementor typography on the values page, measured from
+   reference/screens/wp/values-1280.png: H1 ink 28px (~36px font), h2 ink 32px
+   (32px font, asc+desc = 1.0em), body ink 15px (15px font), p line pitch 29px
+   (1.6). Other pages keep the site-wide 42/37/18 scale. */
+.band--type-compact h1 {
+	font-size: 36px;
+	line-height: 1.5;
+}
+.band--type-compact h2 {
+	font-size: 32px;
+	line-height: 1.3;
+}
+.band--type-compact p {
+	font-size: 15px;
+	line-height: 1.6;
+}
 @media (max-width: 767px) {
 	.band {
 		padding-block: 60px;
@@ -294,6 +316,26 @@ a:hover {
 		order: 2;
 	}
 }
+/* multi-column text band (SOW multi-cell rows): values 2x45% + spacer,
+   contact form 47% + sidebar 44%. Geometry is per-band, same convention as
+   the row block: --cols-gap px, --cols-templates fr tracks, --cols-inset %. */
+.cols-inner {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 40px;
+	align-items: start;
+}
+.cols-col--center {
+	text-align: center;
+}
+@media (min-width: 992px) {
+	.cols-inner {
+		grid-template-columns: var(--cols-templates, repeat(2, minmax(0, 1fr)));
+		gap: var(--cols-gap, 48px);
+		padding-inline: var(--cols-inset, 0%);
+	}
+}
+
 .row-media {
 	min-width: 0;
 }
@@ -360,6 +402,10 @@ a:hover {
 		order: -1 !important;
 		width: 100vw;
 		margin-inline: calc(50% - 50vw);
+		/* the image lands at the band's top edge, so cancel the band's top
+			padding — 390px reference runs (MAF, therapeutic art, bio) start the
+			hero image flush under the header, no navy strip above it */
+		margin-top: calc(-1 * var(--band-pad-top, 96px));
 		margin-bottom: 40px;
 	}
 	.row-media img {
