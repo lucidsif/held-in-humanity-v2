@@ -11,7 +11,7 @@
  *   row    { variant, mediaSide, media{src,alt}, children[] }
  *   cards  { heading?, columns[{heading,body,image,cta}] }
  *   cta    { items[{label,href,style}], align }
- *   figure { media{src,alt}, align, caption? }
+ *   figure { media{src,alt}, align, caption?, hero? }        hero=true: full-bleed photo band
  *   cols   { variant, columns[(PT[] | {align?, blocks: PT[]})], gap?, widths?[], inset?, padTop?, padBottom? }
  */
 import { PortableText } from "emdash/ui";
@@ -157,6 +157,16 @@ function splitCards(children: any[]) {
 					</section>
 				);
 			case "figure":
+				// hero: full-bleed photo band — WP renders these as a CSS
+				// background (cover, center, opacity 0.76 over #dbfeff); measured
+				// 255px @1280 / 200px @390 (reference family-education hero).
+				if (b.hero) {
+					return (
+						<section class="hero">
+							{b.media?.src && <img class="hero__img" src={b.media.src} alt={b.media.alt || ""} />}
+						</section>
+					);
+				}
 				return (
 					<section class="band band--white">
 						<div class="container">
@@ -287,5 +297,24 @@ function splitCards(children: any[]) {
 		font-size: 14px;
 		color: var(--ink-soft);
 		margin-top: 8px;
+	}
+
+	.hero {
+		height: 255px;
+		background: #dbfeff;
+		overflow: hidden;
+	}
+	.hero__img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center;
+		opacity: 0.76;
+	}
+	@media (max-width: 767px) {
+		.hero {
+			height: 200px;
+		}
 	}
 </style>
