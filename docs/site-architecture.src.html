@@ -93,7 +93,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
   <p class="eyebrow">Held in Humanity · WP → EmDash port</p>
   <h1><span class="num">15</span> pages. One SQLite file. Zero PHP.</h1>
   <p class="lead">The client's WordPress site (Hestia theme + their <code>hestia-child</code> a11y layer) is rebuilt on Astro + EmDash. Every page is server-rendered; all content is a block JSON array in <span class="ve-ref" data-ref="db" tabindex="0">data.db</span>, drawn by <span class="ve-ref" data-ref="dom" tabindex="0">PageContent.astro</span> against CSS measured pixel-by-pixel from 1:1 screenshots.</p>
-  <p class="meta">heldinhumanity.org · docs/SITE-ARCHITECTURE.md · dev on :4321</p>
+  <p class="meta">heldinhumanity.org · docs/SITE-ARCHITECTURE.md · dev on :3000</p>
 </header>
 
 <div class="kpis">
@@ -316,7 +316,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
     <table>
       <thead><tr><th>Task</th><th>Command</th></tr></thead>
       <tbody>
-        <tr><td>Dev server (official)</td><td><code>pnpm dev</code> → <code>http://localhost:4321/</code> · admin at <code>/_emdash/admin</code></td></tr>
+        <tr><td>Dev server (official)</td><td><code>pnpm dev</code> → <code>http://127.0.0.1:3000/</code> · admin at <code>/_emdash/admin</code></td></tr>
         <tr><td>Build</td><td><code>npx astro build</code> (or <code>pnpm build</code>)</td></tr>
         <tr><td>Serve the build</td><td><code>pnpm start</code> (or <code>HOST=127.0.0.1 PORT=4401 node dist/server/entry.mjs</code>)</td></tr>
         <tr><td>Types</td><td><code>npx emdash types</code> — needs a running site; regenerates <code>emdash-env.d.ts</code></td></tr>
@@ -337,7 +337,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
     <table>
       <thead><tr><th>Port</th><th>Owner</th><th>Note</th></tr></thead>
       <tbody>
-        <tr><td><code>4321</code></td><td>dev server</td><td>what humans look at</td></tr>
+        <tr><td><code>3000</code></td><td>dev server</td><td>what humans look at</td></tr>
         <tr><td><code>4401</code></td><td>screenshot script</td><td>throwaway; built <code>dist/</code>. Other sessions' sandboxes squat ports — check the owner pid before trusting a shot</td></tr>
       </tbody>
     </table>

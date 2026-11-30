@@ -383,14 +383,68 @@ match the reference. Findings and fixes:
 
 **Home page checked at three widths** (desktop 1280, wide 1500, mobile 390): hero overlay, About band (centered), The Liz band (mint heading, navy bg, centered CTA), Services cards (heading/body/arch image/CTA, stacked at mobile, centered CTAs), books image, Shifting the Paradigm, FAQs (navy CTA), Neurodiversity band, navy footer — all match the reference structure and section order at every width. At 1500px the header is full-bleed (brand-left, nav-right) as in the reference; the CTA row stays centered in the copy column. Mobile card images are lazy-loaded (`loading="lazy"`) so they appear empty in a fixed full-page capture — they render fine once scrolled to (verified via CDP scroll). The `.cta` rules moved from PageContent.astro's scoped `<style>` to global `theme.css` for the same reason as heading colors (scoped styles never reach astro-portabletext) — the snapshot baselines were re-saved after reviewing that diff.
 
-Residual (logged, not fixed): family-education hero h1 — see the hero h1 layout residual above. Also note the local dev D1 is a cache — production (remote D1) still holds the pre-fix content/links and needs its own re-import/publish.
+Residual (logged, not fixed): family-education hero h1 — see the hero h1 layout residual above. Note the local dev D1 is a cache — production (remote D1) still holds the pre-fix content/links and needs its own re-import/publish.
+
+### Individual Support (TAS) re-port 2026-11-30 (desktop + mobile)
+
+The `/teen-and-adult-services` page was rebuilt from the WP reference
+(`reference/screens/wp/teen-and-adult-services.html`) to match it section by section:
+
+- **Dark-overlay hero** — the WP hero ("Explore Support or Identity") is a
+  full-bleed dark photo with a centered white heading on a scrim. This is a
+  new `figure` variant: `hero: true` + non-empty `children` renders
+  `.hero--overlay` (dark scrim, cream centered heading) and heading children
+  are promoted to a single h1 by the content normalizer as elsewhere. The
+  heading rules stay GLOBAL in `theme.css` (they render through
+  astro-portabletext — scoped styles never reach them). The WP reference
+  photo is not in `public/media`, so the scrim renders over a plain dark
+  background — the light-scrim treatment matches, the photo is the residual.
+- **Teal bands** — new `band--teal` variant (#d3edea, the SOW "mint") for
+  "Common areas for exploration", "Why peer support?", "Who is this for?" and
+  "Identity Consultation vs. Diagnosis"; adjacent teal sections use
+  padTop/padBottom 0/40/70 to read as one continuous region (reference
+  panels `pg-1873-3..5`).
+- **Cols with per-column alignment** — the cols block accepts `{align, blocks}`
+  columns; the reference centers the 50%:50% left-cell headings ("Common
+  areas", "Why peer support?") and leaves the right cell left-aligned.
+- **Body-text tint (`textColor`)** — new field on any non-heading block or
+  listItem, rendered as `text-color text-color--<name>` (global rules in
+  `theme.css`). Used for the teal-deep quote on the cream band and the teal
+  bullets on the navy row. AA fix: the reference `#2a7e82` body text is
+  4.42:1 on cream (fails AA), so `.text-color--teal-deep` uses the new
+  `--teal-deep-text: #247277` (5.2:1) — headings keep the reference color.
+- **Nav hover-open** — the desktop nav now opens on row hover (the WP
+  hestia/hestia-child :hover trigger), with the focus-within guard and the
+  explicit-open-wins rule. New behavior tests in `scripts/nav-behavior.mjs`
+  (hover, keyboard-focus suppression, explicit-open wins).
+- **Old 'empty cream band' fix** — the h2/paragraph split in the old content
+  (an h2 in one band, the paragraphs in an adjacent empty band) is now a
+  single cream band; teal bands carry the reference paddings (100/0/50/70/
+  50/70) so the page no longer has a tall empty gap.
+
+**Verified:** desktop 1280 and mobile 390 (hero, teal bands, quote band, navy
+row, pricing band, footer all render correctly); regression suite green
+(axe 0 violations, links pass, nav checks pass incl. the hover contracts);
+snapshot baselines re-saved after reviewing the diff (TAS content + CSS only,
+no other page content changed). Content lives in `data.db` (ec_pages); the
+local D1 was re-imported from it (`node scripts/import-local-content.mjs`) —
+the local dev D1 is again a cache; production (remote D1) still needs its own
+re-import.
+
+### Desktop hover-open — behavior notes
+
+Hover-open is a CSS-only visual layer (`:hover` on the `.nav-item` opens the
+panel); it does not touch `aria-expanded`, announcements, or Escape. The
+reference behavior is kept exactly: plain hover opens, keyboard-focus-wins
+(focus-within suppresses the hover trigger), explicit open always wins.
+Keyboard and touch paths are unchanged.
 
 ## Verification
 
 - Regression suite: `node scripts/test.mjs [URL]` (axe, mobile-390 geometry
   incl. the header-overlap guard, keyboard, link resolution) — see
   `docs/SITE-ARCHITECTURE.md` § Regression tests.
-- Dev server: `pnpm dev` → `http://localhost:4321/` (picks up edits live).
+- Dev server: `pnpm dev` → `http://127.0.0.1:3000/` (picks up edits live; host+port pinned in `astro.config.mjs` — 4321 belongs to another project).
   A static `dist/` preview is a build artifact — it only changes after
   `pnpm build`; don't read it as "the port wasn't updated".
 - Parity screenshots: compare against `reference/screens/wp/home-1280.png`

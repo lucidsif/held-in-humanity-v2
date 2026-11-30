@@ -19,6 +19,7 @@ import Cta from "./Cta.astro";
 import Cards from "./Cards.astro";
 import ContactForm from "./ContactForm.astro";
 import PageContentBlock from "./PageContentBlock.astro";
+import PageContentListItem from "./PageContentListItem.astro";
 
 interface Props {
 	value: unknown;
@@ -34,7 +35,7 @@ interface Props {
 function* headingBlocks(blocks: any[]): Generator<any> {
   for (const b of blocks) {
     if (!b || typeof b !== "object") continue;
-    if (b._type === "band" || b._type === "row") {
+    if (b._type === "band" || b._type === "row" || b._type === "figure") {
       yield* headingBlocks(b.children || []);
     } else if (b._type === "cols") {
       for (const col of b.columns || [])
@@ -54,7 +55,7 @@ function* headingBlocks(blocks: any[]): Generator<any> {
  * <span data-portabletext-unknown="type"> that silently drops the link. */
 function normalizeLegacyMarks(node: any): void {
   if (!node || typeof node !== "object") return;
-  if (node._type === "band" || node._type === "row") {
+  if (node._type === "band" || node._type === "row" || node._type === "figure") {
     for (const child of node.children || []) normalizeLegacyMarks(child);
     return;
   }
@@ -129,7 +130,11 @@ const blocks: any[] = Array.isArray(value) ? value : value ? [value] : [];
 // `block: PageContentBlock` lets WP-paginated sub-headings carry a
 // `headingColor` field (h2/h6 teal/green on the service pages) while every
 // other block renders exactly as EmDash's stock Block does.
-const innerComponents = { type: { cta: Cta }, block: PageContentBlock };
+const innerComponents = {
+	type: { cta: Cta },
+	block: PageContentBlock,
+	listItem: PageContentListItem,
+};
 
 /** Per-band geometry overrides. padTop/padBottom are px numbers; 0 is a real
  *  value (flush edge) and must apply, so test with != null, not truthiness. */
@@ -203,10 +208,21 @@ function splitCards(children: any[]) {
 				// hero: full-bleed photo band — WP renders these as a CSS
 				// background (cover, center, opacity 0.76 over #dbfeff); measured
 				// 255px @1280 / 200px @390 (reference family-education hero).
+				// When the figure carries children (a hero heading), they render
+				// in a centered overlay — the WP "dark forest + white centered
+				// text" treatment (reference teen-and-adult-services hero).
 				if (b.hero) {
+					const hasChildren = Array.isArray(b.children) && b.children.length > 0;
 					return (
-						<section class="hero">
+						<section class={hasChildren ? "hero hero--overlay" : "hero"}>
 							{b.media?.src && <img class="hero__img" src={b.media.src} alt={b.media.alt || ""} />}
+							{hasChildren && (
+								<div class="hero__content">
+									<div class="hero__inner">
+										<PortableText value={b.children} components={innerComponents} onMissingComponent={false} />
+									</div>
+								</div>
+							)}
 						</section>
 					);
 				}
@@ -314,9 +330,38 @@ function splitCards(children: any[]) {
 		object-position: center;
 		opacity: 0.76;
 	}
+	/* Dark overlay hero (WP "Explore Support or Identity" treatment): the
+	   heading renders as a centred white overlay over a dark photo/scrim.
+	   Only applied when the hero figure carries children — the plain
+	   image-only hero renders unchanged. */
+	.hero--overlay {
+		position: relative;
+		background: #07120e;
+	}
+	.hero--overlay .hero__img {
+		position: absolute;
+		inset: 0;
+		opacity: 1;
+	}
+	.hero__content {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: rgba(4, 17, 24, 0.58);
+		text-align: center;
+		padding: 0 20px;
+	}
+	.hero__inner {
+		max-width: 940px;
+	}
 	@media (max-width: 767px) {
 		.hero {
 			height: 200px;
+		}
+		.hero--overlay {
+			height: 220px;
 		}
 	}
 </style>

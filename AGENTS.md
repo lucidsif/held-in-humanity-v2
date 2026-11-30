@@ -7,7 +7,7 @@ pnpm dev              # Start the Astro dev server
 npx emdash types      # Regenerate TypeScript types from a running site
 ```
 
-The admin UI is at `http://localhost:4321/_emdash/admin`.
+The admin UI is at `http://127.0.0.1:3000/_emdash/admin`.
 
 ## Key Files
 
@@ -66,7 +66,7 @@ Key facts (verified -- don't re-investigate):
 - Fonts: self-hosted Open Sans (`public/fonts/`, OFL); the serif look in the reference screenshots is a capture fetch-failure artefact, not the intended design.
 - Content lives in `data.db` (`ec_pages.content`, JSON block arrays) locally; **in production (workers.dev, 2026-11-30) content lives in the remote D1** (16 pages, main menu, taxonomy imported via host-terminal SQL). The admin UI, not files, is the editing surface. Per-row geometry (`mediaWidth`/`mediaSide`) is content, not CSS.
 - Screenshot/compare workflow: `.agents/skills/reference-fidelity-port/` (build → headless Chrome on throwaway profile → band scan → side-by-side).
-- Dev server: official `pnpm dev` on 4321; approval commands need `PATH=.../nvm/.../bin:$PATH` or pnpm is missing.
+- Dev server: official `pnpm dev` on 127.0.0.1:3000; approval commands need `PATH=.../nvm/.../bin:$PATH` or pnpm is missing.
 
 There is intentionally no `theme.css`, no custom font configuration, no styled layouts beyond browser defaults. The home, posts index, post detail, page, category, and tag pages all render with minimal styling. Start here if you want full control over the visual language; start with `blog`, `portfolio`, or `marketing` if you want a designed template to customise.
 
