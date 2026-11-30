@@ -68,7 +68,7 @@ Build a native plugin React admin component that fully renders/edits `band`/`row
 
 **D. Don't register custom blocks; fix only what the built-in editor already covers** (pages, posts, settings, menus, messages, media) and document the gap.
 
-**Honest recommendation:** Phase 0 (verify in host terminal) → Phase 1 (register flat + geometry blocks; shipping-shaped, verifiable in the admin by you) → Phase 2 (decide container-block route: A/B/C).
+**Honest recommendation (owner-confirmed 2026-11-30): the plugin path — Option A, not the kit's in-place pattern.** Phase 0 (verify in host terminal) → Phase 1 (register flat + geometry blocks; shipping-shaped, verifiable in the admin by you) → Phase 2 (decide the container-block route: B or C — the flat plugin path cannot edit nested children of `band`/`row`/`cols`, and the container-block gap is the honest limitation). The kit's built-in in-place edit (per-field `entry.edit` proxy + `<PortableText>` islands, 123 per-field typed references) was considered and rejected for this site: it was built for per-page typed collections (`copy_home` etc.), not the block-array page store, and would need a rewrite of `PageContent.astro` + `entry.edit` wiring to apply here.
 
 ## Plan
 
@@ -87,9 +87,10 @@ This result decides Phase 1 and whether the documented path can do the job or ne
 - Rebuild + re-verify static pages + check pages with custom blocks still build.
 - Local commits: (1) `docs/VISUAL-EDITOR.md` (this plan), (2) plugin registration + build verification.
 
-**Phase 2 — Decide the container-block route** (after Phase 0 verification):
-- If the admin renders custom blocks with nested-PT support → keep registration, add it and nothing else.
-- If it does not → Option C (native React block) or accept the gap (Option B). This decision needs your call.
+**Phase 2 — Decide the container-block route** (after Phase 0 verification): the plugin deliberately does not edit nested children of containers — only geometry. Options:
+- **B.** Accept the gap: containers show flat geometry fields; nested children stay edited in code (PageContent.astro) for now. Honest, bounded, verifiable.
+- **C.** Native React admin component rendering containers fully (custom JSX inside the admin). Undocumented, unverifiable in this sandbox — only if the geometry-only limitation proves unacceptable.
+This decision needs your call.
 
 **Phase 3 — Post-registration polish:**
 - Alt-text handling for custom-block images.
