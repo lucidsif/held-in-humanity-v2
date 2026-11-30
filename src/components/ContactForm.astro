@@ -64,14 +64,17 @@
 			/>
 		</div>
 
+		<!-- WP renders Access needs as a single-line underline field
+		     (wpforms-field-text, see reference/screens/wp/contact.html); kept an
+		     <input> to match — the textarea clipped the two-line placeholder. -->
 		<div class="cf-field">
 			<label for="cf-access">Access needs</label>
-			<textarea
+			<input
+				type="text"
 				id="cf-access"
 				name="accessNeeds"
-				rows="1"
 				placeholder="Do you have any access needs we should keep in mind when getting back to you?"
-			></textarea>
+			/>
 		</div>
 
 		<div class="cf-actions">
@@ -149,11 +152,12 @@
 	}
 	/* WP contact fields are underline-style: no box, no left padding, one hairline
 	   under the value (measured in reference/screens/wp/contact-1280.png). */
-	.contact-form input,
-	.contact-form textarea {
+	.contact-form input {
 		width: 100%;
 		box-sizing: border-box;
-		font: inherit;
+		/* WP wpforms form-control sets 14px — the base body size (18px) is
+		   taller than the reference shows, so the placeholder wraps/clips. */
+		font-size: 14px;
 		color: var(--ink);
 		padding: 0.15rem 0 0.45rem;
 		border: 0;
@@ -161,17 +165,12 @@
 		border-radius: 0;
 		background: transparent;
 	}
-	.contact-form textarea {
-		resize: vertical;
-		min-height: 2.5rem;
-	}
 	.contact-form ::placeholder {
 		color: var(--muted);
 		font-style: italic;
 		opacity: 1;
 	}
-	.contact-form input:focus,
-	.contact-form textarea:focus {
+	.contact-form input:focus {
 		border-bottom-color: var(--navy);
 	}
 	/* keyboard focus ring: the site-wide amber/black double ring (theme.css)

@@ -49,6 +49,24 @@ purpose: per-page layout is an editing decision, not a CSS special case.
 Rows fall back to CSS defaults (media track `minmax(280px, 460px)`) when
 unset.
 
+**Scoped styles don't reach astro-portabletext:** headings, links and
+paragraphs inside a band/row render through astro-portabletext, whose
+output has no `data-astro-cid` — an Astro scoped `<style>` in
+`PageContent.astro` therefore never reaches them. Everything that must
+style PT output (`.heading-color` rules, `.cta` rules for the inline CTA
+block) lives in global `theme.css`. Component-local styles only work for
+node types the component itself renders (the `cards` grid, `figure`,
+`band`, `row`, `cols` DOM).
+
+**Legacy-marks normalization:** the original Elementor/WP export stored
+links as mixed-marks spans (`marks: ["link", { _key, type, href, ... }]`
+— a bare string plus the markDef object in the same array). astro-portabletext
+rejects that shape, so the render path first clones the page JSON and lifts
+each such span into the canonical shape (def moved into the block's
+`markDefs`, marks reduced to the def's `_key`) in `normalizeLegacyMarks()`
+inside `PageContent.astro`. New content should use the canonical shape; this
+is a render-layer safety net, not a reason to keep the legacy form.
+
 **H1 rule:** WP showed each page's top heading as the single H1.
 `PageContent.astro` promotes the first heading to `h1` and demotes any
 other `h1` to `h2` so every page has exactly one H1 in valid order.

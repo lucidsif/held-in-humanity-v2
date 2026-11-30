@@ -101,8 +101,14 @@ try {
 	}
 
 	// Menus: drop the demo "primary" menu and its items, import only "main".
+	// Also drop the previously-imported "main" menu (and its items) so re-runs
+	// are idempotent — the docs promise this, and the earlier version only
+	// deleted non-main rows, so a second run failed on the main menu's
+	// UNIQUE constraint.
+	newDb.exec("DELETE FROM _emdash_menu_items WHERE menu_id IN (SELECT id FROM _emdash_menus WHERE name = 'main')");
 	newDb.exec("DELETE FROM _emdash_menu_items WHERE menu_id NOT IN (SELECT id FROM _emdash_menus WHERE name = 'main')");
 	newDb.exec("DELETE FROM _emdash_menus WHERE name <> 'main'");
+	newDb.exec("DELETE FROM _emdash_menus WHERE name = 'main'");
 	const insMenu = newDb.prepare(
 		"INSERT INTO _emdash_menus (id, name, label, created_at, updated_at, locale, translation_group) VALUES (?, ?, ?, ?, ?, ?, ?)",
 	);

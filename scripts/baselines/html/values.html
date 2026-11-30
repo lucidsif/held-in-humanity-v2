@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Values | Held in Humanity</title><meta name="description" content="Neuro-affirming support and co-advocacy">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Values | Held in Humanity</title><meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Neuro-affirming support and co-advocacy">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Values">
 <meta name="twitter:description" content="Neuro-affirming support and co-advocacy">
@@ -809,6 +810,11 @@ a:hover {
 .band > .container {
 	display: flow-root;
 }
+/* Same container is sometimes a cols grid (cols block) — keep it a grid.
+   The flow-root rule above must not swallow it. */
+.band > .container.cols-inner {
+	display: grid;
+}
 /* Compact Elementor typography on the values page, measured from
    reference/screens/wp/values-1280.png: H1 ink 28px (~36px font), h2 ink 32px
    (32px font, asc+desc = 1.0em), body ink 15px (15px font), p line pitch 29px
@@ -852,6 +858,29 @@ a:hover {
 .row--heading-mint .row-copy h2,
 .row--heading-mint .row-copy h1 {
 	color: var(--mint-soft);
+}
+/* WP re-ported subheading colours. PageContentBlock sets the class directly
+   on the heading element (`heading-color heading-color--<name>`), so the
+   selector must target the element itself — not a descendant. Global
+   (unscoped) because headings render through astro-portabletext, which the
+   component's scoped \3c style> never reaches. safe: only headings carrying a
+   headingColor field get a class; other headings are untouched.
+   teal = the Hestia subhead default; teal-deep = darker solid teal;
+   green = soft green subhead; cream = light text on navy. */
+.heading-color {
+	font-weight: 600;
+}
+.heading-color.heading-color--teal {
+	color: var(--teal);
+}
+.heading-color.heading-color--teal-deep {
+	color: var(--teal-deep);
+}
+.heading-color.heading-color--green {
+	color: var(--green-soft);
+}
+.heading-color.heading-color--cream {
+	color: var(--cream);
 }
 .band--navy p,
 .band--navy li {
@@ -1026,6 +1055,27 @@ a:hover {
 	.band--hero .row-media {
 		margin-top: 0;
 	}
+}
+
+/* ---- CTA rows (rendered by the Cta component, which nests inside
+   astro-portabletext — no data-astro-cid, so scoped component styles never
+   reach it; these must be global) ---- */
+.cta {
+	margin-top: 24px;
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+.cta--center {
+	justify-content: center;
+}
+/* full-width CTA row (contact sidebar "Schedule" button) */
+.cta--block {
+	justify-content: stretch;
+}
+.cta--block .btn {
+	flex: 1;
+	text-align: center;
 }
 
 /* ---- Buttons (SOW flat / wire / cream, extracted from the reference) ---- */
@@ -1668,10 +1718,10 @@ a:hover {
   color: var(--ink);
 }
 
-.contact-form[data-astro-cid-______] input[data-astro-cid-______], .contact-form[data-astro-cid-______] textarea[data-astro-cid-______] {
+.contact-form[data-astro-cid-______] input[data-astro-cid-______] {
   width: 100%;
   box-sizing: border-box;
-  font: inherit;
+  font-size: 14px;
   color: var(--ink);
   padding: .15rem 0 .45rem;
   border: 0;
@@ -1680,18 +1730,13 @@ a:hover {
   background: none;
 }
 
-.contact-form[data-astro-cid-______] textarea[data-astro-cid-______] {
-  resize: vertical;
-  min-height: 2.5rem;
-}
-
 .contact-form[data-astro-cid-______] [data-astro-cid-______]::placeholder {
   color: var(--muted);
   font-style: italic;
   opacity: 1;
 }
 
-.contact-form[data-astro-cid-______] input[data-astro-cid-______]:focus, .contact-form[data-astro-cid-______] textarea[data-astro-cid-______]:focus {
+.contact-form[data-astro-cid-______] input[data-astro-cid-______]:focus {
   border-bottom-color: var(--navy);
 }
 
@@ -1742,46 +1787,6 @@ a:hover {
 }
 </style><style data-vite-dev-id="__REPO__/src/components/PageContent.astro?astro&amp;type=style&amp;index=0&amp;lang.css">.page-content[data-astro-cid-______] > .band[data-astro-cid-______] + .band[data-astro-cid-______] {
   margin-top: 0;
-}
-
-.cta[data-astro-cid-______] {
-  margin-top: 24px;
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.cta--center[data-astro-cid-______] {
-  justify-content: center;
-}
-
-.heading-color[data-astro-cid-______] {
-  font-weight: 600;
-}
-
-.heading-color--teal[data-astro-cid-______] {
-  color: var(--teal);
-}
-
-.heading-color--teal-deep[data-astro-cid-______] {
-  color: var(--teal-deep);
-}
-
-.heading-color--green[data-astro-cid-______] {
-  color: var(--green-soft);
-}
-
-.heading-color--cream[data-astro-cid-______] {
-  color: var(--cream);
-}
-
-.cta--block[data-astro-cid-______] {
-  justify-content: stretch;
-}
-
-.cta--block[data-astro-cid-______] .btn[data-astro-cid-______] {
-  flex: 1;
-  text-align: center;
 }
 
 .figure[data-astro-cid-______] {
@@ -1914,4 +1919,4 @@ a:hover {
 					<a href="/contact">
 						Contact
 					</a>
-				</li></ul></nav></div></header><script type="module" src="__REPO__/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><div class="page-content" data-astro-cid-______><section class="band band--navy band--type-compact" style="--band-pad-top:52px;--band-pad-bottom:0px" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h1 class><strong>Values</strong></h1></div></section><section class="band band--navy band--type-compact" style="--band-pad-top:10px;--band-pad-bottom:121px" data-astro-cid-______><div class="container cols-inner" style="--cols-gap:130px" data-astro-cid-______><div class="cols-col" data-astro-cid-______><h2 class>Recognizing Wholeness</h2><p class>All humans are inherently worthy, valuable, and whole.</p><h2 class>Neurodiversity</h2><p class>There is no “correct” way for the brain to work. Instead, there is a wide range of ways that people perceive and respond to the world, and these ways of being are to be valued and supported. We reject the idea that a neurodivergent brain is a disordered version of a neurotypical brain.</p><h2 class>Intersectionality</h2><p class>We recognize and combat the ways that multiple forms of oppression compound themselves and create distinct forms of harm, discrimination, and oppression.</p><h2 class>Dignity</h2><p class>Dignity for disabled people means being recognized and treated as fully human—worthy of respect, autonomy, safety, and care—without needing to change, mask, or prove their value. It means having the right to exist as you are, to access the world without barriers, to make choices about your body and life, to be believed, and to be included not as an exception or accommodation, but because you exist. Dignity means disabled people must not be humiliated, manipulated, exploited, or subjected to oppressive therapies, restraint, seclusion, and corporal punishment.</p><h2 class>Autonomy</h2><p class>Everyone has the capacity to make informed, uncoerced decisions. Coercion means trying to change people’s behavior even if the people do not want to change their behavior. Behavior support services use coercion to force autistic and neurodivergent people to do things they do not want to do. Held in Humanity supports autonomy.</p><h2 class>Nothing About Us Without Us</h2><p class>Nothing About Us Without Us” means that disabled people need to be involved when their disability is discussed. For example, decisions about autism and supports need to be led by and made with autistic people.</p></div><div class="cols-col" data-astro-cid-______><h2 class>Inclusion</h2><p class>We believe that environments, opportunities, resources, and rights should be designed for equitable access for all marginalized people from the start rather than retro-fitted for them. We believe in actively creating environments where all people feel valued, respected, and supported.  In educational settings, curriculum and instruction should be designed by and for disabled and marginalized groups from the start, and no one should be segregated and excluded by special education. Curriculum should be decolonized, multi-racial, polyethnic, global-centric, anti-oppressive, and liberatory.</p><h2 class>Self-Determination</h2><p class>We advocate for individuals’ right to choose how their lives are led and control such without external control or coercion.</p><h2 class>Collective Liberation</h2><p class>No body or mind shall be left behind. True liberation can only be achieved when all marginalized people are free from oppression.</p><h2 class>Interdependence</h2><p class>We believe in meeting each others’ needs and practicing community care, knowing that individualism prevents collective liberation.</p><h2 class>Abolition</h2><p class>We believe in dismantling systems of harm, including prisons, policing, and other institutions rooted in punishment, control, and oppression. We support building life-affirming alternatives grounded in care, accountability, and community support.</p><h2 class>Anti-capitalist Politic</h2><p class>We live under capitalism, where making money is often valued more than people or the planet. That system sees land and human lives as things to use for profit. When our bodies or minds don’t fit what that system expects, we challenge those values just by being who we are.</p></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li><a href="/about-and-approach">About &amp; Approach</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/contact">Contact</a></li><li><a href="/therapeutic-art">Expressive Art</a></li><li><a href="/family-education-and-advising">Family Services</a></li><li><a href="/resources">FAQs</a></li><li><a href="/">Homepage</a></li><li><a href="/teen-and-adult-services">Individual Support</a></li><li><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/values" aria-current="page">Values</a></li><li><a href="/bio">Who We Are</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>
+				</li></ul></nav></div></header><script type="module" src="__REPO__/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><div class="page-content" data-astro-cid-______><section class="band band--navy band--type-compact" style="--band-pad-top:52px;--band-pad-bottom:0px" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h1 class><strong>Values</strong></h1></div></section><section class="band band--navy band--type-compact" style="--band-pad-top:10px;--band-pad-bottom:121px" data-astro-cid-______><div class="container cols-inner" style="--cols-gap:130px" data-astro-cid-______><div class="cols-col" data-astro-cid-______><h2 class=" heading-color heading-color--teal">Recognizing Wholeness</h2><p class>All humans are inherently worthy, valuable, and whole.</p><h2 class>Neurodiversity</h2><p class>There is no “correct” way for the brain to work. Instead, there is a wide range of ways that people perceive and respond to the world, and these ways of being are to be valued and supported. We reject the idea that a neurodivergent brain is a disordered version of a neurotypical brain.</p><h2 class=" heading-color heading-color--teal">Intersectionality</h2><p class>We recognize and combat the ways that multiple forms of oppression compound themselves and create distinct forms of harm, discrimination, and oppression.</p><h2 class>Dignity</h2><p class>Dignity for disabled people means being recognized and treated as fully human—worthy of respect, autonomy, safety, and care—without needing to change, mask, or prove their value. It means having the right to exist as you are, to access the world without barriers, to make choices about your body and life, to be believed, and to be included not as an exception or accommodation, but because you exist. Dignity means disabled people must not be humiliated, manipulated, exploited, or subjected to oppressive therapies, restraint, seclusion, and corporal punishment.</p><h2 class=" heading-color heading-color--teal">Autonomy</h2><p class>Everyone has the capacity to make informed, uncoerced decisions. Coercion means trying to change people’s behavior even if the people do not want to change their behavior. Behavior support services use coercion to force autistic and neurodivergent people to do things they do not want to do. Held in Humanity supports autonomy.</p><h2 class=" heading-color heading-color--teal">Nothing About Us Without Us</h2><p class>Nothing About Us Without Us” means that disabled people need to be involved when their disability is discussed. For example, decisions about autism and supports need to be led by and made with autistic people.</p></div><div class="cols-col" data-astro-cid-______><h2 class>Inclusion</h2><p class>We believe that environments, opportunities, resources, and rights should be designed for equitable access for all marginalized people from the start rather than retro-fitted for them. We believe in actively creating environments where all people feel valued, respected, and supported.  In educational settings, curriculum and instruction should be designed by and for disabled and marginalized groups from the start, and no one should be segregated and excluded by special education. Curriculum should be decolonized, multi-racial, polyethnic, global-centric, anti-oppressive, and liberatory.</p><h2 class=" heading-color heading-color--teal">Self-Determination</h2><p class>We advocate for individuals’ right to choose how their lives are led and control such without external control or coercion.</p><h2 class=" heading-color heading-color--teal">Collective Liberation</h2><p class>No body or mind shall be left behind. True liberation can only be achieved when all marginalized people are free from oppression.</p><h2 class=" heading-color heading-color--teal">Interdependence</h2><p class>We believe in meeting each others’ needs and practicing community care, knowing that individualism prevents collective liberation.</p><h2 class=" heading-color heading-color--teal">Abolition</h2><p class>We believe in dismantling systems of harm, including prisons, policing, and other institutions rooted in punishment, control, and oppression. We support building life-affirming alternatives grounded in care, accountability, and community support.</p><h2 class=" heading-color heading-color--teal">Anti-capitalist Politic</h2><p class>We live under capitalism, where making money is often valued more than people or the planet. That system sees land and human lives as things to use for profit. When our bodies or minds don’t fit what that system expects, we challenge those values just by being who we are.</p></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li><a href="/about-and-approach">About &amp; Approach</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/contact">Contact</a></li><li><a href="/therapeutic-art">Expressive Art</a></li><li><a href="/family-education-and-advising">Family Services</a></li><li><a href="/resources">FAQs</a></li><li><a href="/">Homepage</a></li><li><a href="/teen-and-adult-services">Individual Support</a></li><li><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/values" aria-current="page">Values</a></li><li><a href="/bio">Who We Are</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>

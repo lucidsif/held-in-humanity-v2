@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>All Posts — Held in Humanity</title><meta name="description" content="Neuro-affirming support and co-advocacy">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>All Posts — Held in Humanity</title><meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Neuro-affirming support and co-advocacy">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="All Posts">
 <meta name="twitter:description" content="Neuro-affirming support and co-advocacy">
@@ -807,6 +808,11 @@ a:hover {
 .band > .container {
 	display: flow-root;
 }
+/* Same container is sometimes a cols grid (cols block) — keep it a grid.
+   The flow-root rule above must not swallow it. */
+.band > .container.cols-inner {
+	display: grid;
+}
 /* Compact Elementor typography on the values page, measured from
    reference/screens/wp/values-1280.png: H1 ink 28px (~36px font), h2 ink 32px
    (32px font, asc+desc = 1.0em), body ink 15px (15px font), p line pitch 29px
@@ -850,6 +856,29 @@ a:hover {
 .row--heading-mint .row-copy h2,
 .row--heading-mint .row-copy h1 {
 	color: var(--mint-soft);
+}
+/* WP re-ported subheading colours. PageContentBlock sets the class directly
+   on the heading element (`heading-color heading-color--<name>`), so the
+   selector must target the element itself — not a descendant. Global
+   (unscoped) because headings render through astro-portabletext, which the
+   component's scoped \3c style> never reaches. safe: only headings carrying a
+   headingColor field get a class; other headings are untouched.
+   teal = the Hestia subhead default; teal-deep = darker solid teal;
+   green = soft green subhead; cream = light text on navy. */
+.heading-color {
+	font-weight: 600;
+}
+.heading-color.heading-color--teal {
+	color: var(--teal);
+}
+.heading-color.heading-color--teal-deep {
+	color: var(--teal-deep);
+}
+.heading-color.heading-color--green {
+	color: var(--green-soft);
+}
+.heading-color.heading-color--cream {
+	color: var(--cream);
 }
 .band--navy p,
 .band--navy li {
@@ -1024,6 +1053,27 @@ a:hover {
 	.band--hero .row-media {
 		margin-top: 0;
 	}
+}
+
+/* ---- CTA rows (rendered by the Cta component, which nests inside
+   astro-portabletext — no data-astro-cid, so scoped component styles never
+   reach it; these must be global) ---- */
+.cta {
+	margin-top: 24px;
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+.cta--center {
+	justify-content: center;
+}
+/* full-width CTA row (contact sidebar "Schedule" button) */
+.cta--block {
+	justify-content: stretch;
+}
+.cta--block .btn {
+	flex: 1;
+	text-align: center;
 }
 
 /* ---- Buttons (SOW flat / wire / cream, extracted from the reference) ---- */
