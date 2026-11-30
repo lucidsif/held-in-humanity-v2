@@ -2,7 +2,7 @@
 
 **Editor-facing HTML guide:** [`docs/visual-editor.html`](visual-editor.html) — a plain-language, renderer-verified walkthrough of the same content (what works today, what is developer-side, how the editor is designed) for the non-technical editor. Keep the two in sync when either changes.
 
-**Status:** plan only — not started. No code changes until the plan is approved. Visual-editor work is being implemented in a parallel T3 thread (thread `3c15b2c7-ebc2-40cd-a5a8-f1049169e03f`); nothing from that thread is visible in this checkout yet.
+**Status (updated 2026-11-30):** Phase 1 built and verified at the build level — the plugin (`src/plugins/visual-editor.mjs`, registered in `astro.config.mjs`) makes the six flat-geometry block types insertable in the admin slash menu. Build green, full regression suite green, normalization smoke-tested. **Phase 0 (in-admin verification) is still the owner's step** — the plugin registration is unverified in the authenticated admin UI (requires a session). Nothing is deployed.
 
 **Updated 2026-11-30 (after the Individual Support re-port):** the site's block model grew three new field families — `textColor` (body-text tint on any non-heading block or listItem), the `teal` band variant (#d3edea), per-column `align` on `cols` columns, and `figure` with `hero: true` + children (dark-overlay hero). `padTop`/`padBottom` are now used on all bands and cols, and `widths` on cols. The mapping below reflects the current model; see § Tier 1 vs Tier 2 reconciliation.
 **Backups (taken before any change):**
@@ -24,7 +24,7 @@ Give a non-technical user a rich-text visual editor for everything they might wa
 - **Front matter rendering:** custom block model is intentionally custom — deliberately not replaced with EmDash's native PT blocks (theme port fidelity, theme-port docs).
 - **Standard admin capabilities (EmDash built-in):** rich-text editing (headings, paragraphs, lists, links, images), page CRUD (create/edit/publish/draft), taxonomies (category/tag — posts only), menus (primary nav), site settings (title, tagline), search, SEO, contact messages (inbox/moderation), media uploads, revisions, scheduling/publishing.
 - **Data:** 16 pages (12 published + 4 draft: `2392-2`, `one-on-one-support`, `reiki`, `training-and-consulting`); **0 posts** (`hello-world` demo removed locally 2026-11-30 — production never had it); 1 contact message.
-- **Gap:** the custom block types (`band`/`row`/`cards`/`cta`/`figure`/`cols`/`contact_form`) are **not registered** as admin blocks. Standard PT blocks are editable; the custom ones are not (unverified behavior in the admin — likely falls back to raw/placeholder).
+- **Gap:** the custom block types (`band`/`row`/`cards`/`cta`/`figure`/`cols`/`contact_form`) were **not registered** as admin blocks. After Phase 1 (2026-11-30), six of them are — `cta`, `figure`, `cards`, `band`, `row`, `cols` register flat fields in the admin slash menu (see Phase 1 below). `contact_form` is deliberately not registered (fixed marker, not editor-insertable). Nested children of `band`/`row`/`cols` stay code-side (no documented nested-PT field).
 
 ## Scope — what "everything" means here
 
@@ -52,19 +52,18 @@ Mapping the site's custom blocks onto that model:
 
 | Block | Shape | Feasible via flat Block Kit |
 | --- | --- | --- |
-| `cta` | `items[{label,href,style?,target?}], align` | **Yes** — `repeater` (label/href/style, no target — flat scalars) + `select` (align) |
+| `cta` | `items[{label,href,style?,target?}], align` | **Yes** — `repeater` (label/href/style flat scalars; `target` stays code-side) + `select` (align) — registered 2026-11-30 |
 | `figure` | `media{src,alt}, align, caption, hero, children?[]` | **Yes** — `media_picker` (src) + `text_input` (alt) + `text_input` (caption) + `select` (align) + `toggle` (hero). The hero-overlay variant (`hero` + children) is renderer-only: the plugin registers the toggle/media/caption; the overlay heading children stay code-side (no documented nested-PT field) |
-| `cards` | `heading, columns[{heading,body,image,cta}]` | **Partial** — `heading` (text) + `repeater` of per-column fields (heading/body as text; image as `media_picker`; CTA flattened to per-column fields `cta_label`/`cta_href`/`cta_style`). **Rendering-shape change risk**: `Cards.astro` expects nested `cta` objects — needs either a render-side mapper or a slightly different flat schema. |
-| `contact_form` | marker, no fields | **Yes** — empty-field block with placeholder |
-| `band` / `row` / `cols` | containers with **nested PT children** + geometry fields | **Not via flat Block Kit** — the documented path cannot author/edit the nested children. Row additionally has `media` (media_picker + alt), `mediaSide` (select), `mediaWidth/Height` (number), `gap` (number), `headingTone` (select), `hero` (toggle). Band: `variant` (select, incl. **teal**), `align`/`width`/`type` (selects), `padTop`/`padBottom` (number). Cols: `columns` array of PT arrays/`{align, blocks}` — **not expressible**; register geometry only (`variant`, `widths[]` as a number-list, `gap`, `inset`, `padTop`/`padBottom`) with per-column `align` as a select if the Block Kit allows one-per-column. |
+| `cards` | `heading, columns[{heading,body,image,cta}]` | **Partial** — `heading` (text) + `repeater` of per-column fields (heading/body as text; image as `media_picker`; CTA flattened to per-column fields `cta_label`/`cta_href`/`cta_style` + `image_alt`). Shape handled at render time by `normalizePluginShapes` (flat → nested) — registered 2026-11-30 |
+| `contact_form` | marker, no fields | **No** — deliberately not registered: it is a fixed marker the renderer places in exactly one spot (the `/contact` form); an editor-facing slash-menu insert of it would be misleading. Stays code-side |
+| `band` / `row` / `cols` | containers with **nested PT children** + geometry fields | **No** — nested children stay code-side. Geometry registered 2026-11-30: variant, align, width, padTop/padBottom (band); + media, alt, mediaSide, mediaWidth/Height, gap, hero (row); + gap (cols). `cols.widths` stays code-side (no number-list element type), per-column `align` stays code-side |
 | `textColor` / `headingColor` | (field, not a block) | **Yes** — `select` (teal/teal-deep/green/cream/navy), registered as an optional per-field string prop for the standard blocks rather than a new block. Cannot be registered via Block Kit as a first-class field on the built-in `block` type without admin internals — plan as a plugin-side field, verify at Phase 0. |
 
 **Honest bottom line:** the documented plugin path covers the flat blocks fully, but the container blocks (`band`/`row`/`cols`) — the heart of the client's layouts — cannot be authored through it. Nested-PT children in the editor would require either (a) an undocumented React admin component / deeply custom-rendered block, which is beyond the documented surface and unverifiable in this sandbox, or (b) an accepted limitation: the admin shows these blocks with flat geometry fields and the nested children remain edited via the built-in PT editor field... **which is not achievable** without a custom block renderer.
 
 ## Options
 
-**A. Flat-block registration only (recommended first step).**
-Register `cta`, `figure`, `cards` (flat), `contact_form`, and `band`/`row`/`cols` with **flat geometry fields only** (variant, align, width, hero, media_picker, mediaSide, numbers, gap). Honest limitation: nested children inside these containers are not editable in the admin; the container blocks appear as placeholders. Post-edit, pages with those containers stay editable via the existing "raw content" fallback.
+**A. Flat-block registration only (recommended first step).** ✅ **Built 2026-11-30** — see the Phase 1 status above. Deviations vs the original plan: `contact_form` is deliberately not registered (fixed marker), `cols.widths` is not registered (no number-list element type), and cards/figure/cta use a render-side normalization in `PageContent.astro` (`normalizePluginShapes`) rather than changing `Cards.astro`/`Cta.astro`.
 
 **B. Flat registration + accept container limitation; show the "use PageContent.astro" route in docs.**
 Same as A, plus docs note that container-block children are edited in code for now.
@@ -129,26 +128,22 @@ surface tokens). Concretely:
   for this site; the `data.content` block-array model + `PageContent.astro`
   renderer stays.
 
-**Next steps (owner to run):** Phase 0 (verify admin behavior in host terminal)
-→ Phase 1 (register flat + geometry blocks) → Phase 2 (decide B or C on the
-container-block route). Docs stay aligned with whichever option lands.
+**Next steps (owner to run):** Phase 0 (verify admin behavior in host terminal) → Phase 2 (decide B or C on the container-block route). Docs stay aligned with whichever option lands.
 
 ## Plan
 
 **Phase 0 — Verify current admin behavior (host terminal, user runs it).**
-`pnpm dev` → `/_emdash/admin` → open a page with custom blocks and see: (1) do custom blocks render? (2) can you edit them? (3) does the slash menu show custom blocks? (4) does the nested standard PT work inside them?
-This result decides Phase 1 and whether the documented path can do the job or needs Option C.
-**Status 2026-11-30:** not verified yet — the owner has not run it. The parallel T3 implementation thread (`3c15b2c7-…`) is the one running this.
+`pnpm dev` → `/_emdash/admin` → open a page with custom blocks and see: (1) do custom blocks render? (2) can you edit them? (3) does the slash menu show the registered custom blocks (cta, figure, cards, band, row, cols)? (4) does the nested standard PT work inside them?
+**Status 2026-11-30:** not verified yet — the owner has not run it. The Phase 1 plugin is built but registration is unverified in the authenticated admin UI (requires a session).
 
-**Phase 1 — Register flat + geometry custom blocks via native plugin.**
-- New file: `src/plugins/visual-editor.mjs` (plain object with `id`/`version`/`admin.portableTextBlocks`) or a native plugin module.
-- Register in `astro.config.mjs` (`plugins: [cloudflareEmail(...), visualEditor]`).
-- Blocks: `cta`, `figure`, `cards` (flat), `contact_form`, plus `band`/`row`/`cols` with flat geometry fields (variant, align, width, hero, media, mediaSide, mediaWidth/Height, gap, headingTone, padTop/padBottom).
-- No changes to front-end rendering (`PageContent.astro`) — registration only adds admin affordances.
-- Cards/cta rendering-shape: keep front-end rendering **unchanged**; the flat per-column card model maps to `{ heading, body, image, cta: { label, href, style } }` at insert time via a light render-side mapper or a small normalization inside `Cards.astro`/`Cta.astro`. Do not restructure content.
-- `contact_form`: admin-insertable marker with no fields.
-- Rebuild + re-verify static pages + check pages with custom blocks still build.
-- Local commits: (1) `docs/VISUAL-EDITOR.md` (this plan), (2) plugin registration + build verification.
+**Phase 1 — Register flat + geometry custom blocks via native plugin.** ✅ **Built 2026-11-30.**
+- New file: `src/plugins/visual-editor.mjs` (native plugin module exporting `createPlugin()` and the `visualEditor()` descriptor factory, mirroring the `cloudflareEmail` pattern).
+- Registered in `astro.config.mjs` (`plugins: [cloudflareEmail(...), visualEditor()]`).
+- Blocks registered (6 of 7): `cta` (repeater of buttons + align), `figure` (media picker + alt/caption/align/hero toggle), `cards` (heading + per-column repeater of heading/body/image/cta), `band`/`row`/`cols` (geometry fields only — see the honest limitation below).
+- `contact_form` deliberately NOT registered: it is a fixed marker the renderer places in exactly one spot (the /contact form); an editor-facing slash-menu insert of it would be misleading. `cols.widths` is not registered either — Block Kit has no number-list element type; widths stay code-side. `figure` hero + children (dark-overlay) stay code-side — the overlay heading is not editable from the admin. `textColor`/`headingColor` are not registered (per-field string props on the stock `block` type, not a block).
+- Front-end rendering unchanged: `PageContent.astro` is the single rendering authority. A small normalization in it (`normalizePluginShapes`) maps the flat shapes the admin emits to the shapes the renderer expects (figure/row `media` URL string → `{src, alt}`; cards flat `image`/`cta_*` → nested `{src}`/`{label, href, style}`). Existing content already uses the nested shapes — no-op.
+- `cta` renders both top-level and nested inside a band via the existing `innerComponents` mapping.
+- Rebuild + re-verify: `npx astro build` green, full regression suite green (`node scripts/test.mjs`), normalization smoke-tested (`.scratch/verify-normalization.mjs`).
 
 **Phase 2 — Decide the container-block route** (after Phase 0 verification): the plugin deliberately does not edit nested children of containers — only geometry. Options:
 - **B.** Accept the gap: containers show flat geometry fields; nested children stay edited in code (PageContent.astro) for now. Honest, bounded, verifiable.

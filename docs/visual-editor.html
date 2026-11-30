@@ -177,7 +177,7 @@
   <h1>The visual editor — what you can change today</h1>
   <p class="lede">This page tells you, plainly, what the admin editor is already good at, what it is not good at yet, and how the editor is designed so the site stays accessible. It is a reference for non-technical editing work, not a spec.</p>
 
-  <p class="status-chip"><span class="dot" aria-hidden="true"></span> Status: plan only, not started — the admin editor works today; the custom-block registration is designed, not built.</p>
+  <p class="status-chip"><span class="dot" aria-hidden="true"></span> Status: Phase 1 built (2026-11-30) — six custom block types (cta, figure, cards, band, row, cols) are registered in the admin slash menu, build-verified. In-admin verification (Phase 0) is the owner’s step — see <code>docs/VISUAL-EDITOR.md</code>.</p>
 
   <section id="today" aria-labelledby="today-h">
     <h2 id="today-h">What works today</h2>
@@ -195,6 +195,7 @@
           <tr><td>Site settings (title, tagline)</td><td><span class="pill pill--now">Built</span></td><td>Standard settings screen.</td></tr>
           <tr><td>Contact messages</td><td><span class="pill pill--now">Built</span></td><td>Visible and moderatable in the admin; nothing emails anyone automatically.</td></tr>
           <tr><td>Standard PT nested inside custom blocks</td><td><span class="pill pill--partial">Unverified</span></td><td>Being checked in the admin; the content normaliser keeps links, bold, italics, and links alike.</td></tr>
+          <tr><td>Custom blocks (cta, figure, cards, band, row, cols)</td><td><span class="pill pill--partial">Built, unverified in admin</span></td><td>Registered via <code>src/plugins/visual-editor.mjs</code> (Phase 1, 2026-11-30). In-admin verification is the owner’s step (Phase 0 checklist in <code>docs/VISUAL-EDITOR.md</code>).</td></tr>
         </tbody>
       </table>
     </div>
@@ -202,27 +203,27 @@
 
   <section id="not-yet" aria-labelledby="not-yet-h">
     <h2 id="not-yet-h">What is not editable yet</h2>
-    <p>The site uses a custom layout system underneath the built-in editor. These choices are <strong>developer-side for now</strong> — they live in the content JSON, and a non-technical edit session cannot reach them:</p>
+    <p>The site uses a custom layout system underneath the built-in editor. Six block types are registered in the admin slash menu (Phase 1, built 2026-11-30). These choices remain <strong>developer-side</strong> — they live in the content JSON, and a non-technical edit session cannot reach them:</p>
     <div class="grid2">
       <div class="card">
-        <h3>Band colours and padding</h3>
-        <p>White, navy, cream — and the new mint teal (<code>#d3edea</code>) used on “Common areas”, “Why peer support”, “Who is this for” and “Identity Consultation vs. Diagnosis”. Padding and flush-edge overrides (<code>padTop</code>/<code>padBottom</code>).</p>
+        <h3>Nested children of containers</h3>
+        <p>Bands, rows and two-column sections hold nested text columns. The plugin registers their <em>geometry</em> (variant, width, padding, media side, gap, hero toggle) — not the text columns themselves. That stays in code (<code>PageContent.astro</code>).</p>
       </div>
       <div class="card">
-        <h3>Hero overlay</h3>
-        <p>The dark full-bleed hero with a centred white heading (“Explore Support or Identity”) is a renderer-level variant of an image block. The image and caption are editable; the overlay chrome is not.</p>
-      </div>
-      <div class="card">
-        <h3>Column alignment and widths</h3>
-        <p>Two-column teal sections (“Who is this for?”) — column widths, the centred heading cell, and the left-aligned content cell are per-page layout decisions.</p>
+        <h3>Column widths and alignment</h3>
+        <p>Two-column sections (“Who is this for?”) — <code>widths</code> per column and per-column alignment are per-page layout decisions with no documented number-list field in the editor.</p>
       </div>
       <div class="card">
         <h3>Body-text tint</h3>
         <p>Teal quote text and teal bullets — the <code>textColor</code> field. It is deliberately a curated set (teal, teal-deep, green, cream, navy), not a colour picker, so contrast never drifts below AA.</p>
       </div>
+      <div class="card">
+        <h3>Dark-overlay hero heading</h3>
+        <p>The full-bleed hero image with a centred white heading is a renderer-level variant of an image block. The image and caption are editable; the overlay chrome (the centred heading) is not.</p>
+      </div>
     </div>
     <div class="callout">
-      <p><strong>Why the split?</strong> Layout geometry is the kind of change that silently breaks contrast and layout for the next person. The plan registers <strong>fixed variants</strong> (teal, navy, cream, hero on/off, alignment) — never raw colour pickers or heading-level overrides. That is what keeps WCAG AA by construction, and it is the whole design of the editor.</p>
+      <p><strong>Why the split?</strong> Layout geometry is the kind of change that silently breaks contrast and layout for the next person. The plugin registers <strong>fixed variants</strong> (teal, navy, cream, hero on/off, alignment) — never raw colour pickers or heading-level overrides. That is what keeps WCAG AA by construction, and it is the whole design of the editor.</p>
     </div>
   </section>
 
@@ -239,7 +240,7 @@
         <p>Editors pick a <em>variant</em> (teal / navy / cream) and geometry (alignment, hero on/off, media width). Layout, contrast and heading outline stay owned by the renderer.</p>
       </div>
     </div>
-    <p>Phase 0 (verify current admin behaviour on this checkout) is the owner’s step — it decides exactly which flat fields Phase 1 registers. The mapping is in <code>docs/VISUAL-EDITOR.md</code>; nothing is built until that verification passes.</p>
+    <p>Phase 0 (verify current admin behaviour on this checkout) is the owner’s step — it decides exactly which flat fields the Phase 1 registration should keep. The mapping is in <code>docs/VISUAL-EDITOR.md</code>. Phase 1 is built (2026-11-30); the in-admin verification is still pending.</p>
   </section>
 
   <section id="use" aria-labelledby="use-h">
