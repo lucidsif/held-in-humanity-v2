@@ -44,16 +44,66 @@ function* headingBlocks(blocks: any[]): Generator<any> {
     }
   }
 }
-function normalizeHeadings(value: unknown) {
+/** Lift legacy mixed-marks spans (the Elementor/WP export wrote
+ * marks: ["link", {type, _key, href, ...}] — a bare string plus the markDef
+ * object in the same marks array) into the canonical Portable Text shape:
+ * bare decorators kept as-is, and the def moved into the block's markDefs
+ * with the span's marks reduced to the def's _key. Without this,
+ * astro-portabletext's isPortableTextSpan rejects the span (marks must be
+ * strings) and it renders via the unknown-type fallback — an invisible
+ * <span data-portabletext-unknown="type"> that silently drops the link. */
+function normalizeLegacyMarks(node: any): void {
+  if (!node || typeof node !== "object") return;
+  if (node._type === "band" || node._type === "row") {
+    for (const child of node.children || []) normalizeLegacyMarks(child);
+    return;
+  }
+  if (node._type === "cols") {
+    for (const col of node.columns || []) {
+      const blocks = Array.isArray(col) ? col : col?.blocks;
+      for (const child of blocks || []) normalizeLegacyMarks(child);
+    }
+    return;
+  }
+  if (node._type === "block" && Array.isArray(node.children)) {
+    for (const span of node.children) {
+      if (!span || !Array.isArray(span.marks)) continue;
+      if (!span.marks.some((m: any) => typeof m !== "string")) continue;
+      const newDefs: any[] = [];
+      const newMarks: string[] = [];
+      for (const entry of span.marks) {
+        if (typeof entry === "string") {
+          // The bare "link" string is the type label of the embedded def —
+          // redundant; the def carries the type.
+          if (entry !== "link") newMarks.push(entry);
+        } else if (entry && typeof entry === "object") {
+          const { type, _type, ...rest } = entry;
+          const defType = _type ?? type;
+          const key = entry._key;
+          if (!defType || typeof key !== "string") continue;
+          newDefs.push({ _type: defType, _key: key, ...rest });
+          newMarks.push(key);
+        }
+      }
+      if (!newDefs.length) continue;
+      node.markDefs = [...(node.markDefs ?? []), ...newDefs];
+      span.marks = newMarks;
+    }
+  }
+}
+
+function normalizeContent(value: unknown) {
   if (value == null) return value;
   const clone = structuredClone(value);
   const arr: any[] = Array.isArray(clone) ? clone : [clone];
+  for (const b of arr) normalizeLegacyMarks(b);
   const heads = Array.from(headingBlocks(arr));
-  if (!heads.length) return clone;
-  const promote =
-    heads.find((h) => h.style === "h1" || h.style === "h2") || heads[0];
-  for (const h of heads) if (h.style === "h1") h.style = "h2";
-  promote.style = "h1";
+  if (heads.length) {
+    const promote =
+      heads.find((h) => h.style === "h1" || h.style === "h2") || heads[0];
+    for (const h of heads) if (h.style === "h1") h.style = "h2";
+    promote.style = "h1";
+  }
   return clone;
 }
 
@@ -72,7 +122,7 @@ function colSegments(col: any[]) {
   return segs;
 }
 
-const value = normalizeHeadings(Astro.props.value);
+const value = normalizeContent(Astro.props.value);
 const blocks: any[] = Array.isArray(value) ? value : value ? [value] : [];
 
 // Leaf custom type used inside a band/row's standard children.
@@ -233,47 +283,6 @@ function splitCards(children: any[]) {
 <style>
 	.page-content > .band + .band {
 		margin-top: 0;
-	}
-
-	.cta {
-		margin-top: 24px;
-		display: flex;
-		gap: 16px;
-		flex-wrap: wrap;
-	}
-	.cta--center {
-		justify-content: center;
-	}
-	/* WP re-ported subheading colours (theme.css :root tokens). The color class
-	   sits directly on the heading element (set by PageContentBlock), so the
-	   selector targets the element itself — never a descendant. `.heading-color`
-	   adds the weight; `<name>` adds the color. safe: only headings carrying a
-           headingColor field get a class.
-           teal = the Hestia subhead default; teal-deep = darker solid teal;
-           green = soft green subhead on a light band; cream = light text on navy.
-        */
-	.heading-color {
-		font-weight: 600;
-	}
-	.heading-color--teal {
-		color: var(--teal);
-	}
-	.heading-color--teal-deep {
-		color: var(--teal-deep);
-	}
-	.heading-color--green {
-		color: var(--green-soft);
-	}
-	.heading-color--cream {
-		color: var(--cream);
-	}
-	/* full-width CTA row (contact sidebar "Schedule" button) */
-	.cta--block {
-		justify-content: stretch;
-	}
-	.cta--block .btn {
-		flex: 1;
-		text-align: center;
 	}
 
 	.figure {

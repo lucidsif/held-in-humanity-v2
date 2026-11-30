@@ -337,6 +337,7 @@ Band-scan pass (`.agents/skills/reference-fidelity-port/`) against
 | Values + Contact: compact type | New `band--type-compact` scale (h1 36 / h2 32 / p 15 — measured; these pages use a compact scale vs the home's 64/40), opt-in via `bandType: "compact"`. |
 | Renderer: `0` padding dropped | `padTop`/`padBottom` of `0` were silently dropped by a truthy check in `PageContent.astro`; now `typeof === "number"`. Root cause of the values hairline: `padBottom: 0` never applied, so the last column's 1rem margin-bottom collapsed through the band and painted a 1px hairline at the band edge. `.band > .container { display: flow-root }` also stops the collapse. |
 | Contact: two-column form layout | Rebuilt as `cols` (widths 47/44, inset 2.8, cream): form column left, centered sidebar right (`Email Us` / email / `Book an Appointment` / flat-navy `Schedule`). Layout source: `reference/screens/wp/contact-1280.png`. |
+| Cols grid specificity bug | `.cols-inner` (0,1,0) never applied as a grid because `.band > .container { display: flow-root }` (0,2,0, the hairline fix) overrode it — the cols block rendered as a single stacked column on values and contact. Fix: `.band > .container.cols-inner { display: grid }` (0,3,0). Verified by re-shot: values and contact both render 2-col grids at 1280px, matching the WP reference column structure. |
 | Contact: form restyle | Underline fields (border-bottom only, no boxes), italic placeholders, `1.1rem` field gap, blue `#066ab1` `SUBMIT` (12px / 26px uppercase, right-aligned). See intentional differences 10–11. |
 | Content: removed invented copy | An earlier draft added a "Our appointments are held over video call…" paragraph to the contact sidebar; it is not in the reference (`grep`-verified against `reference/screens/wp/contact.html`) and was removed. |
 
@@ -354,16 +355,35 @@ line-wrap-specific offsets. Heading *positions* match within 1–5px after the
 pass (values H1 139–167 in both; contact H1 128–155 vs 128–157, intro −3px,
 "Send a Note" −5px). Home's other bands sit within ±70px of the reference.
 
-**Residual (logged, not fixed) — stand-in hero photos:** the home and
-family-education heroes use `public/media/pexels-alliefeeley-20671757-scaled.jpg`
-(representative forest image) because the originals were not in the reference
-assets. In WP, "Find authentic access" is text *overlaid on* the hero photo
-(compact ~255px band); in the port it is a standalone H1 below a much larger
-stand-in figure, so family-education renders ~3000px taller than the
-reference (7173 vs 4015 @1280) while section order and content match. Swapping
-in the client's real hero photos + restoring the overlay layout closes this.
-(The `"Findauthentic access"` missing-space typo in that H1 was fixed in
-content on 2026-07-14.)
+**Residual (logged, not fixed) — hero h1 layout:** both heroes use the real
+reference photos (`rainbow-hands-with-fingers-homepage.png` on home;
+`children-playing-in-forest-accessibility-scaled.jpg` on family-education)
+with the WP overlay treatment (full-bleed image, 0.76 opacity, 255px @1280 /
+200px @390). In WP the family-education h1 ("Find authentic access") is
+text *overlaid on* the hero photo (compact ~255px band); in the port the h1
+is a standalone block below the hero figure, so the family-education page
+renders taller than the reference while section order and content match.
+Closing this needs the h1 moved inside the hero block (a content-model change).
+(The `"Find authentic access"` typo in that H1 was fixed in content on 2026-07-14.)
+
+### Parity pass 2026-11-30 (all pages, desktop + mobile)
+
+A full desktop+mobile sweep (12 published pages) against the WP references.
+All pages render 200, 0 error spans, no dead internal links, external URLs
+match the reference. Findings and fixes:
+
+| Fix | What changed |
+|---|---|
+| Legacy mixed-marks spans silently dropped links | The content stored links as `marks: ["link", { _key, type, href }]` — a bare string + the def object in the same marks array. astro-portabletext's isPortableTextSpan rejected it (marks must be strings), so every linked span rendered via the unknown-type fallback (an invisible `<span data-portabletext-unknown>` that swallowed the link) — visible on privacy-policy (TermsFeed generator + cookies links). Added `normalizeLegacyMarks` in `PageContent.astro` that lifts each mixed-marks span into the canonical shape (bare decorators kept, def moved into the block's markDefs, marks reduced to the def's `_key`). All linked spans render now. |
+| Stale local D1 sync | The local `.wrangler` D1 pre-dated the data.db fixes, so it held the legacy shape + stripped CTA/external hrefs. Re-ran `scripts/import-local-content.mjs` after fixing it (below). data.db is authoritative; the local D1 is a dev cache. |
+| Import not idempotent | `scripts/import-local-content.mjs` only deleted non-main menus, so a second run died on the main menu's `UNIQUE(name, locale)` constraint. Now deletes the previously-imported main menu + its items before inserting — re-runs are safe (verified twice). |
+| Heading colors never applied | The `heading-color heading-color--<name>` class was set by PageContentBlock but the `.heading-color` rules lived in a scoped `<style>` block in PageContent.astro, which never reaches headings rendered through astro-portabletext (no data-astro-cid). Rules moved to global `theme.css` with enough specificity to beat `.band--navy h2` (`.heading-color.heading-color--<name>`, 0,2,0) — now `--teal` (#7ac1c5) and `--green` (#defc9c) subheads render on values, family-education, mutual-aid-fund, accessibility, resources, about-and-approach. Content patched in data.db to match the reference (9 teal h2s on values; green h1s on MAF/accessibility/family-education/about/resources; 3 teal h3 rate headings on family-education; 2 green h2s on resources). |
+| Contact: Access-needs clipped | WP renders Access needs as a single-line `wpforms-field-text` input (one-line placeholder). The port used a textarea with rows=1, which clipped the two-line placeholder. Now an `<input type="text">`. Also set the form input font-size to 14px (WP wpforms `form-control` rule — the base body size 18px wrapped the placeholder). |
+| Home hero CTA alignment | The home hero's wire CTA ("About Held in Humanity") rendered left-aligned in the copy column; the WP reference centres it (SOW `align-center`). The `home` content (`ec_pages`, `homepage-2`) said `align: "left"`; patched to `"center"` in data.db. All five home CTAs now render centered (`.cta--center`, global in theme.css). |
+
+**Home page checked at three widths** (desktop 1280, wide 1500, mobile 390): hero overlay, About band (centered), The Liz band (mint heading, navy bg, centered CTA), Services cards (heading/body/arch image/CTA, stacked at mobile, centered CTAs), books image, Shifting the Paradigm, FAQs (navy CTA), Neurodiversity band, navy footer — all match the reference structure and section order at every width. At 1500px the header is full-bleed (brand-left, nav-right) as in the reference; the CTA row stays centered in the copy column. Mobile card images are lazy-loaded (`loading="lazy"`) so they appear empty in a fixed full-page capture — they render fine once scrolled to (verified via CDP scroll). The `.cta` rules moved from PageContent.astro's scoped `<style>` to global `theme.css` for the same reason as heading colors (scoped styles never reach astro-portabletext) — the snapshot baselines were re-saved after reviewing that diff.
+
+Residual (logged, not fixed): family-education hero h1 — see the hero h1 layout residual above. Also note the local dev D1 is a cache — production (remote D1) still holds the pre-fix content/links and needs its own re-import/publish.
 
 ## Verification
 

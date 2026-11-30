@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Held in Humanity</title><meta name="description" content="Neuro-affirming support and co-advocacy">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Held in Humanity</title><meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Neuro-affirming support and co-advocacy">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Held in Humanity">
 <meta name="twitter:description" content="Neuro-affirming support and co-advocacy">
@@ -807,6 +808,11 @@ a:hover {
 .band > .container {
 	display: flow-root;
 }
+/* Same container is sometimes a cols grid (cols block) — keep it a grid.
+   The flow-root rule above must not swallow it. */
+.band > .container.cols-inner {
+	display: grid;
+}
 /* Compact Elementor typography on the values page, measured from
    reference/screens/wp/values-1280.png: H1 ink 28px (~36px font), h2 ink 32px
    (32px font, asc+desc = 1.0em), body ink 15px (15px font), p line pitch 29px
@@ -850,6 +856,29 @@ a:hover {
 .row--heading-mint .row-copy h2,
 .row--heading-mint .row-copy h1 {
 	color: var(--mint-soft);
+}
+/* WP re-ported subheading colours. PageContentBlock sets the class directly
+   on the heading element (`heading-color heading-color--<name>`), so the
+   selector must target the element itself — not a descendant. Global
+   (unscoped) because headings render through astro-portabletext, which the
+   component's scoped \3c style> never reaches. safe: only headings carrying a
+   headingColor field get a class; other headings are untouched.
+   teal = the Hestia subhead default; teal-deep = darker solid teal;
+   green = soft green subhead; cream = light text on navy. */
+.heading-color {
+	font-weight: 600;
+}
+.heading-color.heading-color--teal {
+	color: var(--teal);
+}
+.heading-color.heading-color--teal-deep {
+	color: var(--teal-deep);
+}
+.heading-color.heading-color--green {
+	color: var(--green-soft);
+}
+.heading-color.heading-color--cream {
+	color: var(--cream);
 }
 .band--navy p,
 .band--navy li {
@@ -1024,6 +1053,27 @@ a:hover {
 	.band--hero .row-media {
 		margin-top: 0;
 	}
+}
+
+/* ---- CTA rows (rendered by the Cta component, which nests inside
+   astro-portabletext — no data-astro-cid, so scoped component styles never
+   reach it; these must be global) ---- */
+.cta {
+	margin-top: 24px;
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+.cta--center {
+	justify-content: center;
+}
+/* full-width CTA row (contact sidebar "Schedule" button) */
+.cta--block {
+	justify-content: stretch;
+}
+.cta--block .btn {
+	flex: 1;
+	text-align: center;
 }
 
 /* ---- Buttons (SOW flat / wire / cream, extracted from the reference) ---- */
@@ -1666,10 +1716,10 @@ a:hover {
   color: var(--ink);
 }
 
-.contact-form[data-astro-cid-______] input[data-astro-cid-______], .contact-form[data-astro-cid-______] textarea[data-astro-cid-______] {
+.contact-form[data-astro-cid-______] input[data-astro-cid-______] {
   width: 100%;
   box-sizing: border-box;
-  font: inherit;
+  font-size: 14px;
   color: var(--ink);
   padding: .15rem 0 .45rem;
   border: 0;
@@ -1678,18 +1728,13 @@ a:hover {
   background: none;
 }
 
-.contact-form[data-astro-cid-______] textarea[data-astro-cid-______] {
-  resize: vertical;
-  min-height: 2.5rem;
-}
-
 .contact-form[data-astro-cid-______] [data-astro-cid-______]::placeholder {
   color: var(--muted);
   font-style: italic;
   opacity: 1;
 }
 
-.contact-form[data-astro-cid-______] input[data-astro-cid-______]:focus, .contact-form[data-astro-cid-______] textarea[data-astro-cid-______]:focus {
+.contact-form[data-astro-cid-______] input[data-astro-cid-______]:focus {
   border-bottom-color: var(--navy);
 }
 
@@ -1740,46 +1785,6 @@ a:hover {
 }
 </style><style data-vite-dev-id="__REPO__/src/components/PageContent.astro?astro&amp;type=style&amp;index=0&amp;lang.css">.page-content[data-astro-cid-______] > .band[data-astro-cid-______] + .band[data-astro-cid-______] {
   margin-top: 0;
-}
-
-.cta[data-astro-cid-______] {
-  margin-top: 24px;
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.cta--center[data-astro-cid-______] {
-  justify-content: center;
-}
-
-.heading-color[data-astro-cid-______] {
-  font-weight: 600;
-}
-
-.heading-color--teal[data-astro-cid-______] {
-  color: var(--teal);
-}
-
-.heading-color--teal-deep[data-astro-cid-______] {
-  color: var(--teal-deep);
-}
-
-.heading-color--green[data-astro-cid-______] {
-  color: var(--green-soft);
-}
-
-.heading-color--cream[data-astro-cid-______] {
-  color: var(--cream);
-}
-
-.cta--block[data-astro-cid-______] {
-  justify-content: stretch;
-}
-
-.cta--block[data-astro-cid-______] .btn[data-astro-cid-______] {
-  flex: 1;
-  text-align: center;
 }
 
 .figure[data-astro-cid-______] {
@@ -1912,4 +1917,4 @@ a:hover {
 					<a href="/contact">
 						Contact
 					</a>
-				</li></ul></nav></div></header><script type="module" src="__REPO__/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><div class="page-content" data-astro-cid-______><section class="band band--cream band--hero" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-right row-2col--hero" style="--media-w:560px;--row-gap:24px" data-astro-cid-______><div class="row-copy" data-astro-cid-______><p class>Where authenticity meets healing</p><h1 class>Neuro-affirming support and co-advocacy by and for autistic and disabled people</h1><p class> </p><p class> </p><div class="cta cta--left"><a class="btn btn--wire" href="/about-and-approach">About Held in Humanity</a></div></div><div class="row-media" data-astro-cid-______><img src="/media/rainbow-hands-with-fingers-homepage.png" alt="Hands glimmering in rainbow awesomeness." loading="lazy" data-astro-cid-______></div></div></div></section><section class="band band--cream band--center band--narrow" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><p class>Autistic clients and their caregivers come to me for all sorts of reasons. Most often, it’s because they feel overwhelmed, isolated, or unsure of how to move forward in a world that isn’t designed for autistic people, especially those who are BIPOC, refugees, immigrants, trans, or queer. People reach out to me when they want more — more access, more affirmation, more understanding.</p><p class>I can help you lean into your strengths, deepen self-understanding, and get curious about the interlocking systems of oppression and structures getting in the way of your needs — needs related to communication, safety, regulation, autonomy, joy, and connection. Together, we can reframe what support means for you, and co-create tools and resources that align with who you are, not who the world expects you to be.</p><h2 class>I provide:</h2><ul><li>One-on-one support for autistic teens and adults</li><li>Education and resources for parents and caregivers of nonspeaking autistic children</li></ul><div class="cta cta--center"><a class="btn btn--flat" href="/contact">Free Consultation</a></div></div></section><section class="band band--navy" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-left row--heading-mint" style="--media-w:318px;--media-h:312px;--row-gap:32px" data-astro-cid-______><div class="row-copy" data-astro-cid-______><h2 class>I&#39;m Liz and I&#39;m a Disability Doula</h2><p class>Disability doula: A disabled person who offers emotional, informational, practical, and bodymind support from an anti-oppressive lens to support and mentor other disabled people in learning disabled skills to navigate a world designed for able-bodied people.</p><p class>I offer a unique, peer-based model of care that centers lived experience and accessibility— filling gaps often left by systems. Creating spaces where people feel safe to pull back the curtain, show up fully and vulnerably, where their core self is honored, has always been at the heart of who I am. Grounded in lived experience and specialized knowledge in autism, disability, accessibility, and ableism, I’m dedicated to supporting my clients as they lean into self-trust and a life in which they belong.</p><p class>By prioritizing autonomy, consent, and community-rooted care, I offer support that can feel especially empowering for those who have experienced oppression, harm, dismissal, or misunderstanding within medical and educational systems.</p><div class="cta cta--center"><a class="btn btn--flat" href="/bio">More about me</a></div></div><div class="row-media" data-astro-cid-______><img src="/media/Screen-Shot-2025-01-03-at-11.37.11-AM.png" alt="Liz trekking it through the mountains." loading="lazy" data-astro-cid-______></div></div></div></section><section class="band band--cream" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><div class="cards"><h2 class="cards__title">Services</h2><div class="cards__grid"><article class="card"><h3 class="card__title">Individual Support</h3><p class="card__body">Explore potential needs, barriers, supports, accommodations, resources, or identity in an affirming space.</p><div class="card__media"><img src="/media/coffee-and-laptop-1.png" alt loading="lazy"></div><a class="btn btn--flat" href="/teen-and-adult-services">Explore Individual Support</a></article><article class="card"><h3 class="card__title">Identity Consultations</h3><p class="card__body">Explore your sense of self in a collaborative, neurodiversity-affirming way.</p><div class="card__media"><img src="/media/Final-Family-Con.png" alt loading="lazy"></div><a class="btn btn--flat" href="/teen-and-adult-services">Explore Identity Consultations</a></article><article class="card"><h3 class="card__title">Expressive Art</h3><p class="card__body">Explore your inner world and communicate your thoughts, feelings, and experiences in a non-verbal way.</p><div class="card__media"><img src="/media/Final-Training-arc.png" alt loading="lazy"></div><a class="btn btn--flat" href="/therapeutic-art">Explore Expressive Art</a></article></div></div></div></section><section class="band band--navy" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-right" style="--media-w:440px;--media-h:402px;--row-gap:110px" data-astro-cid-______><div class="row-copy" data-astro-cid-______><h2 class>Shifting the Paradigm</h2><p class>The dominant eurocentric, medicalized, and neurotypical lens that guides our understanding of autism fails to accurately convey who we are, why we struggle, and what true support looks like. Our current approach to autism is rooted in ableism and shaped by systems of compliance, control, and colonization. The existing system creates a narrow view of what’s acceptable and “functional.”</p><p class>Disabled people, especially those who are BIPOC, refugees, immigrants, trans, or queer, are systemically othered, pathologized, and dehumanized by our schools, healthcare system, and communities, often without resistance. Most of us are taught how to suppress our needs, and how to endure environments that harm us. Many are left out altogether—denied even the most basic access to communication, care, and community. The result is trauma, isolation, poverty, abuse, and violence with limited avenues for self-advocacy.</p><p class>Held in Humanity addresses the deeper root: systems that disconnect us from our bodyminds, our identities, community, culture, and authentic expression. We need more people ready to help co-create a world where autistic people aren’t just surviving—but connecting, healing, and thriving. My mission is to affirm the humanity of disabled people, centering their rights, authenticity, and joy.</p></div><div class="row-media" data-astro-cid-______><img src="/media/IMG_7173-3.jpg" alt loading="lazy" data-astro-cid-______></div></div></div></section><section class="band band--cream band--center band--narrow" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h2 class>FAQs</h2><h3 class>What are support sessions?</h3><p class>Individual support sessions are client-led sessions that offer intuitive emotional, practical, and bodymind support to teens and adults through every stage before and after identifying as autistic or neurodivergent. It&#39;s an opportunity to get curious about the oppressive norms, systems, and structures getting in the way and explore the supports that work with your identities to meet your needs and goals in a just and healing way.</p><div class="cta cta--center"><a class="btn btn--flat" href="/resources">More FAQs</a></div></div></section><section class="band band--navy" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-left row--heading-mint" style="--media-w:378px;--row-gap:122px" data-astro-cid-______><div class="row-copy" data-astro-cid-______><h2 class>What Are Neurodiversity-affirming Practices?</h2><p class>How can you tell if something is truly neuro-affirming or appropriating the language of the neurodiversity movement?</p><h3 class>Neurodiversity-affirming Practices:</h3><ul><li>Recognize neurodivergence as a natural way of being and identity rather than constructing it as different, other, or flawed</li><li>Deconstruct expectations rooted in neuronormativity and white supremacy</li><li>Prioritize the lived experience an needs of neurodivergent people</li><li>Design supports and environments that ensure communication, safety, rights, access, and joy for neurodivergent people</li><li>Celebrate the culture of neurodivergence and the richness of neurodiversity</li></ul><h3 class><strong>They Do Not:</strong></h3><ul><li>Use strategies to make people comply</li><li>Form hypotheses about people&#39;s motivations or the functions of their behavior based on observations</li><li>Change how someone behaves or lives without their expressed desire and consent</li><li>Positively reinforce people for performing neurotypicality or negatively reinforce people for presenting as neurodivergent</li></ul><div class="cta cta--center"><a class="btn btn--flat" href="/contact">Free Consultation</a></div></div><div class="row-media" data-astro-cid-______><img src="/media/pexels-alliefeeley-20671757-scaled.jpg" alt="An image with a note - You are enough." loading="lazy" data-astro-cid-______></div></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li><a href="/about-and-approach">About &amp; Approach</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/contact">Contact</a></li><li><a href="/therapeutic-art">Expressive Art</a></li><li><a href="/family-education-and-advising">Family Services</a></li><li><a href="/resources">FAQs</a></li><li><a href="/">Homepage</a></li><li><a href="/teen-and-adult-services">Individual Support</a></li><li><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/values">Values</a></li><li><a href="/bio">Who We Are</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>
+				</li></ul></nav></div></header><script type="module" src="__REPO__/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><div class="page-content" data-astro-cid-______><section class="band band--cream band--hero" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-right row-2col--hero" style="--media-w:560px;--row-gap:24px" data-astro-cid-______><div class="row-copy" data-astro-cid-______><p class>Where authenticity meets healing</p><h1 class>Neuro-affirming support and co-advocacy by and for autistic and disabled people</h1><p class> </p><p class> </p><div class="cta cta--center"><a class="btn btn--wire" href="/about-and-approach">About Held in Humanity</a></div></div><div class="row-media" data-astro-cid-______><img src="/media/rainbow-hands-with-fingers-homepage.png" alt="Hands glimmering in rainbow awesomeness." loading="lazy" data-astro-cid-______></div></div></div></section><section class="band band--cream band--center band--narrow" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><p class>Autistic clients and their caregivers come to me for all sorts of reasons. Most often, it’s because they feel overwhelmed, isolated, or unsure of how to move forward in a world that isn’t designed for autistic people, especially those who are BIPOC, refugees, immigrants, trans, or queer. People reach out to me when they want more — more access, more affirmation, more understanding.</p><p class>I can help you lean into your strengths, deepen self-understanding, and get curious about the interlocking systems of oppression and structures getting in the way of your needs — needs related to communication, safety, regulation, autonomy, joy, and connection. Together, we can reframe what support means for you, and co-create tools and resources that align with who you are, not who the world expects you to be.</p><h2 class>I provide:</h2><ul><li>One-on-one support for autistic teens and adults</li><li>Education and resources for parents and caregivers of nonspeaking autistic children</li></ul><div class="cta cta--center"><a class="btn btn--flat" href="/contact">Free Consultation</a></div></div></section><section class="band band--navy" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-left row--heading-mint" style="--media-w:318px;--media-h:312px;--row-gap:32px" data-astro-cid-______><div class="row-copy" data-astro-cid-______><h2 class>I&#39;m Liz and I&#39;m a Disability Doula</h2><p class>Disability doula: A disabled person who offers emotional, informational, practical, and bodymind support from an anti-oppressive lens to support and mentor other disabled people in learning disabled skills to navigate a world designed for able-bodied people.</p><p class>I offer a unique, peer-based model of care that centers lived experience and accessibility— filling gaps often left by systems. Creating spaces where people feel safe to pull back the curtain, show up fully and vulnerably, where their core self is honored, has always been at the heart of who I am. Grounded in lived experience and specialized knowledge in autism, disability, accessibility, and ableism, I’m dedicated to supporting my clients as they lean into self-trust and a life in which they belong.</p><p class>By prioritizing autonomy, consent, and community-rooted care, I offer support that can feel especially empowering for those who have experienced oppression, harm, dismissal, or misunderstanding within medical and educational systems.</p><div class="cta cta--center"><a class="btn btn--flat" href="/bio">More about me</a></div></div><div class="row-media" data-astro-cid-______><img src="/media/Screen-Shot-2025-01-03-at-11.37.11-AM.png" alt="Liz trekking it through the mountains." loading="lazy" data-astro-cid-______></div></div></div></section><section class="band band--cream" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><div class="cards"><h2 class="cards__title">Services</h2><div class="cards__grid"><article class="card"><h3 class="card__title">Individual Support</h3><p class="card__body">Explore potential needs, barriers, supports, accommodations, resources, or identity in an affirming space.</p><div class="card__media"><img src="/media/coffee-and-laptop-1.png" alt loading="lazy"></div><a class="btn btn--flat" href="/teen-and-adult-services">Explore Individual Support</a></article><article class="card"><h3 class="card__title">Identity Consultations</h3><p class="card__body">Explore your sense of self in a collaborative, neurodiversity-affirming way.</p><div class="card__media"><img src="/media/Final-Family-Con.png" alt loading="lazy"></div><a class="btn btn--flat" href="/teen-and-adult-services">Explore Identity Consultations</a></article><article class="card"><h3 class="card__title">Expressive Art</h3><p class="card__body">Explore your inner world and communicate your thoughts, feelings, and experiences in a non-verbal way.</p><div class="card__media"><img src="/media/Final-Training-arc.png" alt loading="lazy"></div><a class="btn btn--flat" href="/therapeutic-art">Explore Expressive Art</a></article></div></div></div></section><section class="band band--navy" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-right" style="--media-w:440px;--media-h:402px;--row-gap:110px" data-astro-cid-______><div class="row-copy" data-astro-cid-______><h2 class>Shifting the Paradigm</h2><p class>The dominant eurocentric, medicalized, and neurotypical lens that guides our understanding of autism fails to accurately convey who we are, why we struggle, and what true support looks like. Our current approach to autism is rooted in ableism and shaped by systems of compliance, control, and colonization. The existing system creates a narrow view of what’s acceptable and “functional.”</p><p class>Disabled people, especially those who are BIPOC, refugees, immigrants, trans, or queer, are systemically othered, pathologized, and dehumanized by our schools, healthcare system, and communities, often without resistance. Most of us are taught how to suppress our needs, and how to endure environments that harm us. Many are left out altogether—denied even the most basic access to communication, care, and community. The result is trauma, isolation, poverty, abuse, and violence with limited avenues for self-advocacy.</p><p class>Held in Humanity addresses the deeper root: systems that disconnect us from our bodyminds, our identities, community, culture, and authentic expression. We need more people ready to help co-create a world where autistic people aren’t just surviving—but connecting, healing, and thriving. My mission is to affirm the humanity of disabled people, centering their rights, authenticity, and joy.</p></div><div class="row-media" data-astro-cid-______><img src="/media/IMG_7173-3.jpg" alt loading="lazy" data-astro-cid-______></div></div></div></section><section class="band band--cream band--center band--narrow" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h2 class>FAQs</h2><h3 class>What are support sessions?</h3><p class>Individual support sessions are client-led sessions that offer intuitive emotional, practical, and bodymind support to teens and adults through every stage before and after identifying as autistic or neurodivergent. It&#39;s an opportunity to get curious about the oppressive norms, systems, and structures getting in the way and explore the supports that work with your identities to meet your needs and goals in a just and healing way.</p><div class="cta cta--center"><a class="btn btn--flat" href="/resources">More FAQs</a></div></div></section><section class="band band--navy" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-left row--heading-mint" style="--media-w:378px;--row-gap:122px" data-astro-cid-______><div class="row-copy" data-astro-cid-______><h2 class>What Are Neurodiversity-affirming Practices?</h2><p class>How can you tell if something is truly neuro-affirming or appropriating the language of the neurodiversity movement?</p><h3 class>Neurodiversity-affirming Practices:</h3><ul><li>Recognize neurodivergence as a natural way of being and identity rather than constructing it as different, other, or flawed</li><li>Deconstruct expectations rooted in neuronormativity and white supremacy</li><li>Prioritize the lived experience an needs of neurodivergent people</li><li>Design supports and environments that ensure communication, safety, rights, access, and joy for neurodivergent people</li><li>Celebrate the culture of neurodivergence and the richness of neurodiversity</li></ul><h3 class><strong>They Do Not:</strong></h3><ul><li>Use strategies to make people comply</li><li>Form hypotheses about people&#39;s motivations or the functions of their behavior based on observations</li><li>Change how someone behaves or lives without their expressed desire and consent</li><li>Positively reinforce people for performing neurotypicality or negatively reinforce people for presenting as neurodivergent</li></ul><div class="cta cta--center"><a class="btn btn--flat" href="/contact">Free Consultation</a></div></div><div class="row-media" data-astro-cid-______><img src="/media/pexels-alliefeeley-20671757-scaled.jpg" alt="An image with a note - You are enough." loading="lazy" data-astro-cid-______></div></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li><a href="/about-and-approach">About &amp; Approach</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/contact">Contact</a></li><li><a href="/therapeutic-art">Expressive Art</a></li><li><a href="/family-education-and-advising">Family Services</a></li><li><a href="/resources">FAQs</a></li><li><a href="/">Homepage</a></li><li><a href="/teen-and-adult-services">Individual Support</a></li><li><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/values">Values</a></li><li><a href="/bio">Who We Are</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>

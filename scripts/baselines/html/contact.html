@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Contact | Held in Humanity</title><meta name="description" content="Neuro-affirming support and co-advocacy">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Contact | Held in Humanity</title><meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Neuro-affirming support and co-advocacy">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Contact">
 <meta name="twitter:description" content="Neuro-affirming support and co-advocacy">
@@ -809,6 +810,11 @@ a:hover {
 .band > .container {
 	display: flow-root;
 }
+/* Same container is sometimes a cols grid (cols block) — keep it a grid.
+   The flow-root rule above must not swallow it. */
+.band > .container.cols-inner {
+	display: grid;
+}
 /* Compact Elementor typography on the values page, measured from
    reference/screens/wp/values-1280.png: H1 ink 28px (~36px font), h2 ink 32px
    (32px font, asc+desc = 1.0em), body ink 15px (15px font), p line pitch 29px
@@ -852,6 +858,29 @@ a:hover {
 .row--heading-mint .row-copy h2,
 .row--heading-mint .row-copy h1 {
 	color: var(--mint-soft);
+}
+/* WP re-ported subheading colours. PageContentBlock sets the class directly
+   on the heading element (`heading-color heading-color--<name>`), so the
+   selector must target the element itself — not a descendant. Global
+   (unscoped) because headings render through astro-portabletext, which the
+   component's scoped \3c style> never reaches. safe: only headings carrying a
+   headingColor field get a class; other headings are untouched.
+   teal = the Hestia subhead default; teal-deep = darker solid teal;
+   green = soft green subhead; cream = light text on navy. */
+.heading-color {
+	font-weight: 600;
+}
+.heading-color.heading-color--teal {
+	color: var(--teal);
+}
+.heading-color.heading-color--teal-deep {
+	color: var(--teal-deep);
+}
+.heading-color.heading-color--green {
+	color: var(--green-soft);
+}
+.heading-color.heading-color--cream {
+	color: var(--cream);
 }
 .band--navy p,
 .band--navy li {
@@ -1026,6 +1055,27 @@ a:hover {
 	.band--hero .row-media {
 		margin-top: 0;
 	}
+}
+
+/* ---- CTA rows (rendered by the Cta component, which nests inside
+   astro-portabletext — no data-astro-cid, so scoped component styles never
+   reach it; these must be global) ---- */
+.cta {
+	margin-top: 24px;
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+.cta--center {
+	justify-content: center;
+}
+/* full-width CTA row (contact sidebar "Schedule" button) */
+.cta--block {
+	justify-content: stretch;
+}
+.cta--block .btn {
+	flex: 1;
+	text-align: center;
 }
 
 /* ---- Buttons (SOW flat / wire / cream, extracted from the reference) ---- */
@@ -1668,10 +1718,10 @@ a:hover {
   color: var(--ink);
 }
 
-.contact-form[data-astro-cid-______] input[data-astro-cid-______], .contact-form[data-astro-cid-______] textarea[data-astro-cid-______] {
+.contact-form[data-astro-cid-______] input[data-astro-cid-______] {
   width: 100%;
   box-sizing: border-box;
-  font: inherit;
+  font-size: 14px;
   color: var(--ink);
   padding: .15rem 0 .45rem;
   border: 0;
@@ -1680,18 +1730,13 @@ a:hover {
   background: none;
 }
 
-.contact-form[data-astro-cid-______] textarea[data-astro-cid-______] {
-  resize: vertical;
-  min-height: 2.5rem;
-}
-
 .contact-form[data-astro-cid-______] [data-astro-cid-______]::placeholder {
   color: var(--muted);
   font-style: italic;
   opacity: 1;
 }
 
-.contact-form[data-astro-cid-______] input[data-astro-cid-______]:focus, .contact-form[data-astro-cid-______] textarea[data-astro-cid-______]:focus {
+.contact-form[data-astro-cid-______] input[data-astro-cid-______]:focus {
   border-bottom-color: var(--navy);
 }
 
@@ -1742,46 +1787,6 @@ a:hover {
 }
 </style><style data-vite-dev-id="__REPO__/src/components/PageContent.astro?astro&amp;type=style&amp;index=0&amp;lang.css">.page-content[data-astro-cid-______] > .band[data-astro-cid-______] + .band[data-astro-cid-______] {
   margin-top: 0;
-}
-
-.cta[data-astro-cid-______] {
-  margin-top: 24px;
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.cta--center[data-astro-cid-______] {
-  justify-content: center;
-}
-
-.heading-color[data-astro-cid-______] {
-  font-weight: 600;
-}
-
-.heading-color--teal[data-astro-cid-______] {
-  color: var(--teal);
-}
-
-.heading-color--teal-deep[data-astro-cid-______] {
-  color: var(--teal-deep);
-}
-
-.heading-color--green[data-astro-cid-______] {
-  color: var(--green-soft);
-}
-
-.heading-color--cream[data-astro-cid-______] {
-  color: var(--cream);
-}
-
-.cta--block[data-astro-cid-______] {
-  justify-content: stretch;
-}
-
-.cta--block[data-astro-cid-______] .btn[data-astro-cid-______] {
-  flex: 1;
-  text-align: center;
 }
 
 .figure[data-astro-cid-______] {
@@ -1916,4 +1921,6 @@ a:hover {
 					</a>
 				</li></ul></nav></div></header><script type="module" src="__REPO__/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><div class="page-content" data-astro-cid-______><section class="band band--cream band--type-compact" style="--band-pad-top:40px;--band-pad-bottom:48px" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h1 class>Contact</h1><p class>Held in Humanity is here to answer your questions, so please don&#39;t hesitate to reach out or schedule a free 30-minute consultation.</p></div></section><section class="band band--cream band--type-compact" style="--band-pad-top:8px;--band-pad-bottom:60px" data-astro-cid-______><div class="container cols-inner" style="--cols-templates:47fr 44fr;--cols-inset:2.8%" data-astro-cid-______><div class="cols-col" data-astro-cid-______><h2 class>Send a Note</h2><section class="contact-form-wrap" data-astro-cid-______><form class="contact-form" method="post" action="/api/contact" data-astro-cid-______><!-- Honeypot: invisible to people, filled by bots. The server answers as if sent. --><div class="cf-honeypot" aria-hidden="true" data-astro-cid-______><label data-astro-cid-______>Leave this field empty<input type="text" name="hp_check" tabindex="-1" autocomplete="off" data-astro-cid-______></label></div><div class="cf-row" data-astro-cid-______><div class="cf-field" data-astro-cid-______><label for="cf-first" data-astro-cid-______>First name</label><input type="text" id="cf-first" name="firstName" autocomplete="given-name" data-astro-cid-______></div><div class="cf-field" data-astro-cid-______><label for="cf-last" data-astro-cid-______>Last name</label><input type="text" id="cf-last" name="lastName" autocomplete="family-name" data-astro-cid-______></div></div><div class="cf-field" data-astro-cid-______><label for="cf-email" data-astro-cid-______>Email <span class="cf-req" aria-hidden="true" data-astro-cid-______>*</span></label><input type="email" id="cf-email" name="email" autocomplete="email" required aria-required="true" placeholder="What email address should we use to respond?" data-astro-cid-______></div><div class="cf-field" data-astro-cid-______><label for="cf-org" data-astro-cid-______>Organization</label><input type="text" id="cf-org" name="organization" placeholder="What organization do you represent? (if relevant)" data-astro-cid-______></div><!-- WP renders the Message field as a single-line underline (measured in
 		     reference/screens/wp/contact-1280.png); kept an <input> to match the
-		     reference exactly. The API accepts any string. --><div class="cf-field" data-astro-cid-______><label for="cf-msg" data-astro-cid-______>Message <span class="cf-req" aria-hidden="true" data-astro-cid-______>*</span></label><input type="text" id="cf-msg" name="message" required aria-required="true" placeholder="What would you like us to know?" data-astro-cid-______></div><div class="cf-field" data-astro-cid-______><label for="cf-access" data-astro-cid-______>Access needs</label><textarea id="cf-access" name="accessNeeds" rows="1" placeholder="Do you have any access needs we should keep in mind when getting back to you?" data-astro-cid-______></textarea></div><div class="cf-actions" data-astro-cid-______><button type="submit" class="btn btn--submit" data-astro-cid-______>Submit</button></div><p id="cf-status" class="cf-status" role="status" aria-live="polite" data-astro-cid-______></p></form></section><script type="module" src="__REPO__/src/components/ContactForm.astro?astro&type=script&index=0&lang.ts"></script></div><div class="cols-col cols-col--center" data-astro-cid-______><h2 class>Email Us</h2><p class>info@heldinhumanity.local</p><h2 class>Book an Appointment</h2><div class="cta cta--block"><a class="btn btn--flat" href="https://app.acuityscheduling.com/schedule/d46d3685" target="_blank" rel="noopener">Schedule</a></div></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li><a href="/about-and-approach">About &amp; Approach</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/contact" aria-current="page">Contact</a></li><li><a href="/therapeutic-art">Expressive Art</a></li><li><a href="/family-education-and-advising">Family Services</a></li><li><a href="/resources">FAQs</a></li><li><a href="/">Homepage</a></li><li><a href="/teen-and-adult-services">Individual Support</a></li><li><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/values">Values</a></li><li><a href="/bio">Who We Are</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>
+		     reference exactly. The API accepts any string. --><div class="cf-field" data-astro-cid-______><label for="cf-msg" data-astro-cid-______>Message <span class="cf-req" aria-hidden="true" data-astro-cid-______>*</span></label><input type="text" id="cf-msg" name="message" required aria-required="true" placeholder="What would you like us to know?" data-astro-cid-______></div><!-- WP renders Access needs as a single-line underline field
+		     (wpforms-field-text, see reference/screens/wp/contact.html); kept an
+		     <input> to match — the textarea clipped the two-line placeholder. --><div class="cf-field" data-astro-cid-______><label for="cf-access" data-astro-cid-______>Access needs</label><input type="text" id="cf-access" name="accessNeeds" placeholder="Do you have any access needs we should keep in mind when getting back to you?" data-astro-cid-______></div><div class="cf-actions" data-astro-cid-______><button type="submit" class="btn btn--submit" data-astro-cid-______>Submit</button></div><p id="cf-status" class="cf-status" role="status" aria-live="polite" data-astro-cid-______></p></form></section><script type="module" src="__REPO__/src/components/ContactForm.astro?astro&type=script&index=0&lang.ts"></script></div><div class="cols-col cols-col--center" data-astro-cid-______><h2 class>Email Us</h2><p class>info@heldinhumanity.com</p><h2 class>Book an Appointment</h2><div class="cta cta--block"><a class="btn btn--flat" href="https://app.acuityscheduling.com/schedule/d46d3685" target="_blank" rel="noopener">Schedule</a></div></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li><a href="/about-and-approach">About &amp; Approach</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/contact" aria-current="page">Contact</a></li><li><a href="/therapeutic-art">Expressive Art</a></li><li><a href="/family-education-and-advising">Family Services</a></li><li><a href="/resources">FAQs</a></li><li><a href="/">Homepage</a></li><li><a href="/teen-and-adult-services">Individual Support</a></li><li><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/values">Values</a></li><li><a href="/bio">Who We Are</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>
