@@ -101,6 +101,23 @@ renderer expects nested `image: { src, alt }` and `cta: { label, href, style }`.
 Existing content already uses the nested shapes and passes through unchanged.
 See `docs/VISUAL-EDITOR.md` for the full plan and the Phase 0 owner checklist.
 
+## Contact form plugin (public route)
+
+`src/plugins/contact.mjs` is a native EmDash plugin (same pattern as
+`cloudflareEmail` and `visual-editor`). It registers exactly one route —
+`POST /_emdash/api/plugins/contact-form/submit` — and serves the public
+contact-form endpoint the `/contact` form posts to. It is deliberately NOT
+a slash-menu block (the form is a fixed marker the renderer places in one
+spot, not an editor-insertable block). The pure rules live in
+`src/lib/contact.ts` (offline-testable in `tests/contact.test.mjs`); the
+Worker side in `src/lib/contact-server.ts` (`cloudflare:workers` imports —
+request-time only, since the plugin module is loaded by the config loader).
+The route: same-origin check → honeypot → validate → rate limit (`CONTACT_RL_*`
+bindings, production only) → persist to `contact_messages` via
+`handleContentCreate` (JSONL fallback) → best-effort notification email.
+The form's JS reads the plugin envelope (`{ success, data }` /
+`{ success: false, error: { code, message } }`) and posts FormData.
+
 ## Data flow
 
 ```
@@ -116,26 +133,31 @@ admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)
   used for `pages` here). Programmatic content edits: update the JSON in
   python + `UPDATE ec_pages SET content=...` (verify round-trip).
 - `emdash-env.d.ts` regenerates from a running dev server (`npx emdash types`).
-- Contact form: `POST /api/contact` (`src/pages/api/contact.ts`) validates
-  JSON/urlencoded submissions and writes them to the `contact_messages`
-  EmDash collection via `handleContentCreate(db, …)` — `db` from `getDb()`
-  (`emdash/runtime`, the same accessor the content loader uses; the
-  request-context `db` and `locals.emdash` are not populated on plain site
-  routes). Submissions are browsable in the admin UI (“Contact Messages”);
-  slugs are `msg-<uuid>`, status `published`. If the collection write
-  fails it falls back to appending `data/contact-messages.jsonl`
-  (gitignored) so no message is lost; the response is `{ success, id }`
-  either way. **No email notification fires for new submissions** — an
-  admin has to check the collection. The WP form (WPForms Pro 1.9.5.2)
-  almost certainly emailed staff on submission, but its Notifications-tab
-  config (recipient/from/subject) is unrecoverable: it lives in the WP
-  database, and the only copies on this machine are the three Local `.wpress`
-  backups, whose DB members are truncated/corrupt (verified 2026-11-09),
-  plus the repo's `public-remote.wpress` (corrupt tar). To confirm, check
-  Notifications in the live WPForms admin; if it pointed at
-  info@heldinhumanity.org, mirroring that on the new site (e.g. an SMTP
-  step in the API route) is the outstanding gap. Fields map 1:1 (first,
-  last, email, organization, message, access needs).
+- Contact form: `POST /_emdash/api/plugins/contact-form/submit`
+  (`src/plugins/contact.mjs`, the `contact-form` native plugin — registered
+  in `astro.config.mjs`, same pattern as `cloudflareEmail`) validates and
+  writes submissions to the `contact_messages` EmDash collection via
+  `handleContentCreate(db, …)` — `db` from `getDb()` (`emdash/runtime`, the
+  same accessor the content loader uses). Submissions are browsable in the
+  admin UI (“Contact Messages”); slugs are `msg-<uuid>`, status `published`.
+  If the collection write fails it falls back to appending
+  `data/contact-messages.jsonl` (gitignored) so no message is lost. The
+  plugin then sends a best-effort notification email to the owner
+  (`CONTACT_RECIPIENT_EMAIL` via the `EMAIL` binding, from
+  `CONTACT_SENDER_EMAIL`; production only — without the binding it logs and
+  continues, by design). The response is `{ success: true, data: { id } }`
+  either way. Content: the pure rules (parse/validate/honeypot/same-origin/
+  email) live in `src/lib/contact.ts`; the Worker bindings (send, rate limit,
+  recipient/sender vars) live in `src/lib/contact-server.ts`; the plugin file
+  itself is only the EmDash boundary (registration, route plumbing, the
+  shared collection write + JSONL fallback). Heavy imports (cloudflare:workers,
+  emdash/runtime) are dynamic — the plugin module is loaded by the config
+  loader, where those do not resolve. The WP form (WPForms Pro 1.9.5.2)
+  almost certainly emailed staff on submission; its Notifications-tab
+  config (recipient/from/subject) is unrecoverable (see
+  docs/CLOUDFLARE-MIGRATION.md) — the current plugin is best-effort with
+  no templating. Fields map 1:1 (first, last, email, organization, message,
+  access needs).
 
 ## Commands
 
