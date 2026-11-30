@@ -24,3 +24,7 @@ reference/
 
 # pnpm local store (accidentally created in-repo)
 .pnpm-store/
+
+# local tooling runtime state
+.overblocks/
+.wrangler/

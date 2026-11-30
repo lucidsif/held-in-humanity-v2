@@ -75,6 +75,12 @@ visitor sees them:
 
 ## Backups
 
-The content database is `data.db` in the project folder. A pre-port backup
-is at `reference/data.db.bak-2026-11-06`. Ask a developer for a fresh
-backup before big edits.
+The content database is `data.db` in the project folder. Ask a developer for a fresh
+backup before big edits — the following exist (2026-11-30, verified):
+
+- **Production D1 (owner's live content):** `.scratch/site-backup.emdash` — full-site export (16 pages, 2 settings, menu + items, taxonomies, widgets, schema, no users/secrets). Media is not in the package by design; production media is the 17 static files in `public/media/` (git-tracked).
+- **Local DB:** `.scratch/data.db.pre-visual-editor.bak` + `.scratch/data.db.pre-post-delete.bak` (pre-removal), plus `reference/data.db.bak-2026-11-06` (pre-port).
+- **Media tarball (stale import-era files):** `.scratch/media-uploads-2026-11-30.tar.gz` — 192 unused files in `uploads/`, not served by the site.
+- **Code:** git tag `pre-visual-editor` (→ `9be0b1e`, migration commit).
+
+Rollback: copy the DB backup back over `data.db`; `git reset --hard pre-visual-editor` for code.
