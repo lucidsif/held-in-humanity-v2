@@ -18,7 +18,7 @@ Give a non-technical user a rich-text visual editor for everything they might wa
 - **Content model:** 16 `pages` entries (`ec_pages`) using a JSON block array in `data.content` — custom blocks (`band`, `row`, `cards`, `cta`, `figure`, `cols`, `contact_form`) plus standard PT nested inside them, rendered by `src/components/PageContent.astro` with `onMissingComponent={false}`.
 - **Front matter rendering:** custom block model is intentionally custom — deliberately not replaced with EmDash's native PT blocks (theme port fidelity, theme-port docs).
 - **Standard admin capabilities (EmDash built-in):** rich-text editing (headings, paragraphs, lists, links, images), page CRUD (create/edit/publish/draft), taxonomies (category/tag — posts only), menus (primary nav), site settings (title, tagline), search, SEO, contact messages (inbox/moderation), media uploads, revisions, scheduling/publishing.
-- **Data:** 16 pages (12 published + 4 draft: `2392-2`, `one-on-one-support`, `reiki`, `training-and-consulting`); **0 posts** (`hello-world` demo removed locally 2026-11-30; production still carries it); 1 contact message.
+- **Data:** 16 pages (12 published + 4 draft: `2392-2`, `one-on-one-support`, `reiki`, `training-and-consulting`); **0 posts** (`hello-world` demo removed locally 2026-11-30 — production never had it); 1 contact message.
 - **Gap:** the custom block types (`band`/`row`/`cards`/`cta`/`figure`/`cols`/`contact_form`) are **not registered** as admin blocks. Standard PT blocks are editable; the custom ones are not (unverified behavior in the admin — likely falls back to raw/placeholder).
 
 ## Scope — what "everything" means here
@@ -93,7 +93,7 @@ This result decides Phase 1 and whether the documented path can do the job or ne
 
 **Phase 3 — Post-registration polish:**
 - Alt-text handling for custom-block images.
-- Posts/taxonomy decision: the vestigial demo `hello-world` post has been **removed locally** 2026-11-30 (production still carries it); the taxonomy section is now vestigial — remove or keep (owner call).
+- Posts/taxonomy decision: the vestigial demo `hello-world` post has been **removed locally** 2026-11-30 (production never had it); the taxonomy section is now vestigial — remove or keep (owner call).
 - 4 draft pages: confirm they remain editable.
 - Docs update: `docs/CONTENT-EDITING.md` + this doc.
 
