@@ -90,13 +90,6 @@ function padVars(b: any): Record<string, string> | undefined {
 	return Object.keys(v).length ? v : undefined;
 }
 
-function btnClass(style?: string) {
-	if (style === "wire") return "btn--wire";
-	if (style === "cream") return "btn--cream";
-	if (style === "outline") return "btn--outline";
-	return "btn--flat";
-}
-
 /** Split a band's children into cards blocks and everything else (cards are
  *  a custom block the stock PortableText renderer would drop). */
 function splitCards(children: any[]) {
@@ -187,7 +180,7 @@ function splitCards(children: any[]) {
 				const colVars: Record<string, string> = {};
 				if (b.gap) colVars["--cols-gap"] = `${b.gap}px`;
 				if (Array.isArray(b.widths) && b.widths.length)
-					colVars["--cols-templates"] = b.widths.map((w) => `${w}fr`).join(" ");
+					colVars["--cols-templates"] = b.widths.map((w: number) => `${w}fr`).join(" ");
 				if (b.inset) colVars["--cols-inset"] = `${b.inset}%`;
 				const normCols = (b.columns || []).map((c: any) =>
 					c && !Array.isArray(c) ? { align: c.align, blocks: c.blocks || [] } : { align: null, blocks: c || [] }
@@ -199,13 +192,13 @@ function splitCards(children: any[]) {
 							class="container cols-inner"
 							style={Object.keys(colVars).length ? (colVars as Record<string, string>) : undefined}
 						>
-							{normCols.map((col, ci) => (
-								<div class={`cols-col${col.align ? ` cols-col--${col.align}` : ""}`} key={ci}>
-									{colSegments(col.blocks).map((seg, si) =>
+							{normCols.map((col: { align: string | null; blocks: any[] }) => (
+								<div class={`cols-col${col.align ? ` cols-col--${col.align}` : ""}`}>
+									{colSegments(col.blocks).map((seg) =>
 										seg.form ? (
-											<ContactForm key={si} />
+											<ContactForm />
 										) : (
-											<PortableText key={si} value={seg.blocks} components={innerComponents} onMissingComponent={false} />
+											<PortableText value={seg.blocks} components={innerComponents} onMissingComponent={false} />
 										)
 									)}
 								</div>

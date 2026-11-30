@@ -14,15 +14,19 @@ interface Props {
 	image?: string | null;
 	canonical?: string | null;
 	content?: { collection: string; id: string; slug?: string | null };
+	/** True while the admin is editing content on this page — this render is never cached. */
+	editing?: boolean;
 }
 
-const { title, pageTitle, description, image, canonical, content } =
+const { title, pageTitle, description, image, canonical, content, editing } =
 	Astro.props;
 const [settingsResult, menuResult] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
 	getMenuWithCacheHint("main"),
 ]);
-if (Astro.cache?.enabled) {
+// Cache hints only for a plain GET outside edit mode: an edit-mode or POST
+// render must never be cached (an admin would then see stale content).
+if (Astro.cache?.enabled && !editing && Astro.request.method !== "POST") {
 	Astro.cache.set(settingsResult.cacheHint);
 	Astro.cache.set(menuResult.cacheHint);
 }

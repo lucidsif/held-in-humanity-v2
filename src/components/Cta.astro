@@ -29,7 +29,7 @@ const items = node.items || [];
 ---
 
 <div class={`cta cta--${align}`}>
-	{items.map((b, i) => (
+	{items.map((b) => (
 		<a class={`btn ${btnClass(b.style)}`} href={b.href}
 			target={b.target === "blank" ? "_blank" : undefined}
 			rel={b.target === "blank" ? "noopener" : undefined}>

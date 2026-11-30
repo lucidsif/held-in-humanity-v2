@@ -16,7 +16,7 @@
 // Re-baseline with: pnpm test:save   (review the diff before committing)
 //
 // Usage: node scripts/snapshot.mjs save|check [BASE_URL]
-//        (BASE_URL defaults to $BASE or http://127.0.0.1:4321)
+//        (BASE_URL defaults to $BASE or http://127.0.0.1:3000)
 
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -25,7 +25,7 @@ import { ROUTES } from "./lib/routes.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MODE = process.argv[2] || "check";
-const BASE = (process.argv[3] || process.env.BASE || "http://127.0.0.1:4321").replace(/\/$/, "");
+const BASE = (process.argv[3] || process.env.BASE || "http://127.0.0.1:3000").replace(/\/$/, "");
 const DIR = path.join(__dirname, "baselines", "html");
 
 // (ROUTES imported from ./lib/routes.mjs — shared with links.mjs)
@@ -41,6 +41,7 @@ function normalize(html, base) {
     .replace(new RegExp(base.replace(/[.:]/g, (m) => "\\" + m), "g"), "http://__server__")
     .replace(/\.pnpm\/[^\s"<>]+?\/node_modules\//g, ".pnpm/__DIR__/node_modules/")
     .replace(/\bx-[a-f0-9]{6,8}/g, "x-______")
+    .replace(/data-astro-cid-[a-z0-9]+/g, "data-astro-cid-______")
     .replace(/--container-cid:\s*[^;"}]+/g, "--container-cid:______")
     .replace(/\/Users\/[A-Za-z0-9_.-]+\/[^\s"']*?held-in-humanity-emdash\//g, "__REPO__/");
 }

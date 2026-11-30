@@ -51,35 +51,35 @@ const spread = attrs as Record<string, unknown>;
 ---
 
 {style === "h1" ? (
-	<h1 className={blockClass} {...spread}>
+	<h1 class={blockClass} {...spread}>
 		<slot />
 	</h1>
 ) : style === "h2" ? (
-	<h2 className={blockClass} {...spread}>
+	<h2 class={blockClass} {...spread}>
 		<slot />
 	</h2>
 ) : style === "h3" ? (
-	<h3 className={blockClass} {...spread}>
+	<h3 class={blockClass} {...spread}>
 		<slot />
 	</h3>
 ) : style === "h4" ? (
-	<h4 className={blockClass} {...spread}>
+	<h4 class={blockClass} {...spread}>
 		<slot />
 	</h4>
 ) : style === "h5" ? (
-	<h5 className={blockClass} {...spread}>
+	<h5 class={blockClass} {...spread}>
 		<slot />
 	</h5>
 ) : style === "h6" ? (
-	<h6 className={blockClass} {...spread}>
+	<h6 class={blockClass} {...spread}>
 		<slot />
 	</h6>
 ) : style === "blockquote" ? (
-	<blockquote className={blockClass} {...spread}>
+	<blockquote class={blockClass} {...spread}>
 		<slot />
 	</blockquote>
 ) : (
-	<p className={blockClass} {...spread}>
+	<p class={blockClass} {...spread}>
 		<slot />
 	</p>
 )}

@@ -1,0 +1,17 @@
+diff --git a/index.js b/index.js
+index 9579a86..cd6c16f 100644
+--- a/index.js
++++ b/index.js
+@@ -2,7 +2,11 @@ const htmlparser = require('htmlparser2');
+ const escapeStringRegexp = require('escape-string-regexp');
+ const { isPlainObject } = require('is-plain-object');
+ const parseSrcset = require('parse-srcset');
+-const { parse: postcssParse } = require('postcss');
++// Lazily require postcss: it pulls in Node's path module, which is unavailable in
++// Cloudflare Workers. EmDash calls sanitizeContent with parseStyleAttributes unset
++// (default false), so this is never invoked there; keeping it lazy avoids a fatal
++// module-scope require in the worker bundle.
++const postcssParse = (...args) => require('postcss').parse(...args);
+ const { naughtyHref: launderNaughtyHref } = require('launder');
+ // Tags that can conceivably represent stand-alone media.
+ const mediaTags = [

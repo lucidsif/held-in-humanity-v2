@@ -9,6 +9,12 @@
 ---
 <section class="contact-form-wrap">
 	<form class="contact-form" method="post" action="/api/contact">
+		<!-- Honeypot: invisible to people, filled by bots. The server answers as if sent. -->
+		<div class="cf-honeypot" aria-hidden="true">
+			<label>Leave this field empty
+				<input type="text" name="hp_check" tabindex={-1} autocomplete="off" />
+			</label>
+		</div>
 		<div class="cf-row">
 			<div class="cf-field">
 				<label for="cf-first">First name</label>
@@ -204,4 +210,5 @@
 	.cf-status:not(:empty) {
 		color: var(--navy);
 	}
+.cf-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 </style>

@@ -64,7 +64,7 @@ Key facts (verified -- don't re-investigate):
 - Contact form: `POST /api/contact` persists to the `contact_messages` EmDash collection (admin: "Contact Messages", table `ec_contact_messages`); `data/contact-messages.jsonl` is a fallback that only fires when the collection write fails.
 - The React packages are required by EmDash (declared peer dependencies for the admin UI) -- do not remove them; the public site itself uses zero React (`Cta.astro`/`Cards.astro` are Astro).
 - Fonts: self-hosted Open Sans (`public/fonts/`, OFL); the serif look in the reference screenshots is a capture fetch-failure artefact, not the intended design.
-- Content lives in `data.db` (`ec_pages.content`, JSON block arrays) -- the admin UI, not files, is the editing surface. Per-row geometry (`mediaWidth`/`mediaSide`) is content, not CSS.
+- Content lives in `data.db` (`ec_pages.content`, JSON block arrays) locally; **in production (workers.dev, 2026-11-30) content lives in the remote D1** (16 pages, main menu, taxonomy imported via host-terminal SQL). The admin UI, not files, is the editing surface. Per-row geometry (`mediaWidth`/`mediaSide`) is content, not CSS.
 - Screenshot/compare workflow: `.agents/skills/reference-fidelity-port/` (build → headless Chrome on throwaway profile → band scan → side-by-side).
 - Dev server: official `pnpm dev` on 4321; approval commands need `PATH=.../nvm/.../bin:$PATH` or pnpm is missing.
 

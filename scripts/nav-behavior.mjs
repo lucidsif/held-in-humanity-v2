@@ -23,7 +23,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const SHELL =
   "/Users/lucid_ego/.local/share/headless-browsers/chrome-headless-shell/mac_arm-157.0.8103.38/chrome-headless-shell-mac-arm64/chrome-headless-shell";
-const BASE = process.env.BASE || "http://127.0.0.1:8010";
+const BASE = process.env.BASE || "http://127.0.0.1:3000";
 
 let failures = 0;
 function check(name, actual, expected) {
