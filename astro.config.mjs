@@ -3,6 +3,7 @@ import react from "@astrojs/react";
 import { d1, r2 } from "@emdash-cms/cloudflare";
 import { cloudflareEmail } from "@emdash-cms/cloudflare/plugins";
 import { visualEditor } from "./src/plugins/visual-editor.mjs";
+import { contactForm } from "./src/plugins/contact.mjs";
 import { defineConfig } from "astro/config";
 import emdash from "emdash/astro";
 
@@ -62,6 +63,9 @@ export default defineConfig({
 				// flat-geometry admin blocks (Phase 1 of docs/VISUAL-EDITOR.md).
 				// Admin affordances only — no hooks, routes, or componentsEntry.
 				visualEditor(),
+				// Contact-form plugin: the public submission endpoint as a native
+				// EmDash plugin route (replaces the old site-owned /api/contact route).
+				contactForm(),
 			],
 		}),
 	],

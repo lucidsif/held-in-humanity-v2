@@ -69,7 +69,7 @@
 			"slug": "contact_messages",
 			"label": "Contact Messages",
 			"labelSingular": "Contact Message",
-			"description": "Contact form submissions written by POST /api/contact. Machine data — browsable, not part of the site.",
+			"description": "Contact form submissions written by the contact-form plugin route. Machine data — browsable, not part of the site.",
 			"supports": ["drafts", "revisions"],
 			"fields": [
 				{

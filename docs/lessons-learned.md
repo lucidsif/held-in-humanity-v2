@@ -40,7 +40,7 @@ Last updated: 2026-11-30. Concise, zero-fluff reference adapted from the Perenni
 - **Edit inline where the admin allows.** Wire `{...entry.edit.field}` on strings, `<PortableText>` for rich text, `content={{ collection, id, slug }}` on `<Base>`, and guard every cache set with `!editing`.
 - **Force HTTPS explicitly.** Keep the worker redirect + HSTS + `upgrade-insecure-requests` CSP for the live host.
 - **Cache anonymous `GET 200 text/html` only.** `shouldEdgeCacheHtml` in `src/worker.ts`; edge cache `public, max-age=0, s-maxage=60, stale-while-revalidate=3600`.
-- **Protect the public POST endpoint before anything else.** Same-origin check (`Sec-Fetch-Site` + `Origin`), honeypot, rate limits, `no-store` on every response from `/api/contact`.
+- **Protect the public POST endpoint before anything else.** Same-origin check (`Sec-Fetch-Site` + `Origin`), honeypot, rate limits, `no-store` on every response from the contact-form plugin route (`POST /_emdash/api/plugins/contact-form/submit`).
 
 ### Don't
 - **Don't run synchronous rebuilds while `document.activeElement?.isContentEditable`.** Defer rebuilds to `focusout` (the dev-mode harness assumes inline editing works).

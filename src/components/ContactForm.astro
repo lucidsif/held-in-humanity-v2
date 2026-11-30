@@ -1,6 +1,7 @@
 ---
-// Contact form — posts to the EmDash site API at POST /api/contact
-// (src/pages/api/contact.ts). Rendered on the /contact page.
+// Contact form — posts to the EmDash contact-form plugin route at
+// POST /_emdash/api/plugins/contact-form/submit (src/plugins/contact.mjs).
+// Rendered on the /contact page.
 //
 // a11y #10 (forms): every field has an explicit <label for>, required fields use
 // the native `required` (+ a visual * that is aria-hidden so it's not read
@@ -8,7 +9,7 @@
 // (aria-live="polite") region so screen-reader users hear success or the error.
 ---
 <section class="contact-form-wrap">
-	<form class="contact-form" method="post" action="/api/contact">
+	<form class="contact-form" method="post" action="/_emdash/api/plugins/contact-form/submit">
 		<!-- Honeypot: invisible to people, filled by bots. The server answers as if sent. -->
 		<div class="cf-honeypot" aria-hidden="true">
 			<label>Leave this field empty
@@ -94,17 +95,20 @@
 			if (btn) btn.disabled = true;
 			status.textContent = "Sending…";
 			try {
-				const res = await fetch("/api/contact", {
+				const res = await fetch("/_emdash/api/plugins/contact-form/submit", {
 					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+					body: new FormData(form),
 				});
-				const data = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string };
+				const data = (await res.json().catch(() => ({}))) as {
+					success?: boolean;
+					error?: { code?: string; message?: string } | string;
+				};
+				const errorMessage = typeof data.error === "string" ? data.error : data.error?.message;
 				if (res.ok && data.success) {
 					status.textContent = "Thanks — your message has been sent. We'll be in touch soon.";
 					form.reset();
 				} else {
-					status.textContent = data.error || "Something went wrong. Please email us directly.";
+					status.textContent = errorMessage || "Something went wrong. Please email us directly.";
 				}
 			} catch {
 				status.textContent = "Something went wrong sending your message. Please email us directly.";
