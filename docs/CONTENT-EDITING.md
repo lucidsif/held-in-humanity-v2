@@ -3,11 +3,13 @@
 This site runs on EmDash, a CMS built into the site. Everything a visitor
 sees on a page can be edited from a browser — no code, no files.
 
+**Visual-editor guide (plain language):** [`docs/visual-editor.html`](visual-editor.html) — what you can change today, what is developer-side, and how the editor is designed. This document is the task-level guide; the HTML is the reference.
+
 ## Getting in
 
 1. Start the site: in the project folder run `pnpm dev` (or ask a
    developer).
-2. Open the admin: **http://localhost:4321/_emdash/admin**
+2. Open the admin: **http://127.0.0.1:3000/_emdash/admin**
 3. Pick **Pages** in the side panel. Each page lists its title; click one
    to edit. The home page is `homepage-2`.
 
@@ -16,8 +18,7 @@ sees on a page can be edited from a browser — no code, no files.
 A page is a list of **blocks**, top to bottom, exactly in the order the
 visitor sees them:
 
-- **Colour band** — a full-width section in white, navy, or cream. Text
-  lives inside bands.
+- **Colour band** — a full-width section in white, navy, cream, or mint teal (`#d3edea`). Text lives inside bands.
 - **Text row** — a block of writing next to a photo. You can change the
   writing, swap the photo, and flip which side the photo sits on.
 - **Cards** — the columns of titled boxes (e.g. the services). Each card:
@@ -25,6 +26,8 @@ visitor sees them:
 - **Button row** — one or more buttons with a label and a link.
 - **Image** — a photo on its own, with an optional caption.
 - Standard text — headings, paragraphs, bullet lists, bold/italic, links.
+
+**Not editable in the admin today:** the band *variant* (white/navy/cream/teal), band padding, the full-bleed dark hero (image + overlay + centred heading), column widths and alignment in two-column sections, and body-text colour tints (teal quote text, teal bullets) — all developer-side via the content JSON, deliberately not freeform editor chrome (a colour picker would break contrast). See `docs/VISUAL-EDITOR.md` for the plan to register these as fixed variants.
 
 ## Everyday tasks
 
@@ -56,7 +59,7 @@ visitor sees them:
   automatically, so check there regularly. Deleting an entry there deletes
   the message.
 - **What you see in the admin is what visitors get**, except for the
-  admin bar. Preview from the page's normal URL (e.g. `http://localhost:4321/about-and-approach`).
+  admin bar. Preview from the page's normal URL (e.g. `http://127.0.0.1:3000/about-and-approach`).
 - **Colors and fonts are system-wide** (navy #00193e, cream #f9f6ef,
   Open Sans). They are set once in the theme, not per page. If a change
   there is wanted, it's a developer task — see `docs/THEME-PORT.md` for

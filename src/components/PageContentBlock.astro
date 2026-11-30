@@ -8,6 +8,10 @@
  * an optional `headingColor` field on the block is rendered as a
  * `heading-color heading-color--<name>` class directly on the heading, so
  * WP-paginated sub-headings can be styled to match the reference site.
+ * A `textColor` field on a non-heading block renders a
+ * `text-color text-color--<name>` class on the paragraph — used for body
+ * text tinted by the reference site (e.g. the teal quote on
+ * teen-and-adult-services).
  *
  * Why an override and not a CSS trick: band/row/column children are rendered by
  * EmDash's own PortableText, which maps a block's `style` to the heading tag and
@@ -20,7 +24,12 @@
  * gain the class.
  */
 const props = Astro.props as unknown as {
-	node?: { style?: string; textAlign?: string; headingColor?: string };
+	node?: {
+		style?: string;
+		textAlign?: string;
+		headingColor?: string;
+		textColor?: string;
+	};
 	index?: unknown;
 	isInline?: unknown;
 	[key: string]: unknown;
@@ -46,7 +55,12 @@ const headingColor = node?.headingColor;
 const colorClass = headingColor
 	? ` heading-color heading-color--${headingColor}`
 	: "";
-const blockClass = [alignClass, colorClass].filter(Boolean).join(" ");
+// textColor applies to body text only (a heading is styled by headingColor);
+// the same helper class is reused for list items (PageContentListItem).
+const textColor = node?.textColor;
+const isHeading = /^h[1-6]$/.test(style);
+const textColorClass = textColor && !isHeading ? ` text-color text-color--${textColor}` : "";
+const blockClass = [alignClass, colorClass, textColorClass].filter(Boolean).join(" ");
 const spread = attrs as Record<string, unknown>;
 ---
 

@@ -655,6 +655,12 @@
 	--teal: #7ac1c5;
 	--teal-deep: #2a7e82;
 	--green-soft: #defc9c;
+	/* AA-compliant body-text version of the darker teal. The reference
+	   #2a7e82 passes large/heading text against cream, but body text at
+	   4.42:1 fails WCAG AA (4.5 required); #247277 is 5.2:1 on cream with
+	   no other change. Token used ONLY by .text-color--teal-deep, never by
+	   heading-color--teal-deep. */
+	--teal-deep-text: #247277;
 
 	--ink: #00193e;
 	--ink-soft: #3c4858;
@@ -842,6 +848,11 @@ a:hover {
 .band--cream {
 	background: var(--cream);
 }
+/* WP teal mint — the SOW #d3edea sections ("Common areas for exploration",
+   "Why peer support?", "Who is this for?", etc.). Default text stays navy ink. */
+.band--teal {
+	background: #d3edea;
+}
 .band--navy {
 	background: var(--navy);
 	color: var(--cream);
@@ -881,6 +892,24 @@ a:hover {
 }
 .heading-color.heading-color--cream {
 	color: var(--cream);
+}
+/* WP body-text colours (PageContentBlock / PageContentListItem textColor
+   field). Body text on a navy band defaults to cream, so a tinted list item
+   must win on specificity — same pattern as .heading-color. */
+.text-color.text-color--teal {
+	color: var(--teal);
+}
+.text-color.text-color--teal-deep {
+	color: var(--teal-deep-text);
+}
+.text-color.text-color--green {
+	color: var(--green-soft);
+}
+.text-color.text-color--cream {
+	color: var(--cream);
+}
+.text-color.text-color--navy {
+	color: var(--navy);
 }
 .band--navy p,
 .band--navy li {
@@ -1017,6 +1046,28 @@ a:hover {
 	}
 	.row-2col--hero .cta {
 		margin-top: 40px;
+	}
+}
+/* Dark-overlay hero heading (WP "Explore Support or Identity" treatment:
+   centred white heading on a dark scrim). Kept GLOBAL (not scoped in
+   PageContent.astro) because the heading is rendered by astro-portabletext,
+   which never matches the component's scoped \3c style> (same pattern as
+   .heading-color / .text-color). */
+.hero__inner h1,
+.hero__inner h2,
+.hero__inner h3 {
+	margin: 0;
+	color: var(--cream);
+	font-weight: 600;
+	text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+.hero__inner h1 {
+	font-size: 42px;
+	line-height: 1.2;
+}
+@media (max-width: 767px) {
+	.hero__inner h1 {
+		font-size: 30px;
 	}
 }
 /* Mobile: photo goes full-bleed above the copy (matches the 390px
@@ -1576,6 +1627,26 @@ a:hover {
 		z-index: 100;
 	}
 
+	/* Desktop hover-open (port of the hestia/hestia-child reference): the
+	   parent theme opens the panel on :hover of the <li>. The child theme
+	   then suppresses that trigger while the toggle has keyboard focus, so a
+	   keyboard user who drifts the mouse over a focused row does not pop the
+	   menu open (it would then trap them in an unfocusable state — the hover
+	   path is not driven by aria-expanded, so Escape would not fire).
+	   Explicit open (aria-expanded="true") always wins over the guard. */
+	.nav-menu .nav-item.has-dropdown:hover {
+		z-index: 1;
+	}
+	.nav-menu .nav-item.has-dropdown:hover > .dropdown-menu {
+		display: block;
+	}
+	.nav-menu .nav-item.has-dropdown:focus-within:hover > .dropdown-menu {
+		display: none;
+	}
+	.nav-menu .nav-item.has-dropdown .dropdown-toggle[aria-expanded="true"] + .dropdown-menu {
+		display: block;
+	}
+
 	/* NOTE: the top-level row rules above are scoped to
 	   `.nav-menu > .nav-item > …` (direct children). The descendant form
 	   (`.nav-menu .nav-item > …`) matched the submenu anchors too and won
@@ -1823,9 +1894,39 @@ a:hover {
   opacity: .76;
 }
 
+.hero--overlay[data-astro-cid-______] {
+  position: relative;
+  background: #07120e;
+}
+
+.hero--overlay[data-astro-cid-______] .hero__img[data-astro-cid-______] {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+}
+
+.hero__content[data-astro-cid-______] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #04111894;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.hero__inner[data-astro-cid-______] {
+  max-width: 940px;
+}
+
 @media (width <= 767px) {
   .hero[data-astro-cid-______] {
     height: 200px;
+  }
+
+  .hero--overlay[data-astro-cid-______] {
+    height: 220px;
   }
 }
 </style><script type="module" src="/@vite/client"></script><script type="module" src="/@id/__x00__virtual:astro:image-styles.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=1&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Block.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Image.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Code.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Embed.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Gallery.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Columns.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Break.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlockFrame.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlock.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Iframe.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Video.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Table.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Button.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Buttons.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Cover.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/File.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Pullquote.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/styles/theme.css"></script><script type="module" src="/src/styles/chrome.css"></script><script type="module" src="/src/components/ContactForm.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/components/PageContent.astro?astro&type=style&index=0&lang.css"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" id="masthead"><!-- No `.container` here on purpose: the WP header full-bleeds (custom CSS
@@ -1919,4 +2020,4 @@ a:hover {
 					<a href="/contact">
 						Contact
 					</a>
-				</li></ul></nav></div></header><script type="module" src="__REPO__/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><div class="page-content" data-astro-cid-______><section class="band band--white" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h1 class>Explore Support or Identity</h1></div></section><section class="band band--cream" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h2 class><strong>Support Sessions</strong> with a Disability Doula</h2></div></section><section class="band band--cream" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><p class>Individual, support sessions are client-led sessions that offer intuitive emotional, practical, and bodymind support to teens and adults through every stage before and after identifying as autistic. We work together to identify what helps you feel more resourced in your daily life in a just and healing way. We practice embodying the understanding that oppressive systems that are not designed for autistic folks to thrive are the problem, not you, and we get curious about what&#39;s getting in the way.</p><p class>Adults and teens who find this supportive may be struggling in their daily life and want to explore new ways to meet their needs and feel more empowered in their disability identity. Sessions are 50 minutes and provided virtually.</p></div></section><section class="band band--white" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h3 class>Common areas for exploration include:</h3><p class>Your learning style and what supports your learning Barriers to access and well-being Sensory experiences and needs Sources of support and joy College or workplace accommodations Relationships Communication and Self-Advocacy Intersecting identities Disclosure in professional and personal relationships Unlearning internalized ableism Developing positive neurodivergent identity</p></div></section><section class="band band--white" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h3 class>Why peer support?</h3><p class>Individual support from a neurodivergent peer allows us to imagine what it means to hold space and support someone beyond the medical industrial complex and educational systems designed to &quot;intervene&quot; and &quot;treat&quot; diversity. It is non-hierarchical, disrupting power imbalances by centering trust, consent, and solidarity, rather than positioning one person as the professional authority and relying on licensing boards that often prioritize the liability of the therapist over safety and justice for the client.</p></div></section><section class="band band--white" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><div class="cta cta--left"><a class="btn btn--flat" href="/contact">Contact</a></div></div></section><section class="band band--cream" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><p class>&quot;Crip mentorship/coaching/modeling at its best is &#39;disability doulaship.&#39; [...] I am thankful for every person who has trusted me with the honor of supporting them through their journey and those who have supported me through the same. My survival and resilience has depended on it.&quot;</p><p class>-Stacey Milbern, disability justice organizer quoted in Piepazna-Samarasinha&#39;s Care work: Dreaming disability justice.</p></div></section><section class="band band--navy" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-left" data-astro-cid-______><div class="row-copy" data-astro-cid-______><h2 class><strong>Autistic Identity Consultations</strong></h2><p class>Identity consultations are client-led sessions that support your inner exploration and self-reflection in a neurodiversity-affirming way.</p><p class>The goal is not to determine whether or not you are autistic according to diagnostic criteria, but to provide a space for your questions, thoughts, and collaborative exploration. These are not clinical services, and there is no diagnosis. Liz brings lived and learned experiences to consultation sessions. Sessions are 50 minutes long and provided virtually or  in-person as walk and talks in nature upon request.</p><p class>Based on your goals, consultations might include:</p><ul><li>Sharing what you already know</li><li>Processing experiences, environments, and relationships through a new lens</li><li>Seeking feedback</li><li>Receiving validation</li></ul></div><div class="row-media" data-astro-cid-______><img src="/media/7C2ECD55-046E-4C23-8E0E-13BDB0664B7D.jpeg" alt="This is too rad for me to try to describe." loading="lazy" data-astro-cid-______></div></div></div></section><section class="band band--white" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h3 class>Who is this for?</h3><p class><strong>People ages 18+ who may:</strong></p><p class>• Be questioning whether they are autistic</p><p class>• Want to explore whether or not pursuing a diagnosis may be helpful to them or needed</p><p class>• Have no desire or need for a formal diagnosis to access supports</p><p class>• Already have a diagnosis and would like support processing it or exploring what’s next</p><p class>• Seek a space for exploration, feedback, validation, and resource mapping</p></div></section><section class="band band--white" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h3 class>Identity Consultation vs. Diagnosis</h3><p class>The diagnostic criteria for autism largely reflects how autism presents in white, english-speaking cisgender boys, and most providers lack training in how to subvert a construct that erases racial, ethnic, cultural, and gender diversity to meaningfully assess clients of all identities. Diagnostic criteria also relies on the medical model&#39;s deficit lens of autism, devalues the individual’s experience, and can be extremely expensive.</p><p class>I believe that self-identifying as autistic with the support of resources created by autistics, and/or the support of other autistics, is more reliable than a diagnosis from a non-autistic professional who does not address issues of bias, pathologization, and inaccuracy in the diagnostic criteria and their assessment process. While any diagnosis from a medical provider is still often the only way for some people to access documentation for accommodations in their workplace or college, those who do not require formal autism diagnosis may opt for a more individualized, supported self-identification process to better understand themselves.</p></div></section><section class="band band--cream" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h2 class><strong>Individual Session Pricing</strong></h2><p class>Pricing is designed to make services as financially accessible as possible. We invite you to self-assess your access to financial resources and choose a rate that is possible for you.</p><h3 class>Mutual Aid Donation Rate | $ 250</h3><p class>If you are able to redistribute wealth to community through our mutual aid fund and help ensure we can offer accessible rates to others.</p><h3 class>Sustainable Rate | $ 150</h3><p class>The &quot;regular rate,&quot; which covers the cost of providing the service. It can be paid in full, or via a payment plan. A payment plan allows you to pay in multiple, smaller amounts over a specific amount of time, rather than paying the full amount upfront. Payment plans are used to make services more affordable by spreading the cost over time.</p><h3 class>Accessible Rate | Pay-what-you-can</h3><p class>Accessible rates are below the cost of providing the service, and for people with less access to financial resources who cannot commit to a payment plan. This rate is made possible by accessing community wealth through mutual aid. Contact to make arrangements.</p></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li><a href="/about-and-approach">About &amp; Approach</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/contact">Contact</a></li><li><a href="/therapeutic-art">Expressive Art</a></li><li><a href="/family-education-and-advising">Family Services</a></li><li><a href="/resources">FAQs</a></li><li><a href="/">Homepage</a></li><li><a href="/teen-and-adult-services" aria-current="page">Individual Support</a></li><li><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/values">Values</a></li><li><a href="/bio">Who We Are</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>
+				</li></ul></nav></div></header><script type="module" src="__REPO__/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><div class="page-content" data-astro-cid-______><section class="hero hero--overlay" data-astro-cid-______><div class="hero__content" data-astro-cid-______><div class="hero__inner" data-astro-cid-______><h1 class>Explore Support or Identity</h1></div></div></section><section class="band band--cream" style="--band-pad-top:70px;--band-pad-bottom:0px" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h2 class><strong>Support Sessions </strong>with a Disability Doula</h2></div></section><section class="band band--cream" style="--band-pad-top:20px;--band-pad-bottom:100px" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><p class>Individual, support sessions are <strong>client-led</strong> sessions that offer intuitive emotional, practical, and bodymind support to teens and adults<strong> through every stage before and after identifying as autistic</strong>. We work together to identify what helps you feel more resourced in your daily life in a just and healing way. We practice embodying the understanding that oppressive systems that are not designed for autistic folks to thrive are the problem, not you, and we get curious about what&#39;s getting in the way.</p><p class>Adults and teens who find this supportive may be struggling in their daily life and want to explore new ways to meet their needs and feel more empowered in their disability identity. Sessions are 50 minutes and provided virtually.</p></div></section><section class="band band--teal" style="--band-pad-top:100px;--band-pad-bottom:40px" data-astro-cid-______><div class="container cols-inner" style="--cols-templates:1fr 1fr" data-astro-cid-______><div class="cols-col cols-col--center" data-astro-cid-______><h3 class>Common areas for exploration include:</h3></div><div class="cols-col" data-astro-cid-______><p class>Your learning style and what supports your learning<br>Barriers to access and well-being<br>Sensory experiences and needs<br>Sources of support and joy<br>College or workplace accommodations<br>Relationships<br>Communication and Self-Advocacy<br>Intersecting identities<br>Disclosure in professional and personal relationships<br>Unlearning internalized ableism<br>Developing positive neurodivergent identity</p></div></div></section><section class="band band--teal" style="--band-pad-top:50px;--band-pad-bottom:40px" data-astro-cid-______><div class="container cols-inner" style="--cols-templates:1fr 1fr" data-astro-cid-______><div class="cols-col cols-col--center" data-astro-cid-______><h3 class>Why peer support?</h3></div><div class="cols-col" data-astro-cid-______><p class>Individual support from a neurodivergent peer allows us to imagine what it means to hold space and support someone beyond the medical industrial complex and educational systems designed to &quot;intervene&quot; and &quot;treat&quot; diversity. It is non-hierarchical, disrupting power imbalances by centering trust, consent, and solidarity, rather than positioning one person as the professional authority and relying on licensing boards that often prioritize the liability of the therapist over safety and justice for the client.</p></div></div></section><section class="band band--teal" style="--band-pad-top:0px;--band-pad-bottom:70px" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><div class="cta cta--center"><a class="btn btn--flat" href="/contact">Contact</a></div></div></section><section class="band band--cream" style="--band-pad-top:100px;--band-pad-bottom:100px" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><p class=" text-color text-color--teal-deep"><strong>&quot;Crip mentorship/coaching/modeling at its best is &#39;disability doulaship.&#39; [...] I am thankful for every person who has trusted me with the honor of supporting them through their journey and those who have supported me through the same. My survival and resilience has depended on it.&quot;</strong></p><p class="has-text-align-center">-Stacey Milbern, disability justice organizer quoted in Piepazna-Samarasinha&#39;s <em>Care work: Dreaming disability justice.</em></p></div></section><section class="band band--navy" style="--band-pad-top:0px;--band-pad-bottom:50px" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-left" style="--media-w:570px" data-astro-cid-______><div class="row-copy" data-astro-cid-______><h2 class><strong>Autistic Identity Consultations</strong></h2><p class>Identity consultations are client-led sessions that support your <strong>inner exploration and self-reflection</strong> in a neurodiversity-affirming way.</p><p class>The goal is not to determine whether or not you are autistic according to diagnostic criteria, but to provide a space for your questions, thoughts, and collaborative exploration. These are not clinical services, and there is no diagnosis. Liz brings lived and learned experiences to consultation sessions. Sessions are 50 minutes long and provided virtually or in-person as walk and talks in nature upon request.</p><p class>Based on your goals, consultations might include:</p><ul><li class="text-color text-color--teal">Sharing what you already know</li><li class="text-color text-color--teal">Processing experiences, environments, and relationships through a new lens</li><li class="text-color text-color--teal">Seeking feedback</li><li class="text-color text-color--teal">Receiving validation</li></ul></div><div class="row-media" data-astro-cid-______><img src="/media/7C2ECD55-046E-4C23-8E0E-13BDB0664B7D.jpeg" alt="This is too rad for me to try to describe." loading="lazy" data-astro-cid-______></div></div></div></section><section class="band band--teal" style="--band-pad-top:70px;--band-pad-bottom:50px" data-astro-cid-______><div class="container cols-inner" style="--cols-templates:0.2889fr 0.7111fr" data-astro-cid-______><div class="cols-col cols-col--center" data-astro-cid-______><h3 class>Who is this for?</h3></div><div class="cols-col" data-astro-cid-______><p class><strong>People ages 18+ who may:</strong></p><ul><li>Be questioning whether they are autistic</li><li>Want to explore whether or not pursuing a diagnosis may be helpful to them or needed</li><li>Have no desire or need for a formal diagnosis to access supports</li><li>Already have a diagnosis and would like support processing it or exploring what&#39;s next</li><li>Seek a space for exploration, feedback, validation, and resource mapping</li></ul></div></div></section><section class="band band--teal" style="--band-pad-top:50px;--band-pad-bottom:70px" data-astro-cid-______><div class="container cols-inner" style="--cols-templates:0.289fr 0.711fr" data-astro-cid-______><div class="cols-col cols-col--center" data-astro-cid-______><h3 class>Identity Consultation vs. Diagnosis</h3></div><div class="cols-col" data-astro-cid-______><p class>The diagnostic criteria for autism largely reflects how autism presents in white, english-speaking cisgender boys, and most providers lack training in how to subvert a construct that erases racial, ethnic, cultural, and gender diversity to meaningfully assess clients of all identities. Diagnostic criteria also relies on the medical model&#39;s deficit lens of autism, devalues the individual&#39;s experience, and can be extremely expensive.</p><p class>I believe that self-identifying as autistic with the support of resources created by autistics, and/or the support of other autistics, is more reliable than a diagnosis from a non-autistic professional who does not address issues of bias, pathologization, and inaccuracy in the diagnostic criteria and their assessment process. While any diagnosis from a medical provider is still often the only way for some people to access documentation for accommodations in their workplace or college, those who do not require formal autism diagnosis may opt for a more individualized, supported self-identification process to better understand themselves.</p></div></div></section><section class="band band--cream" style="--band-pad-top:70px;--band-pad-bottom:100px" data-astro-cid-______><div class="container band-inner" data-astro-cid-______><h2 class><strong>Individual Session Pricing</strong></h2><p class>Pricing is designed to make services as financially accessible as possible. We invite you to self-assess your access to financial resources and choose a rate that is possible for you.</p><h3 class><strong>Mutual Aid Donation Rate</strong> | $ 250</h3><p class>If you are able to redistribute wealth to community through our mutual aid fund and help ensure we can offer accessible rates to others.</p><h3 class><strong>Sustainable Rate</strong> | $ 150</h3><p class>The &quot;regular rate,&quot; which covers the cost of providing the service. It can be paid in full, or via a payment plan. A payment plan allows you to pay in multiple, smaller amounts over a specific amount of time, rather than paying the full amount upfront. Payment plans are used to make services more affordable by spreading the cost over time.</p><h3 class><strong>Accessible Rate | </strong>Pay-what-you-can</h3><p class>Accessible rates are below the cost of providing the service, and for people with less access to financial resources who cannot commit to a payment plan. This rate is made possible by accessing community wealth through mutual aid. <a href="/contact">Contact</a> to make arrangements.</p></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li><a href="/about-and-approach">About &amp; Approach</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/contact">Contact</a></li><li><a href="/therapeutic-art">Expressive Art</a></li><li><a href="/family-education-and-advising">Family Services</a></li><li><a href="/resources">FAQs</a></li><li><a href="/">Homepage</a></li><li><a href="/teen-and-adult-services" aria-current="page">Individual Support</a></li><li><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/values">Values</a></li><li><a href="/bio">Who We Are</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>

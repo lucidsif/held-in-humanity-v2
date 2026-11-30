@@ -653,6 +653,12 @@
 	--teal: #7ac1c5;
 	--teal-deep: #2a7e82;
 	--green-soft: #defc9c;
+	/* AA-compliant body-text version of the darker teal. The reference
+	   #2a7e82 passes large/heading text against cream, but body text at
+	   4.42:1 fails WCAG AA (4.5 required); #247277 is 5.2:1 on cream with
+	   no other change. Token used ONLY by .text-color--teal-deep, never by
+	   heading-color--teal-deep. */
+	--teal-deep-text: #247277;
 
 	--ink: #00193e;
 	--ink-soft: #3c4858;
@@ -840,6 +846,11 @@ a:hover {
 .band--cream {
 	background: var(--cream);
 }
+/* WP teal mint — the SOW #d3edea sections ("Common areas for exploration",
+   "Why peer support?", "Who is this for?", etc.). Default text stays navy ink. */
+.band--teal {
+	background: #d3edea;
+}
 .band--navy {
 	background: var(--navy);
 	color: var(--cream);
@@ -879,6 +890,24 @@ a:hover {
 }
 .heading-color.heading-color--cream {
 	color: var(--cream);
+}
+/* WP body-text colours (PageContentBlock / PageContentListItem textColor
+   field). Body text on a navy band defaults to cream, so a tinted list item
+   must win on specificity — same pattern as .heading-color. */
+.text-color.text-color--teal {
+	color: var(--teal);
+}
+.text-color.text-color--teal-deep {
+	color: var(--teal-deep-text);
+}
+.text-color.text-color--green {
+	color: var(--green-soft);
+}
+.text-color.text-color--cream {
+	color: var(--cream);
+}
+.text-color.text-color--navy {
+	color: var(--navy);
 }
 .band--navy p,
 .band--navy li {
@@ -1015,6 +1044,28 @@ a:hover {
 	}
 	.row-2col--hero .cta {
 		margin-top: 40px;
+	}
+}
+/* Dark-overlay hero heading (WP "Explore Support or Identity" treatment:
+   centred white heading on a dark scrim). Kept GLOBAL (not scoped in
+   PageContent.astro) because the heading is rendered by astro-portabletext,
+   which never matches the component's scoped \3c style> (same pattern as
+   .heading-color / .text-color). */
+.hero__inner h1,
+.hero__inner h2,
+.hero__inner h3 {
+	margin: 0;
+	color: var(--cream);
+	font-weight: 600;
+	text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+.hero__inner h1 {
+	font-size: 42px;
+	line-height: 1.2;
+}
+@media (max-width: 767px) {
+	.hero__inner h1 {
+		font-size: 30px;
 	}
 }
 /* Mobile: photo goes full-bleed above the copy (matches the 390px
@@ -1572,6 +1623,26 @@ a:hover {
 		background: var(--white);
 		box-shadow: 0 8px 24px rgb(0 25 62 / 0.14);
 		z-index: 100;
+	}
+
+	/* Desktop hover-open (port of the hestia/hestia-child reference): the
+	   parent theme opens the panel on :hover of the <li>. The child theme
+	   then suppresses that trigger while the toggle has keyboard focus, so a
+	   keyboard user who drifts the mouse over a focused row does not pop the
+	   menu open (it would then trap them in an unfocusable state — the hover
+	   path is not driven by aria-expanded, so Escape would not fire).
+	   Explicit open (aria-expanded="true") always wins over the guard. */
+	.nav-menu .nav-item.has-dropdown:hover {
+		z-index: 1;
+	}
+	.nav-menu .nav-item.has-dropdown:hover > .dropdown-menu {
+		display: block;
+	}
+	.nav-menu .nav-item.has-dropdown:focus-within:hover > .dropdown-menu {
+		display: none;
+	}
+	.nav-menu .nav-item.has-dropdown .dropdown-toggle[aria-expanded="true"] + .dropdown-menu {
+		display: block;
 	}
 
 	/* NOTE: the top-level row rules above are scoped to

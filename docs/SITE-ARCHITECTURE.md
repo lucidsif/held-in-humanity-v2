@@ -36,11 +36,12 @@ these custom types; their `children` are standard Portable Text
 
 | Block | Shape | Renders |
 |---|---|---|
-| `band` | `{ variant, align?, width?, children[] }` | full-width colour band (`white`/`navy`/`cream`) |
+| `band` | `{ variant, align?, width?, padTop?, padBottom?, children[] }` | full-width colour band (`white`/`navy`/`cream`/`teal`); `padTop`/`padBottom` are px numbers (0 is a real value — flush edge) |
+| `textColor` | (field, not a block — on any non-heading PT block or `listItem`) | `text-color text-color--<name>` class on the `<p>`/`<li>` (`teal`/`teal-deep`/`green`/`cream`/`navy`) — body-text tint; headings use `headingColor` instead |
 | `row` | `{ variant, mediaSide, media{src,alt}, mediaWidth?, mediaHeight?, rowGap?, headingTone?, hero?, children[] }` | text + image row; `hero` = homepage flush-right hero |
 | `cards` | `{ heading?, columns[{heading,body,image,cta}] }` | card grid (services band) via `Cards.astro` |
 | `cta` | `{ items[{label,href,style?,target?}], align }` | button row (`Cta.astro`); `target:"blank"` → `target="_blank" rel="noopener"` (external buttons like “Schedule”/“Contribute”) |
-| `figure` | `{ media{src,alt}, align, caption? }` | captioned image |
+| `figure` | `{ media{src,alt}, align?, caption?, hero?, children?[] }` | captioned image; `hero: true` makes a full-bleed photo band (WP `.hero` treatment) — with `children` it renders a dark-scrim overlay hero (WP "dark forest + white centered text"): heading children in a centered cream overlay over the image, plain image-only hero unchanged |
 | `cols` | `{ variant, columns[(PT[] | {align?, blocks: PT[]})], gap?, widths?[], inset?, padTop?, padBottom? }` | independent text columns in one colour band (values 2-up, contact form + sidebar); columns may contain a `contact_form` marker, which renders the form inline in that column |
 | `contact_form` | `{}` | the `/contact` form (`ContactForm.astro`) — a marker block with no editable fields; renders the fixed form wherever it sits in the page |
 
@@ -53,10 +54,19 @@ unset.
 paragraphs inside a band/row render through astro-portabletext, whose
 output has no `data-astro-cid` — an Astro scoped `<style>` in
 `PageContent.astro` therefore never reaches them. Everything that must
-style PT output (`.heading-color` rules, `.cta` rules for the inline CTA
-block) lives in global `theme.css`. Component-local styles only work for
-node types the component itself renders (the `cards` grid, `figure`,
-`band`, `row`, `cols` DOM).
+style PT output (`.heading-color` rules, `.text-color` rules, `.hero__inner`
+heading rules, `.cta` rules for the inline CTA block) lives in global
+`theme.css`. Component-local styles only work for node types the component
+itself renders (the `cards` grid, `figure`, `band`, `row`, `cols` DOM).
+
+**Dark-overlay hero:** a `figure` block with `hero: true` AND non-empty
+`children` renders as the WP dark-forest hero: full-bleed scrim over the
+photo, heading children centred in a cream overlay
+(`.hero--overlay` / `.hero__content` / `.hero__inner` in `PageContent.astro`
++ `.hero__inner h1..h3` in `theme.css` — the heading rules MUST stay global,
+they reach astro-portabletext, not the scoped component styles). Headings
+are promoted to a single `h1` by `normalizeContent` as elsewhere. The
+figure's `hero: true` image-only case renders exactly as before.
 
 **Legacy-marks normalization:** the original Elementor/WP export stored
 links as mixed-marks spans (`marks: ["link", { _key, type, href, ... }]`
@@ -111,7 +121,7 @@ admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)
 
 | Task | Command |
 |---|---|
-| Dev server (official) | `pnpm dev` → `http://localhost:4321/`, admin at `/_emdash/admin` |
+| Dev server (official) | `pnpm dev` → `http://127.0.0.1:3000/`, admin at `/_emdash/admin` |
 | Build | `npx astro build` (or `pnpm build`) |
 | Serve the build | `pnpm start` (or `HOST=127.0.0.1 PORT=4401 node dist/server/entry.mjs`) |
 | Types | `npx emdash types` (needs a running site) |
@@ -123,7 +133,7 @@ don't have the nvm bin dir on PATH — `pnpm: No such file`. Prefix with
 
 ## Ports & processes (this machine)
 
-- **4321** — dev server (`pnpm dev`). This is what humans look at.
+- **3000** — dev server (`pnpm dev`), pinned in `astro.config.mjs` (`host: 127.0.0.1`, `port: 3000`, `strictPort`). This is what humans look at. (4321 belongs to another project on this machine; `localhost`-bound servers bind `::1` only, which silently broke BASE.)
 - **4401** — throwaway port used by the screenshot script (built `dist/`).
 - Screenshot process: `.agents/skills/reference-fidelity-port/`
   (build → headless Chrome on throwaway profile → band-scan → compare).
@@ -133,7 +143,7 @@ don't have the nvm bin dir on PATH — `pnpm: No such file`. Prefix with
 ## Regression tests (playwright)
 
 `pnpm test` (or `node scripts/test.mjs`) — one entry point over all the
-check scripts. Requires a running server: `pnpm dev` on 4321 by default,
+check scripts. Requires a running server: `pnpm dev` (pinned at 127.0.0.1:3000) by default,
 or point it elsewhere with `BASE=http://127.0.0.1:PORT` (each individual
 script also takes a base URL as its first argument).
 
