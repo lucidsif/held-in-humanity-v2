@@ -6,6 +6,7 @@ import {
 } from "emdash";
 import { Image } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
+import { isEntryEditing, setCacheHint } from "../../utils/editing";
 
 const slug = decodeSlug(Astro.params.slug);
 const termsResult = await getTaxonomyTermsWithCacheHint("category", {
@@ -28,13 +29,12 @@ const {
 	limit: 20,
 	cursor,
 });
-if (Astro.cache?.enabled) {
-	Astro.cache.set(termsResult.cacheHint);
-	Astro.cache.set(cacheHint);
-}
+const editing = posts.some((p) => isEntryEditing(p));
+setCacheHint(Astro, termsResult.cacheHint, editing);
+setCacheHint(Astro, cacheHint, editing);
 ---
 
-<Base title={`${term.label} posts`} description={`Posts in ${term.label}`}>
+<Base title={`${term.label} posts`} description={`Posts in ${term.label}`} editing={editing}>
 	<h1>{term.label}</h1>
 
 	{

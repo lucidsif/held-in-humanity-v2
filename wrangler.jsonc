@@ -1,0 +1,121 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "held-in-humanity",
+	"main": "./src/worker.ts",
+	"compatibility_date": "2026-02-24",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"nodejs_compat_populate_process_env"
+	],
+	// Local dev and preview use these names; miniflare keys local state on them.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "held-in-humanity-db",
+		},
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "held-in-humanity-media",
+		},
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			"id": "placeholder-replace-on-first-deploy",
+		},
+	],
+	// General maintenance cron trigger (hourly).
+	"triggers": {
+		"crons": [
+			"0 * * * *"
+		],
+	},
+	// Production: renamed remote resources with ids created by the owner on first deploy.
+	// Binding names and shape are repeated here (not inherited). Do NOT commit real ids until created.
+	// To deploy: pnpm run cf:whoami → create D1/R2/KV → paste ids → cloudflare-migration deploy.
+	"env": {
+		"production": {
+			"name": "held-in-humanity",
+			"workers_dev": true,
+			// TEMP (workers.dev-only first deploy, 2026-11-30): routes omitted -- the
+			// heldinhumanity.com zone is not owned yet. Restore before the real prod deploy.
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "held-in-humanity-db",
+					"database_id": "d4ee6e99-de6d-453c-9103-fe8799fe4ab4",
+				},
+			],
+			"r2_buckets": [
+				{
+					"binding": "MEDIA",
+					"bucket_name": "held-in-humanity-media",
+				},
+			],
+			"kv_namespaces": [
+				{
+					"binding": "SESSION",
+					"id": "7f23da241b2745d9b2a80ef3069db560",
+				},
+			],
+			"triggers": {
+				"crons": [
+					"0 * * * *"
+				],
+			},
+			// Cloudflare Email Sending for the admin's magic links, invites and recovery.
+			// No destination restriction. A contact notification to the site owner goes through this too.
+			// Production only: without the binding, local dev sends nothing and logs it.
+			"send_email": [
+				{
+					"name": "EMAIL",
+					"allowed_sender_addresses": [
+						"tawsif@perenniala11y.com"
+					]
+				},
+			],
+			// Contact form rate limits (Workers Rate Limiting bindings, wrangler 4.36+).
+			// CONTACT_RL_IP: one visitor, keyed on CF-Connecting-IP, 3 sends a minute.
+			// CONTACT_RL_GLOBAL: every visitor together, 20 a minute.
+			// Availability on Workers Free is unstated: the first deploy shows it.
+			"ratelimits": [
+				{
+					"name": "CONTACT_RL_IP",
+					"namespace_id": "4101",
+					"simple": {
+						"limit": 3,
+						"period": 60
+					}
+				},
+				{
+					"name": "CONTACT_RL_GLOBAL",
+					"namespace_id": "4102",
+					"simple": {
+						"limit": 20,
+						"period": 60
+					}
+				},
+			],
+			// EmDash reads EMDASH_SITE_URL at request time and pins the passkey
+			// rpId and origin to the apex. The contact form's notification comes
+			// from CONTACT_SENDER_EMAIL (a verified sender) to CONTACT_RECIPIENT_EMAIL.
+			"vars": {
+				"EMDASH_SITE_URL": "https://held-in-humanity.c4at.workers.dev", // TEMP: workers.dev-only deploy; restore to the apex for the real prod deploy
+				"CONTACT_RECIPIENT_EMAIL": "tawsif@perenniala11y.com",
+				"CONTACT_SENDER_EMAIL": "tawsif@perenniala11y.com",
+			},
+		},
+	},
+  "observability": {
+    "logs": {
+      "enabled": false,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": false
+    }
+  }
+
+}

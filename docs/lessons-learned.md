@@ -1,0 +1,70 @@
+# Lessons Learned — Held in Humanity (EmDash → Cloudflare)
+
+Last updated: 2026-11-30. Concise, zero-fluff reference adapted from the PerennialA11y EmDash+Cloudflare kit (see `/Users/lucid_ego/code/perenniala11y-site/docs/lessons-learned.md`). Full doc index: [README](README.md) · [SITE-ARCHITECTURE.md](SITE-ARCHITECTURE.md).
+
+---
+
+## 1. Non-Obvious EmDash, Astro & Cloudflare Traps
+
+### EmDash & Cloudflare D1
+- **`seed/seed.json` is a blueprint, never a live DB sync.** Schema changes go through `pnpm emdash schema ...` or migrations, not by editing the seed.
+- **Runtime migrations on the first request jam the lock.** Keep `migrations: { runtime: "check", dev: "auto" }` in `astro.config.mjs`. Run `emdash migrate` from the machine before deploy; never let the Worker run the migration set.
+- **First visitor to `/_emdash/admin/setup` wins admin.** Claim immediately on the apex domain, never on `workers.dev`. (This project claimed on `workers.dev` 2026-11-30 — the admin passkey is bound to that hostname and will not work on the apex; re-register or plan an email/magic-link path before the apex deploy.) Do not import a local DB dump to production — it carries localhost passkeys and private posts; a content-only import (explicit column allowlist) is a different, owner-authorized operation.
+- **`trailingSlash: "always"` breaks `/_emdash/*`** with 404s. Keep `trailingSlash: "ignore"`.
+- **`entry.edit` is a noop Proxy for visitors (always truthy).** Never check `!!entry.edit` — use `isEntryEditing(entry)` (`Object.keys(entry.edit).length > 0`) from `src/utils/editing.ts`.
+- **`Astro.cache.set(hint)` overrides an earlier `Astro.cache.set(false)`.** Every `cache.set(...)` must skip `POST` and edit mode (`!isEditing && method === "GET"`), and every POST response must set `Cache-Control: no-store`. Use `setCacheHint(Astro, hint, editing)`.
+- **`site:staging=true` emits `noindex` on every host.** `src/worker.ts` strips it via HTMLRewriter only on `heldinhumanity.com`.
+- **The contact form's `CONTACT_RL_IP` / `CONTACT_RL_GLOBAL` and `EMAIL` bindings are production-only.** Without them local dev still works: the form allows sends and logs once. `send_email` and `ratelimits` do not inherit across `env.production` — repeat them there (done).
+
+### Astro 7 & `@astrojs/cloudflare`
+- **Read Worker bindings via `import { env } from "cloudflare:workers"`.** Astro 7 has no `Astro.locals.runtime.env`.
+- **`config.localDevMail` is not a thing.** The `cloudflareEmail` plugin in `astro.config.mjs` handles admin email; contact notifications go through the same `EMAIL` binding via `src/lib/contact-server.ts`.
+- **`pnpm run deploy` overwrites `dist/` with the production build.** Run `pnpm run build` afterward before starting local previews.
+
+### Privacy & Content Safety
+- **Never import a local DB dump into production.** `scripts/import-local-content.mjs` is local-dev only: it copies pages/menu/settings into the FRESH local D1, never into production. Contact messages (visitor PII) are never imported.
+- **A content-only production import is a separate, owner-authorized operation** (done 2026-11-30): the SQL was generated from `data.db` with an explicit column allowlist (16 pages, main menu + items, `category` taxonomy) and run via `wrangler d1 execute --remote --env production --file` in the host terminal — **never** `data.db` itself, never full raw dumps.
+- **Never read a private `.import/` export or a local DB dump into production.**
+- **D1 `--file` import quirks (hit twice, fixed after):**
+  - `BEGIN TRANSACTION`/`SAVEPOINT` statements are rejected ("use the state.storage.transaction() APIs instead") — the `.sql` file must contain plain statements only.
+  - `--file` is two steps: `POST` to `api.cloudflare.com` (200 + presigned R2 staging URL), then `PUT` of the file to `*.r2.cloudflarestorage.com`. The PUT is blocked in pi-t3 sandboxes (domain not in `allowedDomains`) — that is the "A fetch request failed" error, not a flaky network. Run the import from the host terminal, or add the domain to the profile.
+  - The `--command` path is also available (no R2 staging), but the production import was deliberately not run from the sandbox: the remote D1 is the owner's deploy surface. It was run as a single, idempotent, owner-executed import in the host terminal.
+- **Raw imports bypass the app.** Importing pages/menus via SQL leaves the FTS search tables empty — the admin's search is stale until the search index is rebuilt (`POST /_emdash/api/search/rebuild` with an admin session, or the admin UI). Visitor pages render from `ec_pages` directly and are unaffected.
+
+---
+
+## 2. Lessons for Humans
+
+### Do
+- **Keep visitor pages `0 KB` React.** The public site is pure SSR; the React packages are required by EmDash's admin only.
+- **Edit inline where the admin allows.** Wire `{...entry.edit.field}` on strings, `<PortableText>` for rich text, `content={{ collection, id, slug }}` on `<Base>`, and guard every cache set with `!editing`.
+- **Force HTTPS explicitly.** Keep the worker redirect + HSTS + `upgrade-insecure-requests` CSP for the live host.
+- **Cache anonymous `GET 200 text/html` only.** `shouldEdgeCacheHtml` in `src/worker.ts`; edge cache `public, max-age=0, s-maxage=60, stale-while-revalidate=3600`.
+- **Protect the public POST endpoint before anything else.** Same-origin check (`Sec-Fetch-Site` + `Origin`), honeypot, rate limits, `no-store` on every response from `/api/contact`.
+
+### Don't
+- **Don't run synchronous rebuilds while `document.activeElement?.isContentEditable`.** Defer rebuilds to `focusout` (the dev-mode harness assumes inline editing works).
+- **Don't test `GET`-only edge caching with `curl -sI` (`HEAD`).** It intentionally skips `HEAD`; use `curl -sD - -o /dev/null <url>`.
+
+---
+
+## 3. Lessons for LLMs & Agents
+
+### Do
+- **Chain deterministic checks before every commit:** `pnpm run test:offline && pnpm run typecheck && pnpm run build`.
+- **Test pure modules in plain node** (`node --test tests/*.test.mjs`) — no EmDash, no Cloudflare, no server.
+- **Keep the contact rules pure (`src/lib/contact.ts`)** and the server side thin (`src/lib/contact-server.ts`) so the rules are offline-testable.
+
+### Don't
+- **Don't run `pnpm run deploy` from an assistant session** — that's owner-only (wrangler login, R2/D1/KV, DNS, deploy).
+- **Don't pass `--` to `pnpm run <script>`** — pnpm forwards args already.
+- **Don't `git add .`** — stage with explicit pathspecs.
+
+---
+
+## 4. Playbook for the Next Session
+
+1. Before code: check platform limits (D1 100-column, Workers Free CPU), confirm `.wrangler/state` local D1 is populated (run `node scripts/import-local-content.mjs` if empty).
+2. Worker wrapper is in place (`src/worker.ts`) — check it before editing route behavior.
+3. Keep `docs/CLOUDFLARE-MIGRATION.md` current as phases close.
+4. When the dev server is reachable (owner's terminal), run `pnpm test` and re-verify the snapshot baselines before deploying.

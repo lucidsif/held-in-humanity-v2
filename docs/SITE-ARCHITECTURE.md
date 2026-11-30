@@ -149,3 +149,12 @@ misc leftover. `src/pages/[slug].astro` renders any `pages` entry;
   `fonts: false` in `astro.config.mjs` (no build-time fetches). The serif
   look in the reference screenshots is a capture-environment artefact —
   see `docs/THEME-PORT.md` principle 2.
+
+## Production state (workers.dev, 2026-11-30)
+
+- Live URL: **https://held-in-humanity.c4at.workers.dev** (workers.dev-only; apex `heldinhumanity.com` stays owner-deferred).
+- Production content lives in the remote D1 (`held-in-humanity-db`, env `production`), seeded at deploy. The 16 real pages, the `main` menu (14 items) and the `category` taxonomy were imported 2026-11-30 from `data.db` (host-terminal SQL: `wrangler d1 execute --remote --env production --file .scratch-import-prod.sql`) — content-only, explicit column allowlist; no users, no auth state, no settings, no PII.
+- The claimed admin exists in production (1 user, passkey registered on the workers.dev hostname — see the migration doc for the apex caveat).
+- Local dev still renders from `.wrangler/state` (miniflare) seeded via `scripts/import-local-content.mjs`, not from `data.db` directly.
+- Media in production is static (`public/media/*` served by the Worker) — no media records exist in production.
+- Search index is empty in production (the SQL import bypasses the app) — rebuild it from the admin UI or via `POST /_emdash/api/search/rebuild` with the admin's session. Public pages are unaffected.

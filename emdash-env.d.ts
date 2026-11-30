@@ -10,12 +10,12 @@ export interface ContactMessage {
   slug: string | null;
   status: string;
   email: string;
-  organization?: string;
-  message: string;
-  ip?: string;
   first_name?: string;
   last_name?: string;
+  organization?: string;
+  message: string;
   access_needs?: string;
+  ip?: string;
   user_agent?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -31,10 +31,6 @@ export interface Page {
   status: string;
   title: string;
   content?: PortableTextBlock[];
-  excerpt?: string;
-  featured_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
-  panels_data?: unknown;
-  hestia_layout_select?: string;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
