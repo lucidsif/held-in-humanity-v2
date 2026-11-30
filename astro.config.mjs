@@ -2,6 +2,7 @@ import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import { d1, r2 } from "@emdash-cms/cloudflare";
 import { cloudflareEmail } from "@emdash-cms/cloudflare/plugins";
+import { visualEditor } from "./src/plugins/visual-editor.mjs";
 import { defineConfig } from "astro/config";
 import emdash from "emdash/astro";
 
@@ -57,6 +58,10 @@ export default defineConfig({
 					from: "contact@heldinhumanity.com",
 					replyTo: "contact@heldinhumanity.com",
 				}),
+				// Visual-editor plugin: registers the site's custom blocks as
+				// flat-geometry admin blocks (Phase 1 of docs/VISUAL-EDITOR.md).
+				// Admin affordances only — no hooks, routes, or componentsEntry.
+				visualEditor(),
 			],
 		}),
 	],

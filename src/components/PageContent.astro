@@ -93,11 +93,58 @@ function normalizeLegacyMarks(node: any): void {
   }
 }
 
+/**
+ * Normalize flat shapes produced by admin-inserted blocks (visual-editor plugin):
+ * - figure / row carry `media` as a bare URL string (media_picker stores a string);
+ *   the renderer expects `media: { src, alt }` with the alt text as a sibling.
+ * - cards carry flat per-column fields (`image` as a URL string, `cta_label` /
+ *   `cta_href` / `cta_style` at the top level of each column) instead of the
+ *   nested `{ image: { src, alt }, cta: { label, href, style } }` the renderer
+ *   expects. Existing content already uses the nested shape, so this is a
+ *   no-op for everything already in the database.
+ */
+function normalizePluginShapes(blocks: any[]) {
+  for (const b of blocks || []) {
+    if (!b || typeof b !== "object") continue;
+    if (b._type === "figure" || b._type === "row") {
+      if (typeof b.media === "string") {
+        b.media = { src: b.media, alt: b.alt ?? "" };
+        delete b.alt;
+      }
+      normalizePluginShapes(b.children || []);
+    } else if (b._type === "cards") {
+      for (const col of b.columns || []) {
+        if (!col || typeof col !== "object") continue;
+        if (typeof col.image === "string") {
+          col.image = { src: col.image, alt: col.image_alt ?? "" };
+          delete col.image_alt;
+        }
+        if (col.cta_href || col.cta_label) {
+          col.cta = {
+            label: col.cta_label ?? "",
+            href: col.cta_href ?? "",
+            ...(col.cta_style ? { style: col.cta_style } : {}),
+          };
+          delete col.cta_label;
+          delete col.cta_href;
+          delete col.cta_style;
+        }
+      }
+    } else if (b._type === "band") {
+      normalizePluginShapes(b.children || []);
+    } else if (b._type === "cols") {
+      for (const c of b.columns || [])
+        normalizePluginShapes(Array.isArray(c) ? c : c.blocks || []);
+    }
+  }
+}
+
 function normalizeContent(value: unknown) {
   if (value == null) return value;
   const clone = structuredClone(value);
   const arr: any[] = Array.isArray(clone) ? clone : [clone];
   for (const b of arr) normalizeLegacyMarks(b);
+  normalizePluginShapes(arr);
   const heads = Array.from(headingBlocks(arr));
   if (heads.length) {
     const promote =

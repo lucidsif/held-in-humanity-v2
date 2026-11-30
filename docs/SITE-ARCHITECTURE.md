@@ -81,6 +81,26 @@ is a render-layer safety net, not a reason to keep the legacy form.
 `PageContent.astro` promotes the first heading to `h1` and demotes any
 other `h1` to `h2` so every page has exactly one H1 in valid order.
 
+## Visual editor plugin (admin slash menu)
+
+`src/plugins/visual-editor.mjs` is a native EmDash plugin (same pattern as
+`cloudflareEmail` in `astro.config.mjs`). It registers six flat
+geometry/content blocks in the admin slash menu: `cta`, `figure`, `cards`,
+`band`, `row`, `cols`. `contact_form` is deliberately NOT registered — it is
+a fixed marker the renderer places in exactly one spot (the `/contact` form).
+Nested children of `band`/`row`/`cols` stay code-side (no documented
+nested-PT field), as do `cols.widths` and per-column `align`.
+
+Two shapes the admin inserts need normalization before render (done in
+`PageContent.astro` by `normalizePluginShapes()`, before the regular
+normalizers): `figure`/`row` expose `media` as a media-picker URL string with
+the alt text as a sibling `alt` field — the renderer expects
+`media: { src, alt }`; `cards` columns expose a flat `image` URL string, an
+`image_alt` sibling, and flat `cta_label`/`cta_href`/`cta_style` fields — the
+renderer expects nested `image: { src, alt }` and `cta: { label, href, style }`.
+Existing content already uses the nested shapes and passes through unchanged.
+See `docs/VISUAL-EDITOR.md` for the full plan and the Phase 0 owner checklist.
+
 ## Data flow
 
 ```

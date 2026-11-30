@@ -27,7 +27,7 @@ visitor sees them:
 - **Image** — a photo on its own, with an optional caption.
 - Standard text — headings, paragraphs, bullet lists, bold/italic, links.
 
-**Not editable in the admin today:** the band *variant* (white/navy/cream/teal), band padding, the full-bleed dark hero (image + overlay + centred heading), column widths and alignment in two-column sections, and body-text colour tints (teal quote text, teal bullets) — all developer-side via the content JSON, deliberately not freeform editor chrome (a colour picker would break contrast). See `docs/VISUAL-EDITOR.md` for the plan to register these as fixed variants.
+**What is registered in the admin today (Phase 1, unverified in the authenticated admin — see `docs/VISUAL-EDITOR.md`)**: `cta`, `figure` (image/alt/caption/align/hero), `cards` (heading + per-card heading/body/image/alt/button fields), `band` (variant, width, padding), `row` (variant, image, alt, side, size, gap, hero), `cols` (variant, gap, padding). **Still developer-side:** the nested content inside bands/rows/cols (the actual text columns — no documented nested-PT field), column widths, body-text colour tints (teal quote text, teal bullets), the dark-overlay hero heading, `textColor`/`headingColor`, and the `contact_form` marker. See `docs/VISUAL-EDITOR.md` for the plan and the Phase 0 checklist.
 
 ## Everyday tasks
 
