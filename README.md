@@ -2,7 +2,7 @@
 
 > **This checkout is the Held in Humanity client site** — a WordPress →
 > EmDash/Astro port. Start with `AGENTS.md` ("Held in Humanity port" section)
-> and `docs/` (theme port, architecture, content editing, accessibility).
+> and `docs/` (theme port, architecture, content editing, accessibility, SEO).
 > The description below is the upstream starter template this site was forked
 > from; where they disagree, this checkout's docs win.
 

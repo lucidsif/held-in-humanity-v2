@@ -104,7 +104,9 @@ Production state after the workers.dev claim + import (2026-11-30): schema seede
 - [x] Fix: `nodejs_compat_populate_process_env` added to `compatibility_flags` so `EMDASH_SITE_URL` is actually read in the worker (the wrangler.jsonc comment claims it is; without the flag, `process.env` is empty). Production build + `wrangler deploy` → **v3 deployed 03:20 UTC, 100% live** (https://held-in-humanity.c4at.workers.dev)
 - [x] **Owner (browser): claim the site** — done 2026-11-30. First-pass (01:54 UTC) had failed on the broken v1 build; the wizard completed on v3 with a passkey → **1 user in production** (2026-11-30)
 - [x] **Import content to production** — done 2026-11-30 via the host terminal (see Phase 5). 16 pages, 1 main menu (14 items), 1 taxonomy; **no users/settings/PII imported** (claim state and the wizard-set title/tagline were left untouched)
-- [ ] Smoke + leak check on the claimed site; apex deploy (`env.production` routes + EMDASH_SITE_URL → `https://heldinhumanity.com`) stays owner-deferred
+- [x] Smoke on the claimed site — done 2026-11-30 (`pnpm smoke --url https://held-in-humanity.c4at.workers.dev`, 14/14). The HTML leak/staging-rule check is still open — the sandbox card flow declined a `curl` to the live URL and it must not be retried; the release smoke is the verification path for now
+- [x] **SEO/perf pass deployed** — 2026-11-30 (commit `cfc911f`, version `8f15712a-e4b4-4ad7-8620-8d4bd9190e0c`): homepage canonical + og:image + `summary_large_image`, page SEO images through `Base`, hero images eager + `fetchpriority="high"`. See `docs/SEO.md`; further gaps (width/height, Lighthouse, JSON-LD) are listed there
+- [ ] Apex deploy (`env.production` routes + EMDASH_SITE_URL → `https://heldinhumanity.com`) stays owner-deferred
 - [ ] Merge `cloudflare-migration` → `main` only after deploy lands
 - Known pre-claim config gap: `astro.config.mjs` sends admin email from `contact@heldinhumanity.com`, but the production `EMAIL` binding only allows `tawsif@perenniala11y.com` — owner must pick one before admin invites/magic links send (the cloudflareEmail `from` TODO)
 - Post-claim/import gaps (2026-11-30):
