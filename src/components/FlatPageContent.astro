@@ -22,9 +22,31 @@ const value = normalizeContent(Astro.props.value);
 ---
 
 <div class="page-content">
-	<PortableText
-		value={value}
-		components={{ block: PageContentBlock, listItem: PageContentListItem }}
-		onMissingComponent={false}
-	/>
+	<div class="page-content__inner">
+		<PortableText
+			value={value}
+			components={{ block: PageContentBlock, listItem: PageContentListItem }}
+			onMissingComponent={false}
+		/>
+	</div>
 </div>
+
+<style>
+	/* Constrain the flat document to the same readable measure as the rest of
+	   the site (band/container convention) so a plain-text page doesn't render
+	   full-viewport-width text. */
+	.page-content {
+		padding-block: 96px;
+	}
+	.page-content__inner {
+		width: 100%;
+		max-width: var(--container, 1120px);
+		margin-inline: auto;
+		padding-inline: var(--gutter, 20px);
+	}
+	@media (max-width: 767px) {
+		.page-content {
+			padding-block: 64px;
+		}
+	}
+</style>
