@@ -108,8 +108,11 @@ automatically via the same wiring) without touching code.
 
 - Live URL: **https://held-in-humanity.c4at.workers.dev** (workers.dev-only;
   apex `heldinhumanity.com` stays owner-deferred).
-- Latest deploy for this pass: **version `8f15712a-e4b4-4ad7-8620-8d4bd9190e0c`**
-  (SEO/perf pass, after `cfc911f`). Deploy = `pnpm run deploy` (build + wrangler deploy).
+- Latest deploy for this pass: **version `96281821-19e0-4e69-b1db-9f9d38b7fb2a`**
+  (shared share card, width/height, Organization JSON-LD, `/homepage-2`
+  redirect, `public/_headers`, commit `ac351af`). Deploy = `pnpm run deploy`
+  (build + wrangler deploy). Verified live: smoke 14/14, audit clean —
+  only 6 large-PNG warnings (owner's call to convert to WebP).
 - `site:staging` is `true` and `EMDASH_SITE_URL` is still the workers.dev URL —
   **both correct for a workers.dev-only deploy**; the noindex strip is NOT
   active on workers.dev (correct) and would be stripped on the live apex
