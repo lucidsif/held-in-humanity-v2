@@ -223,20 +223,23 @@ misc leftover. `src/pages/[slug].astro` renders any `pages` entry;
 ## SEO & performance layer
 
 See **docs/SEO.md** — the canonical record for what every page emits
-(title/description/canonical/og/twitter/JSON-LD WebSite, edge cache,
-HSTS, CSP, redirect, eager hero LCP), the homepage and slug-page specifics,
-and the known gaps (no width/height on images, no Lighthouse run, no
-JSON-LD beyond WebSite, no og:image on slug pages until the admin sets one).
+(title/description/canonical/og/twitter/JSON-LD, edge cache, HSTS, CSP,
+redirect, eager hero LCP, static-asset caching, width/height), the
+homepage and slug-page specifics, and the known gaps.
 
 Key invariants: every page renders through `Base.astro` →
 `createPublicPageContext()` → `EmDashHead` (head tags are shared, never
-reimplemented page-side); the homepage emits a canonical + hero og:image;
+reimplemented page-side); the homepage emits a canonical + the shared
+`/og-card.png` share card (1200x630) + an Organization JSON-LD block;
 slug pages pass `getSeoMeta()`'s canonical/og:image/og:url through `Base`;
+the front-page entry (`homepage-2`) redirects 301 to `/`; every `<img>`
+gets explicit width/height from a checked-in manifest
+(`scripts/media-dimensions.mjs` → `src/data/media-dimensions.json`);
 hero images (homepage row-hero and full-bleed figure-heroes) render eager
-with `fetchpriority="high"`, everything else lazy. Baselines were
-re-recorded after that pass (home = canonical/og:image/twitter:card/
-fetchpriority; family-education-and-advising = fetch priority) — review the
-git diff when re-saving.
+with `fetchpriority="high"`, everything else lazy. Baselines are
+captured from the production preview (`astro preview`) — the dev server on
+3000 is stale (500s, not mine to kill); re-capture via `pnpm test:save`
+once a healthy dev server is up.
 
 ## Production state (workers.dev, 2026-11-30)
 

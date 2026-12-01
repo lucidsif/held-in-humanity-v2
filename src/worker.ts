@@ -28,6 +28,21 @@ const dropNoindex = (response: Response) =>
 		.transform(response);
 
 const EDGE_HTML_CACHE_CONTROL = "public, max-age=0, s-maxage=60, stale-while-revalidate=3600";
+
+/**
+ * True when this request may be satisfied from / written into the Cloudflare
+ * edge cache: anonymous GET on a non-admin HTML route with no preview/edit flags.
+ * (shouldEdgeCacheHtml additionally checks the response side.)
+ */
+function canReadEdgeCache(request: Request): boolean {
+	if (request.method !== "GET") return false;
+	const url = new URL(request.url);
+	if (url.pathname.startsWith("/_emdash")) return false;
+	if (url.searchParams.has("_preview") || url.searchParams.has("_edit")) return false;
+	const cookie = request.headers.get("cookie");
+	if (cookie && cookie.trim() !== "") return false;
+	return true;
+}
 const HSTS_HEADER = "max-age=31536000; includeSubDomains";
 const PUBLIC_CSP = [
 	"default-src 'self'",
@@ -119,12 +134,41 @@ export default {
 			url.hostname = LIVE_HOST;
 			return Response.redirect(url.toString(), 301);
 		}
+
+		// Warm edge cache hit: return the cached HTML without touching origin.
+		// Only for anonymous GET requests (canReadEdgeCache); the cached body is
+		// already stamped with the final security + cache headers.
+		if (canReadEdgeCache(request)) {
+			const cached = await caches.default.match(request);
+			if (cached) {
+				const headers = new Headers(cached.headers);
+				headers.set("x-edge-cache", "HIT");
+				return new Response(cached.body, {
+					status: cached.status,
+					statusText: cached.statusText,
+					headers,
+				});
+			}
+		}
+
 		let response = await handler.fetch(request, env, ctx);
 		if (url.hostname === LIVE_HOST && response.headers.get("content-type")?.includes("text/html")) {
 			response = dropNoindex(response);
 		}
 		response = withEdgeHtmlCache(request, response);
-		return withSecurityHeaders(request, response);
+		response = withSecurityHeaders(request, response);
+
+		if (canReadEdgeCache(request) && shouldEdgeCacheHtml(request, response)) {
+			ctx.waitUntil(caches.default.put(request, response.clone()));
+			const headers = new Headers(response.headers);
+			headers.set("x-edge-cache", "MISS");
+			return new Response(response.body, {
+				status: response.status,
+				statusText: response.statusText,
+				headers,
+			});
+		}
+		return response;
 	},
 	scheduled: createScheduledHandler(),
 } satisfies ExportedHandler;

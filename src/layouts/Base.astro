@@ -1,7 +1,7 @@
 ---
 import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
-import { createPublicPageContext } from "emdash/page";
+import { createPublicPageContext, safeJsonLdSerialize } from "emdash/page";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/theme.css";
@@ -16,9 +16,11 @@ interface Props {
 	content?: { collection: string; id: string; slug?: string | null };
 	/** True while the admin is editing content on this page — this render is never cached. */
 	editing?: boolean;
+	/** Optional extra JSON-LD document, serialized safely and injected after EmDashHead. */
+	jsonLd?: Record<string, any> | null;
 }
 
-const { title, pageTitle, description, image, canonical, content, editing } =
+const { title, pageTitle, description, image, canonical, content, editing, jsonLd } =
 	Astro.props;
 const [settingsResult, menuResult] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
@@ -36,6 +38,19 @@ const siteTitle = settings?.title || "Held in Humanity";
 const siteTagline = settings?.tagline || "Neuro-affirming support and co-advocacy";
 const menu = menuResult.data;
 
+// Site-wide default og:image (1200x630 share card, see scripts/og-card.py).
+// Precedence: a page's own image (pageSEO via getSeoMeta, which slug/post pages
+// pass in) > the admin's default (Site settings → SEO → default OG image) >
+// this code fallback. Always non-null: EmDashHead's own defaultOgImage fallback
+// is unreachable once we pass an image, so the fallback must be resolved here.
+const seoSettingImage = (settings as any)?.seo?.defaultOgImage;
+const adminDefaultImage = typeof seoSettingImage === "object" ? (seoSettingImage?.url ?? null) : (seoSettingImage ?? null);
+const codeDefaultImage = new URL(
+	"/og-card.png",
+	Astro.url.origin,
+).toString();
+const resolvedImage = image ?? adminDefaultImage ?? codeDefaultImage;
+
 const titleIncludesSiteName =
 	title === siteTitle ||
 	title.endsWith(` | ${siteTitle}`) ||
@@ -51,7 +66,7 @@ const pageCtx = createPublicPageContext({
 	pageTitle: pageTitle ?? title,
 	description: pageDescription,
 	canonical,
-	image,
+	image: resolvedImage,
 	content,
 	siteName: siteTitle,
 });
@@ -64,6 +79,7 @@ const pageCtx = createPublicPageContext({
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
+		{jsonLd && <script type="application/ld+json" set:html={safeJsonLdSerialize(jsonLd)} />}
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
