@@ -1,18 +1,47 @@
 ---
 /**
- * Footer — alphabetical page menu + centred brand + © line.
- * Mirrors Hestia .footer-big (white). ThemeIsle credit intentionally dropped.
+ * Footer — natural-order page menu + centred brand + © line.
+ * Home first, then the site in nav order (services → about → about/about-side
+ * pages → mutual aid → contact), legal (privacy policy) last. Mirrors Hestia
+ * .footer-big (white) in structure; the menu order is deliberately NOT
+ * alphabetical. ThemeIsle credit intentionally dropped.
  */
 import { getEmDashCollection } from "emdash";
 
 const FRONT = "homepage-2";
 
 const { entries: rawPages } = await getEmDashCollection("pages");
+// Natural order = the order the site presents itself (home first, then the
+// nav order, then legal), not the alphabetical order the reference shows.
+// Slugs not in this list fall to the end, alphabetized, so a page added to
+// the site by the owner still renders — just not in the curated position.
+const naturalOrder = [
+	"homepage-2",           // Home (renders as "/")
+	"teen-and-adult-services", // Individual Support
+	"therapeutic-art",           // Expressive Art
+	"family-education-and-advising", // Family Services
+	"about-and-approach",
+	"bio",                        // Who We Are
+	"resources",                 // FAQs
+	"values",
+	"accessibility",
+	"mutual-aid-fund",
+	"contact",
+	"privacy-policy",            // legal last
+];
+const order = new Map(naturalOrder.map((slug, i) => [slug, i]));
+// entry.id is the slug (system columns — id/slug/status are not in data;
+// use p.data.status for the published check and p.id for the slug).
 const pages = rawPages
 	.filter((p) => p.data.status === "published")
-	.sort((a, b) => (a.data.title || "").localeCompare(b.data.title || ""));
+	.sort((a, b) => {
+		const oa = order.get(a.id) ?? naturalOrder.length;
+		const ob = order.get(b.id) ?? naturalOrder.length;
+		if (oa !== ob) return oa - ob;
+		return (a.data.title || "").localeCompare(b.data.title || "");
+	});
 
-function hrefFor(slug: string) {
+function hrefFor(slug: string | undefined) {
 	return slug === FRONT ? "/" : `/${slug}`;
 }
 const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
@@ -24,10 +53,10 @@ const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
 			<ul class="footer-menu" role="list">
 				{
 					pages.map((p) => {
-						const href = hrefFor(p.data.slug || "");
+						const href = hrefFor(p.id);
 						const current = pathname === href.replace(/\/+$/, "");
 						return (
-							<li>
+							<li role="listitem">
 								<a
 									href={href}
 									aria-current={current ? "page" : undefined}

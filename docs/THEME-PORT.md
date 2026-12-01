@@ -166,6 +166,10 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
 - [x] Row media widths: per-row `--media-w` in content (Liz 318, books
       440, tree 378) + CSS default `minmax(280px, 460px)` media track
 - [x] Footer menu: no underline at rest, 14px, tighter padding
+- [x] Footer menu — mobile stacks vertically (owner directive 2026-12-01):
+      one link per row, centered; top padding tightened from 64px to 32px
+      below 768px (desktop keeps the reference edge-to-edge row + 64px).
+      Deviates from the reference mobile capture deliberately.
 - [ ] Keyboard pass: disclosure open/close/focus return, skip link,
       double ring on navy + cream bands, reduced motion (documented in
       `docs/ACCESSIBILITY.md`; do a live pass before client handoff)

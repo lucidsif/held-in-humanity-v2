@@ -13,6 +13,11 @@
  * text tinted by the reference site (e.g. the teal quote on
  * teen-and-adult-services).
  *
+ * An optional style: subheading renders a block-level <p> that looks
+ * like an h3 (size, weight, spacing) without being a heading semantically —
+ * the sub-labels in WP-ported sections such as Neurodiversity-affirming
+ * Practices. It takes headingColor like any heading, but never a <h3> tag.
+ *
  * Why an override and not a CSS trick: band/row/column children are rendered by
  * EmDash's own PortableText, which maps a block's `style` to the heading tag and
  * ignores any custom field. astro-portabletext resolves block styling through
@@ -58,13 +63,17 @@ const colorClass = headingColor
 // textColor applies to body text only (a heading is styled by headingColor);
 // the same helper class is reused for list items (PageContentListItem).
 const textColor = node?.textColor;
-const isHeading = /^h[1-6]$/.test(style);
+const isHeading = /^(h[1-6]|subheading)$/.test(style);
 const textColorClass = textColor && !isHeading ? ` text-color text-color--${textColor}` : "";
 const blockClass = [alignClass, colorClass, textColorClass].filter(Boolean).join(" ");
 const spread = attrs as Record<string, unknown>;
 ---
 
-{style === "h1" ? (
+{style === "subheading" ? (
+	<p class={["subheading", blockClass].filter(Boolean).join(" ")} {...spread}>
+		<slot />
+	</p>
+) : style === "h1" ? (
 	<h1 class={blockClass} {...spread}>
 		<slot />
 	</h1>

@@ -119,9 +119,25 @@ export function normalizePluginShapes(blocks: any[]) {
 	}
 }
 
+// Symbol key EmDash attaches edit metadata to a Portable Text array (see
+// query.ts: EMDASH_EDIT = Symbol.for("__emdash")). structuredClone drops
+// symbol-keyed properties, so the metadata must be carried across the
+// clone manually — otherwise the flat renderer hands an edit-free array to
+// <PortableText> and the in-place live editor silently never mounts.
+const EMDASH_EDIT = Symbol.for("__emdash");
+
 export function normalizeContent(value: unknown) {
 	if (value == null) return value;
+	// Carry the edit metadata descriptor across the clone (it is non-enumerable
+	// and symbol-keyed, so structuredClone drops it silently).
+	const editDesc =
+		value && typeof value === "object"
+			? Object.getOwnPropertyDescriptor(value, EMDASH_EDIT)
+			: undefined;
 	const clone = structuredClone(value);
+	if (editDesc) {
+		Object.defineProperty(clone, EMDASH_EDIT, editDesc);
+	}
 	const arr: any[] = Array.isArray(clone) ? clone : [clone];
 	for (const b of arr) normalizeLegacyMarks(b);
 	normalizePluginShapes(arr);

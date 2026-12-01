@@ -96,11 +96,13 @@ function splitCards(children: any[]) {
 				if (b.mediaWidth) rowVars["--media-w"] = `${b.mediaWidth}px`;
 				if (b.mediaHeight) rowVars["--media-h"] = `${b.mediaHeight}px`;
 				if (b.gap) rowVars["--row-gap"] = `${b.gap}px`;
+				if (b.heroCopyPad) rowVars["--hero-copy-pad"] = `${b.heroCopyPad}px`;
+				if (b.heroCopyLeft) rowVars["--hero-copy-left"] = `${b.heroCopyLeft}px`;
 				return (
 					<section class={`band band--${b.variant || "white"}${b.hero ? " band--hero" : ""}`}
 						style={padVars(b)}>
 						<div class="container">
-							<div class={`row-2col row-2col--image-${b.mediaSide || "right"}${b.headingTone === "mint" ? " row--heading-mint" : ""}${b.hero ? " row-2col--hero" : ""}`}
+							<div class={`row-2col row-2col--image-${b.mediaSide || "right"}${b.headingTone === "mint" ? " row--heading-mint" : ""}${b.hero ? " row-2col--hero" : ""}${b.mobileMedia === "below" ? " row-2col--media-below" : ""}`}
 								style={Object.keys(rowVars).length ? (rowVars as Record<string, string>) : undefined}>
 								<div class="row-copy">
 									<PortableText value={b.children || []} components={innerComponents} onMissingComponent={false} />
@@ -133,7 +135,7 @@ function splitCards(children: any[]) {
 				if (b.hero) {
 					const hasChildren = Array.isArray(b.children) && b.children.length > 0;
 					return (
-						<section class={hasChildren ? "hero hero--overlay" : "hero"}>
+						<section class={hasChildren ? (b.heroOverlay === "light" ? "hero hero--overlay-light" : "hero hero--overlay") : "hero"}>
 							{b.media?.src && <img class="hero__img" src={b.media.src} alt={b.media.alt || ""} fetchpriority="high" {...contentImgDims(b.media.src)} />}
 							{hasChildren && (
 								<div class="hero__content">
@@ -177,8 +179,8 @@ function splitCards(children: any[]) {
 							class="container cols-inner"
 							style={Object.keys(colVars).length ? (colVars as Record<string, string>) : undefined}
 						>
-							{normCols.map((col: { align: string | null; blocks: any[] }) => (
-								<div class={`cols-col${col.align ? ` cols-col--${col.align}` : ""}`}>
+							{normCols.map((col: { align: string | null; blocks: any[] }, idx: number) => (
+								<div class={b.steps && idx === 0 ? "cols-col cols-col--step" : `cols-col${col.align ? ` cols-col--${col.align}` : ""}`}>
 									{colSegments(col.blocks).map((seg) =>
 										seg.form ? (
 											<ContactForm />
@@ -262,15 +264,17 @@ function splitCards(children: any[]) {
 		inset: 0;
 		opacity: 1;
 	}
+	.hero--overlay .hero__content {
+		background: rgba(4, 17, 24, 0.58);
+		justify-content: center;
+		text-align: center;
+		padding: 0 20px;
+	}
 	.hero__content {
 		position: absolute;
 		inset: 0;
 		display: flex;
 		align-items: center;
-		justify-content: center;
-		background: rgba(4, 17, 24, 0.58);
-		text-align: center;
-		padding: 0 20px;
 	}
 	.hero__inner {
 		max-width: 940px;
