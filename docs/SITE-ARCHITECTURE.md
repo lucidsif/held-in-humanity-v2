@@ -222,37 +222,21 @@ misc leftover. `src/pages/[slug].astro` renders any `pages` entry;
 
 ## SEO & performance layer
 
-Canonical URLs, Open Graph/Twitter cards, and eager hero loading are wired
-through `src/layouts/Base.astro` → `createPublicPageContext()` →
-`EmDashHead`, so every page shares one implementation:
+See **docs/SEO.md** — the canonical record for what every page emits
+(title/description/canonical/og/twitter/JSON-LD WebSite, edge cache,
+HSTS, CSP, redirect, eager hero LCP), the homepage and slug-page specifics,
+and the known gaps (no width/height on images, no Lighthouse run, no
+JSON-LD beyond WebSite, no og:image on slug pages until the admin sets one).
 
-- **Slug pages** (`src/pages/[slug].astro`) pass `getSeoMeta()`'s canonical,
-  og:image and `og:url` through `Base` (slug pages were previously missing
-  `og:image` entirely — it was silently dropped before this fix).
-- **Homepage** (`src/pages/index.astro`) emits its own `canonical` (the site
-  root, trailing-slash-less, matching the slug pages' style) and `image` —
-  the site's opening hero photo, resolved to an absolute URL so scrapers can
-  fetch it. With an og:image present, `EmDashHead` emits
-  `twitter:card = summary_large_image` (not the bare `summary`) plus
-  `og:image` and `og:url`; without one, the bare `summary` card is kept.
-- **Hero images** (the LCP): `PageContent.astro` renders the homepage
-  `row`-hero's media as `loading="eager" fetchpriority="high"` (was lazy),
-  and every full-bleed `figure`-hero (`hero: true`) with
-  `fetchpriority="high"`. Non-hero images stay lazy.
-
-The snapshot baselines in `scripts/baselines/html/` were re-recorded after
-this pass (review the diff: home = canonical/og:image/twitter:card/
-fetchpriority; family-education-and-advising = fetchpriority). Full suite
-(snapshots, links, nav behavior, axe) is green; a nav-behavior temp-profile
-`ENOTEMPTY` rmdir flake in the harness is a known cosmetic race — it passes
-on re-run and does not reflect a content failure.
-
-Known gaps (not yet done): no `width`/`height` attributes on any `<img>`
-(CLS risk; the hero is eager now but still dimensionless), no Lighthouse
-run against production yet, no JSON-LD beyond the built-in WebSite block,
-and slug pages have no `og:image` of their own because no editor SEO image
-is set on any page — set one in the admin and the wiring picks it up
-automatically.
+Key invariants: every page renders through `Base.astro` →
+`createPublicPageContext()` → `EmDashHead` (head tags are shared, never
+reimplemented page-side); the homepage emits a canonical + hero og:image;
+slug pages pass `getSeoMeta()`'s canonical/og:image/og:url through `Base`;
+hero images (homepage row-hero and full-bleed figure-heroes) render eager
+with `fetchpriority="high"`, everything else lazy. Baselines were
+re-recorded after that pass (home = canonical/og:image/twitter:card/
+fetchpriority; family-education-and-advising = fetch priority) — review the
+git diff when re-saving.
 
 ## Production state (workers.dev, 2026-11-30)
 

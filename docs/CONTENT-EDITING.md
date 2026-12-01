@@ -65,6 +65,7 @@ visitor sees them:
   Open Sans). They are set once in the theme, not per page. If a change
   there is wanted, it's a developer task — see `docs/THEME-PORT.md` for
   the decisions behind the current look.
+- **SEO basics:** every page has SEO settings in the admin (title, description, SEO image, canonical override, no-index toggle). The **SEO image** is the photo used when a link to the page is shared (og:image / twitter:image) — set it and the share card widens to `summary_large_image` automatically. Drafts and pages marked no-index are excluded from the search-index sitemap. The noindex on the staging workers.dev deploy is a system rule (works the same everywhere until the apex is live) — don't fight it.
 - **Headings:** use Heading 1 for the page's main title only; the system
   normalises this automatically, but editing it as a normal heading keeps
   the page healthy.

@@ -56,6 +56,7 @@ This is the client project: the Hestia + hestia-child WordPress site ported to E
 | `docs/SITE-ARCHITECTURE.md` | How the app works: block model, data flow, commands, ports, gotchas |
 | `docs/CONTENT-EDITING.md` | Non-technical editing guide (admin, blocks, photos, forms) |
 | `docs/ACCESSIBILITY.md` | WCAG AA state: what's ported from the client's hestia-child layer, what to check, verification |
+| `docs/SEO.md` | SEO/perf reference: what every page emits, the edge-cache/security/eager-hero contract, known gaps |
 
 Key facts (verified -- don't re-investigate):
 
