@@ -2,6 +2,7 @@
 
 For developers. Non-technical content editing: `docs/CONTENT-EDITING.md`.
 Design decisions + reference values: `docs/THEME-PORT.md`.
+A plain-language comparison of the two platforms for accessibility-first work: `docs/wp-vs-emdash.html`.
 
 ## What this is
 
@@ -101,6 +102,29 @@ renderer expects nested `image: { src, alt }` and `cta: { label, href, style }`.
 Existing content already uses the nested shapes and passes through unchanged.
 See `docs/VISUAL-EDITOR.md` for the full plan and the Phase 0 owner checklist.
 
+## Live editor — hybrid split (flat vs nested)
+
+The renderer has two paths, chosen by `src/utils/content-shape.ts`
+(`isFlatContent`, unit-tested in `tests/content-shape.test.mjs`):
+
+- **Flat pages** (`2392-2`, `reiki`, `training-and-consulting`, and the empty
+  `one-on-one-support`) render via `src/components/FlatPageContent.astro` —
+  the whole `content` field as ONE top-level `<PortableText>`, so the
+  in-place live editor hydrates the document.
+- **Nested pages** (the home page + 12 layout-heavy pages) render via
+  `src/components/PageContent.astro` unchanged; they stay form-edited in the
+  admin in v1.
+
+Both paths share the normalization stack (`src/utils/content-normalize.ts`:
+legacy mixed-marks lift, plugin-shape lift, heading-promotion). The home
+page is a dedicated shell (`src/pages/index.astro`) that passes
+`content={{ collection: "pages", id, slug }}` to `Base` — without that prop
+the live editor has no content context on the front page.
+
+**Not in v1:** named top-level home fields (hero/lede/CTA) — v2 decision.
+Nested-PT editing inside containers — not supported in the documented admin;
+stays code-side.
+
 ## Contact form plugin (public route)
 
 `src/plugins/contact.mjs` is a native EmDash plugin (same pattern as
@@ -114,7 +138,9 @@ Worker side in `src/lib/contact-server.ts` (`cloudflare:workers` imports —
 request-time only, since the plugin module is loaded by the config loader).
 The route: same-origin check → honeypot → validate → rate limit (`CONTACT_RL_*`
 bindings, production only) → persist to `contact_messages` via
-`handleContentCreate` (JSONL fallback) → best-effort notification email.
+`handleContentCreate` → best-effort notification email. The collection write
+failure fails the request honestly (500) — workers have no writable
+filesystem, so there is no JSONL fallback.
 The form's JS reads the plugin envelope (`{ success, data }` /
 `{ success: false, error: { code, message } }`) and posts FormData.
 
@@ -140,9 +166,8 @@ admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)
   `handleContentCreate(db, …)` — `db` from `getDb()` (`emdash/runtime`, the
   same accessor the content loader uses). Submissions are browsable in the
   admin UI (“Contact Messages”); slugs are `msg-<uuid>`, status `published`.
-  If the collection write fails it falls back to appending
-  `data/contact-messages.jsonl` (gitignored) so no message is lost. The
-  plugin then sends a best-effort notification email to the owner
+  A failed collection write throws 500 (no fallback — Workers have no writable
+  filesystem). The plugin then sends a best-effort notification email to the owner
   (`CONTACT_RECIPIENT_EMAIL` via the `EMAIL` binding, from
   `CONTACT_SENDER_EMAIL`; production only — without the binding it logs and
   continues, by design). The response is `{ success: true, data: { id } }`
@@ -150,7 +175,7 @@ admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)
   email) live in `src/lib/contact.ts`; the Worker bindings (send, rate limit,
   recipient/sender vars) live in `src/lib/contact-server.ts`; the plugin file
   itself is only the EmDash boundary (registration, route plumbing, the
-  shared collection write + JSONL fallback). Heavy imports (cloudflare:workers,
+  shared collection write (no JSONL fallback — a failed write throws). Heavy imports (cloudflare:workers,
   emdash/runtime) are dynamic — the plugin module is loaded by the config
   loader, where those do not resolve. The WP form (WPForms Pro 1.9.5.2)
   almost certainly emailed staff on submission; its Notifications-tab

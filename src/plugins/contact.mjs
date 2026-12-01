@@ -21,8 +21,6 @@
  * admin/UI registration is not part of the public contract.
  */
 import { fileURLToPath } from "node:url";
-import fs from "node:fs";
-import path from "node:path";
 // Heavy server imports (cloudflare:workers, the SSR virtual modules) are
 // request-time only — the plugin module is loaded by the config loader,
 // where those do not resolve. See the handler below.
@@ -57,13 +55,6 @@ const LABELS = {
 function firstError(errors) {
 	const first = errors[0];
 	return ERROR_MESSAGES[first?.key] ?? "Please check the form and try again.";
-}
-
-function appendToJsonl(record) {
-	const dir = path.resolve(process.cwd(), "data");
-	const file = path.join(dir, "contact-messages.jsonl");
-	fs.mkdirSync(dir, { recursive: true });
-	fs.appendFileSync(file, JSON.stringify(record) + "\n", "utf8");
 }
 
 const submitRoute = definePluginRoute({
@@ -142,14 +133,10 @@ const submitRoute = definePluginRoute({
 				throw new Error(result.error?.message ?? "collection create failed");
 			}
 		} catch (err) {
-			// Collection write failed — keep the message anyway.
-			console.error("[contact] collection write failed; falling back to JSONL:", err);
-			try {
-				appendToJsonl(record);
-			} catch (err2) {
-				console.error("[contact] JSONL fallback also failed:", err2);
-				throw new PluginRouteError("STORAGE_FAILED", "Something went wrong saving your message. Please email us instead.", 500);
-			}
+			// Collection write failed. Workers have no writable filesystem, so
+			// there is no JSONL fallback — fail honestly and say so.
+			console.error("[contact] collection write failed", err?.code ?? "E_STORE_FAILED");
+			throw new PluginRouteError("STORAGE_FAILED", "Something went wrong saving your message. Please email us instead.", 500);
 		}
 
 		// Best-effort notification to the owner. A failure here must never fail

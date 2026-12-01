@@ -2,7 +2,9 @@
 
 **Editor-facing HTML guide:** [`docs/visual-editor.html`](visual-editor.html) — a plain-language, renderer-verified walkthrough of the same content (what works today, what is developer-side, how the editor is designed) for the non-technical editor. Keep the two in sync when either changes.
 
-**Status (updated 2026-11-30):** Phase 1 built and verified at the build level — the plugin (`src/plugins/visual-editor.mjs`, registered in `astro.config.mjs`) makes the six flat-geometry block types insertable in the admin slash menu. Build green, full regression suite green, normalization smoke-tested. **Phase 0 (in-admin verification) is still the owner's step** — the plugin registration is unverified in the authenticated admin UI (requires a session). Nothing is deployed.
+**Status (updated 2026-12-01, later):** the native in-place hybrid is the recommended direction (peer-approved 2026-12-01, corrections incorporated). Foundation built: `src/utils/content-shape.ts` (flat vs nested detector) + `src/components/FlatPageContent.astro` (flat pages render as ONE top-level `<PortableText>`) + `[slug].astro` branch + home page `content=` plumbing + `tests/content-shape.test.mjs` (28 offline tests green). Flat pages (`2392-2`, `reiki`, `training-and-consulting`, empty `one-on-one-support`) take the top-level path; nested pages keep `PageContent.astro`. **Phase 0 (authenticated admin verification) is still the owner's step** — live edit mode is unverified without a session. Nothing is deployed.
+
+**Decision unsettled (2026-12-01):** an earlier version of this doc recorded the plugin path as "owner-confirmed (2026-11-30)" (commit `17cc7da`). The owner has since said they do **not** believe they confirmed the plugin path. Treated as unsettled, not settled: the native in-place editing pattern (the kit's `entry.edit` + `<PortableText>` islands, à la the sibling perenniala11y-site) is the recommended direction for a live-editing UX; the plugin path remains Option A and is orthogonal to the in-place wiring. Owner decision required before the next phase lands.
 
 **Updated 2026-11-30 (after the Individual Support re-port):** the site's block model grew three new field families — `textColor` (body-text tint on any non-heading block or listItem), the `teal` band variant (#d3edea), per-column `align` on `cols` columns, and `figure` with `hero: true` + children (dark-overlay hero). `padTop`/`padBottom` are now used on all bands and cols, and `widths` on cols. The mapping below reflects the current model; see § Tier 1 vs Tier 2 reconciliation.
 **Backups (taken before any change):**
@@ -12,6 +14,18 @@
 - Local DB: `.scratch/data.db.pre-visual-editor.bak` (16 pages, 2 settings, valid SQLite) + a fresh `.scratch/data.db.pre-post-delete.bak` made immediately before the post removal. Rollback: copy back over `data.db`.
 - **After the TAS re-port (2026-11-30):** the Individual Support page content in `data.db` was rewritten (dark-overlay hero, teal bands, cols alignment, textColor, new `band--teal`, nav hover-open CSS) and re-imported into the local D1 via `scripts/import-local-content.mjs`, which takes its own timestamped backup (`.scratch/data.db.bak-import-2026-11-30-21-09-18`). Local DB is still a disposable dev cache; the pre-visual-editor backups remain the rollback point for the visual-editor work.
 - All work is **local only**; nothing is deployed until the owner reviews.
+
+## Live editor — hybrid foundation (2026-12-01)
+
+Peer verdict 2026-12-01 (hybrid, Option a), incorporating the three corrections:
+
+- **Flat pages** (standard PT only: `2392-2`, `reiki`, `training-and-consulting`, empty `one-on-one-support`) — render via `FlatPageContent.astro`: ONE top-level `<PortableText>` node, so the in-place live editor hydrates the whole document. Detected by `src/utils/content-shape.ts` (`isFlatContent`).
+- **Nested pages** (home + 12 layout-heavy pages) — keep `PageContent.astro`; v1 edits them via the Admin form (plain-English labels, see seed) + Draft Preview. No nested-PT block is registered; a nested page is NOT flattened in v1.
+- **Home (`homepage-2`)** — dedicated front-page shell (`src/pages/index.astro`) that now passes `content={{ collection: "pages", id, slug }}` to `Base` (it was missing — without it the live editor had no context on the page). Named top-level home fields (hero/lede/CTA) remain a v2 step; v1 home is rendered as a nested page.
+- **Owned-never-editor (code-side):** layout primitives (`band`/`row`/`cols` geometry), styling (colors, fonts, spacing), `<h1>` (page-level field), and custom chrome.
+- **Owner-editable (v1):** `title` + `content` (PT) on all pages; flat pages additionally via live in-place click-to-edit. Blocks registered for in-page edit: cta / figure / cards / band / row / cols (geometry) via `visual-editor.mjs` (skipped: contact_form, widths, textColor/headingColor).
+
+Still owner-run: Phase 0 (authenticated Admin verification — see below), and a v2 decision on named top-level home fields (needs a schema + content decision).
 
 ## Goal
 
@@ -73,7 +87,12 @@ Build a native plugin React admin component that fully renders/edits `band`/`row
 
 **D. Don't register custom blocks; fix only what the built-in editor already covers** (pages, posts, settings, menus, messages, media) and document the gap.
 
-**Honest recommendation (owner-confirmed 2026-11-30): the plugin path — Option A, not the kit's in-place pattern.** Phase 0 (verify in host terminal) → Phase 1 (register flat + geometry blocks; shipping-shaped, verifiable in the admin by you) → Phase 2 (decide the container-block route: B or C — the flat plugin path cannot edit nested children of `band`/`row`/`cols`, and the container-block gap is the honest limitation). The kit's built-in in-place edit (per-field `entry.edit` proxy + `<PortableText>` islands, 123 per-field typed references) was considered and rejected for this site: it was built for per-page typed collections (`copy_home` etc.), not the block-array page store, and would need a rewrite of `PageContent.astro` + `entry.edit` wiring to apply here.
+**Status (2026-12-01, resolved):** the peer (hybrid Option a, with corrections) picked the native in-place direction as the recommended default; the flat plugin remains built and coexists as orthogonal geometry registration. The owner's earlier uncertainty (unsettled 2026-12-01) is resolved in favour of the hybrid. Candidates actually on the table:
+- **Option A (flat plugin, built):** slash-menu flat geometry blocks; nested children stay code-side. Already shipped locally; can coexist with the native path.
+- **Native in-place editing (kit pattern, not built):** `entry.edit` spreads + `<PortableText>` islands + `content={{collection,id,slug}}` on `<Base>` + `isEntryEditing` cache guards; this is the sibling site's pattern and the recommended direction for live-editing UX. Needs `PageContent.astro` + renderer wiring (not a full content-model rewrite) — see § Tier 1 vs Tier 2.
+- **Content-model rewrite to per-page typed collections (`copy_home`-style):** NOT recommended — schema change + 16-page content migration + full renderer rework. Rejected as out of scope.
+
+Phases: Phase 0 (owner verifies in the authenticated admin) → whichever direction the owner picks → Phase 2 (decide the container-block route: B or C — flat plugin path cannot edit nested children of `band`/`row`/`cols`, and the container-block gap is the honest limitation of Option A).
 
 ## Tier 1 vs Tier 2 reconciliation (2026-11-30)
 
@@ -91,12 +110,11 @@ Accessible Visual Editor), which lands on a two-tier model:
   `emdash-plugin-puck` strictly locked to vetted, semantic Astro components —
   never freeform CSS/Tailwind builders.
 
-**This site is a Tier 1 site, and Option A is the Tier 1-appropriate fit —
-not the kit's in-place pattern.** The plan's owner-confirmed direction
-(plugin path) is the same shape as Tier 1: native admin affordances, no
-freeform CSS/colour pickers, WCAG-by-construction (fixed heading levels —
-the content normalizer promotes one h1; fixed block geometry; contrast-safe
-surface tokens). Concretely:
+**This site is a Tier 1 site.** Whether the Tier 1 answer here is the flat
+plugin or the kit's in-place `<PortableText>`-islands pattern is the
+**owner's unsettled call (2026-12-01)** — both are Tier 1-compatible in shape.
+The plan originally recorded this as owner-confirmed (plugin path, 2026-11-30);
+the owner has since unsettled it. Concretely:
 
 - **Geometry-only flat registration (Option A) is Tier 1-compatible.** The
   flat fields it registers (variant incl. `teal`, `align`, `width`, `hero`,
@@ -111,13 +129,16 @@ surface tokens). Concretely:
   break the WCAG posture (contrast, landmarks, focus, heading outline). The
   locked-block set is the right trade: editors get variant + geometry choices,
   the renderer owns the layout.
-- **The kit's in-place edit pattern was already rejected** (owner-confirmed
-  2026-11-30): it was built for per-page typed collections, not the
-  block-array page store, and would need a PageContent.astro rewrite. The TAS
-  re-port re-confirmed the same conclusion from the other side — the new
-  fields (`textColor`, `band--teal`, col `align`, figure hero + children) are
-  all renderer-level geometry/style variants with no nested PT authoring; a
-  freeform "page editor" would not buy any of them.
+- **The kit's in-place edit pattern was NOT rejected — it is the recommended direction (peer-approved 2026-12-01).**
+  It is built for per-page typed collections (`copy_home` etc.), and applying
+  it here would need `PageContent.astro` + `entry.edit` wiring (nested
+  `<PortableText>` islands, `content={{collection,id,slug}}` on `<Base>` — the
+  home page still lacks `content={...}`); but it is the sibling site's pattern
+  and would give a true live-editing UX, which the flat plugin cannot. This is
+  the recommendation to test, not a settled decision. The TAS re-port also
+  showed the new fields (`textColor`, `band--teal`, col `align`, figure hero +
+  children) are renderer-level geometry/style variants — the renderer owns the
+  chrome either way.
 - **What the re-port adds to the reconciliation:** the dark-overlay hero
   (figure with `hero: true` + children) is a renderer-only feature — the
   visual editor can register the toggle and the media, but the overlay

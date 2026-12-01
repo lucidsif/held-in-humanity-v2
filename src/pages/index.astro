@@ -29,6 +29,6 @@ const orgJsonLd = {
 };
 ---
 
-<Base title={siteTitle} description={siteTagline} canonical={canonical} image={imageUrl} jsonLd={orgJsonLd} editing={editing}>
+<Base title={siteTitle} description={siteTagline} canonical={canonical} image={imageUrl} jsonLd={orgJsonLd} content={home?.data ? { collection: "pages", id: home.data.id, slug: "homepage-2" } : undefined} editing={editing}>
 	<PageContent value={home?.data.content} />
 </Base>
