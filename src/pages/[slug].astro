@@ -7,6 +7,12 @@ import { isEntryEditing, setCacheHint } from "../utils/editing";
 
 const slug = decodeSlug(Astro.params.slug);
 
+// The front page content (the "homepage-2" entry) is served at / only —
+// serving it at /homepage-2 would duplicate the homepage for search engines.
+if (slug === "homepage-2") {
+	return Astro.redirect("/", 301);
+}
+
 if (!slug) {
 	return Astro.rewrite("/404");
 }

@@ -1,0 +1,18 @@
+# Static asset caching. Cloudflare Workers static assets default to
+# `public, max-age=0, must-revalidate`, so without this file every image,
+# font and og-card re-downloads on every visit — the classic CLS/TTFB hit.
+# Content under /media/ is immutable in practice (content is copied once and
+# only via the admin), so a 7-day public cache with SWR is appropriate.
+# The adapter prepends its own immutable rule for the hashed /_astro/* assets.
+
+/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/media/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/fonts/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/og-card.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

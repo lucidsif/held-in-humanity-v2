@@ -20,6 +20,7 @@ import Cards from "./Cards.astro";
 import ContactForm from "./ContactForm.astro";
 import PageContentBlock from "./PageContentBlock.astro";
 import PageContentListItem from "./PageContentListItem.astro";
+import { imageDims as contentImgDims } from "../utils/media-dimensions";
 
 interface Props {
 	value: unknown;
@@ -235,7 +236,7 @@ function splitCards(children: any[]) {
 								</div>
 								{b.media?.src && (
 									<div class="row-media">
-										<img src={b.media.src} alt={b.media.alt || ""} loading={b.hero ? "eager" : "lazy"} fetchpriority={b.hero ? "high" : undefined} />
+										<img src={b.media.src} alt={b.media.alt || ""} loading={b.hero ? "eager" : "lazy"} fetchpriority={b.hero ? "high" : undefined} {...contentImgDims(b.media.src)} />
 									</div>
 								)}
 							</div>
@@ -262,7 +263,7 @@ function splitCards(children: any[]) {
 					const hasChildren = Array.isArray(b.children) && b.children.length > 0;
 					return (
 						<section class={hasChildren ? "hero hero--overlay" : "hero"}>
-							{b.media?.src && <img class="hero__img" src={b.media.src} alt={b.media.alt || ""} fetchpriority="high" />}
+							{b.media?.src && <img class="hero__img" src={b.media.src} alt={b.media.alt || ""} fetchpriority="high" {...contentImgDims(b.media.src)} />}
 							{hasChildren && (
 								<div class="hero__content">
 									<div class="hero__inner">
@@ -277,7 +278,7 @@ function splitCards(children: any[]) {
 					<section class="band band--white">
 						<div class="container">
 							<figure class={`figure figure--${b.align || "center"}`}>
-								{b.media?.src && <img src={b.media.src} alt={b.media.alt || ""} loading="lazy" />}
+								{b.media?.src && <img src={b.media.src} alt={b.media.alt || ""} loading="lazy" {...contentImgDims(b.media.src)} />}
 								{b.caption && <figcaption>{b.caption}</figcaption>}
 							</figure>
 						</div>
