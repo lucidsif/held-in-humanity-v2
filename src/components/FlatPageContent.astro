@@ -1,0 +1,30 @@
+---
+/**
+ * FlatPageContent — renders a page whose `content` field holds pure standard
+ * Portable Text (a top-level page with no custom layout blocks).
+ *
+ * It renders the whole document as ONE top-level <PortableText>, which is
+ * what the in-place live editor hydrates: the page's content is a single
+ * editable node at the top level. Pages with nested layout blocks (band /
+ * row / cols / cards / figure / cta / contact_form) use PageContent.astro
+ * instead — see src/utils/content-shape.ts.
+ */
+import { PortableText } from "emdash/ui";
+import PageContentBlock from "./PageContentBlock.astro";
+import PageContentListItem from "./PageContentListItem.astro";
+import { normalizeContent } from "../utils/content-normalize";
+
+interface Props {
+	value: unknown;
+}
+
+const value = normalizeContent(Astro.props.value);
+---
+
+<div class="page-content">
+	<PortableText
+		value={value}
+		components={{ block: PageContentBlock, listItem: PageContentListItem }}
+		onMissingComponent={false}
+	/>
+</div>
