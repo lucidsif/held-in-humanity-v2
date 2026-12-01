@@ -17,7 +17,11 @@ if (!slug) {
 	return Astro.rewrite("/404");
 }
 
-const { entry: page, cacheHint } = await getEmDashEntry("pages", slug);
+// Entry and settings are independent D1 loads — fetch them in parallel to cut cold-miss TTFB.
+const [{ entry: page, cacheHint }, settings] = await Promise.all([
+	getEmDashEntry("pages", slug),
+	getSiteSettings(),
+]);
 
 if (!page) {
 	return Astro.rewrite("/404");
@@ -25,7 +29,7 @@ if (!page) {
 
 const editing = isEntryEditing(page);
 setCacheHint(Astro, cacheHint, editing);
-const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const { siteTitle } = resolveStarterSiteIdentity(settings);
 
 const seo = getSeoMeta(page, {
 	siteTitle,
