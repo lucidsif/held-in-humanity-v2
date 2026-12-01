@@ -12,8 +12,15 @@ const { siteTitle, siteTagline } = resolveStarterSiteIdentity(
 );
 const editing = isEntryEditing(home);
 setCacheHint(Astro, cacheHint, editing);
+
+// og:image = the homepage's opening hero photo (the site's real opening image),
+// absolute so scrapers can fetch it. Canonical = the site root (no trailing
+// slash, matching the slug pages' style).
+const heroImg = home?.data?.content?.find((b: any) => b?.hero && b?.media?.src)?.media?.src;
+const imageUrl = heroImg ? new URL(heroImg, Astro.url.origin).toString() : null;
+const canonical = Astro.url.origin;
 ---
 
-<Base title={siteTitle} description={siteTagline} editing={editing}>
+<Base title={siteTitle} description={siteTagline} canonical={canonical} image={imageUrl} editing={editing}>
 	<PageContent value={home?.data.content} />
 </Base>

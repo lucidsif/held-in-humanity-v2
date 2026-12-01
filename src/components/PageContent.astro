@@ -235,7 +235,7 @@ function splitCards(children: any[]) {
 								</div>
 								{b.media?.src && (
 									<div class="row-media">
-										<img src={b.media.src} alt={b.media.alt || ""} loading="lazy" />
+										<img src={b.media.src} alt={b.media.alt || ""} loading={b.hero ? "eager" : "lazy"} fetchpriority={b.hero ? "high" : undefined} />
 									</div>
 								)}
 							</div>
@@ -262,7 +262,7 @@ function splitCards(children: any[]) {
 					const hasChildren = Array.isArray(b.children) && b.children.length > 0;
 					return (
 						<section class={hasChildren ? "hero hero--overlay" : "hero"}>
-							{b.media?.src && <img class="hero__img" src={b.media.src} alt={b.media.alt || ""} />}
+							{b.media?.src && <img class="hero__img" src={b.media.src} alt={b.media.alt || ""} fetchpriority="high" />}
 							{hasChildren && (
 								<div class="hero__content">
 									<div class="hero__inner">
