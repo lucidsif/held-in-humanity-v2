@@ -220,6 +220,40 @@ misc leftover. `src/pages/[slug].astro` renders any `pages` entry;
   look in the reference screenshots is a capture-environment artefact —
   see `docs/THEME-PORT.md` principle 2.
 
+## SEO & performance layer
+
+Canonical URLs, Open Graph/Twitter cards, and eager hero loading are wired
+through `src/layouts/Base.astro` → `createPublicPageContext()` →
+`EmDashHead`, so every page shares one implementation:
+
+- **Slug pages** (`src/pages/[slug].astro`) pass `getSeoMeta()`'s canonical,
+  og:image and `og:url` through `Base` (slug pages were previously missing
+  `og:image` entirely — it was silently dropped before this fix).
+- **Homepage** (`src/pages/index.astro`) emits its own `canonical` (the site
+  root, trailing-slash-less, matching the slug pages' style) and `image` —
+  the site's opening hero photo, resolved to an absolute URL so scrapers can
+  fetch it. With an og:image present, `EmDashHead` emits
+  `twitter:card = summary_large_image` (not the bare `summary`) plus
+  `og:image` and `og:url`; without one, the bare `summary` card is kept.
+- **Hero images** (the LCP): `PageContent.astro` renders the homepage
+  `row`-hero's media as `loading="eager" fetchpriority="high"` (was lazy),
+  and every full-bleed `figure`-hero (`hero: true`) with
+  `fetchpriority="high"`. Non-hero images stay lazy.
+
+The snapshot baselines in `scripts/baselines/html/` were re-recorded after
+this pass (review the diff: home = canonical/og:image/twitter:card/
+fetchpriority; family-education-and-advising = fetchpriority). Full suite
+(snapshots, links, nav behavior, axe) is green; a nav-behavior temp-profile
+`ENOTEMPTY` rmdir flake in the harness is a known cosmetic race — it passes
+on re-run and does not reflect a content failure.
+
+Known gaps (not yet done): no `width`/`height` attributes on any `<img>`
+(CLS risk; the hero is eager now but still dimensionless), no Lighthouse
+run against production yet, no JSON-LD beyond the built-in WebSite block,
+and slug pages have no `og:image` of their own because no editor SEO image
+is set on any page — set one in the admin and the wiring picks it up
+automatically.
+
 ## Production state (workers.dev, 2026-11-30)
 
 - Live URL: **https://held-in-humanity.c4at.workers.dev** (workers.dev-only; apex `heldinhumanity.com` stays owner-deferred).
