@@ -54,7 +54,11 @@ the client's child theme, not from us.
   the rest so the document outline is always clean.
 - Landmarks: `<header>`, `<nav aria-label="Primary">`, `<main id="main">`,
   `<footer>`; footer menu and every list keep `role="list"` (Safari +
-  VoiceOver drops list semantics on `list-style: none`).
+  VoiceOver drops list semantics on `list-style: none`). Each `<li>` carries an
+  explicit `role="listitem"` alongside it — desktop VoiceOver announces the item
+  number off the parent `role="list"`, but mobile (iOS) VoiceOver does not number
+  items from the implicit `<li>` role alone; the explicit roles are what make the
+  announcement ("1 of N") consistent across both.
 - Colour bands are `section`s with semantic class names, not decorative
   divs.
 
