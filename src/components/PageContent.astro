@@ -236,7 +236,7 @@ function splitCards(children: any[]) {
 								</div>
 								{b.media?.src && (
 									<div class="row-media">
-										<img src={b.media.src} alt={b.media.alt || ""} loading={b.hero ? "eager" : "lazy"} fetchpriority={b.hero ? "high" : undefined} {...contentImgDims(b.media.src)} />
+										<img src={b.media.src} alt={b.media.alt || ""} loading={b.hero ? "eager" : "lazy"} fetchpriority={b.hero ? "high" : undefined} decoding={b.hero ? undefined : "async"} {...contentImgDims(b.media.src)} />
 									</div>
 								)}
 							</div>
@@ -278,7 +278,7 @@ function splitCards(children: any[]) {
 					<section class="band band--white">
 						<div class="container">
 							<figure class={`figure figure--${b.align || "center"}`}>
-								{b.media?.src && <img src={b.media.src} alt={b.media.alt || ""} loading="lazy" {...contentImgDims(b.media.src)} />}
+								{b.media?.src && <img src={b.media.src} alt={b.media.alt || ""} loading="lazy" decoding="async" {...contentImgDims(b.media.src)} />}
 								{b.caption && <figcaption>{b.caption}</figcaption>}
 							</figure>
 						</div>

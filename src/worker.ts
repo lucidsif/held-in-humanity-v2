@@ -12,11 +12,15 @@ export { PluginBridge };
 
 const LIVE_HOST = "heldinhumanity.com";
 
+// Hosts that should be crawlable. The workers.dev deploy is the site's live
+// host until the apex deploy lands, so it is indexable too; localhost, the
+// tailnet and other non-public hosts keep noindex.
+const INDEXABLE_HOSTS = new Set([LIVE_HOST, "held-in-humanity.c4at.workers.dev"]);
+
 // EmDash keeps a new site in staging (setting `site:staging`) and emits
 // <meta name="robots" content="noindex, nofollow"> while it is set. The setting
-// is in the database and applies to every host, so on the live host only the
-// tag is removed here. Every other host (workers.dev, localhost, the tailnet)
-// keeps it.
+// is in the database and applies to every host, so the tag is removed here on
+// the indexable hosts. Every other host keeps it.
 const dropNoindex = (response: Response) =>
 	new HTMLRewriter()
 		.on('meta[name="robots"]', {
@@ -152,7 +156,7 @@ export default {
 		}
 
 		let response = await handler.fetch(request, env, ctx);
-		if (url.hostname === LIVE_HOST && response.headers.get("content-type")?.includes("text/html")) {
+		if (INDEXABLE_HOSTS.has(url.hostname) && response.headers.get("content-type")?.includes("text/html")) {
 			response = dropNoindex(response);
 		}
 		response = withEdgeHtmlCache(request, response);

@@ -5,11 +5,13 @@ import PageContent from "../components/PageContent.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { isEntryEditing, setCacheHint } from "../utils/editing";
 
-// The site front page is the "homepage-2" entry (the WP front page).
-const { entry: home, cacheHint } = await getEmDashEntry("pages", "homepage-2");
-const { siteTitle, siteTagline } = resolveStarterSiteIdentity(
-	await getSiteSettings(),
-);
+// The site front page is the "homepage-2" entry (the WP front page). Entry and
+// settings are independent D1 loads — fetch them in parallel to cut cold-miss TTFB.
+const [{ entry: home, cacheHint }, settings] = await Promise.all([
+	getEmDashEntry("pages", "homepage-2"),
+	getSiteSettings(),
+]);
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
 const editing = isEntryEditing(home);
 setCacheHint(Astro, cacheHint, editing);
 

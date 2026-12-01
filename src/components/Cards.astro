@@ -47,6 +47,7 @@ const { heading, columns = [] } = node;
 							src={c.image.src}
 							alt={c.image.alt || ""}
 							loading="lazy"
+								decoding="async"
 							{...cardImgDims(c.image.src)}
 						/>
 					</div>

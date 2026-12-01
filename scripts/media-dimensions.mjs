@@ -9,7 +9,7 @@
 // Re-run after adding or changing a file in public/media/:
 //   node scripts/media-dimensions.mjs
 //
-// No third-party dependencies: reads PNG/JPEG dimensions from file headers.
+// No third-party dependencies: reads PNG/JPEG/WebP dimensions from file headers.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +22,43 @@ function pngDims(buf) {
 	// PNG: 8-byte signature, then 4-byte IHDR length, "IHDR", width(4) height(4)
 	if (buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) return null;
 	return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+}
+
+function webpDims(buf) {
+	// WebP: RIFF header + 4-byte chunk id, then per-chunk dims.
+	if (buf.length < 30 || buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") return null;
+	const chunk = buf.toString("ascii", 12, 16);
+	if (chunk === "VP8X") {
+		// Extended: canvas w-1 and h-1 are 3-byte LE at offsets 24 and 27.
+		const w = 1 + (buf[24] | buf[25] << 8 | buf[26] << 16);
+		const h = 1 + (buf[27] | buf[28] << 8 | buf[29] << 16);
+		return { w, h };
+	}
+	if (chunk === "VP8L") {
+		// Lossless: byte at 20 is 0x2f, then 3 bytes packed into 4-byte LE int.
+		if (buf[20] !== 0x2f) return null;
+		const bits = buf[20] | (buf[21] << 8) | (buf[22] << 16) | (buf[23] << 24);
+		const w = 1 + (bits & 0x3fff);
+		const h = 1 + ((bits >> 14) & 0x3fff);
+		return { w, h };
+	}
+	if (chunk === "VP8 ") {
+		// Lossy: cwebp writes a 3-byte preamble before the 0x9d 0x01 0x2a frame
+		// signature; dims are 2-byte little-endian (14 bits) after it.
+		let sigAt = -1;
+		const limit = Math.min(buf.length - 2, 40);
+		for (let i = 20; i < limit; i++) {
+			if (buf[i] === 0x9d && buf[i + 1] === 0x01 && buf[i + 2] === 0x2a) {
+				sigAt = i;
+				break;
+			}
+		}
+		if (sigAt < 0) return null;
+		const w = buf.readUInt16LE(sigAt + 3) & 0x3fff;
+		const h = buf.readUInt16LE(sigAt + 5) & 0x3fff;
+		return { w, h };
+	}
+	return null;
 }
 
 function jpegDims(buf) {
@@ -50,7 +87,7 @@ for (const f of files) {
 	if (!stat.isFile()) continue;
 	const buf = fs.readFileSync(full);
 	const ext = f.toLowerCase().split(".").pop();
-	const dims = ext === "png" ? pngDims(buf) : ext === "jpg" || ext === "jpeg" ? jpegDims(buf) : null;
+	const dims = ext === "png" ? pngDims(buf) : ext === "jpg" || ext === "jpeg" ? jpegDims(buf) : ext === "webp" ? webpDims(buf) : null;
 	if (!dims) {
 		console.error(`SKIP (unparseable): ${f}`);
 		missing++;

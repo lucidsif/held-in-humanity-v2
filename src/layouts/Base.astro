@@ -78,6 +78,13 @@ const pageCtx = createPublicPageContext({
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
+		{/* Above-the-fold Open Sans weights only — 400 body + 700 headings.
+		    Preloading extra weights steals Slow-4G bandwidth from the hero. */}
+		<link rel="preload" href="/fonts/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/open-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+		<link rel="shortcut icon" href="/favicon.ico" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 		<EmDashHead page={pageCtx} />
 		{jsonLd && <script type="application/ld+json" set:html={safeJsonLdSerialize(jsonLd)} />}
 	</head>

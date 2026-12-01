@@ -9,6 +9,12 @@ import emdash from "emdash/astro";
 
 export default defineConfig({
 	output: "server",
+	// Total compressed CSS is ~7 KiB — too small for a separate render-blocking
+	// stylesheet. Inline it into the HTML head so CSS never blocks first paint
+	// (the EmDash playbook: total < 20 KiB Brotli -> inlineStylesheets: "always").
+	build: {
+		inlineStylesheets: "always",
+	},
 	// "always" 404s EmDash's admin and API routes, which are served without a slash.
 	trailingSlash: "ignore",
 	// Passthrough: serve images as uploaded, no Cloudflare Images binding.
