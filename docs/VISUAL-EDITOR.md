@@ -19,7 +19,7 @@
 
 Peer verdict 2026-12-01 (hybrid, Option a), incorporating the three corrections:
 
-- **Flat pages** (standard PT only: `2392-2`, `reiki`, `training-and-consulting`, empty `one-on-one-support`) — render via `FlatPageContent.astro`: ONE top-level `<PortableText>` node, so the in-place live editor hydrates the whole document. Detected by `src/utils/content-shape.ts` (`isFlatContent`).
+- **Flat pages** (standard PT only: `2392-2`, `reiki`, `training-and-consulting`, empty `one-on-one-support`) — render via `FlatPageContent.astro`: ONE top-level `<PortableText>` node, so the in-place live editor hydrates the whole document. Detected by `src/utils/content-shape.ts` (`isFlatContent`). The flat renderer constrains the document to the site's measure (`--container`, 96px top padding desktop / 64px mobile).
 - **Nested pages** (home + 12 layout-heavy pages) — keep `PageContent.astro`; v1 edits them via the Admin form (plain-English labels, see seed) + Draft Preview. No nested-PT block is registered; a nested page is NOT flattened in v1.
 - **Home (`homepage-2`)** — dedicated front-page shell (`src/pages/index.astro`) that now passes `content={{ collection: "pages", id, slug }}` to `Base` (it was missing — without it the live editor had no context on the page). Named top-level home fields (hero/lede/CTA) remain a v2 step; v1 home is rendered as a nested page.
 - **Owned-never-editor (code-side):** layout primitives (`band`/`row`/`cols` geometry), styling (colors, fonts, spacing), `<h1>` (page-level field), and custom chrome.
