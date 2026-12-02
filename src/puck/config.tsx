@@ -3,13 +3,13 @@
 // - Inline click-to-edit on canvas (`contentEditable: true`) for headings, copy, and buttons.
 // - Rich text (`type: "richtext"`) with bold, italic, strikethrough, inline code, links, lists, and quotes,
 //   while locking out arbitrary heading levels, underline, and text-align to protect WCAG 2.2 AA.
-// - Audited design-token selects only: surfaces (page default / navy / white card), 3 type scales,
+// - Audited design-token selects only: surfaces (page default / teal / navy / white card), 3 type scales,
 //   3 spacing steps, 3 reading widths, 3-column cards, left/right media splits. No color, font, or size freeform.
 import type { Config } from "@puckeditor/core";
 import { mediaField } from "emdash-plugin-puck/fields";
 import React from "react";
 
-export type SurfaceToken = "default" | "navy" | "card";
+export type SurfaceToken = "default" | "teal" | "navy" | "card";
 export type ScaleToken = "compact" | "default" | "large";
 export type SpaceToken = "tight" | "default" | "airy";
 export type WidthToken = "narrow" | "default" | "wide";
@@ -141,17 +141,18 @@ const RICH_FIELD = (label: string) => ({
 
 const SURFACE_OPTIONS: { value: SurfaceToken; label: string; bg: string; border: string }[] = [
 	{ value: "default", label: "Page (cream)", bg: "#f9f6ef", border: "#e3dcc9" },
+	{ value: "teal", label: "Teal band", bg: "#d3edea", border: "#d3edea" },
 	{ value: "navy", label: "Navy band", bg: "#00193e", border: "#00193e" },
 	{ value: "card", label: "White band", bg: "#ffffff", border: "#e3dcc9" },
 ];
 
-const SURFACE_FIELD = (label = "Surface (audited navy/cream/white)") => ({
+const SURFACE_FIELD = (label = "Surface (audited navy/cream/teal/white)") => ({
 	type: "custom" as const,
 	label,
 	render: ({ value, onChange }: { value: SurfaceToken; onChange: (v: SurfaceToken) => void }) => {
 		const current = value || "default";
 		return (
-			<div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "6px" }}>
+			<div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "6px" }}>
 				{SURFACE_OPTIONS.map((opt) => {
 					const active = current === opt.value;
 					return (
@@ -185,6 +186,52 @@ const SURFACE_FIELD = (label = "Surface (audited navy/cream/white)") => ({
 									border: `2px solid ${opt.border}`,
 									flexShrink: 0,
 								}}
+							/>
+							<span>{opt.label}</span>
+						</button>
+					);
+				})}
+			</div>
+		);
+	},
+});
+
+// HomeHero renders only cream or navy (a teal band is not a hero treatment) —
+// keep the audited options honest rather than offering a style that silently falls back.
+const HERO_SURFACE_FIELD = (label = "Surface (audited navy/cream)") => ({
+	type: "custom" as const,
+	label,
+	render: ({ value, onChange }: { value: SurfaceToken; onChange: (v: SurfaceToken) => void }) => {
+		const current = value || "default";
+		const options = SURFACE_OPTIONS.filter((opt) => opt.value === "default" || opt.value === "navy");
+		return (
+			<div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px" }}>
+				{options.map((opt) => {
+					const active = current === opt.value;
+					return (
+						<button
+							key={opt.value}
+							type="button"
+							aria-pressed={active}
+							onClick={() => onChange(opt.value)}
+							style={{
+								display: "flex",
+								flexDirection: "column",
+								alignItems: "center",
+								gap: "6px",
+								padding: "8px 6px",
+								borderRadius: "6px",
+								border: active ? "2px solid #2a7e82" : "1px solid rgba(150,150,150,0.4)",
+								background: active ? "rgba(122,193,197,0.15)" : "transparent",
+								color: "inherit",
+								fontSize: "11px",
+								fontWeight: active ? 600 : 400,
+								cursor: "pointer",
+							}}
+						>
+							<span
+								aria-hidden="true"
+								style={{ width: "100%", height: "16px", borderRadius: "3px", background: opt.bg, border: `2px solid ${opt.border}`, flexShrink: 0 }}
 							/>
 							<span>{opt.label}</span>
 						</button>
@@ -281,6 +328,7 @@ function safeHref(raw?: string): string | null {
 function bandClass(surface?: SurfaceToken): string {
 	if (surface === "navy") return "puck-band--navy";
 	if (surface === "card") return "puck-band--card";
+	if (surface === "teal") return "puck-band--teal";
 	return "puck-band--default";
 }
 
@@ -337,7 +385,7 @@ export const config: Config<PuckProps> = {
 				mediaSrc: mediaField("Image (library or /images/ URL)"),
 				mediaAlt: { type: "textarea", label: "Image alt text (required for accessibility)" },
 				mediaSide: MEDIA_SIDE_FIELD,
-				surface: SURFACE_FIELD(),
+				surface: HERO_SURFACE_FIELD(),
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
 				width: WIDTH_FIELD,

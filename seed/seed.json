@@ -1385,6 +1385,179 @@
 		],
 		"visual_pages": [
 			{
+				"id": "visual_teen_and_adult_services_main",
+				"slug": "teen-and-adult-services",
+				"status": "published",
+				"data": {
+					"title": "Individual Support",
+					"description": "Individual, client-led support sessions for teens and adults — before and after identifying as autistic.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"id": "teen-hero",
+								"type": "HomeHero",
+								"props": {
+									"eyebrow": "",
+									"heading": "Explore Support or Identity",
+									"lede": "",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"mediaSrc": "/media/teen-and-adult-services-hero.jpg",
+									"mediaAlt": "A hand reaching out to touch a moss-covered fallen log in a dark forest, with twisted branches and mossy foliage behind it",
+									"mediaSide": "right",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default"
+								}
+							},
+							{
+								"id": "teen-intro",
+								"type": "PlateSection",
+								"props": {
+									"heading": "Support Sessions with a Disability Doula",
+									"anchorId": "",
+									"body": "<p>Individual, support sessions are <strong>client-led</strong> sessions that offer intuitive emotional, practical, and bodymind support to teens and adults<strong> through every stage before and after identifying as autistic</strong>. We work together to identify what helps you feel more resourced in your daily life in a just and healing way. We practice embodying the understanding that oppressive systems that are not designed for autistic folks to thrive are the problem, not you, and we get curious about what's getting in the way.</p><p>Adults and teens who find this supportive may be struggling in their daily life and want to explore new ways to meet their needs and feel more empowered in their disability identity. Sessions are 50 minutes and provided virtually.</p>",
+									"surface": "default",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": ""
+								}
+							},
+							{
+								"id": "teen-areas",
+								"type": "PlateSection",
+								"props": {
+									"heading": "Common areas for exploration include:",
+									"anchorId": "",
+									"body": "<ul><li>Your learning style and what supports your learning</li><li>Barriers to access and well-being</li><li>Sensory experiences and needs</li><li>Sources of support and joy</li><li>College or workplace accommodations</li><li>Relationships</li><li>Communication and Self-Advocacy</li><li>Intersecting identities</li><li>Disclosure in professional and personal relationships</li><li>Unlearning internalized ableism</li><li>Developing positive neurodivergent identity</li></ul>",
+									"surface": "teal",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": ""
+								}
+							},
+							{
+								"id": "teen-peer-support",
+								"type": "PlateSection",
+								"props": {
+									"heading": "Why peer support?",
+									"anchorId": "",
+									"body": "<p>Individual support from a neurodivergent peer allows us to imagine what it means to hold space and support someone beyond the medical industrial complex and educational systems designed to \"intervene\" and \"treat\" diversity. It is non-hierarchical, disrupting power imbalances by centering trust, consent, and solidarity, rather than positioning one person as the professional authority and relying on licensing boards that often prioritize the liability of the therapist over safety and justice for the client.</p>",
+									"surface": "teal",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": ""
+								}
+							},
+							{
+								"id": "teen-cta",
+								"type": "CtaSection",
+								"props": {
+									"heading": "",
+									"body": "",
+									"linkLabel": "Contact",
+									"linkHref": "/contact",
+									"surface": "teal",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default"
+								}
+							},
+							{
+								"id": "teen-quote",
+								"type": "QuoteSection",
+								"props": {
+									"heading": "",
+									"quote": "<p><strong>\"Crip mentorship/coaching/modeling at its best is 'disability doulaship.' [...] I am thankful for every person who has trusted me with the honor of supporting them through their journey and those who have supported me through the same. My survival and resilience has depended on it.\"</strong></p>",
+									"author": "Stacey Milbern",
+									"role": "disability justice organizer quoted in Piepazna-Samarasinha's Care work: Dreaming disability justice.",
+									"surface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "narrow"
+								}
+							},
+							{
+								"id": "teen-identity",
+								"type": "SplitSection",
+								"props": {
+									"heading": "Autistic Identity Consultations",
+									"body": "<p>Identity consultations are client-led sessions that support your <strong>inner exploration and self-reflection</strong> in a neurodiversity-affirming way.</p><p>The goal is not to determine whether or not you are autistic according to diagnostic criteria, but to provide a space for your questions, thoughts, and collaborative exploration. These are not clinical services, and there is no diagnosis. Liz brings lived and learned experiences to consultation sessions. Sessions are 50 minutes long and provided virtually or in-person as walk and talks in nature upon request.</p><p>Based on your goals, consultations might include:</p><ul role=\"list\"><li>Sharing what you already know</li><li>Processing experiences, environments, and relationships through a new lens</li><li>Seeking feedback</li><li>Receiving validation</li></ul>",
+									"mediaSrc": "/media/7C2ECD55-046E-4C23-8E0E-13BDB0664B7D.jpeg",
+									"mediaAlt": "This is too rad for me to try to describe.",
+									"mediaSide": "left",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": ""
+								}
+							},
+							{
+								"id": "teen-audience",
+								"type": "PlateSection",
+								"props": {
+									"heading": "Who is this for?",
+									"anchorId": "",
+									"body": "<p><strong>People ages 18+ who may:</strong></p><ul role=\"list\"><li>Be questioning whether they are autistic</li><li>Want to explore whether or not pursuing a diagnosis may be helpful to them or needed</li><li>Have no desire or need for a formal diagnosis to access supports</li><li>Already have a diagnosis and would like support processing it or exploring what's next</li><li>Seek a space for exploration, feedback, validation, and resource mapping</li></ul>",
+									"surface": "teal",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": ""
+								}
+							},
+							{
+								"id": "teen-vs-diagnosis",
+								"type": "PlateSection",
+								"props": {
+									"heading": "Identity Consultation vs. Diagnosis",
+									"anchorId": "",
+									"body": "<p>The diagnostic criteria for autism largely reflects how autism presents in white, english-speaking cisgender boys, and most providers lack training in how to subvert a construct that erases racial, ethnic, cultural, and gender diversity to meaningfully assess clients of all identities. Diagnostic criteria also relies on the medical model's deficit lens of autism, devalues the individual's experience, and can be extremely expensive.</p><p>I believe that self-identifying as autistic with the support of resources created by autistics, and/or the support of other autistics, is more reliable than a diagnosis from a non-autistic professional who does not address issues of bias, pathologization, and inaccuracy in the diagnostic criteria and their assessment process. While any diagnosis from a medical provider is still often the only way for some people to access documentation for accommodations in their workplace or college, those who do not require formal autism diagnosis may opt for a more individualized, supported self-identification process to better understand themselves.</p>",
+									"surface": "teal",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": ""
+								}
+							},
+							{
+								"id": "teen-pricing",
+								"type": "PlateSection",
+								"props": {
+									"heading": "Individual Session Pricing",
+									"anchorId": "",
+									"body": "<p>Pricing is designed to make services as financially accessible as possible. We invite you to self-assess your access to financial resources and choose a rate that is possible for you.</p><p><strong>Mutual Aid Donation Rate</strong> | $ 250</p><p>If you are able to redistribute wealth to community through our mutual aid fund and help ensure we can offer accessible rates to others.</p><p><strong>Sustainable Rate</strong> | $ 150</p><p>The \"regular rate,\" which covers the cost of providing the service. It can be paid in full, or via a payment plan. A payment plan allows you to pay in multiple, smaller amounts over a specific amount of time, rather than paying the full amount upfront. Payment plans are used to make services more affordable by spreading the cost over time.</p><p><strong>Accessible Rate | </strong>Pay-what-you-can</p><p>Accessible rates are below the cost of providing the service, and for people with less access to financial resources who cannot commit to a payment plan. This rate is made possible by accessing community wealth through mutual aid. <a href=\"/contact\">Contact</a> to make arrangements.</p>",
+									"surface": "default",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": ""
+								}
+							}
+						]
+					}
+				}
+			},
+			{
 				"id": "visual_bio_main",
 				"slug": "bio",
 				"status": "published",
