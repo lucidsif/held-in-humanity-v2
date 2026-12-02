@@ -1385,6 +1385,70 @@
 		],
 		"visual_pages": [
 			{
+				"id": "visual_about_and_approach_main",
+				"slug": "about-and-approach",
+				"status": "published",
+				"data": {
+					"title": "About & Approach",
+					"description": "Neuro-affirming support and co-advocacy by and for autistic and disabled people.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HomeHero",
+								"props": {
+									"eyebrow": "",
+									"heading": "About",
+									"lede": "<p>Held in Humanity addresses the harm of interlocking systems of oppression by creating identity-affirming, accessible ways for disabled people to access support, connection, and healing.</p><p>I recognize the systemic inequities and structural violence that block access to needs related to communication, safety, regulation, autonomy, and connection—especially for BIPOC, queer, and multiply marginalized disabled people. Through peer support, resourcing, co-advocacy, holistic wellness, and community, we work to address the root cause of unmet needs and offer spaces where people can receive support that honors their authentic ways of being. My commitment to lifelong unlearning, cultural humility, and collective liberation guides our work.</p>",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"mediaSrc": "/media/Screen-Shot-2024-09-25-at-3.54.32-PM.webp",
+									"mediaAlt": "Let it rain oh let it rain",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "about-hero"
+								}
+							},
+							{
+								"type": "SplitSection",
+								"props": {
+									"heading": "Approach",
+									"body": "<p>Held in Humanity is informed by the ethics, values, and practices of <a href=\"https://www.sinsinvalid.org/blog/10-principles-of-disability-justice\">disability justice</a>. I envision a world free from discrimination and oppression, where disability is a natural part of human diversity and multiply marginalized disabled people are valued and liberated. Some beliefs that guide me include:</p><p>Interlocking systems of oppression—like racism, xenaphobia, ableism, transphobia, homophobia, ageism, fatphobia, and sexism—are designed to make us feel shame about our identities and bodyminds.</p><ul role=\"list\"><li>Every human is already whole, worthy of love, dignity, belonging, safety, and joy.</li><li>Our access, equity, liberation, well-being, and healing are interconnected.</li><li>Nonspeaking neurodivergent people can communicate thoughts, questions, resistance, and dreams in their own words.</li><li>There is joy that is inextricably linked to disability.</li><li>Approaches to supports and services should be intersectional, abolitionist, transnational, anti-carceral, anti-oppressive, and trauma-sensitive.</li><li>Disabled adults and children are the experts on their disabilities and supports.</li></ul><p>Knowledge is drawn from a combination of lived experience and research led by those who we aim to support.</p>",
+									"mediaSrc": "/media/B69EE9F6-64FC-43A1-BB6B-0D3DE7AEE1B0.jpeg",
+									"mediaAlt": "Liz's fidget toys like...",
+									"mediaSide": "left",
+									"surface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "about-approach"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "A Note on Language",
+									"anchorId": "",
+									"body": "<p>We respect people's right to use language for their identities that is meaningful to them. We use identity-first language in reference to disability identity unless a person lets us know that they use different language to describe themselves. This means we say \"autistic\" and \"disabled.\"</p><p>For more information on language:</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "The Significance of Semantics: Person-First Language: Why It Matters",
+									"linkHref": "https://www.autistichoya.com/2011/08/significance-of-semantics-person-first.html",
+									"id": "about-note"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
 				"id": "visual_teen_and_adult_services_main",
 				"slug": "teen-and-adult-services",
 				"status": "published",
@@ -1395,7 +1459,6 @@
 						"root": {},
 						"content": [
 							{
-								"id": "teen-hero",
 								"type": "HomeHero",
 								"props": {
 									"eyebrow": "",
@@ -1409,11 +1472,11 @@
 									"surface": "navy",
 									"textScale": "default",
 									"spacing": "default",
-									"width": "default"
+									"width": "default",
+									"id": "teen-hero"
 								}
 							},
 							{
-								"id": "teen-intro",
 								"type": "PlateSection",
 								"props": {
 									"heading": "Support Sessions with a Disability Doula",
@@ -1425,11 +1488,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "teen-intro"
 								}
 							},
 							{
-								"id": "teen-areas",
 								"type": "PlateSection",
 								"props": {
 									"heading": "Common areas for exploration include:",
@@ -1441,11 +1504,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "teen-areas"
 								}
 							},
 							{
-								"id": "teen-peer-support",
 								"type": "PlateSection",
 								"props": {
 									"heading": "Why peer support?",
@@ -1457,11 +1520,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "teen-peer-support"
 								}
 							},
 							{
-								"id": "teen-cta",
 								"type": "CtaSection",
 								"props": {
 									"heading": "",
@@ -1471,11 +1534,11 @@
 									"surface": "teal",
 									"textScale": "default",
 									"spacing": "default",
-									"width": "default"
+									"width": "default",
+									"id": "teen-cta"
 								}
 							},
 							{
-								"id": "teen-quote",
 								"type": "QuoteSection",
 								"props": {
 									"heading": "",
@@ -1485,11 +1548,11 @@
 									"surface": "default",
 									"textScale": "default",
 									"spacing": "default",
-									"width": "narrow"
+									"width": "narrow",
+									"id": "teen-quote"
 								}
 							},
 							{
-								"id": "teen-identity",
 								"type": "SplitSection",
 								"props": {
 									"heading": "Autistic Identity Consultations",
@@ -1502,11 +1565,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "teen-identity"
 								}
 							},
 							{
-								"id": "teen-audience",
 								"type": "PlateSection",
 								"props": {
 									"heading": "Who is this for?",
@@ -1518,11 +1581,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "teen-audience"
 								}
 							},
 							{
-								"id": "teen-vs-diagnosis",
 								"type": "PlateSection",
 								"props": {
 									"heading": "Identity Consultation vs. Diagnosis",
@@ -1534,11 +1597,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "teen-vs-diagnosis"
 								}
 							},
 							{
-								"id": "teen-pricing",
 								"type": "PlateSection",
 								"props": {
 									"heading": "Individual Session Pricing",
@@ -1550,7 +1613,8 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "teen-pricing"
 								}
 							}
 						]
@@ -1568,7 +1632,6 @@
 						"root": {},
 						"content": [
 							{
-								"id": "bio-hero",
 								"type": "HomeHero",
 								"props": {
 									"eyebrow": "",
@@ -1582,11 +1645,11 @@
 									"surface": "navy",
 									"textScale": "default",
 									"spacing": "default",
-									"width": "default"
+									"width": "default",
+									"id": "bio-hero"
 								}
 							},
 							{
-								"id": "bio-why",
 								"type": "SplitSection",
 								"props": {
 									"heading": "Her Why",
@@ -1599,11 +1662,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "bio-why"
 								}
 							},
 							{
-								"id": "bio-journey",
 								"type": "SplitSection",
 								"props": {
 									"heading": "The Journey",
@@ -1616,11 +1679,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "bio-journey"
 								}
 							},
 							{
-								"id": "bio-credentials",
 								"type": "PlateSection",
 								"props": {
 									"heading": "Credentials",
@@ -1632,11 +1695,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "bio-credentials"
 								}
 							},
 							{
-								"id": "bio-crosby",
 								"type": "SplitSection",
 								"props": {
 									"heading": "Crosby",
@@ -1649,11 +1712,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "bio-crosby"
 								}
 							},
 							{
-								"id": "bio-cta",
 								"type": "CtaSection",
 								"props": {
 									"heading": "",
@@ -1663,71 +1726,8 @@
 									"surface": "card",
 									"textScale": "default",
 									"spacing": "default",
-									"width": "default"
-								}
-							}
-						]
-					}
-				}
-			},
-			{
-				"id": "visual_about_and_approach_main",
-				"slug": "about-and-approach",
-				"status": "published",
-				"data": {
-					"title": "About & Approach",
-					"description": "Neuro-affirming support and co-advocacy by and for autistic and disabled people.",
-					"puck_data": {
-						"root": {},
-						"content": [
-							{
-								"id": "about-hero",
-								"type": "HomeHero",
-								"props": {
-									"eyebrow": "",
-									"heading": "About",
-									"lede": "<p>Held in Humanity addresses the harm of interlocking systems of oppression by creating identity-affirming, accessible ways for disabled people to access support, connection, and healing.</p><p>I recognize the systemic inequities and structural violence that block access to needs related to communication, safety, regulation, autonomy, and connection—especially for BIPOC, queer, and multiply marginalized disabled people. Through peer support, resourcing, co-advocacy, holistic wellness, and community, we work to address the root cause of unmet needs and offer spaces where people can receive support that honors their authentic ways of being. My commitment to lifelong unlearning, cultural humility, and collective liberation guides our work.</p>",
-									"ctaLabel": "",
-									"ctaHref": "",
-									"mediaSrc": "/media/Screen-Shot-2024-09-25-at-3.54.32-PM.webp",
-									"mediaAlt": "Let it rain oh let it rain",
-									"surface": "navy",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default"
-								}
-							},
-							{
-								"id": "about-approach",
-								"type": "SplitSection",
-								"props": {
-									"heading": "Approach",
-									"body": "<p>Held in Humanity is informed by the ethics, values, and practices of <a href=\"https://www.sinsinvalid.org/blog/10-principles-of-disability-justice\">disability justice</a>. I envision a world free from discrimination and oppression, where disability is a natural part of human diversity and multiply marginalized disabled people are valued and liberated. Some beliefs that guide me include:</p><p>Interlocking systems of oppression—like racism, xenaphobia, ableism, transphobia, homophobia, ageism, fatphobia, and sexism—are designed to make us feel shame about our identities and bodyminds.</p><ul><li>Every human is already whole, worthy of love, dignity, belonging, safety, and joy.</li><li>Our access, equity, liberation, well-being, and healing are interconnected.</li><li>Nonspeaking neurodivergent people can communicate thoughts, questions, resistance, and dreams in their own words.</li><li>There is joy that is inextricably linked to disability.</li><li>Approaches to supports and services should be intersectional, abolitionist, transnational, anti-carceral, anti-oppressive, and trauma-sensitive.</li><li>Disabled adults and children are the experts on their disabilities and supports.</li></ul><p>Knowledge is drawn from a combination of lived experience and research led by those who we aim to support.</p>",
-									"mediaSrc": "/media/B69EE9F6-64FC-43A1-BB6B-0D3DE7AEE1B0.jpeg",
-									"mediaAlt": "Liz's fidget toys like...",
-									"mediaSide": "left",
-									"surface": "default",
-									"textScale": "default",
-									"spacing": "default",
 									"width": "default",
-									"linkLabel": "",
-									"linkHref": ""
-								}
-							},
-							{
-								"id": "about-note",
-								"type": "PlateSection",
-								"props": {
-									"heading": "A Note on Language",
-									"anchorId": "",
-									"body": "<p>We respect people's right to use language for their identities that is meaningful to them. We use identity-first language in reference to disability identity unless a person lets us know that they use different language to describe themselves. This means we say \"autistic\" and \"disabled.\"</p><p>For more information on language:</p>",
-									"surface": "navy",
-									"align": "left",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "The Significance of Semantics: Person-First Language: Why It Matters",
-									"linkHref": "https://www.autistichoya.com/2011/08/significance-of-semantics-person-first.html"
+									"id": "bio-cta"
 								}
 							}
 						]
@@ -1745,7 +1745,6 @@
 						"root": {},
 						"content": [
 							{
-								"id": "home-hero",
 								"type": "HomeHero",
 								"props": {
 									"eyebrow": "Where authenticity meets healing",
@@ -1757,11 +1756,11 @@
 									"mediaAlt": "Hands glimmering in rainbow awesomeness.",
 									"textScale": "default",
 									"spacing": "default",
-									"width": "default"
+									"width": "default",
+									"id": "home-hero"
 								}
 							},
 							{
-								"id": "home-provide",
 								"type": "PlateSection",
 								"props": {
 									"heading": "I provide:",
@@ -1773,11 +1772,11 @@
 									"spacing": "default",
 									"width": "narrow",
 									"linkLabel": "Free Consultation",
-									"linkHref": "/contact"
+									"linkHref": "/contact",
+									"id": "home-provide"
 								}
 							},
 							{
-								"id": "home-about",
 								"type": "SplitSection",
 								"props": {
 									"heading": "I'm Liz and I'm a Disability Doula",
@@ -1790,11 +1789,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "More about me",
-									"linkHref": "/bio"
+									"linkHref": "/bio",
+									"id": "home-about"
 								}
 							},
 							{
-								"id": "home-services",
 								"type": "CardsSection",
 								"props": {
 									"heading": "Services",
@@ -1828,11 +1827,11 @@
 											"linkLabel": "Explore Expressive Art",
 											"linkHref": "/therapeutic-art"
 										}
-									]
+									],
+									"id": "home-services"
 								}
 							},
 							{
-								"id": "home-paradigm",
 								"type": "SplitSection",
 								"props": {
 									"heading": "Shifting the Paradigm",
@@ -1845,11 +1844,11 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "",
-									"linkHref": ""
+									"linkHref": "",
+									"id": "home-paradigm"
 								}
 							},
 							{
-								"id": "home-faqs",
 								"type": "PlateSection",
 								"props": {
 									"heading": "FAQs",
@@ -1861,11 +1860,11 @@
 									"spacing": "default",
 									"width": "narrow",
 									"linkLabel": "More FAQs",
-									"linkHref": "/resources"
+									"linkHref": "/resources",
+									"id": "home-faqs"
 								}
 							},
 							{
-								"id": "home-practices",
 								"type": "SplitSection",
 								"props": {
 									"heading": "What Are Neurodiversity-affirming Practices?",
@@ -1878,7 +1877,8 @@
 									"spacing": "default",
 									"width": "default",
 									"linkLabel": "Free Consultation",
-									"linkHref": "/contact"
+									"linkHref": "/contact",
+									"id": "home-practices"
 								}
 							}
 						]
