@@ -19,42 +19,12 @@ import Cta from "./Cta.astro";
 import Cards from "./Cards.astro";
 import ContactForm from "./ContactForm.astro";
 import PageContentBlock from "./PageContentBlock.astro";
+import PageContentListItem from "./PageContentListItem.astro";
+import { imageDims as contentImgDims } from "../utils/media-dimensions";
+import { normalizeContent } from "../utils/content-normalize";
 
 interface Props {
 	value: unknown;
-}
-
-// a11y #9 — guarantee exactly one <h1> per page. EmDash renders a text block's
-// style "h1".."h6" as the matching <h1>..</h6>. The Elementor export left
-// several body blocks styled h1 (therapeutic-art: 4, family-education: 2) and
-// none on privacy-policy (it starts at h3). WP's theme always showed the page's
-// top heading as the single H1 and the rest as sub-headings, so: promote the
-// first h1/h2 (or the first heading of any level, if the page has neither) to
-// h1, and demote every other h1 to h2. Result: one H1, valid descending order.
-function* headingBlocks(blocks: any[]): Generator<any> {
-  for (const b of blocks) {
-    if (!b || typeof b !== "object") continue;
-    if (b._type === "band" || b._type === "row") {
-      yield* headingBlocks(b.children || []);
-    } else if (b._type === "cols") {
-      for (const col of b.columns || [])
-        yield* headingBlocks(Array.isArray(col) ? col : col.blocks || []);
-    } else if (b._type === "block" && /^h[1-6]$/.test(b.style || "")) {
-      yield b;
-    }
-  }
-}
-function normalizeHeadings(value: unknown) {
-  if (value == null) return value;
-  const clone = structuredClone(value);
-  const arr: any[] = Array.isArray(clone) ? clone : [clone];
-  const heads = Array.from(headingBlocks(arr));
-  if (!heads.length) return clone;
-  const promote =
-    heads.find((h) => h.style === "h1" || h.style === "h2") || heads[0];
-  for (const h of heads) if (h.style === "h1") h.style = "h2";
-  promote.style = "h1";
-  return clone;
 }
 
 /** Group a cols column's children into runs of standard PT blocks separated
@@ -72,14 +42,18 @@ function colSegments(col: any[]) {
   return segs;
 }
 
-const value = normalizeHeadings(Astro.props.value);
+const value = normalizeContent(Astro.props.value);
 const blocks: any[] = Array.isArray(value) ? value : value ? [value] : [];
 
 // Leaf custom type used inside a band/row's standard children.
 // `block: PageContentBlock` lets WP-paginated sub-headings carry a
 // `headingColor` field (h2/h6 teal/green on the service pages) while every
 // other block renders exactly as EmDash's stock Block does.
-const innerComponents = { type: { cta: Cta }, block: PageContentBlock };
+const innerComponents = {
+	type: { cta: Cta },
+	block: PageContentBlock,
+	listItem: PageContentListItem,
+};
 
 /** Per-band geometry overrides. padTop/padBottom are px numbers; 0 is a real
  *  value (flush edge) and must apply, so test with != null, not truthiness. */
@@ -88,13 +62,6 @@ function padVars(b: any): Record<string, string> | undefined {
 	if (typeof b?.padTop === "number") v["--band-pad-top"] = `${b.padTop}px`;
 	if (typeof b?.padBottom === "number") v["--band-pad-bottom"] = `${b.padBottom}px`;
 	return Object.keys(v).length ? v : undefined;
-}
-
-function btnClass(style?: string) {
-	if (style === "wire") return "btn--wire";
-	if (style === "cream") return "btn--cream";
-	if (style === "outline") return "btn--outline";
-	return "btn--flat";
 }
 
 /** Split a band's children into cards blocks and everything else (cards are
@@ -129,18 +96,20 @@ function splitCards(children: any[]) {
 				if (b.mediaWidth) rowVars["--media-w"] = `${b.mediaWidth}px`;
 				if (b.mediaHeight) rowVars["--media-h"] = `${b.mediaHeight}px`;
 				if (b.gap) rowVars["--row-gap"] = `${b.gap}px`;
+				if (b.heroCopyPad) rowVars["--hero-copy-pad"] = `${b.heroCopyPad}px`;
+				if (b.heroCopyLeft) rowVars["--hero-copy-left"] = `${b.heroCopyLeft}px`;
 				return (
 					<section class={`band band--${b.variant || "white"}${b.hero ? " band--hero" : ""}`}
 						style={padVars(b)}>
 						<div class="container">
-							<div class={`row-2col row-2col--image-${b.mediaSide || "right"}${b.headingTone === "mint" ? " row--heading-mint" : ""}${b.hero ? " row-2col--hero" : ""}`}
+							<div class={`row-2col row-2col--image-${b.mediaSide || "right"}${b.headingTone === "mint" ? " row--heading-mint" : ""}${b.hero ? " row-2col--hero" : ""}${b.mobileMedia === "below" ? " row-2col--media-below" : ""}`}
 								style={Object.keys(rowVars).length ? (rowVars as Record<string, string>) : undefined}>
 								<div class="row-copy">
 									<PortableText value={b.children || []} components={innerComponents} onMissingComponent={false} />
 								</div>
 								{b.media?.src && (
 									<div class="row-media">
-										<img src={b.media.src} alt={b.media.alt || ""} loading="lazy" />
+										<img src={b.media.src} alt={b.media.alt || ""} loading={b.hero ? "eager" : "lazy"} fetchpriority={b.hero ? "high" : undefined} decoding={b.hero ? undefined : "async"} {...contentImgDims(b.media.src)} />
 									</div>
 								)}
 							</div>
@@ -160,10 +129,21 @@ function splitCards(children: any[]) {
 				// hero: full-bleed photo band — WP renders these as a CSS
 				// background (cover, center, opacity 0.76 over #dbfeff); measured
 				// 255px @1280 / 200px @390 (reference family-education hero).
+				// When the figure carries children (a hero heading), they render
+				// in a centered overlay — the WP "dark forest + white centered
+				// text" treatment (reference teen-and-adult-services hero).
 				if (b.hero) {
+					const hasChildren = Array.isArray(b.children) && b.children.length > 0;
 					return (
-						<section class="hero">
-							{b.media?.src && <img class="hero__img" src={b.media.src} alt={b.media.alt || ""} />}
+						<section class={hasChildren ? (b.heroOverlay === "light" ? "hero hero--overlay-light" : "hero hero--overlay") : "hero"}>
+							{b.media?.src && <img class="hero__img" src={b.media.src} alt={b.media.alt || ""} fetchpriority="high" {...contentImgDims(b.media.src)} />}
+							{hasChildren && (
+								<div class="hero__content">
+									<div class="hero__inner">
+										<PortableText value={b.children} components={innerComponents} onMissingComponent={false} />
+									</div>
+								</div>
+							)}
 						</section>
 					);
 				}
@@ -171,7 +151,7 @@ function splitCards(children: any[]) {
 					<section class="band band--white">
 						<div class="container">
 							<figure class={`figure figure--${b.align || "center"}`}>
-								{b.media?.src && <img src={b.media.src} alt={b.media.alt || ""} loading="lazy" />}
+								{b.media?.src && <img src={b.media.src} alt={b.media.alt || ""} loading="lazy" decoding="async" {...contentImgDims(b.media.src)} />}
 								{b.caption && <figcaption>{b.caption}</figcaption>}
 							</figure>
 						</div>
@@ -187,7 +167,7 @@ function splitCards(children: any[]) {
 				const colVars: Record<string, string> = {};
 				if (b.gap) colVars["--cols-gap"] = `${b.gap}px`;
 				if (Array.isArray(b.widths) && b.widths.length)
-					colVars["--cols-templates"] = b.widths.map((w) => `${w}fr`).join(" ");
+					colVars["--cols-templates"] = b.widths.map((w: number) => `${w}fr`).join(" ");
 				if (b.inset) colVars["--cols-inset"] = `${b.inset}%`;
 				const normCols = (b.columns || []).map((c: any) =>
 					c && !Array.isArray(c) ? { align: c.align, blocks: c.blocks || [] } : { align: null, blocks: c || [] }
@@ -199,13 +179,13 @@ function splitCards(children: any[]) {
 							class="container cols-inner"
 							style={Object.keys(colVars).length ? (colVars as Record<string, string>) : undefined}
 						>
-							{normCols.map((col, ci) => (
-								<div class={`cols-col${col.align ? ` cols-col--${col.align}` : ""}`} key={ci}>
-									{colSegments(col.blocks).map((seg, si) =>
+							{normCols.map((col: { align: string | null; blocks: any[] }, idx: number) => (
+								<div class={b.steps && idx === 0 ? "cols-col cols-col--step" : `cols-col${col.align ? ` cols-col--${col.align}` : ""}`}>
+									{colSegments(col.blocks).map((seg) =>
 										seg.form ? (
-											<ContactForm key={si} />
+											<ContactForm />
 										) : (
-											<PortableText key={si} value={seg.blocks} components={innerComponents} onMissingComponent={false} />
+											<PortableText value={seg.blocks} components={innerComponents} onMissingComponent={false} />
 										)
 									)}
 								</div>
@@ -242,47 +222,6 @@ function splitCards(children: any[]) {
 		margin-top: 0;
 	}
 
-	.cta {
-		margin-top: 24px;
-		display: flex;
-		gap: 16px;
-		flex-wrap: wrap;
-	}
-	.cta--center {
-		justify-content: center;
-	}
-	/* WP re-ported subheading colours (theme.css :root tokens). The color class
-	   sits directly on the heading element (set by PageContentBlock), so the
-	   selector targets the element itself — never a descendant. `.heading-color`
-	   adds the weight; `<name>` adds the color. safe: only headings carrying a
-           headingColor field get a class.
-           teal = the Hestia subhead default; teal-deep = darker solid teal;
-           green = soft green subhead on a light band; cream = light text on navy.
-        */
-	.heading-color {
-		font-weight: 600;
-	}
-	.heading-color--teal {
-		color: var(--teal);
-	}
-	.heading-color--teal-deep {
-		color: var(--teal-deep);
-	}
-	.heading-color--green {
-		color: var(--green-soft);
-	}
-	.heading-color--cream {
-		color: var(--cream);
-	}
-	/* full-width CTA row (contact sidebar "Schedule" button) */
-	.cta--block {
-		justify-content: stretch;
-	}
-	.cta--block .btn {
-		flex: 1;
-		text-align: center;
-	}
-
 	.figure {
 		margin: 0 auto;
 	}
@@ -312,9 +251,40 @@ function splitCards(children: any[]) {
 		object-position: center;
 		opacity: 0.76;
 	}
+	/* Dark overlay hero (WP "Explore Support or Identity" treatment): the
+	   heading renders as a centred white overlay over a dark photo/scrim.
+	   Only applied when the hero figure carries children — the plain
+	   image-only hero renders unchanged. */
+	.hero--overlay {
+		position: relative;
+		background: #07120e;
+	}
+	.hero--overlay .hero__img {
+		position: absolute;
+		inset: 0;
+		opacity: 1;
+	}
+	.hero--overlay .hero__content {
+		background: rgba(4, 17, 24, 0.58);
+		justify-content: center;
+		text-align: center;
+		padding: 0 20px;
+	}
+	.hero__content {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+	}
+	.hero__inner {
+		max-width: 940px;
+	}
 	@media (max-width: 767px) {
 		.hero {
 			height: 200px;
+		}
+		.hero--overlay {
+			height: 220px;
 		}
 	}
 </style>

@@ -47,12 +47,14 @@
 			"slug": "pages",
 			"label": "Pages",
 			"labelSingular": "Page",
+			"description": "Site pages. Standard pages (headings and paragraphs) can be edited live in the browser with a click; layout-heavy pages (“hero,” bands, multi-column rows) are edited here in the form.",
 			"urlPattern": "/{slug}",
 			"supports": ["drafts", "revisions", "preview", "search", "seo"],
 			"fields": [
 				{
 					"slug": "title",
 					"label": "Title",
+					"description": "The page heading visitors see (also used as the browser tab title).",
 					"type": "string",
 					"required": true,
 					"searchable": true
@@ -60,6 +62,7 @@
 				{
 					"slug": "content",
 					"label": "Content",
+					"description": "The page body (headings, paragraphs, lists, images, buttons). For layout-heavy pages this is the full block structure; plain text pages can be clicked straight in the browser.",
 					"type": "portableText",
 					"searchable": true
 				}
@@ -69,7 +72,7 @@
 			"slug": "contact_messages",
 			"label": "Contact Messages",
 			"labelSingular": "Contact Message",
-			"description": "Contact form submissions written by POST /api/contact. Machine data — browsable, not part of the site.",
+			"description": "Contact form submissions written by the contact-form plugin route. Machine data — browsable, not part of the site.",
 			"supports": ["drafts", "revisions"],
 			"fields": [
 				{

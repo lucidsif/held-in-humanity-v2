@@ -22,11 +22,11 @@
 // followed (network flakiness is not a content regression).
 //
 // Usage: node scripts/links.mjs [BASE_URL]
-//        (BASE_URL defaults to $BASE or http://127.0.0.1:4321)
+//        (BASE_URL defaults to $BASE or http://127.0.0.1:3000)
 
 import { ROUTES } from "./lib/routes.mjs";
 
-const BASE = (process.argv[2] || process.env.BASE || "http://127.0.0.1:4321").replace(/\/$/, "");
+const BASE = (process.argv[2] || process.env.BASE || "http://127.0.0.1:3000").replace(/\/$/, "");
 
 let failures = 0;
 function check(name, actual, expected) {

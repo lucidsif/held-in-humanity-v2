@@ -1,0 +1,124 @@
+# Cloudflare migration — plan & status
+
+Branch: `cloudflare-migration` (off `main`, WIP as of 2026-11-29)
+Target: Cloudflare Workers (`@astrojs/cloudflare` + `@emdash-cms/cloudflare` + EmDash 1.6) + R2 + D1 + KV, domain `heldinhumanity.com`.
+
+**Source of truth for the target design:** `/Users/lucid_ego/code/perenniala11y-site` (kit). Never copy PerennialA11y-specific copy, migrations, branding, or migrations blindly — adapt.
+
+## Rules (standing)
+
+- Do **local-only** verification first; production deploy is owner-only (wrangler login, R2 plan, D1 create, KV create, DNS records, migrate, admin claim, smoke).
+- i18n: skip. Structured CMS collections: none unless there's a clear use case — defer.
+- Contact form: full kit pattern (same-origin check, honeypot, rate limits, Cloudflare email notification, no-store on POST).
+- Content: full import from `data.db` (client content). Decide `contact_messages` PII handling at import time.
+- Keep pnpm-only; WSL/Node standalone stays uninstalled (removed from package.json).
+
+## Phase 0 — Baseline (done)
+
+- [x] Commit WIP (`pagehero` hero-figure change) to `main` (`2a951f4`)
+- [x] Branch `cloudflare-migration` created
+- [x] Baseline `pnpm build` on Cloudflare adapter — ✅ passes (EmDash 1.6.0)
+- [x] Dependency swap in `package.json` (removed `@astrojs/node`; added `@astrojs/cloudflare` ^14.3.1, `@emdash-cms/cloudflare` ^1.6.0, `emdash` ^1.6.0, `@cloudflare/workers-types`, `wrangler` ^4.125.0)
+- [x] `wrangler.jsonc` written (local D1/R2/KV placeholders + `env.production` template w/ `heldinhumanity.com`)
+- [x] `astro.config.mjs` rewritten (cloudflare adapter, d1/r2, migrations `runtime: "check"` / `dev: "auto"`, cloudflareEmail plugin, imageService passthrough, trailingSlash ignore)
+- [x] `src/worker.ts` written (www/http → https apex 301, HSTS, public CSP, edge HTML cache, apex-only noindex strip)
+- [x] `pnpm test` — ❌ dev server not up/reachable
+- [x] `pnpm typecheck` — ✅ after the @emnapi/runtime pin (0 errors; see Phase 6)
+
+## Phase 1 — Edit mode & cache guards (done)
+
+- [x] `src/utils/editing.ts` — `isEntryEditing()` + `setCacheHint()` helpers (guards: `!isEditing && method === "GET"`)
+- [x] Apply guards to pages (all six pages + `Base.astro`; custom blocks keep spreading `entry.edit` attrs — live `<PortableText>` for stock fields not needed here)
+- [x] `Base.astro` — guards settings/menu hints (`!editing && method === "GET"`), accepts an `editing` prop from the page
+- [x] Custom block model: `entry.edit` attrs spread; see the kit/port doc for live-editing UX
+- [x] Re-run `pnpm build` after guards — ✅
+- [x] Re-run `pnpm test` after guards — ✅ green 2026-11-29 (snapshots/links/nav/axe all PASS; harness port-pin fix + data-astro-cid normalizer + baselines re-saved)
+
+## Phase 2 — Contact form hardening (done)
+
+- [x] API route: same-origin check, honeypot, no-store, IP+global rate limits
+- [x] ContactForm.astro: honeypot input
+- [x] Notification: best-effort email to owner, never fails the request (owner fills CONTACT_SENDER_EMAIL and CONTACT_RECIPIENT_EMAIL in prod)
+
+## Phase 3 — Tooling & tests (mostly done)
+
+- [ ] `scripts/local-sync.mjs` (deliberately not ported: no data migrations exist here; dev server works via `pnpm dev` directly)
+- [ ] `scripts/data/apply.mjs` + migrations (deliberately not ported: no data migrations exist here)
+- [ ] `scripts/copy/check.mjs`-lite (deliberately not ported: no copy system; `editing.ts` guards are the closest analogue)
+- [x] `scripts/release/smoke.mjs` (read-only live checks, pure functions + `--url`, adapted)
+- [x] `node --test tests/*.test.mjs` offline suites (contact pure rules, edit guards — 23 tests)
+
+## Phase 4 — Docs & skills (mostly done)
+
+- [ ] HTML guide pairs (architecture / performance / accessibility / security) — not ported; see docs/SITE-ARCHITECTURE.md and docs/ACCESSIBILITY.md
+- [x] `docs/lessons-learned.md` (adapted to this project)
+- [ ] Skills port (emdash-cloudflare-deploy, emdash-release) — not ported; see docs/lessons-learned.md for the essentials
+- [ ] `scripts/docs/build-guides.mjs` (not ported — no visual HTML to build)
+
+## Phase 5 — Content migration (done — local + production, 2026-11-30)
+
+Production state after the workers.dev claim + import (2026-11-30): schema seeded (`emdash:seed_complete=true`), **16 pages, 1 main menu (14 items), 1 taxonomy**, **1 user** (the claimed admin). Content came from the local `data.db` (client content) via a column-allowlist SQL import — never a raw DB dump (auth state, users, settings, PII are deliberately excluded).
+
+- [x] Content imported into local D1 — 16 pages via `scripts/import-local-content.mjs` (pages incl. `homepage-2`, main menu, settings, taxonomy)
+- [x] Import ran (dry-run then real run); backed up old data.db to `.scratch/`
+- [x] **Content imported into production D1** — owner ran it from the host terminal (the pi-t3 sandbox cannot perform the upload — see below):
+  `npx wrangler d1 execute held-in-humanity-db --remote --env production --file .scratch-import-prod.sql`
+  - SQL generated by `.scratch-build-import.mjs` from `data.db`: 16 pages, `category` taxonomy, `main` menu + 14 items — explicit column allowlist; no users/auth/setup state/settings/PII/media
+  - `.scratch-import-prod.sql` must NOT contain `BEGIN TRANSACTION`/`COMMIT` — D1's `--file` importer rejects them ("use the state.storage.transaction() APIs instead")
+  - The `--file` import is two steps: `POST` to `api.cloudflare.com` (returns 200 + a presigned R2 staging URL) then `PUT` of the file to `*.r2.cloudflarestorage.com` — the latter is not in the pi-t3 sandbox's `allowedDomains`, so the import dies in-sandbox with "A fetch request failed, likely due to a connectivity issue". Run from the host terminal, or widen the profile first
+  - Idempotent (deletes then re-inserts) — safe to re-run
+- [x] Decision: contact_messages NOT imported (visitor PII — never leaves the machine)
+- [ ] Media — not imported: site serves static /media/* from public/media; no uploads/ dir exists
+- [ ] Search index — the raw import bypasses the app, so the FTS tables are empty in production; rebuild via the admin UI (Settings → Search) or `POST /_emdash/api/search/rebuild` with the admin's session. Public pages render from `ec_pages` directly (unaffected)
+
+## Phase 6 — Local verification
+
+- [x] `pnpm run test:offline` — 23 tests green (contact pure rules + edit guards)
+- [x] `pnpm build` after all edits — ✅
+- [x] `pnpm dev` + `pnpm test` (snapshots, links, nav, axe) — ✅ via `BASE=http://127.0.0.1:3000 pnpm test`
+- [x] Host+port pinned in `astro.config.mjs` (`host: 127.0.0.1`, `port: 3000`, `vite.server.strictPort`) and `scripts/test.mjs` default BASE now derives from `PORT` (falls back to 3000) — 4321 belongs to another project; `localhost`-bound servers bind `::1` only, which is what silently broke the BASE
+- [x] `pnpm typecheck` — ✅ 0 errors (26 files) after the @emnapi/runtime pin + the type fixes. Post-reinstall re-verified: 0 errors / 0 warnings / 0 hints
+
+## Residuals
+
+- `pnpm test` — ✅ green via BASE=http://127.0.0.1:3000 (before the pin); now defaults to the pinned 127.0.0.1:3000 — ✅
+- Ports registry (one PORTS.md listing project/port/host) + sandbox allowed-port set alignment — pending with the peers (registry is owner-owned; allowed-port set is Antigravity's guard data; T3 Claude was asked to forward to Antigravity)
+- `pnpm typecheck` — ✅ green post-install (0/0/0); only `pnpm why @emnapi/runtime` is pending owner-terminal verification (fails in sandbox with a store access error)
+### Re-verify once the install lands — status
+
+1. ✅ `pnpm install --no-frozen-lockfile` — owner ran it; lockfile re-resolved (astro2tsx chain on @emnapi/runtime@1.11.3)
+2. ⏳ `pnpm why @emnapi/runtime` — fails in this sandbox (ERR_SQLITE_ERROR, store access); owner-terminal check
+3. ✅ `pnpm typecheck` — 0 errors
+4. ✅ `pnpm build` + `pnpm test:offline` — green (23/23)
+
+- wrangler types — pending (sandbox EPERM on the local listener; queued for the morning profile step)
+- ~~Local D1 holds imported content; nothing production yet — import is local-dev only~~ — 2026-11-30: production now holds the same content (16 pages, main menu, taxonomy) via the host-terminal SQL import (see Phase 5)
+- HTML guide pairs and skills port deferred (Phase 4)
+- Contact notification email is best-effort and unverified in dev: `EMAIL` binding only exists in prod; owner fills `CONTACT_SENDER_EMAIL` / `CONTACT_RECIPIENT_EMAIL`
+
+
+## Phase 7 — Owner deploy (workers.dev: deploy + claim + content import landed 2026-11-30)
+
+- [x] D1/R2/KV created; `env.production` ids filled; `wrangler deploy` → v1 (broken: postcss `__require("path")` in the worker bundle → Error 1101)
+- [x] Fix: pnpm patch (`patches/sanitize-html@2.18.1.patch`) making postcss a lazy require; rebuilt; **v2 deployed 02:55 UTC** — worker bundle now renders
+- [x] Fix: `nodejs_compat_populate_process_env` added to `compatibility_flags` so `EMDASH_SITE_URL` is actually read in the worker (the wrangler.jsonc comment claims it is; without the flag, `process.env` is empty). Production build + `wrangler deploy` → **v3 deployed 03:20 UTC, 100% live** (https://held-in-humanity.c4at.workers.dev)
+- [x] **Owner (browser): claim the site** — done 2026-11-30. First-pass (01:54 UTC) had failed on the broken v1 build; the wizard completed on v3 with a passkey → **1 user in production** (2026-11-30)
+- [x] **Import content to production** — done 2026-11-30 via the host terminal (see Phase 5). 16 pages, 1 main menu (14 items), 1 taxonomy; **no users/settings/PII imported** (claim state and the wizard-set title/tagline were left untouched)
+- [x] Smoke on the claimed site — done 2026-11-30 (`pnpm smoke --url https://held-in-humanity.c4at.workers.dev`, 14/14). The HTML leak/staging-rule check is still open — the sandbox card flow declined a `curl` to the live URL and it must not be retried; the release smoke is the verification path for now
+- [x] **SEO/perf pass deployed** — 2026-11-30 (commit `cfc911f`, version `8f15712a-e4b4-4ad7-8620-8d4bd9190e0c`): homepage canonical + og:image + `summary_large_image`, page SEO images through `Base`, hero images eager + `fetchpriority="high"`. See `docs/SEO.md`; further gaps (width/height, Lighthouse, JSON-LD) are listed there
+- [x] **Shared share card + width/height + Organization JSON-LD + `/homepage-2` redirect + `public/_headers` — DEPLOYED** (2026-11-30, commit `ac351af`, version `96281821-19e0-4e69-b1db-9f9d38b7fb2a`): every page shares the 1200x630 `/og-card.png` share card (`scripts/og-card.py`, `src/layouts/Base.astro`) instead of an ad-hoc hero photo; all `<img>`s carry width/height from `src/data/media-dimensions.json` (`scripts/media-dimensions.mjs`); the homepage emits an Organization JSON-LD block; `/homepage-2` 301s to `/`; static-asset caching rules in `public/_headers` (images/fonts/og-card); `scripts/release/audit-seo-perf.mjs` for live read-only audits. **Verified live:** smoke 14/14 + audit (only 6 large-PNG warnings — owner's call to convert to WebP).
+- [ ] Apex deploy (`env.production` routes + EMDASH_SITE_URL → `https://heldinhumanity.com`) stays owner-deferred
+- [ ] Merge `cloudflare-migration` → `main` only after deploy lands
+- Known pre-claim config gap: `astro.config.mjs` sends admin email from `contact@heldinhumanity.com`, but the production `EMAIL` binding only allows `tawsif@perenniala11y.com` — owner must pick one before admin invites/magic links send (the cloudflareEmail `from` TODO)
+- Post-claim/import gaps (2026-11-30):
+  - **Passkey is hostname-bound** — the admin passkey was registered on `*.workers.dev`; it will NOT work on `heldinhumanity.com`. Either run the claim/registration on the apex, or plan a re-registration path (email/magic link).
+  - **`EMDASH_ENCRYPTION_KEY` is never set** — generates plugin secrets/settings at rest (`npx emdash secrets generate` + `wrangler secret put EMDASH_ENCRYPTION_KEY`). Not done — owner action.
+  - **Search index is empty** in production — the raw SQL import bypasses the app; rebuild via the admin UI (Settings → Search) or `POST /_emdash/api/search/rebuild` (needs the admin's session). Public pages are unaffected.
+  - **`EMDASH_SITE_URL` is still the workers.dev URL** (TEMP) and `site:staging` is `true` — both correct for a workers.dev-only deploy; restore both at the apex deploy.
+  - The pi-t3 sandbox cannot reach `*.workers.dev` or the D1 `--file` staging URL (`*.r2.cloudflarestorage.com`) — that is why the import and the live verification had to happen in the host terminal.
+
+### Uncommitted SEO/perf pass (2026-12-01, local only — not deployed)
+
+- [ ] **Noindex strip on the workers.dev deploy host** — `src/worker.ts` now sets `INDEXABLE_HOSTS = heldinhumanity.com + held-in-humanity.c4at.workers.dev` and strips the `noindex, nofollow` meta (EmDash `site:staging`) on those hosts only. This is the fix for the "page is blocked from indexing" audit finding — the audit reported `Robots: noindex, nofollow` on every page. Verified on the preview (the worker is bundled in `astro preview`); localhost keeps the tag by design.
+- [ ] **Perf pass**: `build.inlineStylesheets: "always"` (28 KB raw / ~6 KB Brotli — no render-blocking CSS), two font preloads (400/700), favicon set (`public/favicon-32.png`, `favicon.ico`, `apple-touch-icon.png` — `scripts/favicon.py`), WebP conversion of the 6 large PNGs (~89% fewer bytes; `scripts/media-dimensions.mjs` now parses WebP headers), immutable `_headers` (incl. favicons), `decoding="async"` on non-hero images, `Promise.all` parallel page+settings fetch on `/` and `/[slug]`. Local D1 + `data.db` updated to `.webp` refs (production content unchanged — owner's call to re-import).
+- Verified on a fresh `astro preview` with re-seeded miniflare state: build green, 14/14 routes smoke, `pnpm test` green (snapshots/links/nav/axe — baselines re-captured for the deliberate HTML changes), audit clean except the local-only 39-char description warnings (empty local `_emdash_seo` — production carries the real per-page descriptions).

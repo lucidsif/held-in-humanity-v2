@@ -1,0 +1,16 @@
+---
+/**
+ * PageContentListItem — Portable Text "listItem" component for PageContent's
+ * nested <PortableText>. Mirrors EmDash's stock ListItem (a bare <li>) and
+ * adds one thing: a `textColor` field on the list-item block renders a
+ * `text-color text-color--<name>` class on the <li>, so WP list items can be
+ * tinted to match the reference site (e.g. the teal bullets in the navy row
+ * on teen-and-adult-services). Non-tinted items render identically to stock.
+ */
+const { node } = Astro.props as { node?: { textColor?: string } };
+
+const textColor = node?.textColor;
+const colorClass = textColor ? ` text-color text-color--${textColor}` : "";
+---
+
+<li class={colorClass.trim() || undefined}><slot /></li>

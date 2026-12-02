@@ -3,11 +3,13 @@
 This site runs on EmDash, a CMS built into the site. Everything a visitor
 sees on a page can be edited from a browser — no code, no files.
 
+**Visual-editor guide (plain language):** [`docs/visual-editor.html`](visual-editor.html) — what you can change today, what is developer-side, and how the editor is designed. This document is the task-level guide; the HTML is the reference.
+
 ## Getting in
 
 1. Start the site: in the project folder run `pnpm dev` (or ask a
    developer).
-2. Open the admin: **http://localhost:4321/_emdash/admin**
+2. Open the admin: **http://127.0.0.1:3000/_emdash/admin**
 3. Pick **Pages** in the side panel. Each page lists its title; click one
    to edit. The home page is `homepage-2`.
 
@@ -16,8 +18,7 @@ sees on a page can be edited from a browser — no code, no files.
 A page is a list of **blocks**, top to bottom, exactly in the order the
 visitor sees them:
 
-- **Colour band** — a full-width section in white, navy, or cream. Text
-  lives inside bands.
+- **Colour band** — a full-width section in white, navy, cream, or mint teal (`#d3edea`). Text lives inside bands.
 - **Text row** — a block of writing next to a photo. You can change the
   writing, swap the photo, and flip which side the photo sits on.
 - **Cards** — the columns of titled boxes (e.g. the services). Each card:
@@ -25,6 +26,10 @@ visitor sees them:
 - **Button row** — one or more buttons with a label and a link.
 - **Image** — a photo on its own, with an optional caption.
 - Standard text — headings, paragraphs, bullet lists, bold/italic, links.
+
+**What is registered in the admin today (Phase 1, unverified in the authenticated admin — see `docs/VISUAL-EDITOR.md`)**: `cta`, `figure` (image/alt/caption/align/hero), `cards` (heading + per-card heading/body/image/alt/button fields), `band` (variant, width, padding), `row` (variant, image, alt, side, size, gap, hero), `cols` (variant, gap, padding). **Still developer-side:** the nested content inside bands/rows/cols (the actual text columns — no documented nested-PT field), column widths, body-text colour tints (teal quote text, teal bullets), the dark-overlay hero heading, `textColor`/`headingColor`, and the `contact_form` marker. See `docs/VISUAL-EDITOR.md` for the plan and the Phase 0 checklist.
+
+**Live in-place editing (new, 2026-12-01; Phase 0 is the owner's step).** Plain-text pages — `2392-2`, `reiki`, `training-and-consulting`, and any page whose content is standard headings/paragraphs only — render as a single editable block: in edit mode you can click straight into the heading or paragraph on the site and type. (The flat-page path is now fixed — the edit metadata survives `normalizeContent`, covered by `tests/content-normalize.test.mjs`.) Layout-heavy pages (the home page and the band/row/cols pages) stay in the admin form for now. To add a nested-layout page to the live-editing set later, only the content model has to be re-shaped (see the hybrid plan in `docs/VISUAL-EDITOR.md`) — nothing else changes.
 
 ## Everyday tasks
 
@@ -52,15 +57,17 @@ visitor sees them:
   delivered aren't editable in the admin; that's a developer task.
 - **Where messages go:** form submissions appear in the admin under
   **Contact Messages** (left sidebar) — sender’s name, email, organization,
-  message and access needs, in the order submitted. Nothing emails anyone
-  automatically, so check there regularly. Deleting an entry there deletes
-  the message.
+  message and access needs, in the order submitted. A best-effort
+  notification email is also sent to the site owner (`CONTACT_SENDER_EMAIL`
+  → `CONTACT_RECIPIENT_EMAIL`, production only) — do not rely on it alone;
+  check the inbox periodically. Deleting an entry there deletes the message.
 - **What you see in the admin is what visitors get**, except for the
-  admin bar. Preview from the page's normal URL (e.g. `http://localhost:4321/about-and-approach`).
+  admin bar. Preview from the page's normal URL (e.g. `http://127.0.0.1:3000/about-and-approach`).
 - **Colors and fonts are system-wide** (navy #00193e, cream #f9f6ef,
   Open Sans). They are set once in the theme, not per page. If a change
   there is wanted, it's a developer task — see `docs/THEME-PORT.md` for
   the decisions behind the current look.
+- **SEO basics:** every page has SEO settings in the admin (title, description, SEO image, canonical override, no-index toggle). The **SEO image** is the photo used when a link to the page is shared (og:image / twitter:image). If you leave the SEO image empty, the site falls back to a shared 1200x630 share card (`/og-card.png`), so every page still has a share card — set one per page for a more specific one. Drafts and pages marked no-index are excluded from the search-index sitemap. The noindex on the staging workers.dev deploy is a system rule (works the same everywhere until the apex is live) — don't fight it.
 - **Headings:** use Heading 1 for the page's main title only; the system
   normalises this automatically, but editing it as a normal heading keeps
   the page healthy.
@@ -75,6 +82,12 @@ visitor sees them:
 
 ## Backups
 
-The content database is `data.db` in the project folder. A pre-port backup
-is at `reference/data.db.bak-2026-11-06`. Ask a developer for a fresh
-backup before big edits.
+The content database is `data.db` in the project folder. Ask a developer for a fresh
+backup before big edits — the following exist (2026-11-30, verified):
+
+- **Production D1 (owner's live content):** `.scratch/site-backup.emdash` — full-site export (16 pages, 2 settings, menu + items, taxonomies, widgets, schema, no users/secrets). Media is not in the package by design; production media is the 17 static files in `public/media/` (git-tracked).
+- **Local DB:** `.scratch/data.db.pre-visual-editor.bak` + `.scratch/data.db.pre-post-delete.bak` (pre-removal), plus `reference/data.db.bak-2026-11-06` (pre-port).
+- **Media tarball (stale import-era files):** `.scratch/media-uploads-2026-11-30.tar.gz` — 192 unused files in `uploads/`, not served by the site.
+- **Code:** git tag `pre-visual-editor` (→ `9be0b1e`, migration commit).
+
+Rollback: copy the DB backup back over `data.db`; `git reset --hard pre-visual-editor` for code.

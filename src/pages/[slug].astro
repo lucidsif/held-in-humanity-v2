@@ -2,28 +2,48 @@
 import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
 import Base from "../layouts/Base.astro";
 import PageContent from "../components/PageContent.astro";
+import FlatPageContent from "../components/FlatPageContent.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import { isEntryEditing, setCacheHint } from "../utils/editing";
+import { isFlatContent } from "../utils/content-shape";
 
 const slug = decodeSlug(Astro.params.slug);
+
+// The front page content (the "homepage-2" entry) is served at / only —
+// serving it at /homepage-2 would duplicate the homepage for search engines.
+if (slug === "homepage-2") {
+	return Astro.redirect("/", 301);
+}
 
 if (!slug) {
 	return Astro.rewrite("/404");
 }
 
-const { entry: page, cacheHint } = await getEmDashEntry("pages", slug);
+// Entry and settings are independent D1 loads — fetch them in parallel to cut cold-miss TTFB.
+const [{ entry: page, cacheHint }, settings] = await Promise.all([
+	getEmDashEntry("pages", slug),
+	getSiteSettings(),
+]);
 
 if (!page) {
 	return Astro.rewrite("/404");
 }
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
-const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const editing = isEntryEditing(page);
+setCacheHint(Astro, cacheHint, editing);
+const { siteTitle } = resolveStarterSiteIdentity(settings);
 
 const seo = getSeoMeta(page, {
 	siteTitle,
 	siteUrl: Astro.url.origin,
 	path: Astro.url.pathname.replace(/\/$/, ""),
 });
+
+// Flat pages (pure standard Portable Text) render as a single top-level
+// <PortableText> so the in-place live editor hydrates the whole document.
+// Nested-container pages keep their custom layout and fall back to the
+// form-based admin editor (v1) — see docs/VISUAL-EDITOR.md.
+const flat = isFlatContent(page.data.content);
 ---
 
 <Base
@@ -31,7 +51,9 @@ const seo = getSeoMeta(page, {
 	pageTitle={seo.ogTitle}
 	description={seo.description}
 	canonical={seo.canonical}
+	image={seo.ogImage}
 	content={{ collection: "pages", id: page.data.id, slug }}
+	editing={editing}
 >
-	<PageContent value={page.data.content} />
+	{flat ? <FlatPageContent value={page.data.content} /> : <PageContent value={page.data.content} />}
 </Base>

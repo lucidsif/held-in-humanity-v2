@@ -81,7 +81,7 @@ function renderChildren(items: MenuItem[]): string {
 			const active = rowIsActive(item);
 			if (kids.length) {
 				return `
-				<li class="nav-item has-dropdown${active ? " is-current" : ""}">
+				<li class="nav-item has-dropdown${active ? " is-current" : ""}" role="listitem">
 					<button
 						type="button"
 						class="dropdown-toggle"
@@ -103,7 +103,7 @@ function renderChildren(items: MenuItem[]): string {
 			// invalid ARIA value and was being emitted for every inactive link.
 			const currentAttr = current ? ' aria-current="page"' : "";
 			return `
-				<li class="nav-item${current ? " is-current" : ""}">
+				<li class="nav-item${current ? " is-current" : ""}" role="listitem">
 					<a href="${esc(href)}"${currentAttr}>
 						${esc(item.label)}
 					</a>

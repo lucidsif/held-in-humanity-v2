@@ -11,6 +11,7 @@
  * Card column order matches the WP reference: heading, body, CTA
  * button, then the photo full-bleed at the card bottom.
  */
+import { imageDims as cardImgDims } from "../utils/media-dimensions";
 interface CardColumn {
 	heading?: string;
 	body?: string;
@@ -36,8 +37,8 @@ const { heading, columns = [] } = node;
 <div class="cards">
 	{heading && <h2 class="cards__title">{heading}</h2>}
 	<div class="cards__grid">
-		{columns.map((c, i) => (
-			<article class="card">
+		{columns.map((c) => (
+			<div class="card">
 				{c.heading && <h3 class="card__title">{c.heading}</h3>}
 				{c.body && <p class="card__body">{c.body}</p>}
 				{c.image?.src && (
@@ -46,6 +47,8 @@ const { heading, columns = [] } = node;
 							src={c.image.src}
 							alt={c.image.alt || ""}
 							loading="lazy"
+								decoding="async"
+							{...cardImgDims(c.image.src)}
 						/>
 					</div>
 				)}
@@ -54,7 +57,7 @@ const { heading, columns = [] } = node;
 						{c.cta.label}
 					</a>
 				)}
-			</article>
+			</div>
 		))}
 	</div>
 </div>

@@ -6,8 +6,9 @@
 
    Type (matches the live WP site, not just the capture):
    The WP customizer sets `body, ul, h1..h6 { font-family: Open Sans }` and
-   links Google's Open Sans 300/400/500/700. The Nov-6 capture machine could
-   not fetch that webfont, so the reference screenshots show the browser's
+   links Google's Open Sans 300/400/500/700. This port uses only 400 and 700
+   (weight 600 falls back to 700), so only those two faces are declared. The
+   Nov-6 capture machine could not fetch that webfont, so the reference screenshots show the browser's
    default SERIF fallback — matching the screenshots kept serif, but a
    connected browser on the WP site renders Open Sans. We therefore load the
    self-hosted OFL Open Sans woff2 below so this site matches the live WP
@@ -18,23 +19,9 @@
 @font-face {
 	font-family: "Open Sans";
 	font-style: normal;
-	font-weight: 300;
-	font-display: swap;
-	src: url("/fonts/open-sans-latin-300-normal.woff2") format("woff2");
-}
-@font-face {
-	font-family: "Open Sans";
-	font-style: normal;
 	font-weight: 400;
 	font-display: swap;
 	src: url("/fonts/open-sans-latin-400-normal.woff2") format("woff2");
-}
-@font-face {
-	font-family: "Open Sans";
-	font-style: normal;
-	font-weight: 500;
-	font-display: swap;
-	src: url("/fonts/open-sans-latin-500-normal.woff2") format("woff2");
 }
 @font-face {
 	font-family: "Open Sans";
@@ -67,6 +54,12 @@
 	--teal: #7ac1c5;
 	--teal-deep: #2a7e82;
 	--green-soft: #defc9c;
+	/* AA-compliant body-text version of the darker teal. The reference
+	   #2a7e82 passes large/heading text against cream, but body text at
+	   4.42:1 fails WCAG AA (4.5 required); #247277 is 5.2:1 on cream with
+	   no other change. Token used ONLY by .text-color--teal-deep, never by
+	   heading-color--teal-deep. */
+	--teal-deep-text: #247277;
 
 	--ink: #00193e;
 	--ink-soft: #3c4858;
@@ -166,6 +159,17 @@ h3 {
 	font-size: var(--h3);
 	line-height: 1.35;
 }
+/* Non-semantic h3 lookalike (style: subheading in the block JSON): the
+   same size/weight/spacing as an h3, rendered as a plain <p> so the
+   document outline stays honest. */
+.subheading {
+	font-family: var(--font-body);
+	font-weight: 700;
+	font-size: var(--h3);
+	line-height: 1.35;
+	margin: 0 0 0.6em;
+	color: var(--navy);
+}
 h4 {
 	font-size: var(--h4);
 }
@@ -183,6 +187,9 @@ h4 {
 		font-size: 30px;
 	}
 	h3 {
+		font-size: 24px;
+	}
+	.subheading {
 		font-size: 24px;
 	}
 	h4 {
@@ -222,6 +229,11 @@ a:hover {
 .band > .container {
 	display: flow-root;
 }
+/* Same container is sometimes a cols grid (cols block) — keep it a grid.
+   The flow-root rule above must not swallow it. */
+.band > .container.cols-inner {
+	display: grid;
+}
 /* Compact Elementor typography on the values page, measured from
    reference/screens/wp/values-1280.png: H1 ink 28px (~36px font), h2 ink 32px
    (32px font, asc+desc = 1.0em), body ink 15px (15px font), p line pitch 29px
@@ -249,6 +261,11 @@ a:hover {
 .band--cream {
 	background: var(--cream);
 }
+/* WP teal mint — the SOW #d3edea sections ("Common areas for exploration",
+   "Why peer support?", "Who is this for?", etc.). Default text stays navy ink. */
+.band--teal {
+	background: #d3edea;
+}
 .band--navy {
 	background: var(--navy);
 	color: var(--cream);
@@ -259,12 +276,54 @@ a:hover {
 .band--navy h1,
 .band--navy h2,
 .band--navy h3,
+.band--navy .subheading,
 .band--navy h4 {
 	color: var(--cream);
 }
 .row--heading-mint .row-copy h2,
 .row--heading-mint .row-copy h1 {
 	color: var(--mint-soft);
+}
+/* WP re-ported subheading colours. PageContentBlock sets the class directly
+   on the heading element (`heading-color heading-color--<name>`), so the
+   selector must target the element itself — not a descendant. Global
+   (unscoped) because headings render through astro-portabletext, which the
+   component's scoped <style> never reaches. safe: only headings carrying a
+   headingColor field get a class; other headings are untouched.
+   teal = the Hestia subhead default; teal-deep = darker solid teal;
+   green = soft green subhead; cream = light text on navy. */
+.heading-color {
+	font-weight: 600;
+}
+.heading-color.heading-color--teal {
+	color: var(--teal);
+}
+.heading-color.heading-color--teal-deep {
+	color: var(--teal-deep);
+}
+.heading-color.heading-color--green {
+	color: var(--green-soft);
+}
+.heading-color.heading-color--cream {
+	color: var(--cream);
+}
+/* WP body-text colours (PageContentBlock / PageContentListItem textColor
+   field). Body text on a navy band defaults to cream, so a tinted list item
+   must win on specificity — same pattern as .heading-color. */
+.text-color.text-color--teal {
+	color: var(--teal);
+}
+.text-color.text-color--teal-deep {
+	color: var(--teal-deep-text);
+}
+.text-color.text-color--green {
+	color: var(--green-soft);
+}
+.text-color.text-color--cream {
+	color: var(--cream);
+}
+.text-color.text-color--navy {
+	color: var(--navy);
 }
 .band--navy p,
 .band--navy li {
@@ -298,7 +357,9 @@ a:hover {
 
 /* two-column row (text + image). Geometry is per-row: the seed may set
    --media-w / --media-h / --row-gap inline (measured from home-1280.png:
-   Liz 318x652, books 442x402, tree 378 natural, hero 554 square). */
+   hero 560 square (no height override, natural aspect), Liz 323 wide/natural
+   aspect, Shifting 441 wide/natural aspect, practices 378 natural). A
+   missing --media-h renders at the image's natural aspect ratio. */
 .row-2col {
 	display: grid;
 	grid-template-columns: 1fr;
@@ -338,6 +399,26 @@ a:hover {
 }
 .cols-col--center {
 	text-align: center;
+}
+/* Step marker column (family-education: number on top, bold title below,
+   matching the WP reference layout). Only ever the first column of a
+   `steps: true` cols block. */
+.cols-col--step {
+	text-align: center;
+}
+.cols-col--step p:first-of-type {
+	font-size: 30px;
+	font-weight: 400;
+	line-height: 1.2;
+	margin: 0 0 10px;
+	color: var(--navy);
+}
+.cols-col--step p:last-of-type {
+	font-weight: 700;
+	font-size: 15px;
+	line-height: 1.4;
+	margin: 0;
+	color: var(--navy);
 }
 @media (min-width: 992px) {
 	.cols-inner {
@@ -383,9 +464,9 @@ a:hover {
 		gap: 0;
 	}
 	.row-2col--hero .row-copy {
-		max-width: 440px;
-		margin-left: 41px; /* 141 - 100 (container content edge) */
-		padding-top: 208px;
+		max-width: var(--hero-copy-max, 440px);
+		margin-left: var(--hero-copy-left, 41px); /* 141 - 100 (container content edge) */
+		padding-top: var(--hero-copy-pad, 208px);
 	}
 	.row-2col--hero .row-media {
 		order: 2;
@@ -401,6 +482,72 @@ a:hover {
 	}
 	.row-2col--hero .cta {
 		margin-top: 40px;
+	}
+}
+/* Dark-overlay hero heading (WP "Explore Support or Identity" treatment:
+   centred white heading on a dark scrim). Kept GLOBAL (not scoped in
+   PageContent.astro) because the heading is rendered by astro-portabletext,
+   which never matches the component's scoped <style> (same pattern as
+   .heading-color / .text-color). */
+.hero__inner h1,
+.hero__inner h2,
+.hero__inner h3 {
+	margin: 0;
+	color: var(--cream);
+	font-weight: 600;
+	text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+.hero__inner h1 {
+	font-size: 42px;
+	line-height: 1.2;
+}
+@media (max-width: 767px) {
+	.hero__inner h1 {
+		font-size: 30px;
+	}
+}
+/* Light-overlay hero (WP "Find authentic access" treatment): pale scrim
+   over the forest photo, navy heading right-of-centre on desktop and
+   left-aligned on mobile. Global for the same reason as the dark-overlay
+   heading rules above (the heading renders via astro-portabletext and
+   never matches the component's scoped <style>). */
+.hero--overlay-light {
+	position: relative;
+	background: #dbfeff;
+}
+.hero--overlay-light .hero__img {
+	position: absolute;
+	inset: 0;
+	opacity: 0.76;
+}
+.hero--overlay-light .hero__content {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	text-align: right;
+	padding: 0 4vw;
+}
+.hero--overlay-light .hero__inner {
+	max-width: 62%;
+	margin-left: auto;
+}
+.hero--overlay-light .hero__inner h1,
+.hero--overlay-light .hero__inner h2,
+.hero--overlay-light .hero__inner h3 {
+	color: var(--navy);
+	text-shadow: none;
+}
+@media (max-width: 767px) {
+	.hero--overlay-light .hero__content {
+		justify-content: flex-start;
+		text-align: left;
+		padding: 0 18px;
+	}
+	.hero--overlay-light .hero__inner {
+		max-width: none;
+		margin-left: 0;
 	}
 }
 /* Mobile: photo goes full-bleed above the copy (matches the 390px
@@ -439,6 +586,35 @@ a:hover {
 	.band--hero .row-media {
 		margin-top: 0;
 	}
+	/* Per-row opt-out: text first, photo below (about-and-approach mobile
+		reference runs the heading before the photo). Beats the !important
+		photo-above-copy default by specificity, and nulls the 40px bottom
+		bleed margin so the photo sits flush against the text column. */
+	.row-2col--media-below .row-media {
+		order: 0 !important;
+		margin-bottom: 0;
+	}
+}
+
+/* ---- CTA rows (rendered by the Cta component, which nests inside
+   astro-portabletext — no data-astro-cid, so scoped component styles never
+   reach it; these must be global) ---- */
+.cta {
+	margin-top: 24px;
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+.cta--center {
+	justify-content: center;
+}
+/* full-width CTA row (contact sidebar "Schedule" button) */
+.cta--block {
+	justify-content: stretch;
+}
+.cta--block .btn {
+	flex: 1;
+	text-align: center;
 }
 
 /* ---- Buttons (SOW flat / wire / cream, extracted from the reference) ---- */
@@ -517,8 +693,9 @@ a:hover {
 }
 .card__media img {
 	width: 100%;
-	height: 285px;
-	object-fit: cover;
+	/* natural aspect — reference renders each card at its intrinsic ratio
+	   (244x300 / 253x300), not a stretched fixed height */
+	height: auto;
 	display: block;
 	/* arch top (PNGs are already arch-cropped; radius guards raw photos) */
 	border-radius: 125px 125px 0 0;
