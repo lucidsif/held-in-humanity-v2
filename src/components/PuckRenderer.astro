@@ -223,7 +223,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 					<div class="puck-container">
 						<h2 id={id}>{heading}</h2>
 						<div class={cx("puck-cards", `puck-cols--${cols}`)}>
-							{cards.map((card, i) => {
+							{cards.map((card) => {
 								const cardImg = typeof card.imageSrc === "string" ? card.imageSrc.trim() : "";
 								const cardLabel = textOf(card.linkLabel);
 								const cardHref = safeHref(card.linkHref);
@@ -257,7 +257,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 					<div class="puck-container">
 						<h2 id={id}>{heading}</h2>
 						<div class="puck-faq">
-							{faqItems.map((q, i) => (
+							{faqItems.map((q) => (
 								<details>
 									<summary>{textOf(q.question)}</summary>
 									<div class="puck-faq-answer">

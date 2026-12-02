@@ -10,6 +10,19 @@ import handler, { createScheduledHandler, PluginBridge } from "@emdash-cms/cloud
 
 export { PluginBridge };
 
+// workerd exposes the global edge cache as `caches.default` and the fetch
+// context as `ctx.waitUntil(...)`; the DOM-typed app code (see
+// src/cloudflare-worker-types.d.ts) doesn't declare either, so they live
+// behind narrow local aliases. No runtime effect — type-only.
+type EdgeCache = {
+	match(request: Request): Promise<Response | undefined>;
+	put(request: Request, response: Response): Promise<void>;
+};
+type MinimalExecutionContext = {
+	waitUntil(promise: Promise<unknown>): void;
+};
+const edgeCache: EdgeCache = (caches as CacheStorage & { default: EdgeCache }).default;
+
 const LIVE_HOST = "heldinhumanity.com";
 
 // Hosts that should be crawlable. The workers.dev deploy is the site's live
@@ -143,7 +156,7 @@ export default {
 		// Only for anonymous GET requests (canReadEdgeCache); the cached body is
 		// already stamped with the final security + cache headers.
 		if (canReadEdgeCache(request)) {
-			const cached = await caches.default.match(request);
+			const cached = await edgeCache.match(request);
 			if (cached) {
 				const headers = new Headers(cached.headers);
 				headers.set("x-edge-cache", "HIT");
@@ -163,7 +176,7 @@ export default {
 		response = withSecurityHeaders(request, response);
 
 		if (canReadEdgeCache(request) && shouldEdgeCacheHtml(request, response)) {
-			ctx.waitUntil(caches.default.put(request, response.clone()));
+			(ctx as MinimalExecutionContext).waitUntil(edgeCache.put(request, response.clone()));
 			const headers = new Headers(response.headers);
 			headers.set("x-edge-cache", "MISS");
 			return new Response(response.body, {

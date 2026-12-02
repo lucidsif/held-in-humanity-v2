@@ -126,7 +126,7 @@ export function normalizePluginShapes(blocks: any[]) {
 // <PortableText> and the in-place live editor silently never mounts.
 const EMDASH_EDIT = Symbol.for("__emdash");
 
-export function normalizeContent(value: unknown) {
+export function normalizeContent(value: unknown): any {
 	if (value == null) return value;
 	// Carry the edit metadata descriptor across the clone (it is non-enumerable
 	// and symbol-keyed, so structuredClone drops it silently).

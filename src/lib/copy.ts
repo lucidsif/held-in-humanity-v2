@@ -4,7 +4,7 @@
 // Never silently renders stale text: a missing or invalid entry makes the page throw.
 import { getEmDashEntry } from "emdash";
 import seed from "../../seed/seed.json" with { type: "json" };
-import { escapeAttr, escapeText, isBlankText, richText, renderBlocks, renderRich } from "./rich.ts";
+import { escapeText, isBlankText, richText, renderBlocks, renderRich } from "./rich.ts";
 
 export type CopyFieldType = "string" | "text" | "portableText" | "repeater" | "image";
 
