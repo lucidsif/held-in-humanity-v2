@@ -228,7 +228,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 								const cardLabel = textOf(card.linkLabel);
 								const cardHref = safeHref(card.linkHref);
 								return (
-									<div class={cx("puck-card", cardSurf === "navy" && "puck-card--navy")} key={i}>
+									<div class={cx("puck-card", cardSurf === "navy" && "puck-card--navy")}>
 										<h3>{textOf(card.title)}</h3>
 										<div class="puck-rich" set:html={sanitizePuckHtml(card.body)} />
 										{cardImg && (
@@ -258,7 +258,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 						<h2 id={id}>{heading}</h2>
 						<div class="puck-faq">
 							{faqItems.map((q, i) => (
-								<details key={i}>
+								<details>
 									<summary>{textOf(q.question)}</summary>
 									<div class="puck-faq-answer">
 										<p>{textOf(q.answer)}</p>
