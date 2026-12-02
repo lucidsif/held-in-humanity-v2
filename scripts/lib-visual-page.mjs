@@ -5,7 +5,7 @@
 // supply the puck_data + title/description. Fails loudly on any API error.
 import { readFileSync, writeFileSync } from "node:fs";
 
-export const LOCAL_ORIGIN = "http://127.0.0.1:3000";
+export const LOCAL_ORIGIN = process.env.VISUAL_PAGE_LOCAL || "http://127.0.0.1:3000";
 
 export function readSeed() {
 	const seedPath = new URL("../seed/seed.json", import.meta.url);
@@ -30,7 +30,7 @@ export async function mintToken(local = LOCAL_ORIGIN) {
 	const bypassRes = await fetch(`${local}/_emdash/api/setup/dev-bypass?token=1&content=0`, { method: "POST" });
 	const bypass = await bypassRes.json();
 	if (!bypass?.data?.token) {
-		throw new Error(`could not mint local token — is the dev server running on :3000? (${JSON.stringify(bypass).slice(0, 300)})`);
+		throw new Error(`could not mint local token — is the dev server running at ${local}? (${JSON.stringify(bypass).slice(0, 300)})`);
 	}
 	return bypass.data.token;
 }
