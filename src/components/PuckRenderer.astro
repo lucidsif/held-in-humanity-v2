@@ -37,6 +37,7 @@ const safeHref = (raw: unknown): string | null => {
 const bandClass = (surface: unknown): string => {
 	if (surface === "navy") return "puck-band--navy";
 	if (surface === "card") return "puck-band--card";
+	if (surface === "teal") return "puck-band--teal";
 	return "puck-band--default";
 };
 
@@ -69,7 +70,7 @@ const validAnchor = (raw: unknown): string | undefined => {
 
 const mediaSide = (raw: unknown): "left" | "right" => (raw === "left" ? "left" : "right");
 
-const surface = (raw: unknown): unknown => (raw === "navy" || raw === "card" ? raw : "default");
+const surface = (raw: unknown): unknown => (raw === "navy" || raw === "card" || raw === "teal" ? raw : "default");
 
 const columns = (raw: unknown): "2" | "3" | "4" => (raw === "2" || raw === "3" || raw === "4" ? raw : "3");
 

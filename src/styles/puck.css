@@ -129,6 +129,10 @@
 .puck-band--card { background: var(--white); }
 .puck-band--card h2 { color: var(--navy); }
 
+/* Teal band — the audited SOW/team teal (#d3edea; navy 14.12:1, ink-soft 7.55:1, teal-deep-text link 4.55:1). */
+.puck-band--teal { background: #d3edea; }
+.puck-band--teal h2 { color: var(--navy); }
+
 /* ---- rich text ------------------------------------------------------------ */
 .puck-rich p { margin: 0 0 0.9rem; }
 .puck-rich p:last-child { margin-bottom: 0; }
@@ -352,3 +356,4 @@
 .puck-home-hero--navy .puck-btn:focus-visible { outline-color: var(--mint); }
 .puck-home-hero--navy .puck-home-hero-media img { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
 .puck-split-copy .puck-actions { margin-top: 1.25rem; }
+
