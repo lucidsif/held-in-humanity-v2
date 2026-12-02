@@ -26,7 +26,9 @@
     "test:save": "node scripts/snapshot.mjs save",
     "test:nav": "node scripts/nav-behavior.mjs",
     "test:axe": "node scripts/axe.mjs",
-    "smoke": "node scripts/release/smoke.mjs"
+    "smoke": "node scripts/release/smoke.mjs",
+    "content:sync-prod": "node scripts/data/sync-local-to-prod.mjs",
+    "content:pull-prod": "node scripts/data/sync-local-to-prod.mjs --pull"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.1",
