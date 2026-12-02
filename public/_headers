@@ -1,0 +1,31 @@
+# Static asset caching. Cloudflare Workers static assets default to
+# `public, max-age=0, must-revalidate`, so without this file every image,
+# font, icon and og-card re-downloads on every visit — the Lighthouse
+# "cache-insight" failure.
+#
+# /media/* and /images/* are immutable in practice (content is copied once and
+# only via the admin), so they get the same 1-year immutable treatment as the
+# hashed /_astro/* assets the adapter prepends. og-card.png and the icons
+# change rarely but occasionally, so they get a week + SWR. Fonts are
+# immutable in practice too.
+
+/images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/og-card.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/favicon-32.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon.ico
+  Cache-Control: public, max-age=31536000, immutable
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=31536000, immutable

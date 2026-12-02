@@ -237,6 +237,26 @@
 		z-index: 100;
 	}
 
+	/* Desktop hover-open (port of the hestia/hestia-child reference): the
+	   parent theme opens the panel on :hover of the <li>. The child theme
+	   then suppresses that trigger while the toggle has keyboard focus, so a
+	   keyboard user who drifts the mouse over a focused row does not pop the
+	   menu open (it would then trap them in an unfocusable state — the hover
+	   path is not driven by aria-expanded, so Escape would not fire).
+	   Explicit open (aria-expanded="true") always wins over the guard. */
+	.nav-menu .nav-item.has-dropdown:hover {
+		z-index: 1;
+	}
+	.nav-menu .nav-item.has-dropdown:hover > .dropdown-menu {
+		display: block;
+	}
+	.nav-menu .nav-item.has-dropdown:focus-within:hover > .dropdown-menu {
+		display: none;
+	}
+	.nav-menu .nav-item.has-dropdown .dropdown-toggle[aria-expanded="true"] + .dropdown-menu {
+		display: block;
+	}
+
 	/* NOTE: the top-level row rules above are scoped to
 	   `.nav-menu > .nav-item > …` (direct children). The descendant form
 	   (`.nav-menu .nav-item > …`) matched the submenu anchors too and won
@@ -268,7 +288,7 @@
 }
 
 /* ==========================================================================
-   Footer — white, centred alphabetical menu + wordmark + ©.
+   Footer — white, centred natural-order menu + wordmark + ©.
    The light-gray strip at the bottom of the reference capture was a capture
    artefact (absent from the WP markup and CSS), so it is not ported; the
    37px it occupied becomes bottom padding. See docs/THEME-PORT.md.
@@ -277,7 +297,7 @@
 .site-footer {
 	background: var(--white);
 	text-align: center;
-	padding: 64px 0 37px;
+	padding: 32px 0 37px;
 }
 
 .footer-menu {
@@ -285,24 +305,45 @@
 	margin: 0;
 	padding: 0;
 	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	row-gap: 12px;
+	flex-direction: column;
+	align-items: center;
+	row-gap: 4px;
 }
 /* Desktop: the reference (home-1280.png) spreads the 12 links edge-to-edge
    on a single row, first link at the container's left edge, last at the right
-   → space-between. Mobile keeps the clean centred wrap. */
+   → space-between. Mobile stacks the links vertically. The top padding is
+   tighter than the reference's on purpose — the reference-heavy top gap on a
+   scrolling phone is excessive. */
 @media (min-width: 768px) {
+	.site-footer {
+		padding: 64px 0 37px;
+	}
+	.footer-menu-wrap {
+		container-type: inline-size;
+	}
 	.footer-menu {
-		justify-content: space-between;
+		flex-direction: row;
+		justify-content: center; /* default: a wrapped row centres the links */
+		row-gap: 8px;
+		column-gap: 14px;
+		align-items: center;
+		flex-wrap: wrap;
+	}
+	/* Wide enough for one line → the reference's edge-to-edge spread. */
+	@container (min-width: 980px) {
+		.footer-menu {
+			justify-content: space-between;
+			column-gap: 0;
+		}
 	}
 }
 
 .footer-menu li a {
 	display: inline-block;
-	padding: 8px 10px;
+	padding: 8px 0;
 	font-family: var(--font-body);
-	font-size: 14px;
+	font-size: 12px;
+	font-weight: 500;
 	color: var(--navy);
 	text-decoration: none; /* reference footer menu has no underlines */
 }

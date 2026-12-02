@@ -23,7 +23,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const SHELL =
   "/Users/lucid_ego/.local/share/headless-browsers/chrome-headless-shell/mac_arm-157.0.8103.38/chrome-headless-shell-mac-arm64/chrome-headless-shell";
-const BASE = process.env.BASE || "http://127.0.0.1:8010";
+const BASE = process.env.BASE || "http://127.0.0.1:3000";
 
 let failures = 0;
 function check(name, actual, expected) {
@@ -264,6 +264,41 @@ async function main() {
   await press("Tab");
   s = await state();
   check("Tab from submenu: all closed", s.open, []);
+
+  // Hover-open (WP hestia-child port): resting over a has-dropdown row
+  // shows the panel via a CSS :hover rule. Three contracts:
+  //   1. plain hover opens the panel visually;
+  //   2. hovering a keyboard-focused row is suppressed (focus-within guard);
+  //   3. an explicit open (aria-expanded="true") wins over the guard.
+  const vis = async (sel) =>
+    JSON.parse(
+      await evalJS(
+        `(()=>{const li=document.querySelector(${JSON.stringify(sel)});const dd=li.querySelector(".dropdown-menu");const r=dd.getBoundingClientRect();return JSON.stringify({visible:r.height>0&&getComputedStyle(dd).display!=="none"})})()`
+      )
+    );
+  const mouseTo = async (sel) => {
+    const r = JSON.parse(
+      await evalJS(
+        `(()=>{const e=document.querySelector(${JSON.stringify(sel)});const r=e.getBoundingClientRect();return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2})})()`
+      )
+    );
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: r.x, y: r.y });
+    await sleep(200);
+  };
+  const SWALL = "#main-navigation li:nth-child(2)"; // Services row
+  await mouseTo(SWALL);
+  check("hover on Services row: panel visible", (await vis(SWALL)).visible, true);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 640, y: 700 });
+  await sleep(200);
+  check("mouse out: panel hidden", (await vis(SWALL)).visible, false);
+  await focusSel(SV); // keyboard focus on the toggle
+  await mouseTo(SWALL);
+  check("hover on keyboard-focused row: suppressed", (await vis(SWALL)).visible, false);
+  await evalJS(`document.querySelector(${JSON.stringify(SV)}).click()`); // explicit open
+  await mouseTo(SWALL);
+  check("hover on explicitly-open row: panel visible", (await vis(SWALL)).visible, true);
+  await evalJS(`document.body.click()`); // clear explicit open
+  await sleep(200);
 
   // Click outside closes.
   await click(SV);

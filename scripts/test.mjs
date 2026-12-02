@@ -7,14 +7,19 @@
 //   pnpm test          run: snapshot check → nav behavior → axe (A/AA)
 //   pnpm test:save     re-save the HTML baselines (review the git diff!)
 //
-// BASE env var overrides the server origin (default http://127.0.0.1:4321).
+// BASE env var overrides the server origin. Default matches the pinned
+// server.port in astro.config.mjs (3000); this project must never use 4321,
+// which belongs to the other project. PORT is honored so a devserver-run
+// block of this test keeps working when the server was started on a custom
+// port, and the server (host+port) and the tests can't disagree silently.
 
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BASE = (process.env.BASE || "http://127.0.0.1:4321").replace(/\/$/, "");
+const PORT = process.env.PORT || "3000"; // must match server.port in astro.config.mjs
+const BASE = (process.env.BASE || `http://127.0.0.1:${PORT}`).replace(/\/$/, "");
 
 async function reachable() {
   try {
@@ -25,11 +30,14 @@ async function reachable() {
   }
 }
 
+// Each step knows its own argv convention; BASE is also exported via env
+// so harnesses that read process.env.BASE (snapshot, nav-behavior) resolve
+// it even when they do not take argv.
 const steps = [
-  ["HTML snapshots (structure/links/images/copy)", path.join(__dirname, "snapshot.mjs")],
-  ["Internal links & CTAs resolve", path.join(__dirname, "links.mjs")],
-  ["Nav keyboard/click behavior (WP hestia-child port)", path.join(__dirname, "nav-behavior.mjs")],
-  ["axe-core WCAG 2 A/AA on every route", path.join(__dirname, "axe.mjs")],
+  ["HTML snapshots (structure/links/images/copy)", path.join(__dirname, "snapshot.mjs"), ["check", BASE]],
+  ["Internal links & CTAs resolve", path.join(__dirname, "links.mjs"), [BASE]],
+  ["Nav keyboard/click behavior (WP hestia-child port)", path.join(__dirname, "nav-behavior.mjs"), []],
+  ["axe-core WCAG 2 A/AA on every route", path.join(__dirname, "axe.mjs"), [BASE]],
 ];
 
 let anyFail = false;
@@ -38,13 +46,16 @@ const results = [];
 // Fail fast with a hint rather than three cryptic failures.
 if (!(await reachable())) {
   console.error(`No dev server at ${BASE} — start it first: pnpm dev`);
-  console.error(`(or point the tests elsewhere: BASE=http://127.0.0.1:4322 pnpm test)`);
+  console.error(`(or point the tests elsewhere: BASE=http://127.0.0.1:3000 pnpm test)`);
   process.exit(2);
 }
 
-for (const [label, script] of steps) {
+for (const [label, script, args] of steps) {
   console.log(`\n=== ${label} ===`);
-  const r = spawnSync(process.execPath, [script, BASE], { stdio: "inherit" });
+  const r = spawnSync(process.execPath, [script, ...args], {
+    stdio: "inherit",
+    env: { ...process.env, BASE },
+  });
   const ok = r.status === 0;
   results.push({ label, ok });
   if (!ok) anyFail = true;

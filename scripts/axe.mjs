@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BASE = (process.argv[2] || process.env.BASE || "http://127.0.0.1:4321").replace(/\/$/, "");
+const BASE = (process.argv[2] || process.env.BASE || "http://127.0.0.1:3000").replace(/\/$/, "");
 const OUT = path.resolve(__dirname, "..", ".scratch", "axe-latest");
 const SHELL =
   "/Users/lucid_ego/.local/share/headless-browsers/chrome-headless-shell/mac_arm-157.0.8103.38/chrome-headless-shell-mac-arm64/chrome-headless-shell";

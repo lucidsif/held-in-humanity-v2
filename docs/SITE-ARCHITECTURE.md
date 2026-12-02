@@ -2,6 +2,7 @@
 
 For developers. Non-technical content editing: `docs/CONTENT-EDITING.md`.
 Design decisions + reference values: `docs/THEME-PORT.md`.
+A plain-language comparison of the two platforms for accessibility-first work: `docs/wp-vs-emdash.html`.
 
 ## What this is
 
@@ -36,11 +37,12 @@ these custom types; their `children` are standard Portable Text
 
 | Block | Shape | Renders |
 |---|---|---|
-| `band` | `{ variant, align?, width?, children[] }` | full-width colour band (`white`/`navy`/`cream`) |
+| `band` | `{ variant, align?, width?, padTop?, padBottom?, children[] }` | full-width colour band (`white`/`navy`/`cream`/`teal`); `padTop`/`padBottom` are px numbers (0 is a real value — flush edge) |
+| `textColor` | (field, not a block — on any non-heading PT block or `listItem`) | `text-color text-color--<name>` class on the `<p>`/`<li>` (`teal`/`teal-deep`/`green`/`cream`/`navy`) — body-text tint; headings use `headingColor` instead |
 | `row` | `{ variant, mediaSide, media{src,alt}, mediaWidth?, mediaHeight?, rowGap?, headingTone?, hero?, children[] }` | text + image row; `hero` = homepage flush-right hero |
 | `cards` | `{ heading?, columns[{heading,body,image,cta}] }` | card grid (services band) via `Cards.astro` |
 | `cta` | `{ items[{label,href,style?,target?}], align }` | button row (`Cta.astro`); `target:"blank"` → `target="_blank" rel="noopener"` (external buttons like “Schedule”/“Contribute”) |
-| `figure` | `{ media{src,alt}, align, caption? }` | captioned image |
+| `figure` | `{ media{src,alt}, align?, caption?, hero?, children?[] }` | captioned image; `hero: true` makes a full-bleed photo band (WP `.hero` treatment) — with `children` it renders a dark-scrim overlay hero (WP "dark forest + white centered text"): heading children in a centered cream overlay over the image, plain image-only hero unchanged |
 | `cols` | `{ variant, columns[(PT[] | {align?, blocks: PT[]})], gap?, widths?[], inset?, padTop?, padBottom? }` | independent text columns in one colour band (values 2-up, contact form + sidebar); columns may contain a `contact_form` marker, which renders the form inline in that column |
 | `contact_form` | `{}` | the `/contact` form (`ContactForm.astro`) — a marker block with no editable fields; renders the fixed form wherever it sits in the page |
 
@@ -49,9 +51,98 @@ purpose: per-page layout is an editing decision, not a CSS special case.
 Rows fall back to CSS defaults (media track `minmax(280px, 460px)`) when
 unset.
 
+**Scoped styles don't reach astro-portabletext:** headings, links and
+paragraphs inside a band/row render through astro-portabletext, whose
+output has no `data-astro-cid` — an Astro scoped `<style>` in
+`PageContent.astro` therefore never reaches them. Everything that must
+style PT output (`.heading-color` rules, `.text-color` rules, `.hero__inner`
+heading rules, `.cta` rules for the inline CTA block) lives in global
+`theme.css`. Component-local styles only work for node types the component
+itself renders (the `cards` grid, `figure`, `band`, `row`, `cols` DOM).
+
+**Dark-overlay hero:** a `figure` block with `hero: true` AND non-empty
+`children` renders as the WP dark-forest hero: full-bleed scrim over the
+photo, heading children centred in a cream overlay
+(`.hero--overlay` / `.hero__content` / `.hero__inner` in `PageContent.astro`
++ `.hero__inner h1..h3` in `theme.css` — the heading rules MUST stay global,
+they reach astro-portabletext, not the scoped component styles). Headings
+are promoted to a single `h1` by `normalizeContent` as elsewhere. The
+figure's `hero: true` image-only case renders exactly as before.
+
+**Legacy-marks normalization:** the original Elementor/WP export stored
+links as mixed-marks spans (`marks: ["link", { _key, type, href, ... }]`
+— a bare string plus the markDef object in the same array). astro-portabletext
+rejects that shape, so the render path first clones the page JSON and lifts
+each such span into the canonical shape (def moved into the block's
+`markDefs`, marks reduced to the def's `_key`) in `normalizeLegacyMarks()`
+inside `PageContent.astro`. New content should use the canonical shape; this
+is a render-layer safety net, not a reason to keep the legacy form.
+
 **H1 rule:** WP showed each page's top heading as the single H1.
 `PageContent.astro` promotes the first heading to `h1` and demotes any
 other `h1` to `h2` so every page has exactly one H1 in valid order.
+
+## Visual editor plugin (admin slash menu)
+
+`src/plugins/visual-editor.mjs` is a native EmDash plugin (same pattern as
+`cloudflareEmail` in `astro.config.mjs`). It registers six flat
+geometry/content blocks in the admin slash menu: `cta`, `figure`, `cards`,
+`band`, `row`, `cols`. `contact_form` is deliberately NOT registered — it is
+a fixed marker the renderer places in exactly one spot (the `/contact` form).
+Nested children of `band`/`row`/`cols` stay code-side (no documented
+nested-PT field), as do `cols.widths` and per-column `align`.
+
+Two shapes the admin inserts need normalization before render (done in
+`PageContent.astro` by `normalizePluginShapes()`, before the regular
+normalizers): `figure`/`row` expose `media` as a media-picker URL string with
+the alt text as a sibling `alt` field — the renderer expects
+`media: { src, alt }`; `cards` columns expose a flat `image` URL string, an
+`image_alt` sibling, and flat `cta_label`/`cta_href`/`cta_style` fields — the
+renderer expects nested `image: { src, alt }` and `cta: { label, href, style }`.
+Existing content already uses the nested shapes and passes through unchanged.
+See `docs/VISUAL-EDITOR.md` for the full plan and the Phase 0 owner checklist.
+
+## Live editor — hybrid split (flat vs nested)
+
+The renderer has two paths, chosen by `src/utils/content-shape.ts`
+(`isFlatContent`, unit-tested in `tests/content-shape.test.mjs`):
+
+- **Flat pages** (`2392-2`, `reiki`, `training-and-consulting`, and the empty
+  `one-on-one-support`) render via `src/components/FlatPageContent.astro` —
+  the whole `content` field as ONE top-level `<PortableText>`, so the
+  in-place live editor hydrates the document.
+- **Nested pages** (the home page + 12 layout-heavy pages) render via
+  `src/components/PageContent.astro` unchanged; they stay form-edited in the
+  admin in v1.
+
+Both paths share the normalization stack (`src/utils/content-normalize.ts`:
+legacy mixed-marks lift, plugin-shape lift, heading-promotion). The home
+page is a dedicated shell (`src/pages/index.astro`) that passes
+`content={{ collection: "pages", id, slug }}` to `Base` — without that prop
+the live editor has no content context on the front page.
+
+**Not in v1:** named top-level home fields (hero/lede/CTA) — v2 decision.
+Nested-PT editing inside containers — not supported in the documented admin;
+stays code-side.
+
+## Contact form plugin (public route)
+
+`src/plugins/contact.mjs` is a native EmDash plugin (same pattern as
+`cloudflareEmail` and `visual-editor`). It registers exactly one route —
+`POST /_emdash/api/plugins/contact-form/submit` — and serves the public
+contact-form endpoint the `/contact` form posts to. It is deliberately NOT
+a slash-menu block (the form is a fixed marker the renderer places in one
+spot, not an editor-insertable block). The pure rules live in
+`src/lib/contact.ts` (offline-testable in `tests/contact.test.mjs`); the
+Worker side in `src/lib/contact-server.ts` (`cloudflare:workers` imports —
+request-time only, since the plugin module is loaded by the config loader).
+The route: same-origin check → honeypot → validate → rate limit (`CONTACT_RL_*`
+bindings, production only) → persist to `contact_messages` via
+`handleContentCreate` → best-effort notification email. The collection write
+failure fails the request honestly (500) — workers have no writable
+filesystem, so there is no JSONL fallback.
+The form's JS reads the plugin envelope (`{ success, data }` /
+`{ success: false, error: { code, message } }`) and posts FormData.
 
 ## Data flow
 
@@ -68,32 +159,36 @@ admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)
   used for `pages` here). Programmatic content edits: update the JSON in
   python + `UPDATE ec_pages SET content=...` (verify round-trip).
 - `emdash-env.d.ts` regenerates from a running dev server (`npx emdash types`).
-- Contact form: `POST /api/contact` (`src/pages/api/contact.ts`) validates
-  JSON/urlencoded submissions and writes them to the `contact_messages`
-  EmDash collection via `handleContentCreate(db, …)` — `db` from `getDb()`
-  (`emdash/runtime`, the same accessor the content loader uses; the
-  request-context `db` and `locals.emdash` are not populated on plain site
-  routes). Submissions are browsable in the admin UI (“Contact Messages”);
-  slugs are `msg-<uuid>`, status `published`. If the collection write
-  fails it falls back to appending `data/contact-messages.jsonl`
-  (gitignored) so no message is lost; the response is `{ success, id }`
-  either way. **No email notification fires for new submissions** — an
-  admin has to check the collection. The WP form (WPForms Pro 1.9.5.2)
-  almost certainly emailed staff on submission, but its Notifications-tab
-  config (recipient/from/subject) is unrecoverable: it lives in the WP
-  database, and the only copies on this machine are the three Local `.wpress`
-  backups, whose DB members are truncated/corrupt (verified 2026-11-09),
-  plus the repo's `public-remote.wpress` (corrupt tar). To confirm, check
-  Notifications in the live WPForms admin; if it pointed at
-  info@heldinhumanity.org, mirroring that on the new site (e.g. an SMTP
-  step in the API route) is the outstanding gap. Fields map 1:1 (first,
-  last, email, organization, message, access needs).
+- Contact form: `POST /_emdash/api/plugins/contact-form/submit`
+  (`src/plugins/contact.mjs`, the `contact-form` native plugin — registered
+  in `astro.config.mjs`, same pattern as `cloudflareEmail`) validates and
+  writes submissions to the `contact_messages` EmDash collection via
+  `handleContentCreate(db, …)` — `db` from `getDb()` (`emdash/runtime`, the
+  same accessor the content loader uses). Submissions are browsable in the
+  admin UI (“Contact Messages”); slugs are `msg-<uuid>`, status `published`.
+  A failed collection write throws 500 (no fallback — Workers have no writable
+  filesystem). The plugin then sends a best-effort notification email to the owner
+  (`CONTACT_RECIPIENT_EMAIL` via the `EMAIL` binding, from
+  `CONTACT_SENDER_EMAIL`; production only — without the binding it logs and
+  continues, by design). The response is `{ success: true, data: { id } }`
+  either way. Content: the pure rules (parse/validate/honeypot/same-origin/
+  email) live in `src/lib/contact.ts`; the Worker bindings (send, rate limit,
+  recipient/sender vars) live in `src/lib/contact-server.ts`; the plugin file
+  itself is only the EmDash boundary (registration, route plumbing, the
+  shared collection write (no JSONL fallback — a failed write throws). Heavy imports (cloudflare:workers,
+  emdash/runtime) are dynamic — the plugin module is loaded by the config
+  loader, where those do not resolve. The WP form (WPForms Pro 1.9.5.2)
+  almost certainly emailed staff on submission; its Notifications-tab
+  config (recipient/from/subject) is unrecoverable (see
+  docs/CLOUDFLARE-MIGRATION.md) — the current plugin is best-effort with
+  no templating. Fields map 1:1 (first, last, email, organization, message,
+  access needs).
 
 ## Commands
 
 | Task | Command |
 |---|---|
-| Dev server (official) | `pnpm dev` → `http://localhost:4321/`, admin at `/_emdash/admin` |
+| Dev server (official) | `pnpm dev` → `http://127.0.0.1:3000/`, admin at `/_emdash/admin` |
 | Build | `npx astro build` (or `pnpm build`) |
 | Serve the build | `pnpm start` (or `HOST=127.0.0.1 PORT=4401 node dist/server/entry.mjs`) |
 | Types | `npx emdash types` (needs a running site) |
@@ -105,7 +200,7 @@ don't have the nvm bin dir on PATH — `pnpm: No such file`. Prefix with
 
 ## Ports & processes (this machine)
 
-- **4321** — dev server (`pnpm dev`). This is what humans look at.
+- **3000** — dev server (`pnpm dev`), pinned in `astro.config.mjs` (`host: 127.0.0.1`, `port: 3000`, `strictPort`). This is what humans look at. (4321 belongs to another project on this machine; `localhost`-bound servers bind `::1` only, which silently broke BASE.)
 - **4401** — throwaway port used by the screenshot script (built `dist/`).
 - Screenshot process: `.agents/skills/reference-fidelity-port/`
   (build → headless Chrome on throwaway profile → band-scan → compare).
@@ -115,7 +210,7 @@ don't have the nvm bin dir on PATH — `pnpm: No such file`. Prefix with
 ## Regression tests (playwright)
 
 `pnpm test` (or `node scripts/test.mjs`) — one entry point over all the
-check scripts. Requires a running server: `pnpm dev` on 4321 by default,
+check scripts. Requires a running server: `pnpm dev` (pinned at 127.0.0.1:3000) by default,
 or point it elsewhere with `BASE=http://127.0.0.1:PORT` (each individual
 script also takes a base URL as its first argument).
 
@@ -149,3 +244,33 @@ misc leftover. `src/pages/[slug].astro` renders any `pages` entry;
   `fonts: false` in `astro.config.mjs` (no build-time fetches). The serif
   look in the reference screenshots is a capture-environment artefact —
   see `docs/THEME-PORT.md` principle 2.
+
+## SEO & performance layer
+
+See **docs/SEO.md** — the canonical record for what every page emits
+(title/description/canonical/og/twitter/JSON-LD, edge cache, HSTS, CSP,
+redirect, eager hero LCP, static-asset caching, width/height), the
+homepage and slug-page specifics, and the known gaps.
+
+Key invariants: every page renders through `Base.astro` →
+`createPublicPageContext()` → `EmDashHead` (head tags are shared, never
+reimplemented page-side); the homepage emits a canonical + the shared
+`/og-card.png` share card (1200x630) + an Organization JSON-LD block;
+slug pages pass `getSeoMeta()`'s canonical/og:image/og:url through `Base`;
+the front-page entry (`homepage-2`) redirects 301 to `/`; every `<img>`
+gets explicit width/height from a checked-in manifest
+(`scripts/media-dimensions.mjs` → `src/data/media-dimensions.json`);
+hero images (homepage row-hero and full-bleed figure-heroes) render eager
+with `fetchpriority="high"`, everything else lazy. Baselines are
+captured from the production preview (`astro preview`) — the dev server on
+3000 is stale (500s, not mine to kill); re-capture via `pnpm test:save`
+once a healthy dev server is up.
+
+## Production state (workers.dev, 2026-11-30)
+
+- Live URL: **https://held-in-humanity.c4at.workers.dev** (workers.dev-only; apex `heldinhumanity.com` stays owner-deferred).
+- Production content lives in the remote D1 (`held-in-humanity-db`, env `production`), seeded at deploy. The 16 real pages, the `main` menu (14 items) and the `category` taxonomy were imported 2026-11-30 from `data.db` (host-terminal SQL: `wrangler d1 execute --remote --env production --file .scratch-import-prod.sql`) — content-only, explicit column allowlist; no users, no auth state, no settings, no PII.
+- The claimed admin exists in production (1 user, passkey registered on the workers.dev hostname — see the migration doc for the apex caveat).
+- Local dev still renders from `.wrangler/state` (miniflare) seeded via `scripts/import-local-content.mjs`, not from `data.db` directly.
+- Media in production is static (`public/media/*` served by the Worker) — no media records exist in production.
+- Search index is empty in production (the SQL import bypasses the app) — rebuild it from the admin UI or via `POST /_emdash/api/search/rebuild` with the admin's session. Public pages are unaffected.

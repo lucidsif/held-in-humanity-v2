@@ -1,6 +1,7 @@
 ---
-// Contact form — posts to the EmDash site API at POST /api/contact
-// (src/pages/api/contact.ts). Rendered on the /contact page.
+// Contact form — posts to the EmDash contact-form plugin route at
+// POST /_emdash/api/plugins/contact-form/submit (src/plugins/contact.mjs).
+// Rendered on the /contact page.
 //
 // a11y #10 (forms): every field has an explicit <label for>, required fields use
 // the native `required` (+ a visual * that is aria-hidden so it's not read
@@ -8,7 +9,13 @@
 // (aria-live="polite") region so screen-reader users hear success or the error.
 ---
 <section class="contact-form-wrap">
-	<form class="contact-form" method="post" action="/api/contact">
+	<form class="contact-form" method="post" action="/_emdash/api/plugins/contact-form/submit">
+		<!-- Honeypot: invisible to people, filled by bots. The server answers as if sent. -->
+		<div class="cf-honeypot" aria-hidden="true">
+			<label>Leave this field empty
+				<input type="text" name="hp_check" tabindex={-1} autocomplete="off" />
+			</label>
+		</div>
 		<div class="cf-row">
 			<div class="cf-field">
 				<label for="cf-first">First name</label>
@@ -58,14 +65,17 @@
 			/>
 		</div>
 
+		<!-- WP renders Access needs as a single-line underline field
+		     (wpforms-field-text, see reference/screens/wp/contact.html); kept an
+		     <input> to match — the textarea clipped the two-line placeholder. -->
 		<div class="cf-field">
 			<label for="cf-access">Access needs</label>
-			<textarea
+			<input
+				type="text"
 				id="cf-access"
 				name="accessNeeds"
-				rows="1"
 				placeholder="Do you have any access needs we should keep in mind when getting back to you?"
-			></textarea>
+			/>
 		</div>
 
 		<div class="cf-actions">
@@ -85,17 +95,20 @@
 			if (btn) btn.disabled = true;
 			status.textContent = "Sending…";
 			try {
-				const res = await fetch("/api/contact", {
+				const res = await fetch("/_emdash/api/plugins/contact-form/submit", {
 					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+					body: new FormData(form),
 				});
-				const data = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string };
+				const data = (await res.json().catch(() => ({}))) as {
+					success?: boolean;
+					error?: { code?: string; message?: string } | string;
+				};
+				const errorMessage = typeof data.error === "string" ? data.error : data.error?.message;
 				if (res.ok && data.success) {
 					status.textContent = "Thanks — your message has been sent. We'll be in touch soon.";
 					form.reset();
 				} else {
-					status.textContent = data.error || "Something went wrong. Please email us directly.";
+					status.textContent = errorMessage || "Something went wrong. Please email us directly.";
 				}
 			} catch {
 				status.textContent = "Something went wrong sending your message. Please email us directly.";
@@ -143,11 +156,12 @@
 	}
 	/* WP contact fields are underline-style: no box, no left padding, one hairline
 	   under the value (measured in reference/screens/wp/contact-1280.png). */
-	.contact-form input,
-	.contact-form textarea {
+	.contact-form input {
 		width: 100%;
 		box-sizing: border-box;
-		font: inherit;
+		/* WP wpforms form-control sets 14px — the base body size (18px) is
+		   taller than the reference shows, so the placeholder wraps/clips. */
+		font-size: 14px;
 		color: var(--ink);
 		padding: 0.15rem 0 0.45rem;
 		border: 0;
@@ -155,17 +169,12 @@
 		border-radius: 0;
 		background: transparent;
 	}
-	.contact-form textarea {
-		resize: vertical;
-		min-height: 2.5rem;
-	}
 	.contact-form ::placeholder {
 		color: var(--muted);
 		font-style: italic;
 		opacity: 1;
 	}
-	.contact-form input:focus,
-	.contact-form textarea:focus {
+	.contact-form input:focus {
 		border-bottom-color: var(--navy);
 	}
 	/* keyboard focus ring: the site-wide amber/black double ring (theme.css)
@@ -204,4 +213,5 @@
 	.cf-status:not(:empty) {
 		color: var(--navy);
 	}
+.cf-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 </style>

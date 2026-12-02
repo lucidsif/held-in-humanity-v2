@@ -13,3 +13,13 @@ minimumReleaseAgeExclude:
   - emdash
   - "@emdash-cms/*"
 blockExoticSubdeps: true
+
+# Pin the beta runtime chain out of @astrojs/check; astro2tsx pins 1.11.3.
+overrides:
+  "@emnapi/runtime": "1.11.3"
+
+# Patch sanitize-html (dep of emdash): postcss pulls in Node's path module, which is
+# unavailable in Cloudflare Workers. EmDash never enables parseStyleAttributes there,
+# so the lazy require is never invoked on the worker path.
+patchedDependencies:
+  sanitize-html@2.18.1: patches/sanitize-html@2.18.1.patch

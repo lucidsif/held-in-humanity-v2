@@ -93,7 +93,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
   <p class="eyebrow">Held in Humanity · WP → EmDash port</p>
   <h1><span class="num">15</span> pages. One SQLite file. Zero PHP.</h1>
   <p class="lead">The client's WordPress site (Hestia theme + their <code>hestia-child</code> a11y layer) is rebuilt on Astro + EmDash. Every page is server-rendered; all content is a block JSON array in <span class="ve-ref" data-ref="db" tabindex="0">data.db</span>, drawn by <span class="ve-ref" data-ref="dom" tabindex="0">PageContent.astro</span> against CSS measured pixel-by-pixel from 1:1 screenshots.</p>
-  <p class="meta">heldinhumanity.org · docs/SITE-ARCHITECTURE.md · dev on :4321</p>
+  <p class="meta">heldinhumanity.org · docs/SITE-ARCHITECTURE.md · dev on :3000</p>
 </header>
 
 <div class="kpis">
@@ -104,26 +104,26 @@ pre, .callout p code { overflow-wrap: anywhere; }
 </div>
 
 <figure id="flow">
-  <ve-flow label="The admin UI edits data.db. Astro serves the blocks to the page DOM, with images from public/media. The contact form POSTs to the API route, which writes a message back into data.db; if that write fails it appends a JSONL file. No email goes out.">
+  <ve-flow label="The admin UI edits data.db. Astro serves the blocks to the page DOM, with images from public/media. The contact form POSTs to the contact-form plugin route, which writes a message back into the contact_messages collection (appending a JSONL file if that write fails) and sends a best-effort notification email.">
     <ve-node id="admin" at="1 2" sub="/_emdash/admin">Admin UI</ve-node>
     <ve-node id="db" at="2 2" shape="db" key sub="ec_pages · JSON" data-ref="db">data.db</ve-node>
     <ve-node id="astro" at="3 2" sub="pnpm dev">Astro</ve-node>
     <ve-node id="dom" at="4 2" sub="block DOM" data-ref="dom">PageContent</ve-node>
-    <ve-node id="email" at="2 1" gone sub="WPForms had it">Email</ve-node>
+    <ve-node id="email" at="2 1" sub="best-effort notify">Email</ve-node>
     <ve-node id="form" at="1 3" sub="ContactForm" data-ref="form">Contact form</ve-node>
-    <ve-node id="api" at="2 3" sub="api/contact.ts">API route</ve-node>
+    <ve-node id="api" at="2 3" sub="contact.mjs">Contact plugin</ve-node>
     <ve-node id="jsonl" at="3 3" sub="messages.jsonl">Fallback file</ve-node>
     <ve-node id="media" at="4 3" sub="public/media/">Media</ve-node>
-    <ve-edge from="db" to="email" label="no email" gone/>
+    <ve-edge from="db" to="email" label="notify" />
     <ve-edge from="admin" to="db" label="edits"/>
     <ve-edge from="db" to="astro" label="serves"/>
     <ve-edge from="astro" to="dom" label="renders" hot/>
     <ve-edge from="media" to="dom" label="img src"/>
-    <ve-edge from="form" to="api" label="POST /api" hot data-ref="form"/>
+    <ve-edge from="form" to="api" label="POST submit" hot data-ref="form"/>
     <ve-edge from="api" to="db" label="writes msg"/>
     <ve-edge from="api" to="jsonl" label="fallback" async/>
   </ve-flow>
-  <figcaption><span class="fig-n">Fig. 1</span><code>data.db</code> is the only source of truth — the admin edits it, the site renders from it, and the contact form writes back into it. The ✕ is the gap: <b>no email notification fires</b> for a new submission.</figcaption>
+  <figcaption><span class="fig-n">Fig. 1</span><code>data.db</code> is the only source of truth — the admin edits it, the site renders from it, and the contact form writes back into it. The contact plugin also sends the owner a best-effort notification email (production only, via the <code>EMAIL</code> binding); it is best-effort, not a guarantee.</figcaption>
 </figure>
 
 <section id="provenance">
@@ -316,7 +316,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
     <table>
       <thead><tr><th>Task</th><th>Command</th></tr></thead>
       <tbody>
-        <tr><td>Dev server (official)</td><td><code>pnpm dev</code> → <code>http://localhost:4321/</code> · admin at <code>/_emdash/admin</code></td></tr>
+        <tr><td>Dev server (official)</td><td><code>pnpm dev</code> → <code>http://127.0.0.1:3000/</code> · admin at <code>/_emdash/admin</code></td></tr>
         <tr><td>Build</td><td><code>npx astro build</code> (or <code>pnpm build</code>)</td></tr>
         <tr><td>Serve the build</td><td><code>pnpm start</code> (or <code>HOST=127.0.0.1 PORT=4401 node dist/server/entry.mjs</code>)</td></tr>
         <tr><td>Types</td><td><code>npx emdash types</code> — needs a running site; regenerates <code>emdash-env.d.ts</code></td></tr>
@@ -337,7 +337,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
     <table>
       <thead><tr><th>Port</th><th>Owner</th><th>Note</th></tr></thead>
       <tbody>
-        <tr><td><code>4321</code></td><td>dev server</td><td>what humans look at</td></tr>
+        <tr><td><code>3000</code></td><td>dev server</td><td>what humans look at</td></tr>
         <tr><td><code>4401</code></td><td>screenshot script</td><td>throwaway; built <code>dist/</code>. Other sessions' sandboxes squat ports — check the owner pid before trusting a shot</td></tr>
       </tbody>
     </table>
@@ -375,7 +375,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
   </div>
   <div class="callout" style="margin-top: var(--s-4);">
     <span class="chip warn">Outstanding gap · email</span>
-    <p>Submissions land in the <code>contact_messages</code> collection (admin: "Contact Messages"; slugs <code>msg-&lt;uuid&gt;</code>) with a JSONL fallback — but <b>no email fires</b>. The WP form (WPForms Pro) almost certainly emailed staff; its Notifications config is unrecoverable (three Local <code>.wpress</code> DB members are truncated/corrupt, verified 2026-11-09). To close it: check Notifications in the live WPForms admin, then mirror it (e.g. an SMTP step in the API route) if it pointed at info@heldinhumanity.org.</p>
+    <p>Submissions land in the <code>contact_messages</code> collection (admin: "Contact Messages"; slugs <code>msg-&lt;uuid&gt;</code>) via the <code>contact-form</code> plugin route (<code>POST /_emdash/api/plugins/contact-form/submit</code>, <code>src/plugins/contact.mjs</code>), with a JSONL fallback if the collection write fails. The plugin also sends the owner a best-effort notification email (production only, via the <code>EMAIL</code> binding), from <code>CONTACT_SENDER_EMAIL</code> to <code>CONTACT_RECIPIENT_EMAIL</code>. The WP form (WPForms Pro) almost certainly emailed staff; its Notifications config is unrecoverable (three Local <code>.wpress</code> DB members are truncated/corrupt, verified 2026-11-09).</p>
   </div>
   <div class="callout" style="margin-top: var(--s-4);">
     <span class="chip info">Fonts</span>
@@ -385,7 +385,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
 
 <section class="sources" aria-label="Sources">
   <p class="ve-label caps">Sources</p>
-  <p><code>docs/SITE-ARCHITECTURE.md</code> · <code>data.db</code> (<code>ec_pages.content</code>) · <code>reference/</code> (gitignored WP archive) · <code>src/components/PageContent.astro</code> · <code>src/pages/api/contact.ts</code> · <code>docs/THEME-PORT.md</code></p>
+  <p><code>docs/SITE-ARCHITECTURE.md</code> · <code>data.db</code> (<code>ec_pages.content</code>) · <code>reference/</code> (gitignored WP archive) · <code>src/components/PageContent.astro</code> · <code>src/plugins/contact.mjs</code> · <code>docs/THEME-PORT.md</code></p>
 </section>
 
 <script>

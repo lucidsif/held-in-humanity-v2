@@ -1,0 +1,52 @@
+---
+/**
+ * FlatPageContent — renders a page whose `content` field holds pure standard
+ * Portable Text (a top-level page with no custom layout blocks).
+ *
+ * It renders the whole document as ONE top-level <PortableText>, which is
+ * what the in-place live editor hydrates: the page's content is a single
+ * editable node at the top level. Pages with nested layout blocks (band /
+ * row / cols / cards / figure / cta / contact_form) use PageContent.astro
+ * instead — see src/utils/content-shape.ts.
+ */
+import { PortableText } from "emdash/ui";
+import PageContentBlock from "./PageContentBlock.astro";
+import PageContentListItem from "./PageContentListItem.astro";
+import { normalizeContent } from "../utils/content-normalize";
+
+interface Props {
+	value: unknown;
+}
+
+const value = normalizeContent(Astro.props.value);
+---
+
+<div class="page-content">
+	<div class="page-content__inner">
+		<PortableText
+			value={value}
+			components={{ block: PageContentBlock, listItem: PageContentListItem }}
+			onMissingComponent={false}
+		/>
+	</div>
+</div>
+
+<style>
+	/* Constrain the flat document to the same readable measure as the rest of
+	   the site (band/container convention) so a plain-text page doesn't render
+	   full-viewport-width text. */
+	.page-content {
+		padding-block: 96px;
+	}
+	.page-content__inner {
+		width: 100%;
+		max-width: var(--container, 1120px);
+		margin-inline: auto;
+		padding-inline: var(--gutter, 20px);
+	}
+	@media (max-width: 767px) {
+		.page-content {
+			padding-block: 64px;
+		}
+	}
+</style>
