@@ -69,3 +69,15 @@ Last updated: 2026-11-30. Concise, zero-fluff reference adapted from the Perenni
 2. Worker wrapper is in place (`src/worker.ts`) — check it before editing route behavior.
 3. Keep `docs/CLOUDFLARE-MIGRATION.md` current as phases close.
 4. When the dev server is reachable (owner's terminal), run `pnpm test` and re-verify the snapshot baselines before deploying.
+
+---
+
+## 5. Puck visual editor — session learnings (2026-12-01)
+
+- **The Puck surface is a two-file renderer contract.** `src/puck/config.tsx` (admin) and `src/components/PuckRenderer.astro` (public) are hand-mirrored component-by-component — every behavior fix in the admin config (mediaSide left/right, blank-block skip, mobile hero grid, surface token) must be made in BOTH, plus the CSS rule, or the public page silently ignores the fix. The admin config is the source of truth for editor semantics; the Astro renderer is the runtime contract.
+- **`pnpm puck:validate`** runs BOTH PuckRenderer-backed render checks (`tests/render-puck-pages.test.mjs`) and the admin-config parity check (`tests/puck-config-parity.test.mjs`) — run it offline; it needs no server.
+- **Page-rollout recipe:** `scripts/visual-pages/<slug>.mjs` spec (serializable block array + `icon` strings + card `images`) → `scripts/generate-puck-page.mjs <slug>` (seed write only; the D1 push needs a live server) → `tests/puck-page-<slug>.test.mjs` (offline content contract) → `node scripts/dump-blocks.mjs <slug>` to compare the generated content against the native page.
+- **Factory rule:** `scripts/visual-pages/<family>.mjs` cannot import from `../visual-pages/_theme` in a plain `node` process (relative imports break under `node scripts/generate-puck-page.mjs`). Keep `_theme.mjs`-style factories in a sibling module with a full-relative import path, and have the spec file be self-contained.
+- **Teal surface token:** `teal` is a new WCAG-audited wrapper for `plate`-variant cards (#d3edea band, #004740 heading, 4.85:1 contrast). It is a Puck-layer token only; the native block-model `band--teal` is separate.
+- **Reuse, don't reinvent:** `Cards`/`SplitSection`/`Cta`/`Hero`/`HeroContent` are shared — new pages add only `icon` strings, `surface`, `imageWidth`, or new cards.
+- **`devserver` restart bug:** `devserver` runs `astro dev` under the session's agent env; Astro v7.4.7 detects the agent (`am-i-vibing` env vars: `PI_CODING_AGENT`, `CLAUDECODE`, `ANTIGRAVITY_AGENT`, ...) and auto-daemonizes to the background, so `.astro/dev.json` locks the port forever and a restart is refused. Until the Layer-A/B fix in `/usr/local/sbin/devserver` lands, `devserver stop <port>` kills the wrong process tree — use `devserver status`/`log` to see what is actually up and stop the right parent.
