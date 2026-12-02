@@ -1,0 +1,32 @@
+---
+// Public SSR route for Puck visual pages (/visual/<slug>/).
+// Renders Puck JSON directly in Astro for 0 KB client React and WCAG 2.2 AA by construction.
+import { decodeSlug, getEmDashEntry } from "emdash";
+import Base from "../../layouts/Base.astro";
+import PuckRenderer from "../../components/PuckRenderer.astro";
+import { isEntryEditing, setCacheHint } from "../../utils/editing";
+import puckCss from "../../styles/puck.css?raw";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) {
+	return Astro.rewrite("/404");
+}
+
+const { entry, cacheHint } = await getEmDashEntry("visual_pages", slug);
+if (!entry) {
+	return Astro.rewrite("/404");
+}
+
+const editing = isEntryEditing(entry);
+setCacheHint(Astro, cacheHint, editing);
+---
+
+<Base
+	title={entry.data.title || slug}
+	description={entry.data.description || null}
+	content={{ collection: "visual_pages", id: entry.data.id, slug }}
+	editing={editing}
+>
+	<style set:html={puckCss} />
+	<PuckRenderer data={entry.data.puck_data} />
+</Base>

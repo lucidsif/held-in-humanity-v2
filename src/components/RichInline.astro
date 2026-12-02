@@ -1,0 +1,26 @@
+---
+// Renders a Portable Text heading or inline label: live <PortableText> rich-text editor
+// island in edit mode, or sanitized inline HTML (strong, em, links, no <p> wrapper) with
+// zero client JS for visitors. See docs/VISUAL-EDITOR.md (typed-copy pattern).
+import { PortableText } from "emdash/ui";
+import type { Copy } from "../lib/copy";
+
+interface Props {
+	copy: Copy;
+	field: string;
+	as?: "h1" | "h2" | "h3" | "h4" | "p" | "span";
+	id?: string;
+	class?: string;
+}
+const { copy, field, as: Tag = "span", id, class: className } = Astro.props;
+const raw = copy.editing ? copy.raw(field) : undefined;
+const editClass = raw ? [className, "rich-inline-edit"].filter(Boolean).join(" ") : className;
+---
+
+{raw ? (
+	<Tag id={id} class={editClass}>
+		<PortableText value={raw as any} />
+	</Tag>
+) : (
+	<Tag id={id} class={className} set:html={copy.r(field)} />
+)}

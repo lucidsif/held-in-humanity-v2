@@ -1,0 +1,324 @@
+---
+// Pure Astro SSR renderer for Puck JSON documents (0 KB client React for visitors).
+// Mirrors the locked semantic components in src/puck/config.tsx — no freeform styling,
+// and every richtext value passes through sanitizePuckHtml.
+import { allowedHref } from "../lib/rich";
+import { sanitizePuckHtml } from "../lib/puck-sanitize";
+
+export interface PuckItem {
+	type?: string;
+	props?: Record<string, unknown>;
+}
+
+interface Props {
+	data: unknown;
+}
+
+const { data } = Astro.props;
+
+let parsed: { content?: PuckItem[] } = {};
+if (typeof data === "string") {
+	try {
+		parsed = JSON.parse(data);
+	} catch {
+		parsed = {};
+	}
+} else if (data && typeof data === "object") {
+	parsed = data as { content?: PuckItem[] };
+}
+
+const items: PuckItem[] = Array.isArray(parsed.content) ? parsed.content : [];
+
+const safeHref = (raw: unknown): string | null => {
+	const href = typeof raw === "string" ? raw.trim() : "";
+	return href && allowedHref(href) ? href : null;
+};
+
+const bandClass = (surface: unknown): string => {
+	if (surface === "navy") return "puck-band--navy";
+	if (surface === "card") return "puck-band--card";
+	return "puck-band--default";
+};
+
+const cx = (...parts: (string | false | undefined | null)[]) => parts.filter(Boolean).join(" ");
+
+const sectionMods = (p: Record<string, unknown>) =>
+	cx(
+		p.textScale === "compact" && "puck-scale--compact",
+		p.textScale === "large" && "puck-scale--large",
+		p.spacing === "tight" && "puck-space--tight",
+		p.spacing === "airy" && "puck-space--airy",
+		p.width === "narrow" && "puck-width--narrow",
+		p.width === "wide" && "puck-width--wide",
+		p.align === "center" && "puck-align--center",
+	);
+
+const headingId = (index: number, prefix: string, heading: string): string => {
+	const clean = heading
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "")
+		.slice(0, 36);
+	return `${prefix}-${index}-${clean || "section"}`;
+};
+
+const validAnchor = (raw: unknown): string | undefined => {
+	const id = typeof raw === "string" ? raw.trim() : "";
+	return /^[A-Za-z][\w-]{0,63}$/.test(id) ? id : undefined;
+};
+
+const mediaSide = (raw: unknown): "left" | "right" => (raw === "left" ? "left" : "right");
+
+const surface = (raw: unknown): unknown => (raw === "navy" || raw === "card" ? raw : "default");
+
+const columns = (raw: unknown): "2" | "3" | "4" => (raw === "2" || raw === "3" || raw === "4" ? raw : "3");
+
+const cardSurface = (raw: unknown): "default" | "navy" => (raw === "navy" ? "navy" : "default");
+
+const textOf = (raw: unknown): string => (typeof raw === "string" ? raw : "");
+
+const asArray = (raw: unknown): Record<string, any>[] => {
+	if (!Array.isArray(raw)) return [];
+	return raw.filter((v) => v && typeof v === "object") as Record<string, any>[];
+};
+---
+
+<div class="puck-root">
+	{items.map((item, idx) => {
+		const p = item.props ?? {};
+		const mods = sectionMods(p);
+
+		if (item.type === "HomeHero") {
+			const ledeHtml = sanitizePuckHtml(p.lede);
+			const ctaLabel = textOf(p.ctaLabel);
+			const ctaHref = safeHref(p.ctaHref);
+			const eyebrow = textOf(p.eyebrow);
+			const img = typeof p.mediaSrc === "string" ? p.mediaSrc.trim() : "";
+			return (
+				<div class={cx("puck-home-hero", p.surface === "navy" && "puck-home-hero--navy", mods)}>
+					<div class="puck-container">
+						<div class="puck-home-hero-grid">
+							<div class="puck-home-hero-copy">
+								{eyebrow && <p class="puck-eyebrow">{eyebrow}</p>}
+								<h1>{textOf(p.heading)}</h1>
+								{ledeHtml && <div class="puck-lede puck-rich" set:html={ledeHtml} />}
+								{ctaHref && ctaLabel && (
+									<div class="puck-actions">
+										<a class="puck-btn" href={ctaHref}>
+											{ctaLabel}
+										</a>
+									</div>
+								)}
+							</div>
+							{img && (
+								<figure class="puck-home-hero-media">
+									<img src={img} width="960" height="640" loading="eager" fetchpriority="high" decoding="async" alt={textOf(p.mediaAlt)} />
+								</figure>
+							)}
+						</div>
+					</div>
+				</div>
+			);
+		}
+
+		if (item.type === "HeroBand") {
+			const ledeHtml = sanitizePuckHtml(p.lede);
+			const ctaLabel = textOf(p.ctaLabel);
+			const ctaHref = safeHref(p.ctaHref);
+			const secondaryLabel = textOf(p.secondaryLabel);
+			const secondaryHref = safeHref(p.secondaryHref);
+			return (
+				<div class={cx("puck-hero", mods)}>
+					<div class="puck-container">
+						<h1>{textOf(p.heading)}</h1>
+						{ledeHtml && <div class="puck-lede puck-rich" set:html={ledeHtml} />}
+						{(ctaLabel || (secondaryLabel && secondaryHref)) && (ctaHref || secondaryHref) && (
+							<div class="puck-actions">
+								{ctaHref && ctaLabel && (
+									<a class="puck-btn" href={ctaHref}>
+										{ctaLabel}
+									</a>
+								)}
+								{secondaryLabel && secondaryHref && (
+									<a class="puck-link" href={secondaryHref}>
+										{secondaryLabel}
+									</a>
+								)}
+							</div>
+						)}
+					</div>
+				</div>
+			);
+		}
+
+		if (item.type === "SplitSection") {
+			const heading = textOf(p.heading);
+			const id = headingId(idx, "split", heading);
+			const bodyHtml = sanitizePuckHtml(p.body);
+			const img = typeof p.mediaSrc === "string" ? p.mediaSrc.trim() : "";
+			const imgSide = mediaSide(p.mediaSide);
+			const surf = surface(p.surface);
+			const ctaLabel = textOf(p.linkLabel);
+			const ctaHref = safeHref(p.linkHref);
+			return (
+				<section class={cx("puck-band", bandClass(surf), mods)} aria-labelledby={id}>
+					<div class="puck-container">
+						<div class={cx("puck-split", imgSide === "right" && "puck-split--right")}>
+							<div class="puck-split-copy">
+								<h2 id={id}>{heading}</h2>
+								{bodyHtml && <div class="puck-rich" set:html={bodyHtml} />}
+								{ctaHref && ctaLabel && (
+									<div class="puck-actions">
+										<a class="puck-btn" href={ctaHref}>
+											{ctaLabel}
+										</a>
+									</div>
+								)}
+							</div>
+							{img && (
+								<figure class="puck-split-media">
+									<img src={img} width="960" height="640" loading="lazy" decoding="async" alt={textOf(p.mediaAlt)} />
+								</figure>
+							)}
+						</div>
+					</div>
+				</section>
+			);
+		}
+
+		if (item.type === "PlateSection") {
+			const heading = textOf(p.heading);
+			const id = headingId(idx, "plate", heading);
+			const anchorId = validAnchor(p.anchorId);
+			const bodyHtml = sanitizePuckHtml(p.body);
+			const surf = surface(p.surface);
+			const linkLabel = textOf(p.linkLabel);
+			const linkHref = safeHref(p.linkHref);
+			return (
+				<section class={cx("puck-band", bandClass(surf), mods)} id={anchorId} aria-labelledby={id} tabindex={anchorId ? "-1" : undefined}>
+					<div class="puck-container">
+						<h2 id={id}>{heading}</h2>
+						{bodyHtml && <div class="puck-rich" set:html={bodyHtml} />}
+						{linkLabel && linkHref && (
+							<p>
+								<a class="puck-link" href={linkHref}>
+									{linkLabel}
+								</a>
+							</p>
+						)}
+					</div>
+				</section>
+			);
+		}
+
+		if (item.type === "CardsSection") {
+			const heading = textOf(p.heading);
+			const id = headingId(idx, "cards", heading);
+			const cols = columns(p.columns);
+			const cardSurf = cardSurface(p.cardSurface);
+			const cards = asArray(p.cards);
+			return (
+				<section class={cx("puck-band", "puck-band--default", mods)} aria-labelledby={id}>
+					<div class="puck-container">
+						<h2 id={id}>{heading}</h2>
+						<div class={cx("puck-cards", `puck-cols--${cols}`)}>
+							{cards.map((card, i) => {
+								const cardImg = typeof card.imageSrc === "string" ? card.imageSrc.trim() : "";
+								const cardLabel = textOf(card.linkLabel);
+								const cardHref = safeHref(card.linkHref);
+								return (
+									<div class={cx("puck-card", cardSurf === "navy" && "puck-card--navy")} key={i}>
+										<h3>{textOf(card.title)}</h3>
+										<div class="puck-rich" set:html={sanitizePuckHtml(card.body)} />
+										{cardImg && (
+											<img class="puck-card-media" src={cardImg} width="960" height="640" loading="lazy" decoding="async" alt={textOf(card.imageAlt)} />
+										)}
+										{cardHref && cardLabel && (
+											<a class="puck-btn puck-btn--card" href={cardHref}>
+												{cardLabel}
+											</a>
+										)}
+									</div>
+								);
+							})}
+						</div>
+					</div>
+				</section>
+			);
+		}
+
+		if (item.type === "FaqSection") {
+			const heading = textOf(p.heading);
+			const id = headingId(idx, "faq", heading);
+			const faqItems = asArray(p.items);
+			return (
+				<section class={cx("puck-band", "puck-band--default", mods)} aria-labelledby={id}>
+					<div class="puck-container">
+						<h2 id={id}>{heading}</h2>
+						<div class="puck-faq">
+							{faqItems.map((q, i) => (
+								<details key={i}>
+									<summary>{textOf(q.question)}</summary>
+									<div class="puck-faq-answer">
+										<p>{textOf(q.answer)}</p>
+									</div>
+								</details>
+							))}
+						</div>
+					</div>
+				</section>
+			);
+		}
+
+		if (item.type === "QuoteSection") {
+			const heading = textOf(p.heading);
+			const id = headingId(idx, "quote", heading);
+			const quoteHtml = sanitizePuckHtml(p.quote);
+			const author = textOf(p.author);
+			const role = textOf(p.role);
+			const surf = surface(p.surface);
+			return (
+				<section class={cx("puck-band", bandClass(surf), mods)} aria-labelledby={id}>
+					<div class="puck-container">
+						<h2 id={id}>{heading}</h2>
+						<figure class="puck-quote">
+							<blockquote class="puck-rich" set:html={quoteHtml} />
+							{(author || role) && (
+								<figcaption>
+									<strong>{author}</strong>
+									{role ? `, ${role}` : ""}
+								</figcaption>
+							)}
+						</figure>
+					</div>
+				</section>
+			);
+		}
+
+		if (item.type === "CtaSection") {
+			const heading = textOf(p.heading);
+			const id = headingId(idx, "cta", heading);
+			const bodyHtml = sanitizePuckHtml(p.body);
+			const linkLabel = textOf(p.linkLabel);
+			const linkHref = safeHref(p.linkHref);
+			const surf = surface(p.surface);
+			return (
+				<section class={cx("puck-band", bandClass(surf), "puck-cta", mods)} aria-labelledby={id}>
+					<div class="puck-container">
+						<h2 id={id}>{heading}</h2>
+						{bodyHtml && <div class="puck-rich" set:html={bodyHtml} />}
+						{linkLabel && linkHref && (
+							<div class="puck-actions">
+								<a class="puck-btn" href={linkHref}>
+									{linkLabel}
+								</a>
+							</div>
+						)}
+					</div>
+				</section>
+			);
+		}
+
+		return null;
+	})}
+</div>

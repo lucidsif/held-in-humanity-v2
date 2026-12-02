@@ -1,0 +1,343 @@
+/* ==========================================================================
+   Puck visual-page styles — locked semantic components (emdash-plugin-puck)
+   Ported to the Held in Humanity design system (theme.css tokens). Only
+   WCAG AA-verified token pairs appear here; no freeform colors or font sizes.
+   Used by /visual/<slug>/ pages and the admin canvas — 0 KB visitor React.
+   ==========================================================================*/
+
+.puck-root {
+	background: var(--cream);
+	color: var(--ink);
+	font-family: "Open Sans", Arial, sans-serif;
+	font-size: 1.125rem;
+	line-height: 1.7;
+	-webkit-font-smoothing: antialiased;
+}
+
+.puck-container {
+	max-width: 64rem;
+	margin-inline: auto;
+	padding-inline: 1.25rem;
+}
+
+/* ---- spacing / width / align modifiers ----------------------------------- */
+.puck-band.puck-space--tight, .puck-hero.puck-space--tight { padding-block: 2.25rem; }
+.puck-band.puck-space--airy, .puck-hero.puck-space--airy { padding-block: 5.5rem; }
+.puck-band.puck-space--default, .puck-hero.puck-space--default { padding-block: 3.75rem; }
+
+.puck-band.puck-width--narrow .puck-container, .puck-hero.puck-width--narrow .puck-container { max-width: 44rem; }
+.puck-band.puck-width--wide .puck-container, .puck-hero.puck-width--wide .puck-container { max-width: 72rem; }
+
+.puck-band.puck-align--center, .puck-hero.puck-align--center { text-align: center; }
+.puck-align--center .puck-actions { justify-content: center; }
+.puck-align--center .puck-rich ul,
+.puck-align--center .puck-rich ol { text-align: left; }
+
+/* ---- type scale modifiers ------------------------------------------------- */
+.puck-scale--compact { font-size: 1rem; }
+.puck-scale--compact h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
+.puck-scale--compact h2 { font-size: 1.5rem; }
+.puck-scale--large { font-size: 1.3rem; }
+.puck-scale--large h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); }
+.puck-scale--large h2 { font-size: 1.9rem; }
+
+/* ---- hero ------------------------------------------------------------------ */
+.puck-hero {
+	padding-block: 4.5rem;
+	background: var(--cream);
+}
+.puck-hero h1 {
+	color: var(--navy);
+	font-size: clamp(2rem, 6.5vw, 3rem);
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	font-weight: 700;
+	margin: 0 0 1.25rem;
+	max-width: 18ch;
+}
+.puck-hero .puck-lede {
+	color: var(--ink-soft);
+	font-size: 1.3rem;
+	line-height: 1.55;
+	font-weight: 400;
+	max-width: 38rem;
+	margin: 0 0 1.5rem;
+}
+.puck-hero .puck-lede p:first-child { margin-top: 0; }
+.puck-hero .puck-lede p:last-child { margin-bottom: 0; }
+.puck-hero .puck-lede p { margin: 0 0 0.75rem; }
+.puck-align--center .puck-hero h1 { margin-inline: auto; }
+.puck-align--center .puck-hero .puck-lede { margin-inline: auto; }
+
+.puck-actions {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+.puck-btn {
+	display: inline-block;
+	background: var(--navy);
+	color: var(--cream);
+	padding: 0.75rem 1.5rem;
+	border-radius: 0.375rem;
+	font-weight: 700;
+	font-size: 1rem;
+	text-decoration: none;
+	border: 2px solid var(--navy);
+	transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.puck-btn:hover { background: var(--navy-hover); border-color: var(--navy-hover); color: var(--cream); }
+.puck-btn:focus-visible { outline: 3px solid var(--teal-deep-text); outline-offset: 3px; }
+.puck-hero .puck-link {
+	color: var(--navy);
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.puck-hero .puck-link:focus-visible, .puck-band a:focus-visible { outline: 3px solid var(--teal-deep-text); outline-offset: 3px; }
+
+/* ---- bands ----------------------------------------------------------------- */
+.puck-band { padding-block: 3.75rem; }
+.puck-band h2 {
+	color: var(--navy);
+	font-size: 1.8rem;
+	line-height: 1.25;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	margin: 0 0 0.75rem;
+}
+.puck-band .puck-eyebrow {
+	color: var(--teal-deep-text);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-size: 0.8rem;
+	margin: 0 0 0.5rem;
+}
+.puck-band--navy { background: var(--navy); color: var(--link-on-dark); }
+.puck-band--navy h2 { color: var(--cream); }
+.puck-band--navy .puck-eyebrow { color: var(--mint); }
+.puck-band--navy .puck-rich, .puck-band--navy .puck-rich p, .puck-band--navy .puck-rich li { color: var(--cream); }
+.puck-band--navy a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.puck-band--navy a:hover { color: var(--white); }
+.puck-band--navy .puck-btn { background: var(--cream); border-color: var(--cream); color: var(--navy); }
+.puck-band--navy .puck-btn:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
+.puck-band--navy .puck-btn:focus-visible { outline-color: var(--mint); }
+.puck-band--navy .puck-link:focus-visible, .puck-band--navy a:focus-visible { outline-color: var(--mint); }
+
+.puck-band--card { background: var(--white); }
+.puck-band--card h2 { color: var(--navy); }
+
+/* ---- rich text ------------------------------------------------------------ */
+.puck-rich p { margin: 0 0 0.9rem; }
+.puck-rich p:last-child { margin-bottom: 0; }
+.puck-rich ul, .puck-rich ol { margin: 0 0 0.9rem; padding-left: 1.5rem; }
+.puck-rich ul[role="list"], .puck-rich ol[role="list"] { padding-left: 1.5rem; }
+.puck-rich li { margin-bottom: 0.35rem; }
+.puck-rich blockquote {
+	margin: 0 0 0.9rem;
+	padding-left: 1.25rem;
+	border-left: 4px solid var(--mint);
+	color: inherit;
+}
+.puck-rich strong { font-weight: 700; }
+.puck-rich code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.85em;
+	background: rgba(0, 25, 62, 0.08);
+	padding: 0.15em 0.4em;
+	border-radius: 0.25rem;
+}
+.puck-band--navy .puck-rich code { background: rgba(249, 246, 239, 0.15); }
+.puck-rich a { color: var(--teal-deep-text); text-decoration: underline; text-underline-offset: 3px; }
+.puck-rich a:hover { color: var(--navy); }
+.puck-band--navy .puck-rich a { color: var(--mint); }
+.puck-band--navy .puck-rich a:hover { color: var(--white); }
+
+/* ---- cards ------------------------------------------------------------------ */
+.puck-cards { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.puck-cards.puck-cols--2 { grid-template-columns: repeat(2, 1fr); }
+.puck-cards.puck-cols--3 { grid-template-columns: repeat(3, 1fr); }
+.puck-cards.puck-cols--4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 767px) {
+	.puck-cards.puck-cols--2, .puck-cards.puck-cols--3, .puck-cards.puck-cols--4 { grid-template-columns: 1fr; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+	.puck-cards.puck-cols--4 { grid-template-columns: repeat(2, 1fr); }
+}
+.puck-card {
+	background: var(--white);
+	border: 1px solid rgba(0, 25, 62, 0.16);
+	border-radius: 0.5rem;
+	padding: 1.5rem;
+	box-shadow: 0 1px 2px rgba(0, 25, 62, 0.06);
+}
+.puck-card h3 { color: var(--navy); font-size: 1.15rem; margin: 0 0 0.5rem; line-height: 1.35; }
+.puck-card .puck-rich { color: var(--ink-soft); }
+.puck-card .puck-rich p:last-child { margin-bottom: 0; }
+.puck-card--navy { background: var(--navy); color: var(--cream); border-color: transparent; }
+.puck-card--navy h3 { color: var(--mint); }
+.puck-card--navy .puck-rich { color: var(--cream); }
+.puck-card--navy .puck-rich a { color: var(--mint); }
+.puck-card-media {
+	width: 100%;
+	height: auto;
+	border-radius: 0.375rem;
+	margin: 0.75rem 0 0.5rem;
+}
+.puck-btn--card {
+	display: inline-block;
+	margin-top: 0.5rem;
+	padding: 0.6rem 1.1rem;
+	font-size: 0.9rem;
+}
+
+/* ---- FAQ -------------------------------------------------------------------- */
+.puck-faq { margin-top: 1rem; }
+.puck-faq details {
+	border-bottom: 1px solid rgba(0, 25, 62, 0.2);
+}
+.puck-faq details:first-child { border-top: 1px solid rgba(0, 25, 62, 0.2); }
+.puck-faq summary {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	padding: 1.1rem 0.25rem;
+	font-weight: 700;
+	color: var(--navy);
+	font-size: 1.05rem;
+	cursor: pointer;
+	list-style: none;
+}
+.puck-faq summary::-webkit-details-marker { display: none; }
+.puck-faq summary::after {
+	content: "+";
+	font-size: 1.4rem;
+	line-height: 1;
+	color: var(--teal-deep-text);
+	flex-shrink: 0;
+}
+.puck-faq details[open] summary::after { content: "−"; }
+.puck-faq summary:focus-visible { outline: 3px solid var(--teal-deep-text); outline-offset: 3px; border-radius: 0.25rem; }
+.puck-faq .puck-faq-answer { padding: 0 0.25rem 1.1rem; color: var(--ink-soft); }
+.puck-band--navy .puck-faq details { border-color: rgba(249, 246, 239, 0.28); }
+.puck-band--navy .puck-faq summary { color: var(--cream); }
+.puck-band--navy .puck-faq summary::after { color: var(--mint); }
+.puck-band--navy .puck-faq summary:focus-visible { outline-color: var(--mint); }
+.puck-band--navy .puck-faq .puck-faq-answer { color: var(--cream); }
+.puck-band--navy .puck-faq .puck-rich a { color: var(--mint); }
+
+/* ---- quote ------------------------------------------------------------------- */
+.puck-quote blockquote {
+	margin: 0;
+	font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+	font-weight: 400;
+	line-height: 1.5;
+	color: var(--navy);
+	border-left: 4px solid var(--mint);
+	padding-left: 1.25rem;
+}
+.puck-quote figcaption { margin-top: 0.9rem; color: var(--ink-soft); font-size: 0.95rem; }
+.puck-quote figcaption strong { color: var(--navy); }
+.puck-band--navy .puck-quote blockquote { color: var(--cream); border-left-color: var(--mint); }
+.puck-band--navy .puck-quote figcaption { color: var(--link-on-dark); }
+.puck-band--navy .puck-quote figcaption strong { color: var(--mint); }
+.puck-align--center .puck-quote blockquote { border-left: none; text-align: center; }
+.puck-align--center .puck-quote { text-align: center; }
+
+/* ---- CTA -------------------------------------------------------------------- */
+.puck-cta { text-align: center; }
+.puck-cta h2 { margin-bottom: 0.9rem; }
+.puck-cta .puck-actions { justify-content: center; margin-top: 1.25rem; }
+
+/* ---- split ------------------------------------------------------------------- */
+.puck-split { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 992px) {
+	.puck-split { grid-template-columns: 1.05fr 1fr; }
+	.puck-split--right { grid-template-columns: 1fr 1.05fr; }
+	.puck-split--right .puck-split-media { order: 2; }
+	.puck-split--right .puck-split-copy { order: 1; }
+}
+.puck-split-media img {
+	width: 100%;
+	height: auto;
+	border-radius: 0.5rem;
+	box-shadow: 0 12px 30px rgba(0, 25, 62, 0.18);
+}
+.puck-split-copy h2 { margin-bottom: 0.75rem; }
+.puck-split-copy .puck-rich { max-width: 34rem; }
+
+/* ---- section wrapper --------------------------------------------------------- */
+.puck-band--default { background: var(--cream); }
+
+/* ---- home hero (H1 + eyebrow + lede + image) -------------------------------- */
+.puck-home-hero {
+	padding-block: 4.5rem;
+	background: var(--cream);
+}
+.puck-home-hero h1 {
+	color: var(--navy);
+	font-size: clamp(2.1rem, 5.2vw, 3rem);
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	font-weight: 700;
+	margin: 0 0 1.1rem;
+	max-width: 20ch;
+}
+.puck-home-hero .puck-eyebrow {
+	color: var(--teal-deep-text);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.09em;
+	font-size: 0.8rem;
+	margin: 0 0 0.5rem;
+}
+.puck-home-hero .puck-lede {
+	color: var(--ink-soft);
+	font-size: 1.2rem;
+	line-height: 1.55;
+	font-weight: 400;
+	max-width: 34rem;
+	margin: 0 0 1.5rem;
+}
+.puck-home-hero .puck-lede p { margin: 0 0 0.75rem; }
+.puck-home-hero .puck-lede p:last-child { margin-bottom: 0; }
+.puck-home-hero .puck-actions { margin: 0 0 0.25rem; }
+.puck-home-hero .puck-actions .puck-btn { margin-top: 0; }
+
+@media (min-width: 992px) {
+	.puck-home-hero-grid {
+		display: grid;
+		grid-template-columns: 1.05fr 1fr;
+		gap: 2.5rem;
+		align-items: center;
+	}
+}
+.puck-home-hero-media { margin: 0; min-width: 0; }
+.puck-home-hero-media img {
+	width: 100%;
+	height: auto;
+	border-radius: 0.5rem;
+	box-shadow: 0 18px 40px rgba(0, 25, 62, 0.22);
+}
+.puck-home-hero .puck-home-hero-copy { min-width: 0; }
+
+/* Navy home hero variant — same geometry as the cream one; headings cream,
+   eyebrow mint, lede cream, actions follow the navy-band rules. */
+.puck-home-hero--navy {
+	background: var(--navy);
+	color: var(--cream);
+}
+.puck-home-hero--navy h1 { color: var(--cream); }
+.puck-home-hero--navy .puck-eyebrow { color: var(--mint); }
+.puck-home-hero--navy .puck-lede,
+.puck-home-hero--navy .puck-lede p { color: var(--cream); }
+.puck-home-hero--navy a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.puck-home-hero--navy a:hover { color: var(--white); }
+.puck-home-hero--navy .puck-btn { background: var(--cream); border-color: var(--cream); color: var(--navy); }
+.puck-home-hero--navy .puck-btn:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
+.puck-home-hero--navy .puck-btn:focus-visible { outline-color: var(--mint); }
+.puck-home-hero--navy .puck-home-hero-media img { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+.puck-split-copy .puck-actions { margin-top: 1.25rem; }

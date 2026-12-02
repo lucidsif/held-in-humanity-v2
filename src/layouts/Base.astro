@@ -1,5 +1,6 @@
 ---
 import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
+import { loadDesignSystem } from "../lib/design-system";
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import { createPublicPageContext, safeJsonLdSerialize } from "emdash/page";
 import Header from "../components/Header.astro";
@@ -22,15 +23,17 @@ interface Props {
 
 const { title, pageTitle, description, image, canonical, content, editing, jsonLd } =
 	Astro.props;
-const [settingsResult, menuResult] = await Promise.all([
+const [settingsResult, menuResult, designSystem] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
 	getMenuWithCacheHint("main"),
+	loadDesignSystem(),
 ]);
 // Cache hints only for a plain GET outside edit mode: an edit-mode or POST
 // render must never be cached (an admin would then see stale content).
 if (Astro.cache?.enabled && !editing && Astro.request.method !== "POST") {
 	Astro.cache.set(settingsResult.cacheHint);
 	Astro.cache.set(menuResult.cacheHint);
+	if (designSystem.cacheHint) Astro.cache.set(designSystem.cacheHint);
 }
 
 const settings = settingsResult.data;
@@ -89,6 +92,10 @@ const pageCtx = createPublicPageContext({
 		{jsonLd && <script type="application/ld+json" set:html={safeJsonLdSerialize(jsonLd)} />}
 	</head>
 	<body>
+		{/* Design-system palette override — a plain <style> that lands after the
+		    theme styles, so a non-default preset wins on source order. Empty
+		    (and not emitted) for the default palette. */}
+		{designSystem.css && <style set:html={designSystem.css} />}
 		<EmDashBodyStart page={pageCtx} />
 
 		<a class="skip-link" href="#main">Skip to content</a>

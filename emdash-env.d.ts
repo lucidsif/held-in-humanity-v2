@@ -29,52 +29,59 @@ export interface CopyHome {
   id: string;
   slug: string | null;
   status: string;
-  hero_eyebrow?: string;
-  hero_title: string;
+  hero_eyebrow?: PortableTextBlock[];
+  hero_title: PortableTextBlock[];
   hero_cta_label: string;
   hero_cta_href: string;
   intro_p1: PortableTextBlock[];
   intro_p2: PortableTextBlock[];
-  intro_h2?: string;
+  intro_h2?: PortableTextBlock[];
   intro_bullets?: { "item"?: string | null }[];
   intro_cta_label?: string;
   intro_cta_href?: string;
-  about_h2?: string;
+  about_h2?: PortableTextBlock[];
   about_p1?: PortableTextBlock[];
   about_p2?: PortableTextBlock[];
   about_p3?: PortableTextBlock[];
   about_cta_label?: string;
   about_cta_href?: string;
-  services_heading?: string;
-  card_1_heading?: string;
+  services_heading?: PortableTextBlock[];
+  card_1_heading?: PortableTextBlock[];
   card_1_body?: PortableTextBlock[];
   card_1_cta_label?: string;
   card_1_cta_href?: string;
-  card_2_heading?: string;
+  card_2_heading?: PortableTextBlock[];
   card_2_body?: PortableTextBlock[];
   card_2_cta_label?: string;
   card_2_cta_href?: string;
-  card_3_heading?: string;
+  card_3_heading?: PortableTextBlock[];
   card_3_body?: PortableTextBlock[];
   card_3_cta_label?: string;
   card_3_cta_href?: string;
-  paradigm_h2?: string;
+  paradigm_h2?: PortableTextBlock[];
   paradigm_p1?: PortableTextBlock[];
   paradigm_p2?: PortableTextBlock[];
   paradigm_p3?: PortableTextBlock[];
-  faq_h2?: string;
-  faq_h3?: string;
+  faq_h2?: PortableTextBlock[];
+  faq_h3?: PortableTextBlock[];
   faq_p?: PortableTextBlock[];
   faq_cta_label?: string;
   faq_cta_href?: string;
-  practices_h2?: string;
+  practices_h2?: PortableTextBlock[];
   practices_p?: PortableTextBlock[];
-  practices_list_h3?: string;
+  practices_list_h3?: PortableTextBlock[];
   practices_bullets?: { "item"?: string | null }[];
-  practices_not_h3?: string;
+  practices_not_h3?: PortableTextBlock[];
   practices_not_bullets?: { "item"?: string | null }[];
   practices_cta_label?: string;
   practices_cta_href?: string;
+  hero_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  about_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  paradigm_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  practices_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  card_1_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  card_2_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  card_3_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -113,11 +120,41 @@ export interface Post {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface SiteTheme {
+  id: string;
+  slug: string | null;
+  status: string;
+  palette: "heritage" | "high-contrast" | "warm-bark";
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface VisualPage {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  description?: string;
+  puck_data?: unknown;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 declare module "emdash" {
   interface EmDashCollections {
     contact_messages: ContactMessage;
     copy_home: CopyHome;
     pages: Page;
     posts: Post;
+    site_theme: SiteTheme;
+    visual_pages: VisualPage;
   }
 }

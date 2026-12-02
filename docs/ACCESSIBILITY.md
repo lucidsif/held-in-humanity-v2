@@ -67,6 +67,10 @@ the client's child theme, not from us.
 - Tokens in `src/styles/theme.css`: navy `#00193e`, cream `#f9f6ef`,
   mint `#defce4`. Navy-on-cream and cream-on-navy both clear 4.5:1 for
   body text; the mint headline rows clear it as large text.
+- Two WP-carryover tokens failed AA on cream and were strengthened (2026-12,
+  design-system pass): teal `#7ac1c5` (1.90:1) → `#247277` (5.19:1), and
+  green-soft `#defc9c` (1.05:1) → `#437a38` (4.77:1). See
+  `docs/DESIGN-SYSTEM.md`.
 - Open Sans (OFL, self-hosted) 18px/1.55 body — same as the live WP site.
 - Meaning is never conveyed by colour alone (bold/underline carry the
   distinction in the ported body styles).

@@ -3,9 +3,12 @@ import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash"
 import Base from "../layouts/Base.astro";
 import PageContent from "../components/PageContent.astro";
 import FlatPageContent from "../components/FlatPageContent.astro";
+import PuckRenderer from "../components/PuckRenderer.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { isEntryEditing, setCacheHint } from "../utils/editing";
 import { isFlatContent } from "../utils/content-shape";
+import { loadVisualPage } from "../lib/visual-page";
+import puckCss from "../styles/puck.css?raw";
 
 const slug = decodeSlug(Astro.params.slug);
 
@@ -19,41 +22,73 @@ if (!slug) {
 	return Astro.rewrite("/404");
 }
 
-// Entry and settings are independent D1 loads — fetch them in parallel to cut cold-miss TTFB.
-const [{ entry: page, cacheHint }, settings] = await Promise.all([
-	getEmDashEntry("pages", slug),
+// A published Puck visual page takes over the native page entirely — the
+// visual_pages entry is the editor authority (the pages entry stays as the
+// rollback fallback). The native page is only loaded when no Puck entry is
+// published for this slug.
+// Settings and the visual page are independent D1 loads — run them in parallel
+// to cut cold-miss TTFB.
+const [settings, { entry: visualEntry, puckData, hasContent }] = await Promise.all([
 	getSiteSettings(),
+	loadVisualPage(Astro, slug),
 ]);
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
 
-if (!page) {
-	return Astro.rewrite("/404");
+const imageUrl = new URL("/og-card.png", Astro.url.origin).toString();
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, ""), Astro.url.origin).toString();
+const visualEditing = hasContent ? isEntryEditing(visualEntry) : false;
+const visualTitle = visualEntry?.data?.title || slug;
+const visualDescription = visualEntry?.data?.description || siteTagline;
+
+// Native fallback — loaded only when the Puck page is absent.
+let page: any = null;
+let seo: any = null;
+let editing = false;
+let flat = false;
+if (!hasContent) {
+	const { entry, cacheHint } = await getEmDashEntry("pages", slug);
+	if (!entry) {
+		return Astro.rewrite("/404");
+	}
+	page = entry;
+	editing = isEntryEditing(page);
+	setCacheHint(Astro, cacheHint, editing);
+	seo = getSeoMeta(page, {
+		siteTitle,
+		siteUrl: Astro.url.origin,
+		path: Astro.url.pathname.replace(/\/$/, ""),
+	});
+	// Flat pages (pure standard Portable Text) render as a single top-level
+	// <PortableText> so the in-place live editor hydrates the whole document.
+	// Nested-container pages keep their custom layout and fall back to the
+	// form-based admin editor (v1) — see docs/VISUAL-EDITOR.md.
+	flat = isFlatContent(page.data.content);
 }
-
-const editing = isEntryEditing(page);
-setCacheHint(Astro, cacheHint, editing);
-const { siteTitle } = resolveStarterSiteIdentity(settings);
-
-const seo = getSeoMeta(page, {
-	siteTitle,
-	siteUrl: Astro.url.origin,
-	path: Astro.url.pathname.replace(/\/$/, ""),
-});
-
-// Flat pages (pure standard Portable Text) render as a single top-level
-// <PortableText> so the in-place live editor hydrates the whole document.
-// Nested-container pages keep their custom layout and fall back to the
-// form-based admin editor (v1) — see docs/VISUAL-EDITOR.md.
-const flat = isFlatContent(page.data.content);
 ---
 
-<Base
-	title={seo.title}
-	pageTitle={seo.ogTitle}
-	description={seo.description}
-	canonical={seo.canonical}
-	image={seo.ogImage}
-	content={{ collection: "pages", id: page.data.id, slug }}
-	editing={editing}
->
-	{flat ? <FlatPageContent value={page.data.content} /> : <PageContent value={page.data.content} />}
-</Base>
+{hasContent ? (
+	<Base
+		title={siteTitle ? `${visualTitle} | ${siteTitle}` : visualTitle}
+		pageTitle={visualTitle}
+		description={visualDescription}
+		canonical={canonical}
+		image={imageUrl}
+		content={{ collection: "visual_pages", id: visualEntry!.data.id, slug }}
+		editing={visualEditing}
+	>
+		<style set:html={puckCss} />
+		<PuckRenderer data={puckData} />
+	</Base>
+) : (
+	<Base
+		title={seo.title}
+		pageTitle={seo.ogTitle}
+		description={seo.description}
+		canonical={seo.canonical}
+		image={seo.ogImage}
+		content={{ collection: "pages", id: page.data.id, slug }}
+		editing={editing}
+	>
+		{flat ? <FlatPageContent value={page.data.content} /> : <PageContent value={page.data.content} />}
+	</Base>
+)}

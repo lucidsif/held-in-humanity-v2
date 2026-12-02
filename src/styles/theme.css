@@ -48,12 +48,16 @@
 	--mint-soft: #defc9c;
 
 	/* Hestia subheading colours (port 2026-11): the service-page subheadings
-	   render in WP teal, not navy. #7ac1c5 from the live Hestia customizer
-	   subhead colour; #2a7e82 the darker "solid" teal used on a few deeper
-	   subheads; #defc9c repeats the mint for solid-heading-on-teal pairs. */
-	--teal: #7ac1c5;
+	   render in WP teal, not navy. The reference teal #7ac1c5 measured 1.90:1
+	   on cream — below WCAG AA (3:1 large headings, 4.5:1 body) — so the port
+	   strengthens it to the documented AA-safe #247277 (5.19:1), the same value
+	   as --teal-deep-text. #2a7e82 is the darker "solid" teal used on a few
+	   deeper subheads (4.42:1 on cream — AA large text only). The reference
+	   green #defc9c measured 1.05:1 on cream; the port replaces it with #437a38
+	   (4.77:1) for the same reason. */
+	--teal: #247277;
 	--teal-deep: #2a7e82;
-	--green-soft: #defc9c;
+	--green-soft: #437a38;
 	/* AA-compliant body-text version of the darker teal. The reference
 	   #2a7e82 passes large/heading text against cream, but body text at
 	   4.42:1 fails WCAG AA (4.5 required); #247277 is 5.2:1 on cream with

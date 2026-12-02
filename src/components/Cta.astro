@@ -10,6 +10,8 @@ interface CtaItem {
 	style?: string;
 	/** "blank" → target="_blank" rel="noopener" (WP sow-button new_window). */
 	target?: string;
+	/** EmDash's field ref (and data-copy-kind) for the label field, when editing. */
+	edit?: Record<string, string>;
 }
 
 interface Props {
@@ -32,7 +34,8 @@ const items = node.items || [];
 	{items.map((b) => (
 		<a class={`btn ${btnClass(b.style)}`} href={b.href}
 			target={b.target === "blank" ? "_blank" : undefined}
-			rel={b.target === "blank" ? "noopener" : undefined}>
+			rel={b.target === "blank" ? "noopener" : undefined}
+			{...(b.edit ?? {})}>
 			{b.label}
 		</a>
 	))}
