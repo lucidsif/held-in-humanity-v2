@@ -1385,6 +1385,334 @@
 		],
 		"visual_pages": [
 			{
+				"id": "visual_home_main",
+				"slug": "home",
+				"status": "published",
+				"data": {
+					"title": "Held in Humanity",
+					"description": "Neuro-affirming support and co-advocacy by and for autistic and disabled people.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HomeHero",
+								"props": {
+									"eyebrow": "Where authenticity meets healing",
+									"heading": "Neuro-affirming support and co-advocacy by and for autistic and disabled people",
+									"lede": "",
+									"ctaLabel": "About Held in Humanity",
+									"ctaHref": "/about-and-approach",
+									"mediaSrc": "/media/rainbow-hands-with-fingers-homepage.webp",
+									"mediaAlt": "Hands glimmering in rainbow awesomeness.",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "home-hero"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "I provide:",
+									"anchorId": "",
+									"body": "<p>Autistic clients and their caregivers come to me for all sorts of reasons. Most often, it’s because they feel overwhelmed, isolated, or unsure of how to move forward in a world that isn’t designed for autistic people, especially those who are BIPOC, refugees, immigrants, trans, or queer. People reach out to me when they want more — more access, more affirmation, more understanding.</p><p>I can help you lean into your strengths, deepen self-understanding, and get curious about the interlocking systems of oppression and structures getting in the way of your needs — needs related to communication, safety, regulation, autonomy, joy, and connection. Together, we can reframe what support means for you, and co-create tools and resources that align with who you are, not who the world expects you to be.</p><ul><li>One-on-one support for autistic teens and adults</li><li>Education and resources for parents and caregivers of nonspeaking autistic children</li></ul>",
+									"surface": "default",
+									"align": "center",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "narrow",
+									"linkLabel": "Free Consultation",
+									"linkHref": "/contact",
+									"id": "home-provide"
+								}
+							},
+							{
+								"type": "SplitSection",
+								"props": {
+									"heading": "I'm Liz and I'm a Disability Doula",
+									"body": "<p>Disability doula: A disabled person who offers emotional, informational, practical, and bodymind support from an anti-oppressive lens to support and mentor other disabled people in learning disabled skills to navigate a world designed for able-bodied people.</p><p>I offer a unique, peer-based model of care that centers lived experience and accessibility— filling gaps often left by systems. Creating spaces where people feel safe to pull back the curtain, show up fully and vulnerably, where their core self is honored, has always been at the heart of who I am. Grounded in lived experience and specialized knowledge in autism, disability, accessibility, and ableism, I’m dedicated to supporting my clients as they lean into self-trust and a life in which they belong.</p><p>By prioritizing autonomy, consent, and community-rooted care, I offer support that can feel especially empowering for those who have experienced oppression, harm, dismissal, or misunderstanding within medical and educational systems.</p>",
+									"mediaSrc": "/media/Screen-Shot-2025-01-03-at-11.37.11-AM.webp",
+									"mediaAlt": "Liz trekking it through the mountains.",
+									"mediaSide": "left",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "More about me",
+									"linkHref": "/bio",
+									"id": "home-about"
+								}
+							},
+							{
+								"type": "CardsSection",
+								"props": {
+									"heading": "Services",
+									"columns": "3",
+									"cardSurface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"cards": [
+										{
+											"title": "Individual Support",
+											"body": "Explore potential needs, barriers, supports, accommodations, resources, or identity in an affirming space.",
+											"imageSrc": "/media/coffee-and-laptop-1.webp",
+											"imageAlt": "",
+											"linkLabel": "Explore Individual Support",
+											"linkHref": "/teen-and-adult-services"
+										},
+										{
+											"title": "Identity Consultations",
+											"body": "Explore your sense of self in a collaborative, neurodiversity-affirming way.",
+											"imageSrc": "/media/Final-Family-Con.webp",
+											"imageAlt": "",
+											"linkLabel": "Explore Identity Consultations",
+											"linkHref": "/teen-and-adult-services"
+										},
+										{
+											"title": "Expressive Art",
+											"body": "Explore your inner world and communicate your thoughts, feelings, and experiences in a non-verbal way.",
+											"imageSrc": "/media/Final-Training-arc.webp",
+											"imageAlt": "",
+											"linkLabel": "Explore Expressive Art",
+											"linkHref": "/therapeutic-art"
+										}
+									],
+									"id": "home-services"
+								}
+							},
+							{
+								"type": "SplitSection",
+								"props": {
+									"heading": "Shifting the Paradigm",
+									"body": "<p>The dominant eurocentric, medicalized, and neurotypical lens that guides our understanding of autism fails to accurately convey who we are, why we struggle, and what true support looks like. Our current approach to autism is rooted in ableism and shaped by systems of compliance, control, and colonization. The existing system creates a narrow view of what’s acceptable and “functional.”</p><p>Disabled people, especially those who are BIPOC, refugees, immigrants, trans, or queer, are systemically othered, pathologized, and dehumanized by our schools, healthcare system, and communities, often without resistance. Most of us are taught how to suppress our needs, and how to endure environments that harm us. Many are left out altogether—denied even the most basic access to communication, care, and community. The result is trauma, isolation, poverty, abuse, and violence with limited avenues for self-advocacy.</p><p>Held in Humanity addresses the deeper root: systems that disconnect us from our bodyminds, our identities, community, culture, and authentic expression. We need more people ready to help co-create a world where autistic people aren’t just surviving—but connecting, healing, and thriving. My mission is to affirm the humanity of disabled people, centering their rights, authenticity, and joy.</p>",
+									"mediaSrc": "/media/IMG_7173-3.jpg",
+									"mediaAlt": "",
+									"mediaSide": "right",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "home-paradigm"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "FAQs",
+									"anchorId": "",
+									"body": "<p><strong>What are support sessions?</strong></p><p>Individual support sessions are client-led sessions that offer intuitive emotional, practical, and bodymind support to teens and adults through every stage before and after identifying as autistic or neurodivergent. It's an opportunity to get curious about the oppressive norms, systems, and structures getting in the way and explore the supports that work with your identities to meet your needs and goals in a just and healing way.</p>",
+									"surface": "default",
+									"align": "center",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "narrow",
+									"linkLabel": "More FAQs",
+									"linkHref": "/resources",
+									"id": "home-faqs"
+								}
+							},
+							{
+								"type": "SplitSection",
+								"props": {
+									"heading": "What Are Neurodiversity-affirming Practices?",
+									"body": "<p>How can you tell if something is truly neuro-affirming or appropriating the language of the neurodiversity movement?</p><p><strong>Neurodiversity-affirming Practices:</strong></p><ul><li>Recognize neurodivergence as a natural way of being and identity rather than constructing it as different, other, or flawed</li><li>Deconstruct expectations rooted in neuronormativity and white supremacy</li><li>Prioritize the lived experience an needs of neurodivergent people</li><li>Design supports and environments that ensure communication, safety, rights, access, and joy for neurodivergent people</li><li>Celebrate the culture of neurodivergence and the richness of neurodiversity</li></ul><p><strong>They Do Not:</strong></p><ul><li>Use strategies to make people comply</li><li>Form hypotheses about people's motivations or the functions of their behavior based on observations</li><li>Change how someone behaves or lives without their expressed desire and consent</li><li>Positively reinforce people for performing neurotypicality or negatively reinforce people for presenting as neurodivergent</li></ul>",
+									"mediaSrc": "/media/pexels-alliefeeley-20671757-scaled.jpg",
+									"mediaAlt": "An image with a note - You are enough.",
+									"mediaSide": "left",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "Free Consultation",
+									"linkHref": "/contact",
+									"id": "home-practices"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "visual_bio_main",
+				"slug": "bio",
+				"status": "published",
+				"data": {
+					"title": "Who We Are",
+					"description": "Liz — Disability Doula, Community Care Worker, and Advocate.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HomeHero",
+								"props": {
+									"eyebrow": "",
+									"heading": "Liz",
+									"lede": "<p><strong>Disability Doula, Community Care Worker, and Advocate</strong></p><p>Liz (she/her) uses an anti-oppression lens to create relationships and spaces where people feel seen, heard, and valued. She leads with curiousity about clients’ lived experiences, interests, feelings, and strengths. By deepening her understanding of and connection with clients, she is able to collaborate with them to facilitate access to resources that work with their identities to meet their needs and goals.</p><p>Liz has made it her mission to affect change that profoundly honors disabled, sick, mad/mentally ill people, and their authentic ways of being in the world. Her approach is deeply informed by the lived experiences of marginalized communities, intersectional justice work, inclusive education, trauma studies, art therapy, Eastern healing practices, and neuroscience. She is committed to helping clients step into their authentic power in a way that honors both personal liberation and collective well-being. She is passionate about creating safe(r), identity-affirming, and culturally sustaining space, particularly for disabled, chronically ill, BIPOC, queer folks and trauma survivors. She engages in ongoing unlearning of her own social conditioning, which she holds as critical to this work.</p>",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"mediaSrc": "/media/Screen-Shot-2025-01-03-at-11.37.11-AM.webp",
+									"mediaAlt": "Portrait of Liz outdoors in a high mountain valley, with snow-patched peaks behind her",
+									"mediaSide": "left",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "bio-hero"
+								}
+							},
+							{
+								"type": "SplitSection",
+								"props": {
+									"heading": "Her Why",
+									"body": "<p>Liz’s commitment to supporting disabled folks was sparked by her own experiences in spaces and systems that are not designed for the many ways that she learns, thinks, feels, knows, moves, produces, and exists as a disabled and chronically ill person. As someone who has experienced the ways in which disability is constructed as a problem to be solved, it means a lot to her to hold a space where people are always enough and never a burden.</p><p>Liz has improved access for a caseload of 222 disabled students at the college level, promoted the inclusion of disabled people in DEI initiatives, and guided countless colleagues in deepening their understanding of ableism. After a decade advancing equity and dignity for disabled people in non-profits, educational settings, therapy centers, disability services agencies, higher education, and research institutes, she has created a space where she can be her authentic self while providing others with healing resources. Her path towards eastern healing modalities is a result of her own experience of disability and chronic illness.</p>",
+									"mediaSrc": "/media/IMG_1143.jpg",
+									"mediaAlt": "Liz sitting on red wooden deck steps with a young person using a letter-grid communication board",
+									"mediaSide": "right",
+									"surface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "bio-why"
+								}
+							},
+							{
+								"type": "SplitSection",
+								"props": {
+									"heading": "The Journey",
+									"body": "<p>Early in her career, Liz taught visual art and facilitated therapeutic art for adults and children, including students with developmental and intellectual disabilities without access to communication placed in group homes functioning as modern-day institutions. Her commitment to combatting the dehumanization of her students and ensuring communication rights led Liz to seek immersive training in a wide range of user-supported methodologies that strengthen the mind-body connection necessary for multimodal text-based augmentative and alternative communication (AAC). She has developed AAC skills with individual clients, trained families and support staff, designed accessible academic programs, and implemented multimodal text-based AAC in classroom settings. Liz knows that with the right support, all disabled people can communicate their thoughts, questions, boundaries, dreams, and resistance in words, and that open communication is a human right. Her work continues to be guided by disabled and multiply marginalized folks’ lived experiences at the intersections of communication, education, and the medical industrial complex, particularly those of nonspeakers who could only obtain access to communication in their own words outside of systems as a result of being labeled nonverbal. Outside of work, you can find her hiking, reading, and spending time with the people and animals who bring her joy.</p>",
+									"mediaSrc": "/media/IMG_1144.jpg",
+									"mediaAlt": "Liz standing under crisscrossing laser beams in a dark outdoor space, one arm raised, head tipped back",
+									"mediaSide": "left",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "bio-journey"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Credentials",
+									"anchorId": "",
+									"body": "<ul><li>MS Teaching &amp; Curriculum: Inclusive Special Education &amp; Disability Studies, 2021, Syracuse University</li><li>CAS Disability Studies, 2021, Syracuse University</li><li>BA Studio Art, 2014, Vassar College</li><li>Accessible Yoga 200-Hour Teacher Training, Accessible Yoga School</li><li>Usui Holy Fire Reiki, Level 1 and 2, Innergetic Alchemy</li></ul><p><strong>Training Internships</strong></p><ul><li>Art therapy, Create Arts Center, 2016</li><li>Supported typing research, Hussman Institute for Autism, 2016-2018</li><li>Pointing to letters to communicate, Growing Kids Therapy Center, 2016-2017</li></ul>",
+									"surface": "default",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "bio-credentials"
+								}
+							},
+							{
+								"type": "SplitSection",
+								"props": {
+									"heading": "Crosby",
+									"body": "<p><strong>Director of Wellness and Morale</strong></p><p>Crosby (he/him) has made it his mission to put a smile on the face of everyone he meets. Whether simply existing or providing sensory support with his weight or soft fur, he always succeeds. Outside of work, you can find Crosby hiking, chasing balls, and exploring new places.</p>",
+									"mediaSrc": "/media/C699A301-6FC5-4799-A3C3-D4F5DBE113AC_1_105_c.jpeg",
+									"mediaAlt": "Crosby, a corgi wearing an orange patterned bandana, sitting on a wooden porch and smiling",
+									"mediaSide": "right",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "bio-crosby"
+								}
+							},
+							{
+								"type": "CtaSection",
+								"props": {
+									"heading": "",
+									"body": "",
+									"linkLabel": "Get In Touch",
+									"linkHref": "/contact",
+									"surface": "card",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "bio-cta"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "visual_about_and_approach_main",
+				"slug": "about-and-approach",
+				"status": "published",
+				"data": {
+					"title": "About & Approach",
+					"description": "Neuro-affirming support and co-advocacy by and for autistic and disabled people.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HomeHero",
+								"props": {
+									"eyebrow": "",
+									"heading": "About",
+									"lede": "<p>Held in Humanity addresses the harm of interlocking systems of oppression by creating identity-affirming, accessible ways for disabled people to access support, connection, and healing.</p><p>I recognize the systemic inequities and structural violence that block access to needs related to communication, safety, regulation, autonomy, and connection—especially for BIPOC, queer, and multiply marginalized disabled people. Through peer support, resourcing, co-advocacy, holistic wellness, and community, we work to address the root cause of unmet needs and offer spaces where people can receive support that honors their authentic ways of being. My commitment to lifelong unlearning, cultural humility, and collective liberation guides our work.</p>",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"mediaSrc": "/media/Screen-Shot-2024-09-25-at-3.54.32-PM.webp",
+									"mediaAlt": "Let it rain oh let it rain",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "about-hero"
+								}
+							},
+							{
+								"type": "SplitSection",
+								"props": {
+									"heading": "Approach",
+									"body": "<p>Held in Humanity is informed by the ethics, values, and practices of <a href=\"https://www.sinsinvalid.org/blog/10-principles-of-disability-justice\">disability justice</a>. I envision a world free from discrimination and oppression, where disability is a natural part of human diversity and multiply marginalized disabled people are valued and liberated. Some beliefs that guide me include:</p><p>Interlocking systems of oppression—like racism, xenaphobia, ableism, transphobia, homophobia, ageism, fatphobia, and sexism—are designed to make us feel shame about our identities and bodyminds.</p><ul role=\"list\"><li>Every human is already whole, worthy of love, dignity, belonging, safety, and joy.</li><li>Our access, equity, liberation, well-being, and healing are interconnected.</li><li>Nonspeaking neurodivergent people can communicate thoughts, questions, resistance, and dreams in their own words.</li><li>There is joy that is inextricably linked to disability.</li><li>Approaches to supports and services should be intersectional, abolitionist, transnational, anti-carceral, anti-oppressive, and trauma-sensitive.</li><li>Disabled adults and children are the experts on their disabilities and supports.</li></ul><p>Knowledge is drawn from a combination of lived experience and research led by those who we aim to support.</p>",
+									"mediaSrc": "/media/B69EE9F6-64FC-43A1-BB6B-0D3DE7AEE1B0.jpeg",
+									"mediaAlt": "Liz's fidget toys like...",
+									"mediaSide": "left",
+									"surface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "about-approach"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "A Note on Language",
+									"anchorId": "",
+									"body": "<p>We respect people's right to use language for their identities that is meaningful to them. We use identity-first language in reference to disability identity unless a person lets us know that they use different language to describe themselves. This means we say \"autistic\" and \"disabled.\"</p><p>For more information on language:</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "The Significance of Semantics: Person-First Language: Why It Matters",
+									"linkHref": "https://www.autistichoya.com/2011/08/significance-of-semantics-person-first.html",
+									"id": "about-note"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
 				"id": "visual_teen_and_adult_services_main",
 				"slug": "teen-and-adult-services",
 				"status": "published",
@@ -1551,334 +1879,6 @@
 									"linkLabel": "",
 									"linkHref": "",
 									"id": "teen-pricing"
-								}
-							}
-						]
-					}
-				}
-			},
-			{
-				"id": "visual_about_and_approach_main",
-				"slug": "about-and-approach",
-				"status": "published",
-				"data": {
-					"title": "About & Approach",
-					"description": "Neuro-affirming support and co-advocacy by and for autistic and disabled people.",
-					"puck_data": {
-						"root": {},
-						"content": [
-							{
-								"type": "HomeHero",
-								"props": {
-									"eyebrow": "",
-									"heading": "About",
-									"lede": "<p>Held in Humanity addresses the harm of interlocking systems of oppression by creating identity-affirming, accessible ways for disabled people to access support, connection, and healing.</p><p>I recognize the systemic inequities and structural violence that block access to needs related to communication, safety, regulation, autonomy, and connection—especially for BIPOC, queer, and multiply marginalized disabled people. Through peer support, resourcing, co-advocacy, holistic wellness, and community, we work to address the root cause of unmet needs and offer spaces where people can receive support that honors their authentic ways of being. My commitment to lifelong unlearning, cultural humility, and collective liberation guides our work.</p>",
-									"ctaLabel": "",
-									"ctaHref": "",
-									"mediaSrc": "/media/Screen-Shot-2024-09-25-at-3.54.32-PM.webp",
-									"mediaAlt": "Let it rain oh let it rain",
-									"surface": "navy",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"id": "about-hero"
-								}
-							},
-							{
-								"type": "SplitSection",
-								"props": {
-									"heading": "Approach",
-									"body": "<p>Held in Humanity is informed by the ethics, values, and practices of <a href=\"https://www.sinsinvalid.org/blog/10-principles-of-disability-justice\">disability justice</a>. I envision a world free from discrimination and oppression, where disability is a natural part of human diversity and multiply marginalized disabled people are valued and liberated. Some beliefs that guide me include:</p><p>Interlocking systems of oppression—like racism, xenaphobia, ableism, transphobia, homophobia, ageism, fatphobia, and sexism—are designed to make us feel shame about our identities and bodyminds.</p><ul role=\"list\"><li>Every human is already whole, worthy of love, dignity, belonging, safety, and joy.</li><li>Our access, equity, liberation, well-being, and healing are interconnected.</li><li>Nonspeaking neurodivergent people can communicate thoughts, questions, resistance, and dreams in their own words.</li><li>There is joy that is inextricably linked to disability.</li><li>Approaches to supports and services should be intersectional, abolitionist, transnational, anti-carceral, anti-oppressive, and trauma-sensitive.</li><li>Disabled adults and children are the experts on their disabilities and supports.</li></ul><p>Knowledge is drawn from a combination of lived experience and research led by those who we aim to support.</p>",
-									"mediaSrc": "/media/B69EE9F6-64FC-43A1-BB6B-0D3DE7AEE1B0.jpeg",
-									"mediaAlt": "Liz's fidget toys like...",
-									"mediaSide": "left",
-									"surface": "default",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "",
-									"linkHref": "",
-									"id": "about-approach"
-								}
-							},
-							{
-								"type": "PlateSection",
-								"props": {
-									"heading": "A Note on Language",
-									"anchorId": "",
-									"body": "<p>We respect people's right to use language for their identities that is meaningful to them. We use identity-first language in reference to disability identity unless a person lets us know that they use different language to describe themselves. This means we say \"autistic\" and \"disabled.\"</p><p>For more information on language:</p>",
-									"surface": "navy",
-									"align": "left",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "The Significance of Semantics: Person-First Language: Why It Matters",
-									"linkHref": "https://www.autistichoya.com/2011/08/significance-of-semantics-person-first.html",
-									"id": "about-note"
-								}
-							}
-						]
-					}
-				}
-			},
-			{
-				"id": "visual_bio_main",
-				"slug": "bio",
-				"status": "published",
-				"data": {
-					"title": "Who We Are",
-					"description": "Liz — Disability Doula, Community Care Worker, and Advocate.",
-					"puck_data": {
-						"root": {},
-						"content": [
-							{
-								"type": "HomeHero",
-								"props": {
-									"eyebrow": "",
-									"heading": "Liz",
-									"lede": "<p><strong>Disability Doula, Community Care Worker, and Advocate</strong></p><p>Liz (she/her) uses an anti-oppression lens to create relationships and spaces where people feel seen, heard, and valued. She leads with curiousity about clients’ lived experiences, interests, feelings, and strengths. By deepening her understanding of and connection with clients, she is able to collaborate with them to facilitate access to resources that work with their identities to meet their needs and goals.</p><p>Liz has made it her mission to affect change that profoundly honors disabled, sick, mad/mentally ill people, and their authentic ways of being in the world. Her approach is deeply informed by the lived experiences of marginalized communities, intersectional justice work, inclusive education, trauma studies, art therapy, Eastern healing practices, and neuroscience. She is committed to helping clients step into their authentic power in a way that honors both personal liberation and collective well-being. She is passionate about creating safe(r), identity-affirming, and culturally sustaining space, particularly for disabled, chronically ill, BIPOC, queer folks and trauma survivors. She engages in ongoing unlearning of her own social conditioning, which she holds as critical to this work.</p>",
-									"ctaLabel": "",
-									"ctaHref": "",
-									"mediaSrc": "/media/Screen-Shot-2025-01-03-at-11.37.11-AM.webp",
-									"mediaAlt": "Portrait of Liz outdoors in a high mountain valley, with snow-patched peaks behind her",
-									"mediaSide": "left",
-									"surface": "navy",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"id": "bio-hero"
-								}
-							},
-							{
-								"type": "SplitSection",
-								"props": {
-									"heading": "Her Why",
-									"body": "<p>Liz’s commitment to supporting disabled folks was sparked by her own experiences in spaces and systems that are not designed for the many ways that she learns, thinks, feels, knows, moves, produces, and exists as a disabled and chronically ill person. As someone who has experienced the ways in which disability is constructed as a problem to be solved, it means a lot to her to hold a space where people are always enough and never a burden.</p><p>Liz has improved access for a caseload of 222 disabled students at the college level, promoted the inclusion of disabled people in DEI initiatives, and guided countless colleagues in deepening their understanding of ableism. After a decade advancing equity and dignity for disabled people in non-profits, educational settings, therapy centers, disability services agencies, higher education, and research institutes, she has created a space where she can be her authentic self while providing others with healing resources. Her path towards eastern healing modalities is a result of her own experience of disability and chronic illness.</p>",
-									"mediaSrc": "/media/IMG_1143.jpg",
-									"mediaAlt": "Liz sitting on red wooden deck steps with a young person using a letter-grid communication board",
-									"mediaSide": "right",
-									"surface": "default",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "",
-									"linkHref": "",
-									"id": "bio-why"
-								}
-							},
-							{
-								"type": "SplitSection",
-								"props": {
-									"heading": "The Journey",
-									"body": "<p>Early in her career, Liz taught visual art and facilitated therapeutic art for adults and children, including students with developmental and intellectual disabilities without access to communication placed in group homes functioning as modern-day institutions. Her commitment to combatting the dehumanization of her students and ensuring communication rights led Liz to seek immersive training in a wide range of user-supported methodologies that strengthen the mind-body connection necessary for multimodal text-based augmentative and alternative communication (AAC). She has developed AAC skills with individual clients, trained families and support staff, designed accessible academic programs, and implemented multimodal text-based AAC in classroom settings. Liz knows that with the right support, all disabled people can communicate their thoughts, questions, boundaries, dreams, and resistance in words, and that open communication is a human right. Her work continues to be guided by disabled and multiply marginalized folks’ lived experiences at the intersections of communication, education, and the medical industrial complex, particularly those of nonspeakers who could only obtain access to communication in their own words outside of systems as a result of being labeled nonverbal. Outside of work, you can find her hiking, reading, and spending time with the people and animals who bring her joy.</p>",
-									"mediaSrc": "/media/IMG_1144.jpg",
-									"mediaAlt": "Liz standing under crisscrossing laser beams in a dark outdoor space, one arm raised, head tipped back",
-									"mediaSide": "left",
-									"surface": "navy",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "",
-									"linkHref": "",
-									"id": "bio-journey"
-								}
-							},
-							{
-								"type": "PlateSection",
-								"props": {
-									"heading": "Credentials",
-									"anchorId": "",
-									"body": "<ul><li>MS Teaching &amp; Curriculum: Inclusive Special Education &amp; Disability Studies, 2021, Syracuse University</li><li>CAS Disability Studies, 2021, Syracuse University</li><li>BA Studio Art, 2014, Vassar College</li><li>Accessible Yoga 200-Hour Teacher Training, Accessible Yoga School</li><li>Usui Holy Fire Reiki, Level 1 and 2, Innergetic Alchemy</li></ul><p><strong>Training Internships</strong></p><ul><li>Art therapy, Create Arts Center, 2016</li><li>Supported typing research, Hussman Institute for Autism, 2016-2018</li><li>Pointing to letters to communicate, Growing Kids Therapy Center, 2016-2017</li></ul>",
-									"surface": "default",
-									"align": "left",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "",
-									"linkHref": "",
-									"id": "bio-credentials"
-								}
-							},
-							{
-								"type": "SplitSection",
-								"props": {
-									"heading": "Crosby",
-									"body": "<p><strong>Director of Wellness and Morale</strong></p><p>Crosby (he/him) has made it his mission to put a smile on the face of everyone he meets. Whether simply existing or providing sensory support with his weight or soft fur, he always succeeds. Outside of work, you can find Crosby hiking, chasing balls, and exploring new places.</p>",
-									"mediaSrc": "/media/C699A301-6FC5-4799-A3C3-D4F5DBE113AC_1_105_c.jpeg",
-									"mediaAlt": "Crosby, a corgi wearing an orange patterned bandana, sitting on a wooden porch and smiling",
-									"mediaSide": "right",
-									"surface": "navy",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "",
-									"linkHref": "",
-									"id": "bio-crosby"
-								}
-							},
-							{
-								"type": "CtaSection",
-								"props": {
-									"heading": "",
-									"body": "",
-									"linkLabel": "Get In Touch",
-									"linkHref": "/contact",
-									"surface": "card",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"id": "bio-cta"
-								}
-							}
-						]
-					}
-				}
-			},
-			{
-				"id": "visual_home_main",
-				"slug": "home",
-				"status": "published",
-				"data": {
-					"title": "Held in Humanity",
-					"description": "Neuro-affirming support and co-advocacy by and for autistic and disabled people.",
-					"puck_data": {
-						"root": {},
-						"content": [
-							{
-								"type": "HomeHero",
-								"props": {
-									"eyebrow": "Where authenticity meets healing",
-									"heading": "Neuro-affirming support and co-advocacy by and for autistic and disabled people",
-									"lede": "",
-									"ctaLabel": "About Held in Humanity",
-									"ctaHref": "/about-and-approach",
-									"mediaSrc": "/media/rainbow-hands-with-fingers-homepage.webp",
-									"mediaAlt": "Hands glimmering in rainbow awesomeness.",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"id": "home-hero"
-								}
-							},
-							{
-								"type": "PlateSection",
-								"props": {
-									"heading": "I provide:",
-									"anchorId": "",
-									"body": "<p>Autistic clients and their caregivers come to me for all sorts of reasons. Most often, it’s because they feel overwhelmed, isolated, or unsure of how to move forward in a world that isn’t designed for autistic people, especially those who are BIPOC, refugees, immigrants, trans, or queer. People reach out to me when they want more — more access, more affirmation, more understanding.</p><p>I can help you lean into your strengths, deepen self-understanding, and get curious about the interlocking systems of oppression and structures getting in the way of your needs — needs related to communication, safety, regulation, autonomy, joy, and connection. Together, we can reframe what support means for you, and co-create tools and resources that align with who you are, not who the world expects you to be.</p><ul><li>One-on-one support for autistic teens and adults</li><li>Education and resources for parents and caregivers of nonspeaking autistic children</li></ul>",
-									"surface": "default",
-									"align": "center",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "narrow",
-									"linkLabel": "Free Consultation",
-									"linkHref": "/contact",
-									"id": "home-provide"
-								}
-							},
-							{
-								"type": "SplitSection",
-								"props": {
-									"heading": "I'm Liz and I'm a Disability Doula",
-									"body": "<p>Disability doula: A disabled person who offers emotional, informational, practical, and bodymind support from an anti-oppressive lens to support and mentor other disabled people in learning disabled skills to navigate a world designed for able-bodied people.</p><p>I offer a unique, peer-based model of care that centers lived experience and accessibility— filling gaps often left by systems. Creating spaces where people feel safe to pull back the curtain, show up fully and vulnerably, where their core self is honored, has always been at the heart of who I am. Grounded in lived experience and specialized knowledge in autism, disability, accessibility, and ableism, I’m dedicated to supporting my clients as they lean into self-trust and a life in which they belong.</p><p>By prioritizing autonomy, consent, and community-rooted care, I offer support that can feel especially empowering for those who have experienced oppression, harm, dismissal, or misunderstanding within medical and educational systems.</p>",
-									"mediaSrc": "/media/Screen-Shot-2025-01-03-at-11.37.11-AM.webp",
-									"mediaAlt": "Liz trekking it through the mountains.",
-									"mediaSide": "left",
-									"surface": "navy",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "More about me",
-									"linkHref": "/bio",
-									"id": "home-about"
-								}
-							},
-							{
-								"type": "CardsSection",
-								"props": {
-									"heading": "Services",
-									"columns": "3",
-									"cardSurface": "default",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"cards": [
-										{
-											"title": "Individual Support",
-											"body": "Explore potential needs, barriers, supports, accommodations, resources, or identity in an affirming space.",
-											"imageSrc": "/media/coffee-and-laptop-1.webp",
-											"imageAlt": "",
-											"linkLabel": "Explore Individual Support",
-											"linkHref": "/teen-and-adult-services"
-										},
-										{
-											"title": "Identity Consultations",
-											"body": "Explore your sense of self in a collaborative, neurodiversity-affirming way.",
-											"imageSrc": "/media/Final-Family-Con.webp",
-											"imageAlt": "",
-											"linkLabel": "Explore Identity Consultations",
-											"linkHref": "/teen-and-adult-services"
-										},
-										{
-											"title": "Expressive Art",
-											"body": "Explore your inner world and communicate your thoughts, feelings, and experiences in a non-verbal way.",
-											"imageSrc": "/media/Final-Training-arc.webp",
-											"imageAlt": "",
-											"linkLabel": "Explore Expressive Art",
-											"linkHref": "/therapeutic-art"
-										}
-									],
-									"id": "home-services"
-								}
-							},
-							{
-								"type": "SplitSection",
-								"props": {
-									"heading": "Shifting the Paradigm",
-									"body": "<p>The dominant eurocentric, medicalized, and neurotypical lens that guides our understanding of autism fails to accurately convey who we are, why we struggle, and what true support looks like. Our current approach to autism is rooted in ableism and shaped by systems of compliance, control, and colonization. The existing system creates a narrow view of what’s acceptable and “functional.”</p><p>Disabled people, especially those who are BIPOC, refugees, immigrants, trans, or queer, are systemically othered, pathologized, and dehumanized by our schools, healthcare system, and communities, often without resistance. Most of us are taught how to suppress our needs, and how to endure environments that harm us. Many are left out altogether—denied even the most basic access to communication, care, and community. The result is trauma, isolation, poverty, abuse, and violence with limited avenues for self-advocacy.</p><p>Held in Humanity addresses the deeper root: systems that disconnect us from our bodyminds, our identities, community, culture, and authentic expression. We need more people ready to help co-create a world where autistic people aren’t just surviving—but connecting, healing, and thriving. My mission is to affirm the humanity of disabled people, centering their rights, authenticity, and joy.</p>",
-									"mediaSrc": "/media/IMG_7173-3.jpg",
-									"mediaAlt": "",
-									"mediaSide": "right",
-									"surface": "navy",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "",
-									"linkHref": "",
-									"id": "home-paradigm"
-								}
-							},
-							{
-								"type": "PlateSection",
-								"props": {
-									"heading": "FAQs",
-									"anchorId": "",
-									"body": "<p><strong>What are support sessions?</strong></p><p>Individual support sessions are client-led sessions that offer intuitive emotional, practical, and bodymind support to teens and adults through every stage before and after identifying as autistic or neurodivergent. It's an opportunity to get curious about the oppressive norms, systems, and structures getting in the way and explore the supports that work with your identities to meet your needs and goals in a just and healing way.</p>",
-									"surface": "default",
-									"align": "center",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "narrow",
-									"linkLabel": "More FAQs",
-									"linkHref": "/resources",
-									"id": "home-faqs"
-								}
-							},
-							{
-								"type": "SplitSection",
-								"props": {
-									"heading": "What Are Neurodiversity-affirming Practices?",
-									"body": "<p>How can you tell if something is truly neuro-affirming or appropriating the language of the neurodiversity movement?</p><p><strong>Neurodiversity-affirming Practices:</strong></p><ul><li>Recognize neurodivergence as a natural way of being and identity rather than constructing it as different, other, or flawed</li><li>Deconstruct expectations rooted in neuronormativity and white supremacy</li><li>Prioritize the lived experience an needs of neurodivergent people</li><li>Design supports and environments that ensure communication, safety, rights, access, and joy for neurodivergent people</li><li>Celebrate the culture of neurodivergence and the richness of neurodiversity</li></ul><p><strong>They Do Not:</strong></p><ul><li>Use strategies to make people comply</li><li>Form hypotheses about people's motivations or the functions of their behavior based on observations</li><li>Change how someone behaves or lives without their expressed desire and consent</li><li>Positively reinforce people for performing neurotypicality or negatively reinforce people for presenting as neurodivergent</li></ul>",
-									"mediaSrc": "/media/pexels-alliefeeley-20671757-scaled.jpg",
-									"mediaAlt": "An image with a note - You are enough.",
-									"mediaSide": "left",
-									"surface": "navy",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "Free Consultation",
-									"linkHref": "/contact",
-									"id": "home-practices"
 								}
 							}
 						]
