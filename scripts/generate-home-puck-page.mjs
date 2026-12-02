@@ -328,13 +328,12 @@ if (postLocal) {
 		const putJson = await put.json();
 		assert(put.ok, `local PUT failed — HTTP ${put.status} ${JSON.stringify(putJson)}`);
 		console.log(`local D1: updated existing home entry (id=${existing.id})`);
-		if (existing.status !== "published") {
-			const pub = await fetch(`${LOCAL}/_emdash/api/content/visual_pages/${existing.id}/publish`, {
-				method: "POST", headers: { Authorization: `Bearer ${token}` },
-			});
-			assert(pub.ok, `local publish failed — HTTP ${pub.status}`);
-			console.log("local D1: published");
-		}
+		// A PUT creates a draft revision; always publish so the new content goes live.
+		const pub = await fetch(`${LOCAL}/_emdash/api/content/visual_pages/${existing.id}/publish`, {
+			method: "POST", headers: { Authorization: `Bearer ${token}` },
+		});
+		assert(pub.ok, `local publish failed — HTTP ${pub.status}`);
+		console.log("local D1: published");
 	} else {
 		const res = await fetch(`${LOCAL}/_emdash/api/content/visual_pages`, {
 			method: "POST",

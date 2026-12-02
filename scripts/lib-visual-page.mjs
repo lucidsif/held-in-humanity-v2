@@ -53,13 +53,14 @@ export async function pushVisualPageLocal(entry, { local = LOCAL_ORIGIN, failOnE
 		const putJson = await put.json();
 		if (!put.ok) throw new Error(`local PUT failed — HTTP ${put.status} ${JSON.stringify(putJson).slice(0, 400)}`);
 		console.log(`local D1: updated existing ${entry.slug} entry (id=${existing.id})`);
-		if (existing.status !== "published") {
-			const pub = await fetch(`${local}/_emdash/api/content/visual_pages/${existing.id}/publish`, {
-				method: "POST", headers: { Authorization: `Bearer ${token}` },
-			});
-			if (!pub.ok) throw new Error(`local publish failed — HTTP ${pub.status}`);
-			console.log("local D1: published");
-		}
+		// A PUT creates a draft revision; the published entry must be re-published
+		// for the new content to become live (the list/live entry never changes
+		// until publish). Always publish, not only for unpublished entries.
+		const pub = await fetch(`${local}/_emdash/api/content/visual_pages/${existing.id}/publish`, {
+			method: "POST", headers: { Authorization: `Bearer ${token}` },
+		});
+		if (!pub.ok) throw new Error(`local publish failed — HTTP ${pub.status}`);
+		console.log("local D1: published");
 		return { id: existing.id, created: false };
 	}
 
