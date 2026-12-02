@@ -105,6 +105,30 @@ export function validatePuckDoc({ slug, content }) {
 	}
 }
 
+/**
+ * Move a spec's top-level item `id` into `props.id` (the Puck-canonical shape:
+ * { type, props: { id, ... } }). Puck's editor reads item ids from `props.id`
+ * (walkAppState -> props.id); a top-level id leaves props.id undefined, which
+ * crashes the outline (`s.indicator.position` on null) and breaks selection.
+ * Fails loudly on a missing or duplicate id, or on a props.id that conflicts.
+ */
+export function normalizePuckContent(slug, content) {
+	assert(Array.isArray(content) && content.length > 0, `${slug}: expected a non-empty content array`);
+	const seen = new Set();
+	return content.map((item, index) => {
+		assert(item && typeof item === "object", `${slug} item[${index}]: expected an object`);
+		assert(typeof item.id === "string" && item.id.trim(), `${slug} item[${index}] (${item.type}): missing top-level id`);
+		const id = item.id.trim();
+		assert(!seen.has(id), `${slug} item[${index}] (${item.type}): duplicate id "${id}"`);
+		seen.add(id);
+		assert(item.props && typeof item.props === "object" && !Array.isArray(item.props), `${slug} item[${index}] (${item.type}): expected a props object`);
+		if (item.props.id !== undefined && item.props.id !== id) {
+			throw new Error(`puck-build: ${slug} item[${index}] (${item.type}): props.id "${item.props.id}" conflicts with top-level id "${id}" — specs must not write ids in two places`);
+		}
+		return { type: item.type, props: { ...item.props, id } };
+	});
+}
+
 /** Assemble the visual_pages entry (seed + D1) for a slug. */
 export function puckEntry({ slug, title, description, puckData }) {
 	assert(slug && /^[a-z0-9-]+$/.test(slug), `unexpected slug "${slug}"`);
@@ -117,7 +141,7 @@ export function puckEntry({ slug, title, description, puckData }) {
 		data: {
 			title: String(title).trim(),
 			description: String(description ?? "").trim(),
-			puck_data: { root: {}, content: puckData.content },
+			puck_data: { root: {}, content: normalizePuckContent(slug, puckData.content) },
 		},
 	};
 }

@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import {
 	readSeed, writeSeed, upsertSeedVisualPage, pushVisualPageLocal, fetchLocalEntry,
 } from "./lib-visual-page.mjs";
+import { normalizePuckContent } from "./lib-puck-build.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -146,7 +147,7 @@ const heroEyebrow = ""; // no eyebrow on this page (WP has none) — locked out 
 
 const puckData = {
 	root: {},
-	content: [
+	content: normalizePuckContent("about-and-approach", [
 		{
 			id: "about-hero",
 			type: "HomeHero",
@@ -197,7 +198,7 @@ const puckData = {
 				linkHref: noteLinkHref,
 			},
 		},
-	],
+	]),
 };
 
 // Sanity checks (wcag): exactly one H1 (HomeHero), no freeform props, registered

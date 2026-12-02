@@ -13,6 +13,7 @@
 //   node scripts/generate-home-puck-page.mjs --post-local # also create/publish in local D1
 //   node scripts/generate-home-puck-page.mjs --dry-run    # print the document only
 import { readFileSync, writeFileSync } from "node:fs";
+import { normalizePuckContent } from "./lib-puck-build.mjs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -135,7 +136,7 @@ const body = (...parts) => parts.filter(Boolean).join("");
 
 const puckData = {
 	root: {},
-	content: [
+	content: normalizePuckContent("home", [
 		{
 			id: "home-hero",
 			type: "HomeHero",
@@ -265,7 +266,7 @@ const puckData = {
 				linkHref: practicesCtaHref,
 			},
 		},
-	],
+	]),
 };
 
 // Sanity checks (wcag): exactly one H1 (HomeHero), no freeform props, and every

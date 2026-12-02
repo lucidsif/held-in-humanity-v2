@@ -94,10 +94,23 @@ export function runPuckChecks(root = ROOT) {
 				continue;
 			}
 			let heroCount = 0;
+			const seenIds = new Set();
 			for (const item of puck.content) {
 				if (HERO_TYPES.has(item.type)) heroCount++;
 				if (registeredComponents.size > 0 && !registeredComponents.has(item.type)) {
 					errors.push(`[seed] visual_pages/${slug} references unregistered Puck component "${item.type}".`);
+				}
+				// Puck stores item ids inside props — a top-level id leaves props.id undefined,
+				// which crashes the outline (s.indicator.position on null) and breaks selection.
+				if (typeof item?.props?.id !== "string" || !item.props.id.trim()) {
+					errors.push(`[seed] visual_pages/${slug} (${item?.type}) is missing props.id — Puck shape is { type, props: { id, ... } }.`);
+				} else if (seenIds.has(item.props.id)) {
+					errors.push(`[seed] visual_pages/${slug} has duplicate props.id "${item.props.id}".`);
+				} else {
+					seenIds.add(item.props.id);
+				}
+				if (item?.id !== undefined) {
+					errors.push(`[seed] visual_pages/${slug} (${item?.type}) has a top-level id "${item.id}" — ids live in props.id, not at the item root.`);
 				}
 				const serialized = JSON.stringify(item.props ?? {});
 				if (/<script\b|javascript:/i.test(serialized)) {
