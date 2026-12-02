@@ -1,0 +1,46 @@
+---
+// Renders a typed image field from a copy collection: the annotated wrapper carries EmDash's
+// data-emdash-ref + data-copy-kind="image", so the inline toolbar opens the image popover on
+// click (browse / upload / alt text). Visitors get a plain <img> with zero client JS.
+// The stored value can be a media record ({id, meta: {storageKey}, width, height, alt}) or a
+// src-only value; copy.image() resolves both. Use it for media that is essential to the page —
+// a missing/blank value renders nothing (the dev path throws, see lib/copy.ts).
+import type { Copy } from "../lib/copy";
+
+interface Props {
+	copy: Copy;
+	field: string;
+	class?: string;
+	wrapperTag?: "div" | "figure" | "span";
+	loading?: "eager" | "lazy";
+	decoding?: "async" | "sync" | "auto";
+	fetchpriority?: "high" | "low" | "auto";
+}
+const {
+	copy,
+	field,
+	class: className,
+	wrapperTag: WrapperTag = "div",
+	loading,
+	decoding,
+	fetchpriority,
+} = Astro.props;
+const value = copy.image(field);
+// An empty src only happens via the prod-quiet guard path; render nothing rather than a broken <img>.
+const visible = !!value && typeof value.src === "string" && value.src.trim() !== "";
+const attrs = visible ? copy.edit(field) : {};
+---
+
+{visible && (
+	<WrapperTag class={className} {...attrs}>
+		<img
+			src={value.src}
+			alt={value.alt}
+			width={value.width}
+			height={value.height}
+			loading={loading}
+			decoding={decoding}
+			fetchpriority={fetchpriority}
+		/>
+	</WrapperTag>
+)}

@@ -6,7 +6,7 @@ import { getEmDashEntry } from "emdash";
 import seed from "../../seed/seed.json" with { type: "json" };
 import { escapeAttr, escapeText, isBlankText, richText, renderBlocks, renderRich } from "./rich.ts";
 
-export type CopyFieldType = "string" | "text" | "portableText" | "repeater";
+export type CopyFieldType = "string" | "text" | "portableText" | "repeater" | "image";
 
 export interface Copy {
 	/** Plain string, for title, meta and attributes. */
@@ -19,6 +19,8 @@ export interface Copy {
 	blocks(key: string): string;
 	/** Repeater as a list of non-blank strings (one sub-field "item"). */
 	list(key: string): string[];
+	/** Image field resolved for rendering (src, alt, dimensions). Throws when missing. */
+	image(key: string): ImageValue;
 	/** True when an editor is viewing the page with EmDash visual editing on. Visitors always get false. */
 	editing: boolean;
 	/** Attributes to spread on the element that shows this field: EmDash's field ref plus the field type. Frozen and empty when not editing. */
@@ -26,6 +28,44 @@ export interface Copy {
 	/** Exact raw Portable Text array from the live entry (keeping EmDash's non-enumerable edit symbol) when editing, else undefined. */
 	raw(key: string): unknown;
 }
+
+/**
+ * A rendered image field value: where the image is and what to say about it.
+ * Built from the stored image value (local media record or a legacy src-only value).
+ */
+export interface ImageValue {
+	src: string;
+	alt: string;
+	width?: number;
+	height?: number;
+}
+
+/** The internal media file route for a stored storageKey. Mirrors the admin's localMediaFileUrl. */
+export const localMediaUrl = (storageKey: string) => `/_emdash/api/media/file/${encodeURIComponent(storageKey)}`;
+
+/** Resolve a stored image value to a renderable src, or null when it has none. */
+const imageSrcOf = (v: unknown): string | null => {
+	if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+	const o = v as Record<string, unknown>;
+	if (typeof o.src === "string" && !isBlankText(o.src)) return o.src.trim();
+	const meta = o.meta as Record<string, unknown> | undefined;
+	const storageKey = meta && typeof meta.storageKey === "string" ? meta.storageKey.trim() : "";
+	if (storageKey) return localMediaUrl(storageKey);
+	// External media carries a previewUrl for display; use it as the render src.
+	if (typeof o.previewUrl === "string" && !isBlankText(o.previewUrl)) return o.previewUrl.trim();
+	return null;
+};
+
+/** Normalize a stored image value, or null when it has neither a usable src nor a storageKey. */
+export const imageOf = (v: unknown): ImageValue | null => {
+	const src = imageSrcOf(v);
+	if (!src) return null;
+	const o = v as Record<string, unknown>;
+	const alt = typeof o.alt === "string" ? o.alt : "";
+	const width = typeof o.width === "number" && o.width > 0 ? o.width : undefined;
+	const height = typeof o.height === "number" && o.height > 0 ? o.height : undefined;
+	return { src, alt, ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}) };
+};
 
 type EditProxy = Record<string, Record<string, string> | undefined>;
 
@@ -83,8 +123,12 @@ const overLimit = (field: SeedField | undefined, type: CopyFieldType, v: unknown
 	return null;
 };
 
-const hasValue = (type: CopyFieldType, v: unknown) =>
-	type === "repeater" ? listOf(v).length > 0 : type === "portableText" ? richText(v) !== "" : nonBlankString(v);
+const hasValue = (type: CopyFieldType, v: unknown) => {
+	if (type === "repeater") return listOf(v).length > 0;
+	if (type === "portableText") return richText(v) !== "";
+	if (type === "image") return imageOf(v) !== null;
+	return nonBlankString(v);
+};
 
 export function makeCopy(
 	collection: string,
@@ -140,6 +184,19 @@ export function makeCopy(
 
 	const editing = !!edit && Object.keys(edit).length > 0;
 
+	const image = (key: string): ImageValue =>
+		guard(
+			key,
+			["image"],
+			(type) => {
+				const v = imageOf(pick(key, type));
+				if (!v) throw new Error(`copy: ${collection}.${key} is missing or invalid in the main entry`);
+				return v;
+			},
+			// Prod-quiet path must still return a usable-shape value; the throw above is the dev/test path.
+			{ src: "", alt: "" },
+		);
+
 	const text = (key: string) =>
 		guard(
 			key,
@@ -151,7 +208,7 @@ export function makeCopy(
 	const editAttrs = (key: string): Readonly<Record<string, string>> =>
 		guard(
 			key,
-			["string", "text", "portableText", "repeater"],
+			["string", "text", "portableText", "repeater", "image"],
 			(type) => (editing ? { ...edit![key], "data-copy-kind": type } : NO_ATTRS),
 			NO_ATTRS,
 		);
@@ -193,6 +250,7 @@ export function makeCopy(
 				(type) => listOf(pick(key, type)),
 				[],
 			),
+		image,
 	};
 }
 

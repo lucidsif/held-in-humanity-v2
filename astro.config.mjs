@@ -6,6 +6,7 @@ import { visualEditor } from "./src/plugins/visual-editor.mjs";
 import { contactForm } from "./src/plugins/contact.mjs";
 import { defineConfig } from "astro/config";
 import emdash from "emdash/astro";
+import puck from "emdash-plugin-puck";
 
 export default defineConfig({
 	output: "server",
@@ -39,6 +40,9 @@ export default defineConfig({
 	},
 	vite: {
 		server: { strictPort: true },
+		// Pin Puck's core dep so it is optimized once instead of triggering Vite's
+		// "Outdated Optimize Dep" 504 banner in the admin.
+		optimizeDeps: { include: ["@puckeditor/core"] },
 	},
 	image: {
 		layout: "constrained",
@@ -72,6 +76,12 @@ export default defineConfig({
 				// Contact-form plugin: the public submission endpoint as a native
 				// EmDash plugin route (replaces the old site-owned /api/contact route).
 				contactForm(),
+				// Puck visual editor: WCAG-locked sections in the admin (visual_pages
+				// collection, served at /visual/<slug>/). Admin-only — public visitors
+				// get 0 KB client React from the SSR renderer.
+				puck({
+					adminEntry: new URL("./src/puck/admin.tsx", import.meta.url).href,
+				}),
 			],
 		}),
 	],
