@@ -95,7 +95,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			const eyebrow = textOf(p.eyebrow);
 			const img = typeof p.mediaSrc === "string" ? p.mediaSrc.trim() : "";
 			return (
-				<div class={cx("puck-home-hero", p.surface === "navy" && "puck-home-hero--navy", mods)}>
+				<div class={cx("puck-home-hero", p.surface === "navy" && "puck-home-hero--navy", mediaSide(p.mediaSide) === "left" && "puck-home-hero--media-left", mods)}>
 					<div class="puck-container">
 						<div class="puck-home-hero-grid">
 							<div class="puck-home-hero-copy">
@@ -163,7 +163,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			return (
 				<section class={cx("puck-band", bandClass(surf), mods)} aria-labelledby={id}>
 					<div class="puck-container">
-						<div class={cx("puck-split", imgSide === "right" && "puck-split--right")}>
+						<div class={cx("puck-split", imgSide === "right" && "puck-split--right", imgSide === "left" && "puck-split--left")}>
 							<div class="puck-split-copy">
 								<h2 id={id}>{heading}</h2>
 								{bodyHtml && <div class="puck-rich" set:html={bodyHtml} />}
@@ -296,16 +296,17 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 		}
 
 		if (item.type === "CtaSection") {
-			const heading = textOf(p.heading);
+			const heading = textOf(p.heading).trim();
+			const hasHeading = heading !== "";
 			const id = headingId(idx, "cta", heading);
 			const bodyHtml = sanitizePuckHtml(p.body);
 			const linkLabel = textOf(p.linkLabel);
 			const linkHref = safeHref(p.linkHref);
 			const surf = surface(p.surface);
 			return (
-				<section class={cx("puck-band", bandClass(surf), "puck-cta", mods)} aria-labelledby={id}>
+				<section class={cx("puck-band", bandClass(surf), "puck-cta", mods)} aria-labelledby={hasHeading ? id : undefined}>
 					<div class="puck-container">
-						<h2 id={id}>{heading}</h2>
+						{hasHeading && <h2 id={id}>{heading}</h2>}
 						{bodyHtml && <div class="puck-rich" set:html={bodyHtml} />}
 						{linkLabel && linkHref && (
 							<div class="puck-actions">

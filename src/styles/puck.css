@@ -256,10 +256,14 @@
 .puck-split { display: grid; gap: 2rem; align-items: center; }
 @media (min-width: 992px) {
 	.puck-split { grid-template-columns: 1.05fr 1fr; }
+	.puck-split--left { grid-template-columns: 1.05fr 1fr; }
+	.puck-split--left .puck-split-media { order: -1; }
+	.puck-split--left .puck-split-copy { order: 0; }
 	.puck-split--right { grid-template-columns: 1fr 1.05fr; }
 	.puck-split--right .puck-split-media { order: 2; }
 	.puck-split--right .puck-split-copy { order: 1; }
 }
+/* Mobile: the split stacks copy then media, like the native row. */
 .puck-split-media img {
 	width: 100%;
 	height: auto;
@@ -307,14 +311,21 @@
 .puck-home-hero .puck-actions { margin: 0 0 0.25rem; }
 .puck-home-hero .puck-actions .puck-btn { margin-top: 0; }
 
+/* Mobile: single column; a media-left hero stacks the image above the copy. */
+.puck-home-hero-grid {
+	display: grid;
+	gap: 2rem;
+	align-items: center;
+}
 @media (min-width: 992px) {
 	.puck-home-hero-grid {
-		display: grid;
 		grid-template-columns: 1.05fr 1fr;
 		gap: 2.5rem;
-		align-items: center;
 	}
+	.puck-home-hero--media-left .puck-home-hero-grid { grid-template-columns: 1fr 1.05fr; }
 }
+.puck-home-hero--media-left .puck-home-hero-media { order: -1; }
+.puck-home-hero--media-left .puck-home-hero-copy { order: 0; }
 .puck-home-hero-media { margin: 0; min-width: 0; }
 .puck-home-hero-media img {
 	width: 100%;

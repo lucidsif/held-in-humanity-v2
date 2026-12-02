@@ -148,7 +148,7 @@ export function renderBlocks(value: unknown, ctx: RichContext = {}): string {
 	};
 	for (const block of blocksOf(value)) {
 		const html = renderBlockInline(block, richWrap, true, ctx);
-		if (stripEmpty(html)) continue;
+		if (isBlankText(html.replace(/<[^>]*>/g, ""))) continue;
 		if (block.listItem === "bullet") {
 			listItems.push(html);
 		} else {

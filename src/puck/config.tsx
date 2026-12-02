@@ -43,9 +43,10 @@ export interface SplitSectionProps {
 }
 
 // HomeHero is a home-page-specific variant of HeroBand: one H1, small-caps eyebrow,
-// rich-text lede, one primary CTA, and a required image on the right. Left alignment
+// rich-text lede, one primary CTA, and a required image. Left alignment
 // is locked; the surface is an audited token (cream default, navy) with the same
-// scale/spacing/width tokens as the rest of the kit.
+// scale/spacing/width tokens as the rest of the kit. The media side is an audited
+// left/right radio (default right) — not a freeform prop.
 export interface HomeHeroProps {
 	eyebrow: Editable;
 	heading: Editable;
@@ -54,6 +55,7 @@ export interface HomeHeroProps {
 	ctaHref: string;
 	mediaSrc: string;
 	mediaAlt: string;
+	mediaSide: "left" | "right";
 	surface: SurfaceToken;
 	textScale: ScaleToken;
 	spacing: SpaceToken;
@@ -334,6 +336,7 @@ export const config: Config<PuckProps> = {
 				ctaHref: { type: "text", label: "Primary button URL (e.g. /contact or mailto:)" },
 				mediaSrc: mediaField("Image (library or /images/ URL)"),
 				mediaAlt: { type: "textarea", label: "Image alt text (required for accessibility)" },
+				mediaSide: MEDIA_SIDE_FIELD,
 				surface: SURFACE_FIELD(),
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
@@ -347,15 +350,16 @@ export const config: Config<PuckProps> = {
 				ctaHref: "/contact",
 				mediaSrc: "",
 				mediaAlt: "",
+				mediaSide: "right",
 				surface: "default",
 				textScale: "default",
 				spacing: "default",
 				width: "default",
 			},
-			render: ({ heading, lede, ctaLabel, ctaHref, mediaSrc, mediaAlt, eyebrow, surface, textScale, spacing, width }) => {
+			render: ({ heading, lede, ctaLabel, ctaHref, mediaSrc, mediaAlt, mediaSide, eyebrow, surface, textScale, spacing, width }) => {
 				const primary = safeHref(ctaHref);
 				return (
-					<div className={cx("puck-home-hero", surface === "navy" && "puck-home-hero--navy", sectionMods({ textScale, spacing, width }))}>
+					<div className={cx("puck-home-hero", surface === "navy" && "puck-home-hero--navy", mediaSide === "left" && "puck-home-hero--media-left", sectionMods({ textScale, spacing, width }))}>
 						<div className="puck-container">
 							<div className="puck-home-hero-grid">
 								<div className="puck-home-hero-copy">
@@ -469,7 +473,7 @@ export const config: Config<PuckProps> = {
 				return (
 				<section className={cx("puck-band", bandClass(surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={`${id}-h`}>
 					<div className="puck-container">
-						<div className={cx("puck-split", mediaSide === "right" && "puck-split--right")}>
+						<div className={cx("puck-split", mediaSide === "right" && "puck-split--right", mediaSide === "left" && "puck-split--left")}>
 							<div className="puck-split-copy">
 								<h2 id={`${id}-h`}>{heading}</h2>
 								<RichValue value={body} />
@@ -697,10 +701,10 @@ export const config: Config<PuckProps> = {
 		},
 
 		CtaSection: {
-			label: "Call to action (H2)",
+			label: "Call to action (optional H2)",
 			fields: {
-				heading: { type: "text", label: "Section heading (H2)", contentEditable: true },
-				body: RICH_FIELD("Supporting text (rich text)"),
+				heading: { type: "text", label: "Section heading (H2, optional)", contentEditable: true },
+				body: RICH_FIELD("Supporting text (rich text, optional)"),
 				linkLabel: { type: "text", label: "Action link label", contentEditable: true },
 				linkHref: { type: "text", label: "Action link URL (e.g. /contact)" },
 				surface: SURFACE_FIELD(),
@@ -720,11 +724,13 @@ export const config: Config<PuckProps> = {
 			},
 			render: ({ id, heading, body, linkLabel, linkHref, surface, textScale, spacing, width }) => {
 				const href = safeHref(linkHref);
+				const hasHeading = typeof heading === "string" && heading.trim() !== "";
+				const hasBody = typeof body === "string" && body.trim() !== "";
 				return (
-					<section className={cx("puck-band", bandClass(surface), "puck-cta", sectionMods({ textScale, spacing, width }))} aria-labelledby={`${id}-h`}>
+					<section className={cx("puck-band", bandClass(surface), "puck-cta", sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
 						<div className="puck-container">
-							<h2 id={`${id}-h`}>{heading}</h2>
-							<RichValue value={body} />
+							{hasHeading && <h2 id={`${id}-h`}>{heading}</h2>}
+							{hasBody && <RichValue value={body} />}
 							{href && (
 								<div className="puck-actions">
 									<a className="puck-btn" href={href}>
