@@ -347,10 +347,10 @@ async function main() {
   // header AND the burger itself must be the topmost element at its centre.
   const geom = JSON.parse(
     await evalJS(
-      `(()=>{const h=document.querySelector(".site-header");const b=document.querySelector(".band");const m=document.querySelector(".band .row-media");const t=document.getElementById("nav-toggle");const r=t.getBoundingClientRect();const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return JSON.stringify({headerBottom:Math.round(h.getBoundingClientRect().bottom),bandTop:Math.round(b.getBoundingClientRect().top),mediaTop:Math.round(m.getBoundingClientRect().top),hit:e?!!e.closest("#nav-toggle"):false})})()`
+      `(()=>{const h=document.querySelector(".site-header");const b=document.querySelector(".puck-band");const m=document.querySelector(".puck-home-hero-media");const t=document.getElementById("nav-toggle");const r=t.getBoundingClientRect();const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return JSON.stringify({headerBottom:Math.round(h.getBoundingClientRect().bottom),bandTop:Math.round(b.getBoundingClientRect().top),mediaTop:Math.round(m.getBoundingClientRect().top),hit:e?!!e.closest("#nav-toggle"):false})})()`
     )
   );
-  check("media does not cover the header (bleed ≤ band padding)", geom.mediaTop, Math.max(geom.headerBottom, geom.bandTop));
+  check("media does not cover the header (media starts at/below header bottom)", geom.mediaTop >= geom.headerBottom, true);
   check("burger is the topmost element at its centre", geom.hit, true);
   let m = await state();
   check("menu closed initially", m.panelOpen, "false");

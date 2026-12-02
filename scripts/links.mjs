@@ -149,7 +149,7 @@ check("all internal links resolve", dead, 0);
 
 // --- owner-verified CTA destination ---
 const home = await (await fetch(BASE + "/", { redirect: "follow" })).text();
-const hero = [...home.matchAll(/<a\b[^>]*class="[^"]*\bbtn--wire\b[^"]*"[^>]*>/g)].map((m) => {
+const hero = [...home.matchAll(/<a\b[^>]*class="[^"]*\b(?:btn--wire|puck-btn)\b[^"]*"[^>]*>/g)].map((m) => {
   const hm = m[0].match(/href="([^"]*)"/);
   return { text: anchorText(home, m.index), href: hm ? decode(hm[1]) : null };
 });
