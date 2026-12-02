@@ -69,6 +69,63 @@
 			]
 		},
 		{
+			"slug": "copy_home",
+			"label": "Home page copy",
+			"labelSingular": "Home page copy",
+			"description": "The words on the home page. Edit the entry named main. Layout stays code-side; only text moves here.",
+			"routable": false,
+			"group": "Page copy",
+			"supports": ["drafts", "revisions", "no-scheduling"],
+			"fields": [
+				{ "slug": "hero_eyebrow", "label": "Hero eyebrow (small line above the heading)", "type": "string", "validation": { "maxLength": 120 } },
+				{ "slug": "hero_title", "label": "Hero heading", "type": "string", "required": true, "validation": { "maxLength": 200 } },
+				{ "slug": "hero_cta_label", "label": "Hero button text", "type": "string", "required": true, "validation": { "maxLength": 80 } },
+				{ "slug": "hero_cta_href", "label": "Hero button link", "type": "string", "required": true, "validation": { "maxLength": 200 } },
+				{ "slug": "intro_p1", "label": "Intro paragraph 1", "type": "portableText", "required": true, "validation": { "maxLength": 1500 } },
+				{ "slug": "intro_p2", "label": "Intro paragraph 2", "type": "portableText", "required": true, "validation": { "maxLength": 1500 } },
+				{ "slug": "intro_h2", "label": "Intro heading (“I provide:”)", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "intro_bullets", "label": "Intro list items", "type": "repeater", "validation": { "maxItems": 8, "subFields": [ { "slug": "item", "type": "string", "label": "Item", "maxLength": 300 } ] } },
+				{ "slug": "intro_cta_label", "label": "Intro button text", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "intro_cta_href", "label": "Intro button link", "type": "string", "validation": { "maxLength": 200 } },
+				{ "slug": "about_h2", "label": "About heading", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "about_p1", "label": "About paragraph 1", "type": "portableText", "validation": { "maxLength": 1500 } },
+				{ "slug": "about_p2", "label": "About paragraph 2", "type": "portableText", "validation": { "maxLength": 1500 } },
+				{ "slug": "about_p3", "label": "About paragraph 3", "type": "portableText", "validation": { "maxLength": 1500 } },
+				{ "slug": "about_cta_label", "label": "About button text", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "about_cta_href", "label": "About button link", "type": "string", "validation": { "maxLength": 200 } },
+				{ "slug": "services_heading", "label": "Services heading", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "card_1_heading", "label": "Card 1 heading", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "card_1_body", "label": "Card 1 body", "type": "portableText", "validation": { "maxLength": 400 } },
+				{ "slug": "card_1_cta_label", "label": "Card 1 button text", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "card_1_cta_href", "label": "Card 1 button link", "type": "string", "validation": { "maxLength": 200 } },
+				{ "slug": "card_2_heading", "label": "Card 2 heading", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "card_2_body", "label": "Card 2 body", "type": "portableText", "validation": { "maxLength": 400 } },
+				{ "slug": "card_2_cta_label", "label": "Card 2 button text", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "card_2_cta_href", "label": "Card 2 button link", "type": "string", "validation": { "maxLength": 200 } },
+				{ "slug": "card_3_heading", "label": "Card 3 heading", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "card_3_body", "label": "Card 3 body", "type": "portableText", "validation": { "maxLength": 400 } },
+				{ "slug": "card_3_cta_label", "label": "Card 3 button text", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "card_3_cta_href", "label": "Card 3 button link", "type": "string", "validation": { "maxLength": 200 } },
+				{ "slug": "paradigm_h2", "label": "Shifting the Paradigm heading", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "paradigm_p1", "label": "Shifting the Paradigm paragraph 1", "type": "portableText", "validation": { "maxLength": 1500 } },
+				{ "slug": "paradigm_p2", "label": "Shifting the Paradigm paragraph 2", "type": "portableText", "validation": { "maxLength": 1500 } },
+				{ "slug": "paradigm_p3", "label": "Shifting the Paradigm paragraph 3", "type": "portableText", "validation": { "maxLength": 1500 } },
+				{ "slug": "faq_h2", "label": "FAQs heading", "type": "string", "validation": { "maxLength": 60 } },
+				{ "slug": "faq_h3", "label": "FAQ question", "type": "string", "validation": { "maxLength": 120 } },
+				{ "slug": "faq_p", "label": "FAQ answer", "type": "portableText", "validation": { "maxLength": 1500 } },
+				{ "slug": "faq_cta_label", "label": "FAQ button text", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "faq_cta_href", "label": "FAQ button link", "type": "string", "validation": { "maxLength": 200 } },
+				{ "slug": "practices_h2", "label": "Practices heading", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "practices_p", "label": "Practices intro paragraph", "type": "portableText", "validation": { "maxLength": 1500 } },
+				{ "slug": "practices_list_h3", "label": "Practices list heading", "type": "string", "validation": { "maxLength": 120 } },
+				{ "slug": "practices_bullets", "label": "Practices list items", "type": "repeater", "validation": { "maxItems": 8, "subFields": [ { "slug": "item", "type": "string", "label": "Item", "maxLength": 300 } ] } },
+				{ "slug": "practices_not_h3", "label": "Not-practices heading", "type": "string", "validation": { "maxLength": 120 } },
+				{ "slug": "practices_not_bullets", "label": "Not-practices list items", "type": "repeater", "validation": { "maxItems": 8, "subFields": [ { "slug": "item", "type": "string", "label": "Item", "maxLength": 300 } ] } },
+				{ "slug": "practices_cta_label", "label": "Practices button text", "type": "string", "validation": { "maxLength": 80 } },
+				{ "slug": "practices_cta_href", "label": "Practices button link", "type": "string", "validation": { "maxLength": 200 } }
+			]
+		},
+		{
 			"slug": "contact_messages",
 			"label": "Contact Messages",
 			"labelSingular": "Contact Message",
@@ -207,6 +264,292 @@
 		}
 	],
 	"content": {
+		"copy_home": [
+	{
+		"id": "copy_home_main",
+		"slug": "main",
+		"status": "published",
+		"data": {
+			"hero_eyebrow": "Where authenticity meets healing",
+			"hero_title": "Neuro-affirming support and co-advocacy by and for autistic and disabled people",
+			"hero_cta_label": "About Held in Humanity",
+			"hero_cta_href": "/about-and-approach",
+			"intro_p1": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "Autistic clients and their caregivers come to me for all sorts of reasons. Most often, it’s because they feel overwhelmed, isolated, or unsure of how to move forward in a world that isn’t designed for autistic people, especially those who are BIPOC, refugees, immigrants, trans, or queer. People reach out to me when they want more — more access, more affirmation, more understanding.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"intro_p2": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "I can help you lean into your strengths, deepen self-understanding, and get curious about the interlocking systems of oppression and structures getting in the way of your needs — needs related to communication, safety, regulation, autonomy, joy, and connection. Together, we can reframe what support means for you, and co-create tools and resources that align with who you are, not who the world expects you to be.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"intro_h2": "I provide:",
+			"intro_bullets": [
+				{
+					"item": "One-on-one support for autistic teens and adults"
+				},
+				{
+					"item": "Education and resources for parents and caregivers of nonspeaking autistic children"
+				}
+			],
+			"intro_cta_label": "Free Consultation",
+			"intro_cta_href": "/contact",
+			"about_h2": "I'm Liz and I'm a Disability Doula",
+			"about_p1": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "Disability doula: A disabled person who offers emotional, informational, practical, and bodymind support from an anti-oppressive lens to support and mentor other disabled people in learning disabled skills to navigate a world designed for able-bodied people.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"about_p2": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "I offer a unique, peer-based model of care that centers lived experience and accessibility— filling gaps often left by systems. Creating spaces where people feel safe to pull back the curtain, show up fully and vulnerably, where their core self is honored, has always been at the heart of who I am. Grounded in lived experience and specialized knowledge in autism, disability, accessibility, and ableism, I’m dedicated to supporting my clients as they lean into self-trust and a life in which they belong.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"about_p3": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "By prioritizing autonomy, consent, and community-rooted care, I offer support that can feel especially empowering for those who have experienced oppression, harm, dismissal, or misunderstanding within medical and educational systems.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"about_cta_label": "More about me",
+			"about_cta_href": "/bio",
+			"services_heading": "Services",
+			"card_1_heading": "Individual Support",
+			"card_1_body": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "Explore potential needs, barriers, supports, accommodations, resources, or identity in an affirming space.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"card_1_cta_label": "Explore Individual Support",
+			"card_1_cta_href": "/teen-and-adult-services",
+			"card_2_heading": "Identity Consultations",
+			"card_2_body": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "Explore your sense of self in a collaborative, neurodiversity-affirming way.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"card_2_cta_label": "Explore Identity Consultations",
+			"card_2_cta_href": "/teen-and-adult-services",
+			"card_3_heading": "Expressive Art",
+			"card_3_body": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "Explore your inner world and communicate your thoughts, feelings, and experiences in a non-verbal way.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"card_3_cta_label": "Explore Expressive Art",
+			"card_3_cta_href": "/therapeutic-art",
+			"paradigm_h2": "Shifting the Paradigm",
+			"paradigm_p1": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "The dominant eurocentric, medicalized, and neurotypical lens that guides our understanding of autism fails to accurately convey who we are, why we struggle, and what true support looks like. Our current approach to autism is rooted in ableism and shaped by systems of compliance, control, and colonization. The existing system creates a narrow view of what’s acceptable and “functional.”",
+							"marks": []
+						}
+					]
+				}
+			],
+			"paradigm_p2": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "Disabled people, especially those who are BIPOC, refugees, immigrants, trans, or queer, are systemically othered, pathologized, and dehumanized by our schools, healthcare system, and communities, often without resistance. Most of us are taught how to suppress our needs, and how to endure environments that harm us. Many are left out altogether—denied even the most basic access to communication, care, and community. The result is trauma, isolation, poverty, abuse, and violence with limited avenues for self-advocacy.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"paradigm_p3": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "Held in Humanity addresses the deeper root: systems that disconnect us from our bodyminds, our identities, community, culture, and authentic expression. We need more people ready to help co-create a world where autistic people aren’t just surviving—but connecting, healing, and thriving. My mission is to affirm the humanity of disabled people, centering their rights, authenticity, and joy.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"faq_h2": "FAQs",
+			"faq_h3": "What are support sessions?",
+			"faq_p": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "Individual support sessions are client-led sessions that offer intuitive emotional, practical, and bodymind support to teens and adults through every stage before and after identifying as autistic or neurodivergent. It's an opportunity to get curious about the oppressive norms, systems, and structures getting in the way and explore the supports that work with your identities to meet your needs and goals in a just and healing way.",
+							"marks": []
+						}
+					]
+				}
+			],
+			"faq_cta_label": "More FAQs",
+			"faq_cta_href": "/resources",
+			"practices_h2": "What Are Neurodiversity-affirming Practices?",
+			"practices_p": [
+				{
+					"_type": "block",
+					"_key": "k1",
+					"style": "normal",
+					"markDefs": [],
+					"children": [
+						{
+							"_type": "span",
+							"_key": "k1s1",
+							"text": "How can you tell if something is truly neuro-affirming or appropriating the language of the neurodiversity movement?",
+							"marks": []
+						}
+					]
+				}
+			],
+			"practices_list_h3": "Neurodiversity-affirming Practices:",
+			"practices_bullets": [
+				{
+					"item": "Recognize neurodivergence as a natural way of being and identity rather than constructing it as different, other, or flawed"
+				},
+				{
+					"item": "Deconstruct expectations rooted in neuronormativity and white supremacy"
+				},
+				{
+					"item": "Prioritize the lived experience an needs of neurodivergent people"
+				},
+				{
+					"item": "Design supports and environments that ensure communication, safety, rights, access, and joy for neurodivergent people"
+				},
+				{
+					"item": "Celebrate the culture of neurodivergence and the richness of neurodiversity"
+				}
+			],
+			"practices_not_h3": "They Do Not:",
+			"practices_not_bullets": [
+				{
+					"item": "Use strategies to make people comply"
+				},
+				{
+					"item": "Form hypotheses about people's motivations or the functions of their behavior based on observations"
+				},
+				{
+					"item": "Change how someone behaves or lives without their expressed desire and consent"
+				},
+				{
+					"item": "Positively reinforce people for performing neurotypicality or negatively reinforce people for presenting as neurodivergent"
+				}
+			],
+			"practices_cta_label": "Free Consultation",
+			"practices_cta_href": "/contact"
+		}
+	}
+		],
 		"pages": [
 			{
 				"id": "about",

@@ -1,19 +1,17 @@
 ---
-import { getEmDashEntry, getSiteSettings } from "emdash";
+import { getSiteSettings } from "emdash";
 import Base from "../layouts/Base.astro";
-import PageContent from "../components/PageContent.astro";
+import Cta from "../components/Cta.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
-import { isEntryEditing, setCacheHint } from "../utils/editing";
+import { imageDims } from "../utils/media-dimensions";
+import { loadCopy } from "../lib/copy";
 
-// The site front page is the "homepage-2" entry (the WP front page). Entry and
-// settings are independent D1 loads — fetch them in parallel to cut cold-miss TTFB.
-const [{ entry: home, cacheHint }, settings] = await Promise.all([
-	getEmDashEntry("pages", "homepage-2"),
-	getSiteSettings(),
-]);
+// The home page's copy is a typed collection (copy_home). Layout stays in this
+// file — the sections, media and headings structure are code-side. A missing or
+// invalid entry throws and the page fails loudly (see docs/VISUAL-EDITOR.md).
+const copy = await loadCopy(Astro, "copy_home");
+const settings = await getSiteSettings();
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
-const editing = isEntryEditing(home);
-setCacheHint(Astro, cacheHint, editing);
 
 // og:image = the site's 1200x630 share card (public/og-card.png, see scripts/og-card.py) —
 // a square 958 KB hero photo is a poor share card. Canonical = the site root (no trailing
@@ -27,8 +25,154 @@ const orgJsonLd = {
 	url: canonical,
 	logo: new URL("/images/logo.png", Astro.url.origin).toString(),
 };
+
+// Fixed layout media — not copy. It lives in code so the admin never reorders it.
+const heroImgAttrs = {
+	src: "/media/rainbow-hands-with-fingers-homepage.webp",
+	alt: "Hands glimmering in rainbow awesomeness.",
+};
+const aboutImgAttrs = {
+	src: "/media/Screen-Shot-2025-01-03-at-11.37.11-AM.webp",
+	alt: "Liz trekking it through the mountains.",
+};
+const paradigmImgAttrs = {
+	src: "/media/IMG_7173-3.jpg",
+	alt: "",
+};
+const practicesImgAttrs = {
+	src: "/media/pexels-alliefeeley-20671757-scaled.jpg",
+	alt: "An image with a note - You are enough.",
+};
+const cardImgAttrs = [
+	{ src: "/media/coffee-and-laptop-1.webp", alt: "" },
+	{ src: "/media/Final-Family-Con.webp", alt: "" },
+	{ src: "/media/Final-Training-arc.webp", alt: "" },
+];
 ---
 
-<Base title={siteTitle} description={siteTagline} canonical={canonical} image={imageUrl} jsonLd={orgJsonLd} content={home?.data ? { collection: "pages", id: home.data.id, slug: "homepage-2" } : undefined} editing={editing}>
-	<PageContent value={home?.data.content} />
+<Base title={siteTitle} description={siteTagline} canonical={canonical} image={imageUrl} jsonLd={orgJsonLd}>
+	<div class="page-content">
+		{/* Hero */}
+		<section class="band band--cream band--hero">
+			<div class="container">
+				<div class="row-2col row-2col--image-right row-2col--hero" style="--media-w:560px;--row-gap:24px">
+					<div class="row-copy">
+						<p>{copy.t("hero_eyebrow")}</p>
+						<h1>{copy.t("hero_title")}</h1>
+						<p>&nbsp;</p>
+						<p>&nbsp;</p>
+						<Cta node={{ align: "center", items: [{ label: copy.t("hero_cta_label"), href: copy.t("hero_cta_href"), style: "wire" }] }} />
+					</div>
+					<div class="row-media">
+						<img src={heroImgAttrs.src} alt={heroImgAttrs.alt} loading="eager" fetchpriority="high" {...imageDims(heroImgAttrs.src)} />
+					</div>
+				</div>
+			</div>
+		</section>
+
+		{/* What I do */}
+		<section class="band band--cream band--center band--narrow">
+			<div class="container band-inner">
+				<p set:html={copy.r("intro_p1")} />
+				<p set:html={copy.r("intro_p2")} />
+				<h2>{copy.t("intro_h2")}</h2>
+				<ul>
+					{copy.list("intro_bullets").map((item) => <li>{item}</li>)}
+				</ul>
+				<Cta node={{ align: "center", items: [{ label: copy.t("intro_cta_label"), href: copy.t("intro_cta_href"), style: "flat" }] }} />
+			</div>
+		</section>
+
+		{/* About */}
+		<section class="band band--navy">
+			<div class="container">
+				<div class="row-2col row-2col--image-left row--heading-mint" style="--media-w:318px;--media-h:312px;--row-gap:32px">
+					<div class="row-copy">
+						<h2>{copy.t("about_h2")}</h2>
+						<p set:html={copy.r("about_p1")} />
+						<p set:html={copy.r("about_p2")} />
+						<p set:html={copy.r("about_p3")} />
+						<Cta node={{ align: "center", items: [{ label: copy.t("about_cta_label"), href: copy.t("about_cta_href"), style: "flat" }] }} />
+					</div>
+					<div class="row-media">
+						<img src={aboutImgAttrs.src} alt={aboutImgAttrs.alt} loading="lazy" decoding="async" {...imageDims(aboutImgAttrs.src)} />
+					</div>
+				</div>
+			</div>
+		</section>
+
+		{/* Services */}
+		<section class="band band--cream">
+			<div class="container band-inner">
+				<div class="cards">
+					<h2 class="cards__title">{copy.t("services_heading")}</h2>
+					<div class="cards__grid">
+						{[0, 1, 2].map((i) => (
+							<div class="card">
+								<h3 class="card__title">{copy.t(`card_${i + 1}_heading`)}</h3>
+								<p class="card__body" set:html={copy.r(`card_${i + 1}_body`)} />
+								<div class="card__media">
+									<img src={cardImgAttrs[i].src} alt={cardImgAttrs[i].alt} loading="lazy" decoding="async" {...imageDims(cardImgAttrs[i].src)} />
+								</div>
+								<a class="btn btn--flat" href={copy.t(`card_${i + 1}_cta_href`)}>
+									{copy.t(`card_${i + 1}_cta_label`)}
+								</a>
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		</section>
+
+		{/* Shifting the Paradigm */}
+		<section class="band band--navy">
+			<div class="container">
+				<div class="row-2col row-2col--image-right" style="--media-w:440px;--media-h:402px;--row-gap:110px">
+					<div class="row-copy">
+						<h2>{copy.t("paradigm_h2")}</h2>
+						<p set:html={copy.r("paradigm_p1")} />
+						<p set:html={copy.r("paradigm_p2")} />
+						<p set:html={copy.r("paradigm_p3")} />
+					</div>
+					<div class="row-media">
+						<img src={paradigmImgAttrs.src} alt={paradigmImgAttrs.alt} loading="lazy" decoding="async" {...imageDims(paradigmImgAttrs.src)} />
+					</div>
+				</div>
+			</div>
+		</section>
+
+		{/* FAQs */}
+		<section class="band band--cream band--center band--narrow">
+			<div class="container band-inner">
+				<h2>{copy.t("faq_h2")}</h2>
+				<h3>{copy.t("faq_h3")}</h3>
+				<p set:html={copy.r("faq_p")} />
+				<Cta node={{ align: "center", items: [{ label: copy.t("faq_cta_label"), href: copy.t("faq_cta_href"), style: "flat" }] }} />
+			</div>
+		</section>
+
+		{/* Practices */}
+		<section class="band band--navy">
+			<div class="container">
+				<div class="row-2col row-2col--image-left row--heading-mint" style="--media-w:378px;--row-gap:122px">
+					<div class="row-copy">
+						<h2>{copy.t("practices_h2")}</h2>
+						<p set:html={copy.r("practices_p")} />
+						<h3>{copy.t("practices_list_h3")}</h3>
+						<ul>
+							{copy.list("practices_bullets").map((item) => <li>{item}</li>)}
+						</ul>
+						<h3><strong>{copy.t("practices_not_h3")}</strong></h3>
+						<ul>
+							{copy.list("practices_not_bullets").map((item) => <li>{item}</li>)}
+						</ul>
+						<Cta node={{ align: "center", items: [{ label: copy.t("practices_cta_label"), href: copy.t("practices_cta_href"), style: "flat" }] }} />
+					</div>
+					<div class="row-media">
+						<img src={practicesImgAttrs.src} alt={practicesImgAttrs.alt} loading="lazy" decoding="async" {...imageDims(practicesImgAttrs.src)} />
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
 </Base>
