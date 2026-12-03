@@ -340,9 +340,10 @@ data.db (the WP-imported rollback artifact) is NOT the runtime and is
 not kept in parity with .webp — runtime state is `.wrangler/state` (local)
 and the remote D1 (production).
 
-## Production state (workers.dev, 2026-11-30)
+## Production state (workers.dev, 2026-12-03)
 
 - Live URL: **https://held-in-humanity.c4at.workers.dev** (workers.dev-only; apex `heldinhumanity.com` stays owner-deferred).
+- Latest deploy: **version `d60ced56-a640-4d10-9978-aa861f0fd917`** (2026-12-03, SEO/perf pass). Live smoke: native routes pass, `/visual/*` routes 404 until the owner runs the content sync. Live audit: 0 SEO/Performance issues — but production content still references the original `.jpg`/`.jpeg` images (7.46 MB first-party) until the sync lands.
 - Production content lives in the remote D1 (`held-in-humanity-db`, env `production`), seeded at deploy. The 16 real pages, the `main` menu (14 items) and the `category` taxonomy were imported 2026-11-30 from `data.db` (host-terminal SQL: `wrangler d1 execute --remote --env production --file .scratch-import-prod.sql`) — content-only, explicit column allowlist; no users, no auth state, no settings, no PII.
 - The claimed admin exists in production (1 user, passkey registered on the workers.dev hostname — see the migration doc for the apex caveat).
 - Local dev still renders from `.wrangler/state` (miniflare) seeded via `scripts/import-local-content.mjs`, not from `data.db` directly.
