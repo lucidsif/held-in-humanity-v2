@@ -357,3 +357,28 @@
 .puck-home-hero--navy .puck-home-hero-media img { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
 .puck-split-copy .puck-actions { margin-top: 1.25rem; }
 
+/* Locked contact-form component — the editor canvas renders a shell (the live
+   form is a11y-locked markup rendered on the published page), so the shell must
+   read as a deliberate placeholder, not a broken form. */
+.puck-form-shell {
+	display: grid;
+	gap: 0.4rem;
+	justify-items: center;
+	padding: 2.5rem 1.5rem;
+	border: 2px dashed var(--line);
+	border-radius: 10px;
+	text-align: center;
+}
+.puck-form-shell__label {
+	font-weight: 700;
+	color: var(--ink);
+	letter-spacing: 0.02em;
+}
+.puck-form-shell__note {
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+/* Public renderer: the form is a plain locked component inside the band — no
+   extra chrome. */
+.puck-contact-form .contact-form-wrap { margin-top: 1rem; }
+

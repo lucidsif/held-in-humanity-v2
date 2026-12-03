@@ -82,6 +82,18 @@ is a render-layer safety net, not a reason to keep the legacy form.
 `PageContent.astro` promotes the first heading to `h1` and demotes any
 other `h1` to `h2` so every page has exactly one H1 in valid order.
 
+## Puck layer (all pages Puck-managed)
+
+Every published page is driven by a **`visual_pages`** entry (the `visual_pages` collection, Puck JSON under `puck_data`). There is no published native page — `pages` remains as the rollback fallback and drives nothing when a Puck entry is published.
+
+**The two-file renderer contract** — `src/puck/config.tsx` (Puck admin canvas, source of truth for editor semantics) and `src/components/PuckRenderer.astro` (public SSR, the runtime contract) are hand-mirrored component-by-component; a behavior fix in one is only half done until it is made in both, plus the CSS rule in `src/styles/puck.css`. The Puck check (`pnpm puck:check`, offline) enforces the WCAG-locked invariants (no arbitrary colors/font-sizes — `surface`/`textScale`/`spacing` token selects only, one H1 hero, no freeform styling, `props.id` unique) plus the seed/config parity.
+
+**Locked `ContactFormSection`.** The contact page's only form is a code-locked Puck component, not an editable field — it renders the exact same `ContactForm.astro` markup as the native fallback, loaded via a dynamic `import()` in the renderer so the script is only fetched on /contact (Astro/Vite hoists the statically-analyzable `import()`'s compiled CSS into every Puck page even when the import sits inside an `if` branch — scoped styles cannot stay page-local in the shared renderer, so the form's styles live in `src/styles/theme.css` (~2 KB, one shared asset) and the renderer only handles markup + script, conditionally). The native fallback path (`pages` entry with `contact_form`) renders `ContactForm.astro` directly and keeps the same component, so both paths share one implementation.
+
+**Public preview routes** — `/visual/<slug>` (public SSR, 0 KB client React) renders the same Puck layout; `scripts/lib/routes.mjs` lists one preview route per Puck-managed page, so snapshot/links/axe/navigation harnesses cover every page both as `/<slug>` and as `/visual/<slug>`.
+
+**Page-rollout recipe (one command per page):** `scripts/visual-pages/<slug>.mjs` spec → `node scripts/generate-puck-page.mjs <slug>` (validation + `seed/seed.json` write) → `--post-local` (create/publish the entry in the local D1 via a running dev server) → `node scripts/dump-blocks.mjs <slug>` to compare the generated content against the native page before pushing. The generator validates: registered components, one H1 hero, no unsafe markup, no freeform styling, unique `props.id`. See `docs/lessons-learned.md` §5 for the gotchas.
+
 ## Visual editor plugin (admin slash menu)
 
 `src/plugins/visual-editor.mjs` is a native EmDash plugin (same pattern as
@@ -147,13 +159,19 @@ The form's JS reads the plugin envelope (`{ success, data }` /
 ## Data flow
 
 ```
-admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)
+admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)   ← rollback fallback
+                                          │
+                                          ▼
+        visual_pages (Puck JSON)  ──edits in the admin canvas──▶  data.db (ec_visual_pages.puck_data JSON)
                                           │
                 npx astro build / pnpm dev│
                                           ▼
-        PageContent.astro  ──▶  band/row/cards DOM  ──▶  theme.css + chrome.css
-        public/media/*       (images copied from WP)
+        PuckRenderer.astro  ──▶  surface/band DOM  ──▶  theme.css + chrome.css + puck.css (inlined)
+        public/media/*           (images copied from WP)
 ```
+
+The published page is served by `[slug].astro` / `index.astro` from the
+`visual_pages` entry (Puck JSON). The `pages` entry + `global.css`/`PageContent.astro` path is a rollback fallback only — when a Puck entry is published, it wins; otherwise the native render (the flat/nested PageContent path) is used. `/visual/<slug>` re-renders the same Puck layout for the public preview surface.
 
 - `data.db` is the live source of truth for content (no revisions table is
   used for `pages` here). Programmatic content edits: update the JSON in
@@ -231,8 +249,10 @@ page = one entry there (snapshot, links and axe all walk it).
 `family-education-and-advising`, `mutual-aid-fund`, `one-on-one-support`,
 `privacy-policy`, `reiki`, `resources`, `teen-and-adult-services`,
 `therapeutic-art`, `training-and-consulting`, `values`; `2392-2` is a
-misc leftover. `src/pages/[slug].astro` renders any `pages` entry;
-`index.astro` renders the homepage.
+misc leftover. Published pages render via the **Puck layer** (see above): `index.astro` renders the home Puck entry,
+`[slug].astro` renders any published `visual_pages` entry, `/visual/<slug>` re-renders it as a public preview.
+`src/pages/[slug].astro` keeps the `pages`-entry native render as fallback when no Puck entry is published.
+A draft (`reiki`, `2392-2`, `one-on-one-support`, `training-and-consulting`) renders 404.
 
 ## Known content facts (verified, don't re-investigate)
 

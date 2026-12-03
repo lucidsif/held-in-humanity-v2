@@ -66,6 +66,8 @@ Key facts (verified -- don't re-investigate):
 - The React packages are required by EmDash (declared peer dependencies for the admin UI) -- do not remove them; the public site itself uses zero React (`Cta.astro`/`Cards.astro` are Astro).
 - Fonts: self-hosted Open Sans (`public/fonts/`, OFL); the serif look in the reference screenshots is a capture fetch-failure artefact, not the intended design.
 - Content lives in `data.db` (`ec_pages.content`, JSON block arrays) locally; **in production (workers.dev, 2026-11-30) content lives in the remote D1** (16 pages, main menu, taxonomy imported via host-terminal SQL). The admin UI, not files, is the editing surface. Per-row geometry (`mediaWidth`/`mediaSide`) is content, not CSS.
+- **Every published page is Puck-managed.** Each published page renders from a `visual_pages` entry (Puck JSON under `puck_data`); `src/pages/[slug].astro`/`index.astro` serve the Puck render, `/visual/<slug>` is the public preview route, and `pages` is only the rollback fallback. Editing a Puck page = the admin canvas (Puck); the native fallback path stays code-side. See `docs/SITE-ARCHITECTURE.md` → "Puck layer" and `docs/lessons-learned.md` §5.
+- Contact form styles live in `src/styles/theme.css`, not `ContactForm.astro` — the PuckRenderer shares the form with every Puck page and component-scoped `<style>` would hoist into every page; the renderer loads the markup/script dynamically so the script stays conditional.
 - Screenshot/compare workflow: `.agents/skills/reference-fidelity-port/` (build → headless Chrome on throwaway profile → band scan → side-by-side).
 - Dev server: official `pnpm dev` on 127.0.0.1:3000; approval commands need `PATH=.../nvm/.../bin:$PATH` or pnpm is missing.
 

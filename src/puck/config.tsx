@@ -115,6 +115,17 @@ export interface CtaSectionProps {
 	width: WidthToken;
 }
 
+export interface ContactFormSectionProps {
+	// The form is a locked semantic component (the site's only form); it is not
+	// rich text and cannot be edited. Only the section heading + the shared
+	// layout tokens are editable.
+	heading: Editable;
+	surface: SurfaceToken;
+	textScale: ScaleToken;
+	spacing: SpaceToken;
+	width: WidthToken;
+}
+
 export type PuckProps = {
 	HomeHero: HomeHeroProps;
 	HeroBand: HeroBandProps;
@@ -124,6 +135,7 @@ export type PuckProps = {
 	FaqSection: FaqSectionProps;
 	QuoteSection: QuoteSectionProps;
 	CtaSection: CtaSectionProps;
+	ContactFormSection: ContactFormSectionProps;
 };
 
 const RICH_FIELD = (label: string) => ({
@@ -370,7 +382,7 @@ export const config: Config<PuckProps> = {
 	categories: {
 		sections: {
 			title: "Held in Humanity sections",
-			components: ["HomeHero", "HeroBand", "SplitSection", "PlateSection", "CardsSection", "FaqSection", "QuoteSection", "CtaSection"],
+			components: ["HomeHero", "HeroBand", "SplitSection", "PlateSection", "CardsSection", "FaqSection", "QuoteSection", "CtaSection", "ContactFormSection"],
 		},
 	},
 	components: {
@@ -786,6 +798,41 @@ export const config: Config<PuckProps> = {
 									</a>
 								</div>
 							)}
+						</div>
+					</section>
+				);
+			},
+		},
+
+		ContactFormSection: {
+			label: "Contact form (locked)",
+			fields: {
+				heading: { type: "text", label: "Section heading (H2, optional)", contentEditable: true },
+				surface: SURFACE_FIELD(),
+				textScale: SCALE_FIELD,
+				spacing: SPACE_FIELD,
+				width: WIDTH_FIELD,
+			},
+			defaultProps: {
+				heading: "Send a Note",
+				surface: "default",
+				textScale: "default",
+				spacing: "default",
+				width: "default",
+			},
+			// The canvas shows a shell, not the real form — the live form is locked
+			// markup (src/components/ContactForm.astro) rendered on the published page,
+			// so duplicating it in React would invite drift between the two.
+			render: ({ id, heading, surface, textScale, spacing, width }) => {
+				const hasHeading = typeof heading === "string" && heading.trim() !== "";
+				return (
+					<section className={cx("puck-band", bandClass(surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
+						<div className="puck-container">
+							{hasHeading && <h2 id={`${id}-h`}>{heading}</h2>}
+							<div className="puck-form-shell" role="img" aria-label="Contact form — locked; rendered on the published page">
+								<span className="puck-form-shell__label">Contact form (locked)</span>
+								<span className="puck-form-shell__note">Fields are fixed (locked) — the live form renders on the published page.</span>
+							</div>
 						</div>
 					</section>
 				);
