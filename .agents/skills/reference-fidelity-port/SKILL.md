@@ -44,8 +44,7 @@ fetch failure — check the HTML before concluding the site doesn't use it.
    guess from coordinates.
 5. **Measure before coding** for anything geometric: heading font size/line
    pitch from row-sums of dark-pixel counts, image bounds, container edges
-   (see the measuring one-liners in this file's history — PIL,
-   `im.getpixel`, threshold on navy/white).
+   (`band_scan.py` for section boundaries; for pixel-value measures, PIL row-sums on dark/navy pixel counts).
 6. **Apply in the right layer**:
    - tokens/layout → `src/styles/theme.css` (keep the "extracted from…"
      comment with the measurement);
@@ -54,27 +53,15 @@ fetch failure — check the HTML before concluding the site doesn't use it.
      side, band variant) → content fields, not CSS. Rows read
      `mediaWidth`/`mediaSide`/`mediaHeight` from the page JSON — for Puck-managed pages (every published page, see `docs/SITE-ARCHITECTURE.md` → Puck layer), copy geometry into the page's Puck entry content (`ec_visual_pages.puck_data`) — it is the live content, not the `pages` fallback. For native fallback pages, `ec_pages.content` (JSON array of blocks — see `docs/SITE-ARCHITECTURE.md` #block-model). For native pages: edit the JSON in python, `UPDATE ec_pages SET content=...`.
 7. **Rebuild, re-shoot, re-compare** the changed regions only.
-8. **Commit in phases** (one logical change per commit), restart the dev
-   server (official way: `pnpm dev` on port 3000 — needs a login PATH;
-   `nohup: pnpm: No such file` means the shell lacks the nvm bin dir).
+8. **Commit in phases** (one logical change per commit). Restart the dev
+   server only if you own it — port 3000 is often held by another session
+   (`devserver ports` shows the owner; never kill it). `pnpm dev` needs the
+   nvm bin dir on PATH (`nohup: pnpm: No such file` means it is missing).
    In dev mode the worker skips the edge cache (see `src/worker.ts`), so a
    change re-renders fresh — but if you ever see `x-edge-cache: HIT` on an
    anonymous GET, the cache guard was removed or bypassed; check it first.
 9. **Record** any new intentional difference or residual gap in
    `docs/THEME-PORT.md` before finishing.
-
-## Images & media (every page that ships photography)
-
-Photos ship display-sized WebP, never the originals:
-
-- Add the file to `public/media/`, then run `node scripts/media-webp.mjs`
-  (2x display width, q82) and `node scripts/media-dimensions.mjs` (the
-  width/height manifest `src/data/media-dimensions.json`).
-- Re-sync refs: seed (`seed/seed.json`) and the local D1 Puck entries
-  (`node scripts/migrate-images-webp.mjs` / `scripts/migrate-copy-images-webp.mjs`)
-  must point at the `.webp` version, or `<img>`s render a 404.
-- Never hand-edit image dimensions/filenames in markup — the manifest is
-  the source of truth.
 
 ## Sandbox gotchas (this box)
 
