@@ -94,7 +94,9 @@ Every published page is driven by a **`visual_pages`** entry (the `visual_pages`
 
 **Page-rollout recipe (one command per page):** `scripts/visual-pages/<slug>.mjs` spec → `node scripts/generate-puck-page.mjs <slug>` (validation + `seed/seed.json` write) → `--post-local` (create/publish the entry in the local D1 via a running dev server) → `node scripts/dump-blocks.mjs <slug>` to compare the generated content against the native page before pushing. The generator validates: registered components, one H1 hero, no unsafe markup, no freeform styling, unique `props.id`. See `docs/lessons-learned.md` §5 for the gotchas.
 
-## Visual editor plugin (admin slash menu)
+## Visual editor plugin (admin slash menu) — superseded by Puck
+
+> **Superseded (2026-12-02):** published pages now render through the Puck layer, not this plugin. The plugin is kept registered (it still serves the fallback `pages` path — `src/components/PageContent.astro` — and emits its slash-menu affordances), but it is no longer the live editor. Do not build new work on it; extend the Puck layer instead.
 
 `src/plugins/visual-editor.mjs` is a native EmDash plugin (same pattern as
 `cloudflareEmail` in `astro.config.mjs`). It registers six flat

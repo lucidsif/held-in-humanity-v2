@@ -15,43 +15,42 @@ sees on a page can be edited from a browser — no code, no files.
 
 ## What you're looking at when you edit a page
 
-A page is a list of **blocks**, top to bottom, exactly in the order the
-visitor sees them:
+Every published page is a **Puck-managed** `visual_pages` entry — the page is a list of **sections**, top to bottom, exactly in the order the visitor sees them. Each section is one of nine locked components; you can add, remove, reorder, and nest them:
 
-- **Colour band** — a full-width section in white, navy, cream, or mint teal (`#d3edea`). Text lives inside bands.
-- **Text row** — a block of writing next to a photo. You can change the
-  writing, swap the photo, and flip which side the photo sits on.
-- **Cards** — the columns of titled boxes (e.g. the services). Each card:
-  title, text, optional photo, optional button.
-- **Button row** — one or more buttons with a label and a link.
-- **Image** — a photo on its own, with an optional caption.
-- Standard text — headings, paragraphs, bullet lists, bold/italic, links.
+- **Home hero** — the full-width H1 + lede + CTA + image (home page only).
+- **Hero band** — H1 + lede + CTA, optionally with a secondary link.
+- **Split** — a text column next to a photo; you can flip which side the photo sits on.
+- **Narrative band** — a heading + rich text (paragraphs, lists, links, emphasis) with an optional link.
+- **Cards** — the columns of titled boxes (e.g. the services). Each card: title, text, optional photo, optional button.
+- **FAQ** — questions and answers in a clean list.
+- **Quote** — a pull quote with an optional author and role.
+- **Call to action** — a heading + body + one button.
+- **Contact form** — locked. The form fields are fixed in code so the site's only form stays accessible; you can change the section heading and the surface/spacing, not the form itself.
 
-**What is registered in the admin today (Phase 1, unverified in the authenticated admin — see `docs/VISUAL-EDITOR.md`)**: `cta`, `figure` (image/alt/caption/align/hero), `cards` (heading + per-card heading/body/image/alt/button fields), `band` (variant, width, padding), `row` (variant, image, alt, side, size, gap, hero), `cols` (variant, gap, padding). **Still developer-side:** the nested content inside bands/rows/cols (the actual text columns — no documented nested-PT field), column widths, body-text colour tints (teal quote text, teal bullets), the dark-overlay hero heading, `textColor`/`headingColor`, and the `contact_form` marker. See `docs/VISUAL-EDITOR.md` for the plan and the Phase 0 checklist.
-
-**Live in-place editing (new, 2026-12-01; Phase 0 is the owner's step).** Plain-text pages — `2392-2`, `reiki`, `training-and-consulting`, and any page whose content is standard headings/paragraphs only — render as a single editable block: in edit mode you can click straight into the heading or paragraph on the site and type. (The flat-page path is now fixed — the edit metadata survives `normalizeContent`, covered by `tests/content-normalize.test.mjs`.) Layout-heavy pages (the home page and the band/row/cols pages) stay in the admin form for now. To add a nested-layout page to the live-editing set later, only the content model has to be re-shaped (see the hybrid plan in `docs/VISUAL-EDITOR.md`) — nothing else changes.
+Every component exposes only fixed, contrast-safe choices: surface (cream / teal / navy / white), text scale (compact / default / large), spacing (tight / default / airy), width (narrow / default / wide), alignment, media side, and column count where applicable. There is no colour picker, font-size slider or spacing slider — those are developer-side by design.
 
 ## Everyday tasks
 
 - **Change words:** click into the text and edit, like a document.
   Save when done.
-- **Swap a photo:** open the row/card that holds it, replace the image
-  file. Give every image an **alt text** in plain words describing what the
+- **Swap a photo:** open the split/cards/hero that holds it, replace the
+  image file. Give every image an **alt text** in plain words describing what the
   photo shows — screen readers read it out loud.
-- **Reorder sections:** drag blocks up/down in the page editor.
-- **Move a photo to the other side of its text:** change the row's
+- **Reorder sections:** drag sections up/down in the Puck canvas.
+- **Move a photo to the other side of its text:** change the split section's
   *media side* (left/right).
-- **Resize a photo within its row:** the row's *media width* field (in
-  pixels, e.g. 318, 440). Leave blank for the default.
-- **Change a button's destination:** open the button block and edit its
-  link.
+- **Change a button's destination:** open the section with the button and
+  edit its link URL.
+- **Change a heading level:** headings inside a section come from the
+  component, not from the editor — they render as the component's H2 (the
+  page H1 is the hero). That's deliberate.
 
 ## Things to know
 
 - **Only the Contact page has a form** (name/email/message). The home
   page intentionally has no form — that matches the old WordPress site.
-  On the Contact page the form is a **Contact form** block (it sits between
-  “Send a Note” and “Email Us”); if the form ever disappears, that block was
+  On the Contact page the form is a **Contact form** section (it sits between
+  “Send a Note” and “Email Us”); if the form ever disappears, that section was
   removed — ask a developer to put it back. The form fields themselves
   (labels, required markers, error/confirmation text) and where messages are
   delivered aren't editable in the admin; that's a developer task.
@@ -68,9 +67,9 @@ visitor sees them:
   there is wanted, it's a developer task — see `docs/THEME-PORT.md` for
   the decisions behind the current look.
 - **SEO basics:** every page has SEO settings in the admin (title, description, SEO image, canonical override, no-index toggle). The **SEO image** is the photo used when a link to the page is shared (og:image / twitter:image). If you leave the SEO image empty, the site falls back to a shared 1200x630 share card (`/og-card.png`), so every page still has a share card — set one per page for a more specific one. Drafts and pages marked no-index are excluded from the search-index sitemap. The noindex on the staging workers.dev deploy is a system rule (works the same everywhere until the apex is live) — don't fight it.
-- **Headings:** use Heading 1 for the page's main title only; the system
-  normalises this automatically, but editing it as a normal heading keeps
-  the page healthy.
+- **Headings:** the page's H1 lives in the hero component. Body sections
+  render their titles as an H2 — that outline is deliberate; do not promote
+  body headings to H1.
 
 ## When something looks wrong
 
