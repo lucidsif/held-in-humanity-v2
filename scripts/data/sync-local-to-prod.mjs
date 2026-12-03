@@ -20,10 +20,13 @@ const LOCAL_DEFAULT = "http://localhost:3000";
 const PROD_DEFAULT = "https://held-in-humanity.c4at.workers.dev";
 
 // Generic collections table -- re-point this at the typed collections after Phase 2
-// (see docs/VISUAL-EDITOR.md). "pages" holds the 16 published/draft pages; no posts
-// exist yet, so the posts section below is skipped when nothing is published.
+// (see docs/VISUAL-EDITOR.md). "pages" holds the 16 published/draft native pages;
+// "visual_pages" holds the published Puck-managed pages (the primary editor surface,
+// visual editor). No posts exist yet, so the posts section below is skipped when
+// nothing is published.
 const COLLECTIONS = [
 	{ slug: "pages", mode: "list" },
+	{ slug: "visual_pages", mode: "list" },
 ];
 
 function parseArgs(argv) {
