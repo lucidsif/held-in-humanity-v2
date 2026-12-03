@@ -64,7 +64,7 @@ for (const { slug, status } of pages) {
 for (const entry of entries) {
   const path = typeof entry === "string" ? entry : entry.path;
   const status = typeof entry === "string" ? 200 : entry.status;
-  if (path === "/" || path === "/posts" || path === "/category/uncategorized" || path === "/visual/home") continue; // static/index/preview routes
+  if (path === "/" || path === "/posts" || path === "/category/uncategorized" || path.startsWith("/visual/")) continue; // static/index/preview routes — visual previews carry their rows in the visual_pages collection (miniflare/D1), not ec_pages
   if (path === "/homepage-2") continue; // documented 301 homepage redirect — checked in direction (a)
   if (KNOWN_NEGATIVE_PATHS.has(path)) continue;
   const slug = path.replace(/^\//, "");

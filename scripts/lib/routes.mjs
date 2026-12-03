@@ -28,6 +28,9 @@ export const ROUTES = [
   // --- published non-page routes (200) ---
   "/category/uncategorized", // empty category — renders its "No posts…" state
   "/visual/home", // public Puck preview route for the home layout
+  "/visual/about-and-approach",
+  "/visual/bio",
+  "/visual/teen-and-adult-services", // one preview route per Puck-managed page
 
   // --- redirects (301) ---
   { path: "/homepage-2", status: 301, location: "/", note: "served at / only" },
