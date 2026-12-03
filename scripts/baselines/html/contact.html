@@ -2173,15 +2173,6 @@ a:hover {
 .puck-align--center .puck-actions { justify-content: center; }
 .puck-align--center .puck-rich ul,
 .puck-align--center .puck-rich ol { text-align: left; }
-
-/* ---- type scale modifiers ------------------------------------------------- */
-.puck-scale--compact { font-size: 1rem; }
-.puck-scale--compact h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
-.puck-scale--compact h2 { font-size: 1.5rem; }
-.puck-scale--large { font-size: 1.3rem; }
-.puck-scale--large h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); }
-.puck-scale--large h2 { font-size: 1.9rem; }
-
 /* ---- hero ------------------------------------------------------------------ */
 .puck-hero {
 	padding-block: 4.5rem;
@@ -2523,6 +2514,21 @@ a:hover {
    extra chrome. */
 .puck-contact-form .contact-form-wrap { margin-top: 1rem; }
 
+
+/* ---- type scale modifiers -- must come LAST ------------------------------- */
+/* Every component rule above sets an explicit font-size at equal-or-higher
+   specificity, so the scale only wins when it cascades last. Covers the root
+   font-size (body text inherits), h1/h2, lede and blockquote. */
+.puck-scale--compact { font-size: 1rem; }
+.puck-scale--compact h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
+.puck-scale--compact h2 { font-size: 1.5rem; }
+.puck-scale--compact .puck-lede { font-size: 1.05rem; }
+.puck-scale--compact blockquote { font-size: 1.15rem; }
+.puck-scale--large { font-size: 1.3rem; }
+.puck-scale--large h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); }
+.puck-scale--large h2 { font-size: 1.9rem; }
+.puck-scale--large .puck-lede { font-size: 1.5rem; }
+.puck-scale--large blockquote { font-size: 1.85rem; }
 </style><div class="puck-root"><div class="puck-hero"><div class="puck-container"><h1>Contact</h1><div class="puck-lede puck-rich"><p>Held in Humanity is here to answer your questions, so please don't hesitate to reach out or schedule a free 30-minute consultation.</p></div></div></div><section class="puck-band puck-band--default puck-contact-form" aria-labelledby="form-1-send-a-note"><div class="puck-container"><h2 id="form-1-send-a-note">Send a Note</h2><section class="contact-form-wrap"><form class="contact-form" method="post" action="/_emdash/api/plugins/contact-form/submit"><!-- Honeypot: invisible to people, filled by bots. The server answers as if sent. --><div class="cf-honeypot" aria-hidden="true"><label>Leave this field empty<input type="text" name="hp_check" tabindex="-1" autocomplete="off"></label></div><div class="cf-row"><div class="cf-field"><label for="cf-first">First name</label><input type="text" id="cf-first" name="firstName" autocomplete="given-name"></div><div class="cf-field"><label for="cf-last">Last name</label><input type="text" id="cf-last" name="lastName" autocomplete="family-name"></div></div><div class="cf-field"><label for="cf-email">Email <span class="cf-req" aria-hidden="true">*</span></label><input type="email" id="cf-email" name="email" autocomplete="email" required aria-required="true" placeholder="What email address should we use to respond?"></div><div class="cf-field"><label for="cf-org">Organization</label><input type="text" id="cf-org" name="organization" placeholder="What organization do you represent? (if relevant)"></div><!-- WP renders the Message field as a single-line underline (measured in
 		     reference/screens/wp/contact-1280.png); kept an <input> to match the
 		     reference exactly. The API accepts any string. --><div class="cf-field"><label for="cf-msg">Message <span class="cf-req" aria-hidden="true">*</span></label><input type="text" id="cf-msg" name="message" required aria-required="true" placeholder="What would you like us to know?"></div><!-- WP renders Access needs as a single-line underline field

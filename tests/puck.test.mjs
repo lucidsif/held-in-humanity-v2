@@ -33,3 +33,15 @@ describe("scripts/puck/check.mjs", () => {
 		assert.ok(registeredComponents.includes("CardsSection"));
 	});
 });
+
+describe("src/styles/puck.css", () => {
+	test("type-scale rules cascade after the component rules", async () => {
+		const { readFileSync } = await import("node:fs");
+		const css = readFileSync(new URL("../src/styles/puck.css", import.meta.url), "utf8");
+		const selectors = [".puck-home-hero h1", ".puck-hero h1", ".puck-hero .puck-lede", ".puck-home-hero .puck-lede", ".puck-band h2", ".puck-quote blockquote"];
+		const lastComponentRule = Math.max(...selectors.map((sel) => css.lastIndexOf(sel)));
+		const firstScaleRule = css.indexOf(".puck-scale--compact");
+		assert.ok(lastComponentRule > 0, "component rules missing from puck.css — update this test selectors");
+		assert.ok(firstScaleRule > lastComponentRule, ".puck-scale--* rules must come after the component rules, or the scale silently loses the cascade (the bug reported for compact/large text scale)");
+	});
+});
