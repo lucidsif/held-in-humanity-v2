@@ -14,6 +14,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
+import { ROUTES } from "./lib/routes.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BASE = (process.argv[2] || process.env.BASE || "http://127.0.0.1:3000").replace(/\/$/, "");
@@ -22,23 +23,6 @@ const SHELL =
   "/Users/lucid_ego/.local/share/headless-browsers/chrome-headless-shell/mac_arm-157.0.8103.38/chrome-headless-shell-mac-arm64/chrome-headless-shell";
 const AXE = readFileSync(path.join(__dirname, "..", "node_modules", "axe-core", "axe.min.js"), "utf8");
 
-// Draft pages 404 by design — kept in the list so a republish shows up here.
-const ROUTES = [
-  "/",
-  "/contact",
-  "/posts",
-  "/about-and-approach",
-  "/resources",
-  "/accessibility",
-  "/mutual-aid-fund",
-  "/privacy-policy",
-  "/family-education-and-advising",
-  "/values",
-  "/bio",
-  "/teen-and-adult-services",
-  "/therapeutic-art",
-  { path: "/reiki", status: 404, note: "draft — expect 404" },
-];
 
 if (!existsSync(SHELL)) {
   console.error(`chrome-headless-shell not found at ${SHELL}`);
@@ -118,9 +102,23 @@ async function main() {
   const rollup = {};
   let totalViolations = 0;
   let totalIncomplete = 0;
+  let failures = 0;
 
   for (const route of ROUTES) {
-    const { path: p, status = 200, note } = typeof route === "string" ? { path: route } : route;
+    const { path: p, status = 200, location, note } = typeof route === "string" ? { path: route } : route;
+
+    // Redirect routes (301) are checked over plain HTTP — a followed navigation
+    // would land on the target and mask the assertion.
+    if (status !== 200 && status !== 404) {
+      const res = await fetch(BASE + p, { redirect: "manual" });
+      const loc = res.headers.get("location");
+      const ok = res.status === status && (!location || (loc !== null && new URL(loc, BASE).pathname === new URL(location, BASE).pathname));
+      rollup[p] = { _note: `${status} check ok${ok ? "" : " — MISMATCH"}` };
+      console.log(`${ok ? "ok  " : "FAIL"}  ${p}\t${status} check ok${note ? "\t(" + note + ")" : ""}`);
+      if (!ok) failures++;
+      continue;
+    }
+
     const url = BASE + p;
     const nav = send("Page.navigate", { url });
     await waitForLoad();
@@ -175,7 +173,7 @@ async function main() {
   console.log(`rollup -> ${path.join(OUT, "axe", "rollup.json")}`);
   child.kill("SIGKILL");
   rmSync(prof, { recursive: true, force: true });
-  process.exit(totalViolations > 0 ? 1 : 0);
+  process.exit(totalViolations > 0 || failures > 0 ? 1 : 0);
 }
 
 main().catch((e) => {

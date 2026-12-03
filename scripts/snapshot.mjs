@@ -71,12 +71,20 @@ async function main() {
   const seen = new Set();
 
   for (const route of ROUTES) {
-    const { path: p, status = 200, note } = typeof route === "string" ? { path: route } : route;
+    const { path: p, status = 200, location, note } = typeof route === "string" ? { path: route } : route;
     const key = slug(p);
     seen.add(key);
-    const res = await fetch(BASE + p, { redirect: "follow" });
+    // Redirect routes are fetched manually so the 301 (and its Location) is
+    // what we see — a followed redirect would land on the target with 200 and
+    // make the assertion meaningless.
+    const res = await fetch(BASE + p, { redirect: status === 200 ? "follow" : "manual" });
     const statusOk = res.status === status;
-    let htmlOk = true; // 404 routes: status IS the check
+    let locationOk = true;
+    if (location !== undefined && location !== null) {
+      const loc = res.headers.get("location");
+      locationOk = loc !== null && new URL(loc, BASE).pathname === new URL(location, BASE).pathname;
+    }
+    let htmlOk = true; // 404/301 routes: status IS the check
     if (status === 200) {
       const html = normalize(await res.text(), BASE);
       const file = path.join(DIR, key + ".html");
@@ -98,10 +106,10 @@ async function main() {
         }
       }
     }
-    const ok = statusOk && htmlOk;
+    const ok = statusOk && locationOk && htmlOk;
     if (!ok) failures++;
     console.log(
-      `${ok ? "PASS" : "FAIL"}  ${p}  [${res.status}${statusOk ? "" : " want " + status}]${
+      `${ok ? "PASS" : "FAIL"}  ${p}  [${res.status}${statusOk ? "" : " want " + status}${locationOk ? "" : " want location " + location}]${
         htmlOk === null ? "" : htmlOk ? "" : " html-changed"
       }${note ? "  (" + note + ")" : ""}`
     );

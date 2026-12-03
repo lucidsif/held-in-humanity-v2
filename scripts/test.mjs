@@ -34,6 +34,7 @@ async function reachable() {
 // so harnesses that read process.env.BASE (snapshot, nav-behavior) resolve
 // it even when they do not take argv.
 const steps = [
+  ["Route list ↔ database sync", path.join(__dirname, "check-routes-in-sync.mjs"), []],
   ["HTML snapshots (structure/links/images/copy)", path.join(__dirname, "snapshot.mjs"), ["check", BASE]],
   ["Internal links & CTAs resolve", path.join(__dirname, "links.mjs"), [BASE]],
   ["Nav keyboard/click behavior (WP hestia-child port)", path.join(__dirname, "nav-behavior.mjs"), []],
@@ -42,6 +43,20 @@ const steps = [
 
 let anyFail = false;
 const results = [];
+
+// The sync check is offline by design (no server) — run it before the
+// server-reachable gate so drift can't hide behind a missing server.
+{
+  const [label, script, args] = steps.shift();
+  console.log(`\n=== ${label} ===`);
+  const r = spawnSync(process.execPath, [script, ...args], {
+    stdio: "inherit",
+    env: { ...process.env, BASE },
+  });
+  const ok = r.status === 0;
+  results.push({ label, ok });
+  if (!ok) anyFail = true;
+}
 
 // Fail fast with a hint rather than three cryptic failures.
 if (!(await reachable())) {
