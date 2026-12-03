@@ -167,6 +167,7 @@
     <a href="#today">What works</a>
     <a href="#not-yet">Not editable</a>
     <a href="#how">How it works</a>
+    <a href="#design">Design system</a>
     <a href="#use">Using it</a>
     <a href="#where">Where things live</a>
   </div>
@@ -243,6 +244,22 @@
     <p>Phase 0 (verify current admin behaviour on this checkout) is the owner’s step — it decides exactly which flat fields the Phase 1 registration should keep. The mapping is in <code>docs/VISUAL-EDITOR.md</code>. Phase 1 is built (2026-11-30); the in-admin verification is still pending.</p>
   </section>
 
+  <section id="design" aria-labelledby="design-h">
+    <h2 id="design-h">The design system — one palette, no picker</h2>
+    <p>The editor never asks you to pick a colour or a font size. The whole site’s look comes from a single source: one <code>site_theme</code> entry with a <code>palette</code> preset, chosen in the admin and contrast-checked by tests. The preview re-themes live as you work — no restart, no rebuild.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Three presets</h3>
+        <p><b>Heritage navy</b> (the default, the site’s own brand), <b>High contrast</b> (maximum readability), and <b>Warm bark</b> (earth tones). Each is a complete set of colour tokens — never random hex values — and every one passes the contrast pairs the tests check.</p>
+      </div>
+      <div class="card">
+        <h3>What a palette never touches</h3>
+        <p>Focus rings, line colours, fonts, type scale, spacing and radii are deliberately not part of the palette. They are measured, neutral values — a preset must not restyle them.</p>
+      </div>
+    </div>
+    <p>The live editor (Puck) only ever renders its own locked component set — fixed surface tokens, text scales, spacing and geometry selects — so the palette is the only visual-system input. If you need a new look, a new preset is added in code and contrast-checked — not a colour picker in the admin. A palette change takes effect on the public pages after the next edge-cache miss, and the editor canvas reflects it immediately. The full contract lives in <code>docs/DESIGN-SYSTEM.md</code>.</p>
+  </section>
+
   <section id="use" aria-labelledby="use-h">
     <h2 id="use-h">Using the admin today</h2>
     <ol class="steps">
@@ -283,8 +300,8 @@
       <p><a href="#top">Back to top</a></p>
     </div>
     <div>
-      <p><a href="./VISUAL-EDITOR.md">docs/VISUAL-EDITOR.md</a> — the full plan</p>
-      <p><a href="./CONTENT-EDITING.md">docs/CONTENT-EDITING.md</a> — the editing guide</p>
+      <p><code>docs/VISUAL-EDITOR.md</code> — the full plan (in the repo; not an in-admin link)</p>
+      <p><code>docs/CONTENT-EDITING.md</code> — the editing guide (in the repo; not an in-admin link)</p>
     </div>
   </div>
 </footer>

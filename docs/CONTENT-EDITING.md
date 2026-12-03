@@ -3,7 +3,7 @@
 This site runs on EmDash, a CMS built into the site. Everything a visitor
 sees on a page can be edited from a browser — no code, no files.
 
-**Visual-editor guide (plain language):** [`docs/visual-editor.html`](visual-editor.html) — what you can change today, what is developer-side, and how the editor is designed. This document is the task-level guide; the HTML is the reference.
+**Visual-editor guide (plain language):** [`docs/visual-editor.html`](visual-editor.html) — what you can change today, what is developer-side, and how the editor is designed. This document is the task-level guide; the HTML is the reference. All three HTML guides (visual editor, site architecture, WordPress-vs-EmDash) are also available in the admin under the **Docs** sidebar entry — pick "For editors" for the plain-language guide.
 
 ## Getting in
 

@@ -114,6 +114,24 @@ renderer expects nested `image: { src, alt }` and `cta: { label, href, style }`.
 Existing content already uses the nested shapes and passes through unchanged.
 See `docs/VISUAL-EDITOR.md` for the full plan and the Phase 0 owner checklist.
 
+## Docs plugin (in-admin documentation)
+
+`src/plugins/docs.mjs` is a native EmDash plugin. It serves the site's HTML
+documentation (`docs/visual-editor.html`, `docs/site-architecture.html`,
+`docs/wp-vs-emdash.html`) inside the admin at `/_emdash/admin/plugins/docs/`
+under a "Docs" sidebar entry (icon: book-open). The React admin page
+(`src/plugins/docs-admin.tsx`) groups the docs by audience — "For editors"
+(plain language) and "For developers" (architecture/tradeoff reference) —
+and renders the selected doc in a sandboxed `<iframe srcDoc={…}>` (sandbox
+`allow-scripts` only), so the docs never leak into the public site or the
+navigation. HTML is fetched on demand from the plugin's private route
+(`GET /_emdash/api/plugins/docs/html?page=<key>`, `apiFetch` from
+`emdash/plugin-utils` adds the CSRF header) — the raw docs stay out of the
+admin bundle, and the route is session-gated (401 for unauthenticated
+requests). Keep `docs.mjs`'s route map and `docs-admin.tsx`'s DOCS list in
+sync. Cross-doc links inside the HTML files were plain references, not URLs —
+the sidebar is the in-admin navigation.
+
 ## Live editor — hybrid split (flat vs nested)
 
 The renderer has two paths, chosen by `src/utils/content-shape.ts`

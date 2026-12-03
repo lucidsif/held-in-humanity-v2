@@ -54,6 +54,7 @@ This is the client project: the Hestia + hestia-child WordPress site ported to E
 |---|---|
 | `docs/THEME-PORT.md` | Design decisions, measured reference values, intentional differences (don't "fix" those), task list |
 | `docs/SITE-ARCHITECTURE.md` | How the app works: block model, data flow, commands, ports, gotchas |
+| `docs/DESIGN-SYSTEM.md` | Palette contract: presets, token registry, contrast gate, wiring (Puck canvas + public pages) |
 | `docs/CONTENT-EDITING.md` | Non-technical editing guide (admin, blocks, photos, forms) |
 | `docs/ACCESSIBILITY.md` | WCAG AA state: what's ported from the client's hestia-child layer, what to check, verification |
 | `docs/SEO.md` | SEO/perf reference: what every page emits, the edge-cache/security/eager-hero contract, known gaps |
@@ -68,6 +69,7 @@ Key facts (verified -- don't re-investigate):
 - Content lives in `data.db` (`ec_pages.content`, JSON block arrays) locally; **in production (workers.dev, 2026-11-30) content lives in the remote D1** (16 pages, main menu, taxonomy imported via host-terminal SQL). The admin UI, not files, is the editing surface. Per-row geometry (`mediaWidth`/`mediaSide`) is content, not CSS.
 - **Every published page is Puck-managed.** Each published page renders from a `visual_pages` entry (Puck JSON under `puck_data`); `src/pages/[slug].astro`/`index.astro` serve the Puck render, `/visual/<slug>` is the public preview route, and `pages` is only the rollback fallback. Editing a Puck page = the admin canvas (Puck); the native fallback path stays code-side. See `docs/SITE-ARCHITECTURE.md` → "Puck layer" and `docs/lessons-learned.md` §5.
 - Contact form styles live in `src/styles/theme.css`, not `ContactForm.astro` — the PuckRenderer shares the form with every Puck page and component-scoped `<style>` would hoist into every page; the renderer loads the markup/script dynamically so the script stays conditional.
+- **In-admin docs.** `docs/visual-editor.html`, `docs/site-architecture.html`, and `docs/wp-vs-emdash.html` are served inside the admin by the `docs` plugin (`src/plugins/docs.mjs`, admin page at `/_emdash/admin/plugins/docs/`, grouped "For editors" / "For developers" by audience). Keep the route map (`docs.mjs`) and the DOCS list (`docs-admin.tsx`) in sync.
 - Screenshot/compare workflow: `.agents/skills/reference-fidelity-port/` (build → headless Chrome on throwaway profile → band scan → side-by-side).
 - Dev server: official `pnpm dev` on 127.0.0.1:3000; approval commands need `PATH=.../nvm/.../bin:$PATH` or pnpm is missing.
 
