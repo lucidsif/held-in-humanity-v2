@@ -85,7 +85,12 @@ export default defineConfig({
 				}),
 				// Docs plugin: the site's HTML docs (visual editor, architecture,
 				// WP-vs-EmDash) served in the admin under a Docs page.
-				docs(),
+				// adminEntry is passed here (vite context) — the plugin module is also
+				// bundled for the production worker, where import.meta.url is not a
+				// valid file URL and new URL(...) throws at module evaluation.
+				docs({
+					adminEntry: new URL("./src/plugins/docs-admin.tsx", import.meta.url).href,
+				}),
 			],
 		}),
 	],
