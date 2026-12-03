@@ -1469,6 +1469,102 @@ a:hover {
 		transition-duration: 0.001ms !important;
 	}
 }
+
+/* ---- Contact form (shared: native PageContent + Puck contact page) ------ */
+.contact-form-wrap {
+		margin: 1.5rem 0 0;
+	}
+	.contact-form {
+			display: grid;
+		/* ~18px between field groups — measured field pitch in
+		   reference/screens/wp/contact-1280.png (label-to-label ≈ 45px) */
+		gap: 1.1rem;
+		max-width: 560px;
+	}
+	.cf-row {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		/* the input's non-wrapping intrinsic width otherwise forces the 1fr
+		   track (and the whole form) past the container on narrow screens */
+		min-width: 0;
+	}
+	.cf-field {
+		display: grid;
+		gap: 0.4rem;
+		align-content: start;
+		min-width: 0;
+	}
+	/* the input's ~170px intrinsic width would otherwise set the auto track
+	   minimum, defeating the 140px minmax (and the WP-style side-by-side name
+	   pair at 390px) */
+	.cf-row .cf-field input {
+		min-width: 0;
+	}
+	.cf-field > label {
+		font-weight: 600;
+		color: var(--ink);
+	}
+	/* WP contact fields are underline-style: no box, no left padding, one hairline
+	   under the value (measured in reference/screens/wp/contact-1280.png). */
+	.contact-form input {
+		width: 100%;
+		box-sizing: border-box;
+		/* WP wpforms form-control sets 14px — the base body size (18px) is
+		   taller than the reference shows, so the placeholder wraps/clips. */
+		font-size: 14px;
+		color: var(--ink);
+		padding: 0.15rem 0 0.45rem;
+		border: 0;
+		border-bottom: 1px solid var(--line);
+		border-radius: 0;
+		background: transparent;
+	}
+	.contact-form ::placeholder {
+		color: var(--muted);
+		font-style: italic;
+		opacity: 1;
+	}
+	.contact-form input:focus {
+		border-bottom-color: var(--navy);
+	}
+	/* keyboard focus ring: the site-wide amber/black double ring (theme.css)
+	   applies here too — no extra outline needed */
+	.cf-req {
+		color: #a4352f;
+	}
+	/* WP SUBMIT: solid #066ab1, white uppercase, ~130×40, right-aligned under the
+	   fields (measured x536-665, y879-919 in contact-1280.png). */
+	.cf-actions {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 0.5rem;
+	}
+	.btn--submit {
+		background: #066ab1;
+		color: var(--white);
+		border-color: #066ab1;
+		padding: 12px 26px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.btn--submit:hover,
+	.btn--submit:focus {
+		background: #05578f;
+		border-color: #05578f;
+		color: var(--white);
+	}
+	.cf-status {
+		min-height: 1.4rem;
+		margin: 0;
+		font-weight: 600;
+	}
+	.cf-status:not(:empty) {
+		color: var(--navy);
+	}
+.cf-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 </style><style data-vite-dev-id="__REPO__/src/styles/chrome.css">/* ==========================================================================
    chrome.css — site chrome: header/nav + footer.
 
@@ -2307,5 +2403,30 @@ a:hover {
 .puck-home-hero--navy .puck-btn:focus-visible { outline-color: var(--mint); }
 .puck-home-hero--navy .puck-home-hero-media img { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
 .puck-split-copy .puck-actions { margin-top: 1.25rem; }
+
+/* Locked contact-form component — the editor canvas renders a shell (the live
+   form is a11y-locked markup rendered on the published page), so the shell must
+   read as a deliberate placeholder, not a broken form. */
+.puck-form-shell {
+	display: grid;
+	gap: 0.4rem;
+	justify-items: center;
+	padding: 2.5rem 1.5rem;
+	border: 2px dashed var(--line);
+	border-radius: 10px;
+	text-align: center;
+}
+.puck-form-shell__label {
+	font-weight: 700;
+	color: var(--ink);
+	letter-spacing: 0.02em;
+}
+.puck-form-shell__note {
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+/* Public renderer: the form is a plain locked component inside the band — no
+   extra chrome. */
+.puck-contact-form .contact-form-wrap { margin-top: 1rem; }
 
 </style><div class="puck-root"><div class="puck-home-hero puck-home-hero--navy"><div class="puck-container"><div class="puck-home-hero-grid"><div class="puck-home-hero-copy"><h1>About</h1><div class="puck-lede puck-rich"><p>Held in Humanity addresses the harm of interlocking systems of oppression by creating identity-affirming, accessible ways for disabled people to access support, connection, and healing.</p><p>I recognize the systemic inequities and structural violence that block access to needs related to communication, safety, regulation, autonomy, and connection—especially for BIPOC, queer, and multiply marginalized disabled people. Through peer support, resourcing, co-advocacy, holistic wellness, and community, we work to address the root cause of unmet needs and offer spaces where people can receive support that honors their authentic ways of being. My commitment to lifelong unlearning, cultural humility, and collective liberation guides our work.</p></div></div><figure class="puck-home-hero-media"><img src="/media/Screen-Shot-2024-09-25-at-3.54.32-PM.webp" width="960" height="640" loading="eager" fetchpriority="high" decoding="async" alt="Let it rain oh let it rain"></figure></div></div></div><section class="puck-band puck-band--default" aria-labelledby="split-1-approach"><div class="puck-container"><div class="puck-split puck-split--left"><div class="puck-split-copy"><h2 id="split-1-approach">Approach</h2><div class="puck-rich"><p>Held in Humanity is informed by the ethics, values, and practices of <a href="https://www.sinsinvalid.org/blog/10-principles-of-disability-justice">disability justice</a>. I envision a world free from discrimination and oppression, where disability is a natural part of human diversity and multiply marginalized disabled people are valued and liberated. Some beliefs that guide me include:</p><p>Interlocking systems of oppression—like racism, xenaphobia, ableism, transphobia, homophobia, ageism, fatphobia, and sexism—are designed to make us feel shame about our identities and bodyminds.</p><ul role="list"><li>Every human is already whole, worthy of love, dignity, belonging, safety, and joy.</li><li>Our access, equity, liberation, well-being, and healing are interconnected.</li><li>Nonspeaking neurodivergent people can communicate thoughts, questions, resistance, and dreams in their own words.</li><li>There is joy that is inextricably linked to disability.</li><li>Approaches to supports and services should be intersectional, abolitionist, transnational, anti-carceral, anti-oppressive, and trauma-sensitive.</li><li>Disabled adults and children are the experts on their disabilities and supports.</li></ul><p>Knowledge is drawn from a combination of lived experience and research led by those who we aim to support.</p></div></div><figure class="puck-split-media"><img src="/media/B69EE9F6-64FC-43A1-BB6B-0D3DE7AEE1B0.jpeg" width="960" height="640" loading="lazy" decoding="async" alt="Liz's fidget toys like..."></figure></div></div></section><section class="puck-band puck-band--navy" aria-labelledby="plate-2-a-note-on-language"><div class="puck-container"><h2 id="plate-2-a-note-on-language">A Note on Language</h2><div class="puck-rich"><p>We respect people's right to use language for their identities that is meaningful to them. We use identity-first language in reference to disability identity unless a person lets us know that they use different language to describe themselves. This means we say "autistic" and "disabled."</p><p>For more information on language:</p></div><p><a class="puck-link" href="https://www.autistichoya.com/2011/08/significance-of-semantics-person-first.html">The Significance of Semantics: Person-First Language: Why It Matters</a></p></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li role="listitem"><a href="/">Homepage</a></li><li role="listitem"><a href="/teen-and-adult-services">Individual Support</a></li><li role="listitem"><a href="/therapeutic-art">Expressive Art</a></li><li role="listitem"><a href="/family-education-and-advising">Family Services</a></li><li role="listitem"><a href="/about-and-approach">About &amp; Approach</a></li><li role="listitem"><a href="/bio">Who We Are</a></li><li role="listitem"><a href="/resources">FAQs</a></li><li role="listitem"><a href="/values">Values</a></li><li role="listitem"><a href="/accessibility">Accessibility</a></li><li role="listitem"><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li role="listitem"><a href="/contact">Contact</a></li><li role="listitem"><a href="/privacy-policy">Privacy Policy</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>

@@ -52,10 +52,7 @@ fetch failure — check the HTML before concluding the site doesn't use it.
    - nav/footer → `src/styles/chrome.css`;
    - per-page geometry that belongs to content (image width/height, media
      side, band variant) → content fields, not CSS. Rows read
-     `mediaWidth`/`mediaSide`/`mediaHeight` from the page JSON in
-     `data.db` (`ec_pages.content`, JSON array of blocks — see
-     `docs/SITE-ARCHITECTURE.md` #block-model). Edit the JSON in python,
-     `UPDATE ec_pages SET content=...`.
+     `mediaWidth`/`mediaSide`/`mediaHeight` from the page JSON — for Puck-managed pages (every published page, see `docs/SITE-ARCHITECTURE.md` → Puck layer), copy geometry into the page's Puck entry content (`ec_visual_pages.puck_data`) — it is the live content, not the `pages` fallback. For native fallback pages, `ec_pages.content` (JSON array of blocks — see `docs/SITE-ARCHITECTURE.md` #block-model). For native pages: edit the JSON in python, `UPDATE ec_pages SET content=...`.
 7. **Rebuild, re-shoot, re-compare** the changed regions only.
 8. **Commit in phases** (one logical change per commit), restart the dev
    server (official way: `pnpm dev` on port 4321 — needs a login PATH;

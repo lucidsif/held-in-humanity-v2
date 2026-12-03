@@ -1385,6 +1385,896 @@
 		],
 		"visual_pages": [
 			{
+				"id": "visual_contact_main",
+				"slug": "contact",
+				"status": "published",
+				"data": {
+					"title": "Contact",
+					"description": "Contact Held in Humanity — email us or book a free 30-minute consultation.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HeroBand",
+								"props": {
+									"heading": "Contact",
+									"lede": "<p>Held in Humanity is here to answer your questions, so please don't hesitate to reach out or schedule a free 30-minute consultation.</p>",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"secondaryLabel": "",
+									"secondaryHref": "",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "contact-hero"
+								}
+							},
+							{
+								"type": "ContactFormSection",
+								"props": {
+									"heading": "Send a Note",
+									"surface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "contact-send-a-note"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Email Us",
+									"anchorId": "",
+									"body": "<p>info@heldinhumanity.com</p>",
+									"surface": "default",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "contact-email"
+								}
+							},
+							{
+								"type": "CtaSection",
+								"props": {
+									"heading": "Book an Appointment",
+									"body": "",
+									"linkLabel": "Schedule",
+									"linkHref": "https://app.acuityscheduling.com/schedule/d46d3685",
+									"surface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "contact-appointment"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "visual_family_education_and_advising_main",
+				"slug": "family-education-and-advising",
+				"status": "published",
+				"data": {
+					"title": "Family Services",
+					"description": "Family education and resource mapping — compassionate guidance for neurodivergent families.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HomeHero",
+								"props": {
+									"eyebrow": "",
+									"heading": "Find authentic access",
+									"lede": "",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"mediaSrc": "/media/children-playing-in-forest-accessibility-scaled.jpg",
+									"mediaAlt": "Children playing in a misty forest",
+									"mediaSide": "right",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "family-hero"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Family Education and Resource Mapping",
+									"anchorId": "",
+									"body": "<p>I help parents, caregivers, and their neurodivergent children navigate the complex landscape of supports and services to find the resources that affirm their child's identity and support their most meaningful life.</p><p>Through neurodivergent guidance, personalized recommendations, and compassionate support, I help families make informed decisions that honor who their child is- not who the system expects them to be. Sessions are 50 minutes and offered virtually or in nature upon request.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "family-intro"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "How it Works",
+									"anchorId": "",
+									"body": "<p><strong>1 — Exploration Call</strong></p><p>To explore whether this is right for you, we’ll schedule a free 30-minute video or phone consultation. We’ll talk about your needs and goals. It’s a great time to ask questions and share potential areas of focus for working together. If we feel that it’s a fit, we’ll talk about next steps.</p><p><strong>2 — Listening Session</strong></p><p>We’ll start with a blend of an interview and working session which will provide a more detailed understanding of your child’s lived experiences and how to best support you. Topics are approached from a neuro-affirming lens and include:</p><ul role=\"list\"><li>Alternative &amp; Augmentative Communication (AAC)</li><li>Acommodations and accessible instruction</li><li>Homeschooling, unschooling, and self-directed learning</li><li>Sensory support &amp; regulation</li><li>Therapies</li><li>Strengthening your relationship with your child</li><li>Easy-to-understand and individualized knowledge about autism</li></ul><p><strong>3 — Action</strong></p><p>After our call, you'll receive a clear action plan and any necessary referrals. You’ll either run with it on your own or I’ll support you through execution.</p>",
+									"surface": "default",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "family-how-it-works"
+								}
+							},
+							{
+								"type": "CtaSection",
+								"props": {
+									"heading": "",
+									"body": "",
+									"linkLabel": "Get Started",
+									"linkHref": "/contact",
+									"surface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "family-cta"
+								}
+							},
+							{
+								"type": "QuoteSection",
+								"props": {
+									"heading": "",
+									"quote": "“I want my child to become the best version of himself, and the only way that he can do that is if he has all the tools and access to resources that will help him get there; and if that one sentence doesn’t speak to this, then I don’t know what does.”",
+									"author": "-Rhianna, parent",
+									"role": "",
+									"surface": "card",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "family-quote-1"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "This is for you if you are:",
+									"anchorId": "",
+									"body": "<p><strong>Exploring options</strong></p><p>You’re trying to figure out how to best support your child and want to be aware of all of the options available to you.</p><p><strong>Seeking Direction</strong></p><p>You’re overwhelmed by choice or the task of identifying the best options for your child.</p><p><strong>Needing Communication</strong></p><p>Your minimally speaking autistic child has been labeled “nonverbal” and does not have a reliable means to fully express their thoughts, questions, dreams, and resistance in their own words.</p><p><strong>Craving Change</strong></p><p>You have been guided towards the go-to, mainstream supports and services that benefit systems, are frustrated with a lack of progress, or wanting more for your child. You’re looking to make a change based in your child's lived experiences and the latest research on the science of autism.</p><p><strong>Wanting to Affirm</strong></p><p>You want to encourage your neurodivergent child to be their true self.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "family-audience"
+								}
+							},
+							{
+								"type": "QuoteSection",
+								"props": {
+									"heading": "",
+									"quote": "“Communication is more than talking. It's the lifeline to love, friendship, needs, and success.\"",
+									"author": "-Diego M. Peña, Anatomy of Autism: A Pocket Guide for Educators, Parents, and Students",
+									"role": "",
+									"surface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "family-quote-2"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Pricing",
+									"anchorId": "",
+									"body": "<p>Pricing is designed to make services as financially accessible as possible. We invite you to self-assess your access to financial resources and choose a rate that is possible for you.</p><p><strong>Mutual Aid Donation Rate | $ 250</strong></p><p>If you are able to redistribute wealth to community through our mutual aid fund and help ensure we can offer accessible rates to others.</p><p><strong>Sustainable Rate | $ 150</strong></p><p>The \"regular rate,\" which covers the cost of providing the service. It can be paid in full, or via a payment plan. A payment plan allows you to pay in multiple, smaller amounts over a specific amount of time, rather than paying the full amount upfront. Payment plans are used to make services more affordable by spreading the cost over time.</p><p><strong>Accessible Rate |Pay-what-you-can</strong></p><p>Accessible rates are below the cost of providing the service, and for people with less access to financial resources who cannot commit to a payment plan. This rate is made possible by accessing community wealth through mutual aid. Contact to make arrangements.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "family-pricing"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "visual_privacy_policy_main",
+				"slug": "privacy-policy",
+				"status": "published",
+				"data": {
+					"title": "Privacy Policy",
+					"description": "Held in Humanity's privacy policy — how we use, retain, and share personal data.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HeroBand",
+								"props": {
+									"heading": "Privacy Policy",
+									"lede": "<p><em>Last updated: September 13, 2024</em></p><p>This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your information when You use the Service and tells You about Your privacy rights and how the law protects You.</p><p>We use Your Personal data to provide and improve the Service. By using the Service, You agree to the collection and use of information in accordance with this Privacy Policy. This Privacy Policy has been created with the help of the<a href=\"https://www.termsfeed.com/privacy-policy-generator/\">Privacy Policy Generator.</a></p>",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"secondaryLabel": "",
+									"secondaryHref": "",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "privacy-hero"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Interpretation and Definitions",
+									"anchorId": "",
+									"body": "<p><strong>Interpretation</strong></p><p>The words of which the initial letter is capitalized have meanings defined under the following conditions. The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.</p><p><strong>Definitions</strong></p><p>For the purposes of this Privacy Policy:</p><ul role=\"list\"><li>•<strong>Account</strong></li><li>•<strong>Affiliate</strong></li><li>•<strong>Company</strong></li><li>•<strong>Cookies</strong></li><li>•<strong>Country</strong></li><li>•<strong>Device</strong></li><li>•<strong>Personal Data</strong></li><li>•<strong>Service</strong></li><li>•<strong>Service Provider</strong></li><li>•<strong>Usage Data</strong></li><li>•<strong>Website</strong><a href=\"https://heldinhumanity.com\">heldinhumanity.com</a></li><li>•<strong>You</strong></li></ul>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-interpretation-and-definitions"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Collecting and Using Your Personal Data",
+									"anchorId": "",
+									"body": "<p>The following includes the various types of data we collect:</p><p><strong>Personal Data</strong></p><p>While using Our Service, We may ask You to provide Us with certain personally identifiable information that can be used to contact or identify You. Personally identifiable information may include, but is not limited to:</p><ul role=\"list\"><li>• Email address</li><li>• First name and last name</li><li>• Usage Data</li></ul><p><strong>Usage Data</strong></p><p>Usage Data is collected automatically when using the Service.</p><p>Usage Data may include information such as Your Device's Internet Protocol address (e.g. IP address), browser type, browser version, the pages of our Service that You visit, the time and date of Your visit, the time spent on those pages, unique device identifiers and other diagnostic data.</p><p>When You access the Service by or through a mobile device, We may collect certain information automatically, including, but not limited to, the type of mobile device You use, Your mobile device unique ID, the IP address of Your mobile device, Your mobile operating system, the type of mobile Internet browser You use, unique device identifiers and other diagnostic data.</p><p>We may also collect information that Your browser sends whenever You visit our Service or when You access the Service by or through a mobile device.</p><p><strong>Tracking Technologies and Cookies</strong></p><p>We use Cookies and similar tracking technologies to track the activity on Our Service and store certain information. Tracking technologies used are beacons, tags, and scripts to collect and track information and to improve and analyze Our Service. The technologies We use may include:</p><ul role=\"list\"><li>•<strong>Cookies or Browser Cookies.</strong></li><li>•<strong>Web Beacons.</strong></li></ul><p><strong>Types of Cookies</strong></p><p>Cookies can be \"Persistent\" or \"Session\" Cookies. Persistent Cookies remain on Your personal computer or mobile device when You go offline, while Session Cookies are deleted as soon as You close Your web browser. You can learn more about cookies on<a href=\"https://www.termsfeed.com/blog/cookies/#What_Are_Cookies\">TermsFeed website</a></p><ul role=\"list\"><li>•<strong>Necessary / Essential Cookies</strong></li><li>•<strong>Cookies Policy / Notice Acceptance Cookies</strong></li><li>•<strong>Functionality Cookies</strong></li></ul><p>For more information about the cookies we use and your choices regarding cookies, please visit our Cookies Policy or the Cookies section of our Privacy Policy.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-collecting-and-using-your-personal-data"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Use of Your Personal Data",
+									"anchorId": "",
+									"body": "<p>The Company may use Personal Data for the following purposes:</p><ul role=\"list\"><li>•<strong>To provide and maintain our Service</strong></li><li>•<strong>To manage Your Account:</strong></li><li>•<strong>For the performance of a contract:</strong></li><li>•<strong>To contact You:</strong></li><li>•<strong>To provide You</strong></li><li>•<strong>To manage Your requests:</strong></li><li>•<strong>For business transfers:</strong></li><li>•<strong>For other purposes</strong></li></ul><p>We may share Your personal information in the following situations:</p><ul role=\"list\"><li>•<strong>With Service Providers:</strong></li><li>•<strong>For business transfers:</strong></li><li>•<strong>With Affiliates:</strong></li><li>•<strong>With business partners:</strong></li><li>•<strong>With other users:</strong></li><li>•<strong>With Your consent</strong></li></ul>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-use-of-your-personal-data"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Retention of Your Personal Data",
+									"anchorId": "",
+									"body": "<p>The Company will retain Your Personal Data only for as long as is necessary for the purposes set out in this Privacy Policy. We will retain and use Your Personal Data to the extent necessary to comply with our legal obligations (for example, if we are required to retain your data to comply with applicable laws), resolve disputes, and enforce our legal agreements and policies.</p><p>The Company will also retain Usage Data for internal analysis purposes. Usage Data is generally retained for a shorter period of time, except when this data is used to strengthen the security or to improve the functionality of Our Service, or We are legally obligated to retain this data for longer time periods.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-retention-of-your-personal-data"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Transfer of Your Personal Data",
+									"anchorId": "",
+									"body": "<p>Your information, including Personal Data, is processed at the Company's operating offices and in any other places where the parties involved in the processing are located. It means that this information may be transferred to — and maintained on — computers located outside of Your state, province, country or other governmental jurisdiction where the data protection laws may differ than those from Your jurisdiction.</p><p>Your consent to this Privacy Policy followed by Your submission of such information represents Your agreement to that transfer.</p><p>The Company will take all steps reasonably necessary to ensure that Your data is treated securely and in accordance with this Privacy Policy and no transfer of Your Personal Data will take place to an organization or a country unless there are adequate controls in place including the security of Your data and other personal information.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-transfer-of-your-personal-data"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Delete Your Personal Data",
+									"anchorId": "",
+									"body": "<p>You have the right to delete or request that We assist in deleting the Personal Data that We have collected about You.</p><p>Our Service may give You the ability to delete certain information about You from within the Service.</p><p>You may update, amend, or delete Your information at any time by signing in to Your Account, if you have one, and visiting the account settings section that allows you to manage Your personal information. You may also<a href=\"/contact\">contact Us</a></p><p>Please note, however, that We may need to retain certain information when we have a legal obligation or lawful basis to do so.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-delete-your-personal-data"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Disclosure of Your Personal Data",
+									"anchorId": "",
+									"body": "<p><strong>Business Transactions</strong></p><p>If the Company is involved in a merger, acquisition or asset sale, Your Personal Data may be transferred. We will provide notice before Your Personal Data is transferred and becomes subject to a different Privacy Policy.</p><p><strong>Law enforcement</strong></p><p>Under certain circumstances, the Company may be required to disclose Your Personal Data if required to do so by law or in response to valid requests by public authorities (e.g. a court or a government agency).</p><p><strong>Other legal requirements</strong></p><p>The Company may disclose Your Personal Data in the good faith belief that such action is necessary to:</p><ul role=\"list\"><li>• Comply with a legal obligation</li><li>• Protect and defend the rights or property of the Company</li><li>• Prevent or investigate possible wrongdoing in connection with the Service</li><li>• Protect the personal safety of Users of the Service or the public</li><li>• Protect against legal liability</li></ul>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-disclosure-of-your-personal-data"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Security of Your Personal Data",
+									"anchorId": "",
+									"body": "<p>The security of Your Personal Data is important to Us, but remember that no method of transmission over the Internet, or method of electronic storage is 100% secure. While We strive to use commercially acceptable means to protect Your Personal Data, We cannot guarantee its absolute security.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-security-of-your-personal-data"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Children's Privacy",
+									"anchorId": "",
+									"body": "<p>Our Service does not address anyone under the age of 13. We do not knowingly collect personally identifiable information from anyone under the age of 13. If You are a parent or guardian and You are aware that Your child has provided Us with Personal Data, please<a href=\"/contact\">contact Us</a></p><p>If We need to rely on consent as a legal basis for processing Your information and Your country requires consent from a parent, We may require Your parent's consent before We collect and use that information.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-children-s-privacy"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Links to Other Websites",
+									"anchorId": "",
+									"body": "<p>Our Service may contain links to other websites that are not operated by Us. If You click on a third party link, You will be directed to that third party's site. We strongly advise You to review the Privacy Policy of every site You visit.</p><p>We have no control over and assume no responsibility for the content, privacy policies or practices of any third party sites or services.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-links-to-other-websites"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Changes to this Privacy Policy",
+									"anchorId": "",
+									"body": "<p>We may update Our Privacy Policy from time to time. We will notify You of any changes by posting the new Privacy Policy on this page.</p><p>We will let You know via email and/or a prominent notice on Our Service, prior to the change becoming effective and update the \"Last updated\" date at the top of this Privacy Policy.</p><p>You are advised to review this Privacy Policy periodically for any changes. Changes to this Privacy Policy are effective when they are posted on this page.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-changes-to-this-privacy-policy"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Contact Us",
+									"anchorId": "",
+									"body": "<p>If you have any questions about this Privacy Policy, You can<a href=\"/contact\">contact us</a></p><ul role=\"list\"><li>• By email: info@heldinhumanity.com</li></ul>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "privacy-contact-us"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "visual_resources_main",
+				"slug": "resources",
+				"status": "published",
+				"data": {
+					"title": "FAQs",
+					"description": "Frequently asked questions about support sessions, expressive art, and the work.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HeroBand",
+								"props": {
+									"heading": "Frequently Asked Questions",
+									"lede": "",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"secondaryLabel": "",
+									"secondaryHref": "",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "faq-hero"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "How are support sessions and expressive art different from therapy?",
+									"anchorId": "",
+									"body": "<p>\"For too long, the goal of therapy has been to help people adapt to oppression and cope with the ongoing trauma of colonial, capitalist and white supremacist systems. Well the old paradigm is crumbling, and frankly it’s long overdue.\"</p><p>-Jennifer Mullan, author of Decolonizing Therapy</p><p>Therapy can be a powerful space for healing, especially when it helps people process trauma, unpack internalized beliefs, and reconnect with themselves. At the same time, it operates within a system that centers treating the individual, offering tools to manage symptoms, without treating the systems that caused the harm in the first place. Licensing boards require therapists to work within treatment models approved by them—such as cognitive behavioral therapy— based on specific diagnoses and treatment goals, which must be documented and measured over time. These structures require therapists to frame people’s distress in clinical terms even when it is rooted in systemic oppression, unmet access needs, and living in a world not built for your body, brain, or way of being.</p><p>I do not diagnose or treat any disability. Instead, I offer support, education, affirming resources, co-advocacy, and community that address the root cause of the harm that so many disabled people experience. I support individuals and families in navigating ableist systems and building more liberatory ways of living and relating. Together, we reimagine what it means to heal and thrive- beyond practices that pathologize and treat human diversity.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "faq-how-are-support-sessions-and-expressive-art-diff"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Why do you offer individual support sessions instead of applied behavioral analysis (ABA)?",
+									"anchorId": "",
+									"body": "<p>I see individual peer support sessions as a trauma-sensitive offering and act of resistance that emerges from the need for support models that are about caring with not for autistic people. My approach is informed by the disconnect between the lived experience/neuroscience of autism and the medical and educational systems' approaches to support. I believe much of what is labeled as “behavioral” is actually a response to unmet needs in areas that aren’t behavioral at all—needs related to communication, safety, regulation, autonomy, and connection. But because the systems interpreting these responses are structured around funding and reimbursement models that favor measurable, behavior-focused interventions, they reduce complex expressions of distress to “behavior” that can be tracked, treated, and controlled. This economic framework perpetuates a cycle where complex human experiences are oversimplified.</p><p>ABA therapists often say they are supporting communication, regulation, or autonomy—but if they’re still using behaviorist methods (like reinforcement, extinction, or data collection on “target behaviors”), then they’re still shaping responses based on external compliance, not true connection and consent. True support for regulation, communication, or autonomy isn’t about shaping a desired outcome—it’s about listening deeply, trusting the person’s experience, and co-creating support. If the focus remains on changing behavior, even with good intentions, it still reinforces a model of power-over rather than support-with—and that’s not the same as meeting someone’s needs.</p><p>To learn more: <a href=\"https://autisticadvocacy.org/2024/05/beyond-coercion-and-institutionalization/\">Beyond Coercion and Institutionalization: People with Intellectual and Developmental Disabilities and the Need for Improved Behavior Support Services</a></p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "faq-why-do-you-offer-individual-support-sessions-ins"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "What background and training do you have?",
+									"anchorId": "",
+									"body": "<p>I integrate a wide range of lived experience, professional training, and embodied knowledge into my support, healing work, and advocacy.</p><p>My identity and healing work: As a disabled care worker and advocate, I’ve spent my career supporting autistic and disabled people of all ages in surviving, resisting, and healing from the harms of educational and medical systems—many of which I’ve had to navigate myself.  It has taken years of learning and unlearning to begin to access the wisdom of my bodymind- knowledge that has been buried through shame, ableism, and white supremacy. I am deeply informed by the ethics, values, and practices of Disability Justice and the Neurodiversity Movement.</p><p>Professional and mentorship-based training: I sought my Masters concentrated in Inclusive Special Education and Disability Studies from Syracuse University because of its unparalleled commitment to deinstitutionalization, the communication rights of unreliably and nonspeaking autistic people, and dismantling behaviorism in schools. I trained under the guidance of researchers and AAC trainers at the Hussman Institute for Autism, speech language pathologist and occupational therapist at Growing Kids Therapy Center, AAC trainers at the Institute on Communication and Inclusion, and art therapists at CREATE Arts Center. I have also worked in disability services agencies, non-profit organizations, and disability access services  in higher education. I am passionate about lifelong unlearning, and I’m always attending workshops and reading—books, articles, and lived experiences—to keep growing in how I show up in this work.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "faq-what-background-and-training-do-you-have"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "What does this support cost?",
+									"anchorId": "",
+									"body": "<p>All of my work moves on a sliding scale depending on your access to financial resources and my current availability. Please contact me for more information.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "faq-what-does-this-support-cost"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "How will I know if sessions are helping me?",
+									"anchorId": "",
+									"body": "<p>Support looks different for everyone. Before we begin working together, we’ll talk about your goals, and together, explore the question of how you’ll know if you’re making progress towards those goals. We’ll stay connected about how our work is feeling for you and make any adjustments as needed. While progress usually isn’t instant, even small shifts can have a meaningful impact.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "faq-how-will-i-know-if-sessions-are-helping-me"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "visual_values_main",
+				"slug": "values",
+				"status": "published",
+				"data": {
+					"title": "Values",
+					"description": "The values that guide Held in Humanity's work with autistic and disabled people.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HeroBand",
+								"props": {
+									"heading": "Values",
+									"lede": "",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"secondaryLabel": "",
+									"secondaryHref": "",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "values-hero"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Recognizing Wholeness",
+									"anchorId": "",
+									"body": "<p>All humans are inherently worthy, valuable, and whole.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-recognizing-wholeness"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Neurodiversity",
+									"anchorId": "",
+									"body": "<p>There is no “correct” way for the brain to work. Instead, there is a wide range of ways that people perceive and respond to the world, and these ways of being are to be valued and supported. We reject the idea that a neurodivergent brain is a disordered version of a neurotypical brain.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-neurodiversity"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Intersectionality",
+									"anchorId": "",
+									"body": "<p>We recognize and combat the ways that multiple forms of oppression compound themselves and create distinct forms of harm, discrimination, and oppression.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-intersectionality"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Dignity",
+									"anchorId": "",
+									"body": "<p>Dignity for disabled people means being recognized and treated as fully human—worthy of respect, autonomy, safety, and care—without needing to change, mask, or prove their value. It means having the right to exist as you are, to access the world without barriers, to make choices about your body and life, to be believed, and to be included not as an exception or accommodation, but because you exist. Dignity means disabled people must not be humiliated, manipulated, exploited, or subjected to oppressive therapies, restraint, seclusion, and corporal punishment.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-dignity"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Autonomy",
+									"anchorId": "",
+									"body": "<p>Everyone has the capacity to make informed, uncoerced decisions. Coercion means trying to change people’s behavior even if the people do not want to change their behavior. Behavior support services use coercion to force autistic and neurodivergent people to do things they do not want to do. Held in Humanity supports autonomy.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-autonomy"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Nothing About Us Without Us",
+									"anchorId": "",
+									"body": "<p>Nothing About Us Without Us” means that disabled people need to be involved when their disability is discussed. For example, decisions about autism and supports need to be led by and made with autistic people.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-nothing-about-us-without-us"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Inclusion",
+									"anchorId": "",
+									"body": "<p>We believe that environments, opportunities, resources, and rights should be designed for equitable access for all marginalized people from the start rather than retro-fitted for them. We believe in actively creating environments where all people feel valued, respected, and supported.  In educational settings, curriculum and instruction should be designed by and for disabled and marginalized groups from the start, and no one should be segregated and excluded by special education. Curriculum should be decolonized, multi-racial, polyethnic, global-centric, anti-oppressive, and liberatory.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-inclusion"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Self-Determination",
+									"anchorId": "",
+									"body": "<p>We advocate for individuals’ right to choose how their lives are led and control such without external control or coercion.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-self-determination"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Collective Liberation",
+									"anchorId": "",
+									"body": "<p>No body or mind shall be left behind. True liberation can only be achieved when all marginalized people are free from oppression.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-collective-liberation"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Interdependence",
+									"anchorId": "",
+									"body": "<p>We believe in meeting each others’ needs and practicing community care, knowing that individualism prevents collective liberation.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-interdependence"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Abolition",
+									"anchorId": "",
+									"body": "<p>We believe in dismantling systems of harm, including prisons, policing, and other institutions rooted in punishment, control, and oppression. We support building life-affirming alternatives grounded in care, accountability, and community support.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-abolition"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Anti-capitalist Politic",
+									"anchorId": "",
+									"body": "<p>We live under capitalism, where making money is often valued more than people or the planet. That system sees land and human lives as things to use for profit. When our bodies or minds don’t fit what that system expects, we challenge those values just by being who we are.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "values-anti-capitalist-politic"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "visual_therapeutic_art_main",
+				"slug": "therapeutic-art",
+				"status": "published",
+				"data": {
+					"title": "Expressive Art",
+					"description": "Expressive art sessions for children, teens, and adults — and a neuro-affirming space for autistic folks.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HomeHero",
+								"props": {
+									"eyebrow": "For Children, Teens, and Adults",
+									"heading": "Individual Expressive Art Sessions",
+									"lede": "<p>Expressive art offers a space for creative expression, self-discovery, regulation, healing, and connection in nature. Through accessible art-making practices, participants explore their inner world in a non-judgmental environment that values all forms of communication and creativity.</p><p>Benefits include:</p><ul role=\"list\"><li>Externalizing and expressing emotions</li><li>Promoting self-awareness</li><li>Identifying and building on strengths</li><li>Expanding problem-solving, communication, and regulation resources</li></ul>",
+									"ctaLabel": "Reach out",
+									"ctaHref": "/contact",
+									"mediaSrc": "/media/IMG-7738-scaled.jpg",
+									"mediaAlt": "Abstract painting with vivid colors and bold brushstrokes.",
+									"mediaSide": "left",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "therapeutic-hero"
+								}
+							},
+							{
+								"type": "SplitSection",
+								"props": {
+									"heading": "Neurodefiance: Expressive Art for Autistic Folks",
+									"body": "<p>A neuro-affirming space for autistic folks to come together to experiment with authentic self-expression through art-making and seek connection. Mixed media materials will be provided for participants to explore a theme provided or follow their own lead. You will find a supportive space to express yourself, practice unmasking, and connect with people who just get it. Intuitive art-making can inherently release stored emotions, but is not therapy. We gather with a shared understanding of community care as integral to healing, self-care, collective liberation, and neurodefiance: a commitment to challenge and resist systems that pathologize neurodivergence and expect conformity to neurotypical standards.</p>",
+									"mediaSrc": "/media/76879B91-9E82-488E-B326-6A86D04B843D.jpeg",
+									"mediaAlt": "Art piece expressing neuro defiance.",
+									"mediaSide": "right",
+									"surface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "therapeutic-neurodefiance"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "visual_mutual_aid_fund_main",
+				"slug": "mutual-aid-fund",
+				"status": "published",
+				"data": {
+					"title": "Mutual Aid Fund",
+					"description": "Mutual Aid Fund — redistributing wealth to offer accessible services.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HomeHero",
+								"props": {
+									"eyebrow": "",
+									"heading": "Mutual Aid Fund",
+									"lede": "<p>We believe in community care through the redistribution of individualized wealth and resources. We strive to increase the financial accessibility of services and understand that accessibility is about more than cost.</p><p>Mutual aid fund contributions help us to offer reduced rates that are accessible to clients with less access to financial resources, while providing sustainable income.</p>",
+									"ctaLabel": "Contribute",
+									"ctaHref": "https://donorbox.org/mutualaidfund",
+									"mediaSrc": "/media/7DFB85F3-03DC-4F49-BBB3-2E71F7C3A96B.jpeg",
+									"mediaAlt": "Heart of flowers.",
+									"mediaSide": "left",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "mutual-aid-hero"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
+				"id": "visual_accessibility_main",
+				"slug": "accessibility",
+				"status": "published",
+				"data": {
+					"title": "Accessibility",
+					"description": "Held in Humanity's accessibility commitment and disclaimer.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HeroBand",
+								"props": {
+									"heading": "Accessibility",
+									"lede": "<p>Held in Humanity holds accessibility as a core value and is committed to making this website and other resources it produces accessible to people with disabilities and health conditions. Held in Humanity is currently investing resources to create a new website that will conform to the Web Content Accessibility Guidelines (WCAG) v2.1 Technical Standards (Level AA).</p>",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"secondaryLabel": "",
+									"secondaryHref": "",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "accessibility-hero"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "Disclaimer",
+									"anchorId": "",
+									"body": "<p>Held in Humanity commits to working continuously to improve the accessibility of this site and its other services. We believe we have a collective moral obligation to provide seamless, accessible, and unhindered access for people with disabilities. Despite our efforts, websites must be continuously updated to maintain accessibility. If you find it difficult to access any content on this site, require any assistance, or have suggestions for improved accessibility, please contact us and we will be happy to assist.</p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "accessibility-disclaimer"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
 				"id": "visual_home_main",
 				"slug": "home",
 				"status": "published",

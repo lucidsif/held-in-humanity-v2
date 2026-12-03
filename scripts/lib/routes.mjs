@@ -27,10 +27,19 @@ export const ROUTES = [
   "/therapeutic-art",
   // --- published non-page routes (200) ---
   "/category/uncategorized", // empty category — renders its "No posts…" state
-  "/visual/home", // public Puck preview route for the home layout
+  // one public Puck preview route per Puck-managed page — every page is Puck-managed
+  "/visual/home",
   "/visual/about-and-approach",
   "/visual/bio",
-  "/visual/teen-and-adult-services", // one preview route per Puck-managed page
+  "/visual/contact",
+  "/visual/family-education-and-advising",
+  "/visual/mutual-aid-fund",
+  "/visual/privacy-policy",
+  "/visual/resources",
+  "/visual/teen-and-adult-services",
+  "/visual/therapeutic-art",
+  "/visual/values",
+  "/visual/accessibility",
 
   // --- redirects (301) ---
   { path: "/homepage-2", status: 301, location: "/", note: "served at / only" },

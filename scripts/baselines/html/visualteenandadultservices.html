@@ -1469,6 +1469,102 @@ a:hover {
 		transition-duration: 0.001ms !important;
 	}
 }
+
+/* ---- Contact form (shared: native PageContent + Puck contact page) ------ */
+.contact-form-wrap {
+		margin: 1.5rem 0 0;
+	}
+	.contact-form {
+			display: grid;
+		/* ~18px between field groups — measured field pitch in
+		   reference/screens/wp/contact-1280.png (label-to-label ≈ 45px) */
+		gap: 1.1rem;
+		max-width: 560px;
+	}
+	.cf-row {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		/* the input's non-wrapping intrinsic width otherwise forces the 1fr
+		   track (and the whole form) past the container on narrow screens */
+		min-width: 0;
+	}
+	.cf-field {
+		display: grid;
+		gap: 0.4rem;
+		align-content: start;
+		min-width: 0;
+	}
+	/* the input's ~170px intrinsic width would otherwise set the auto track
+	   minimum, defeating the 140px minmax (and the WP-style side-by-side name
+	   pair at 390px) */
+	.cf-row .cf-field input {
+		min-width: 0;
+	}
+	.cf-field > label {
+		font-weight: 600;
+		color: var(--ink);
+	}
+	/* WP contact fields are underline-style: no box, no left padding, one hairline
+	   under the value (measured in reference/screens/wp/contact-1280.png). */
+	.contact-form input {
+		width: 100%;
+		box-sizing: border-box;
+		/* WP wpforms form-control sets 14px — the base body size (18px) is
+		   taller than the reference shows, so the placeholder wraps/clips. */
+		font-size: 14px;
+		color: var(--ink);
+		padding: 0.15rem 0 0.45rem;
+		border: 0;
+		border-bottom: 1px solid var(--line);
+		border-radius: 0;
+		background: transparent;
+	}
+	.contact-form ::placeholder {
+		color: var(--muted);
+		font-style: italic;
+		opacity: 1;
+	}
+	.contact-form input:focus {
+		border-bottom-color: var(--navy);
+	}
+	/* keyboard focus ring: the site-wide amber/black double ring (theme.css)
+	   applies here too — no extra outline needed */
+	.cf-req {
+		color: #a4352f;
+	}
+	/* WP SUBMIT: solid #066ab1, white uppercase, ~130×40, right-aligned under the
+	   fields (measured x536-665, y879-919 in contact-1280.png). */
+	.cf-actions {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 0.5rem;
+	}
+	.btn--submit {
+		background: #066ab1;
+		color: var(--white);
+		border-color: #066ab1;
+		padding: 12px 26px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.btn--submit:hover,
+	.btn--submit:focus {
+		background: #05578f;
+		border-color: #05578f;
+		color: var(--white);
+	}
+	.cf-status {
+		min-height: 1.4rem;
+		margin: 0;
+		font-weight: 600;
+	}
+	.cf-status:not(:empty) {
+		color: var(--navy);
+	}
+.cf-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 </style><style data-vite-dev-id="__REPO__/src/styles/chrome.css">/* ==========================================================================
    chrome.css — site chrome: header/nav + footer.
 
@@ -2307,5 +2403,30 @@ a:hover {
 .puck-home-hero--navy .puck-btn:focus-visible { outline-color: var(--mint); }
 .puck-home-hero--navy .puck-home-hero-media img { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
 .puck-split-copy .puck-actions { margin-top: 1.25rem; }
+
+/* Locked contact-form component — the editor canvas renders a shell (the live
+   form is a11y-locked markup rendered on the published page), so the shell must
+   read as a deliberate placeholder, not a broken form. */
+.puck-form-shell {
+	display: grid;
+	gap: 0.4rem;
+	justify-items: center;
+	padding: 2.5rem 1.5rem;
+	border: 2px dashed var(--line);
+	border-radius: 10px;
+	text-align: center;
+}
+.puck-form-shell__label {
+	font-weight: 700;
+	color: var(--ink);
+	letter-spacing: 0.02em;
+}
+.puck-form-shell__note {
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+/* Public renderer: the form is a plain locked component inside the band — no
+   extra chrome. */
+.puck-contact-form .contact-form-wrap { margin-top: 1rem; }
 
 </style><div class="puck-root"><div class="puck-home-hero puck-home-hero--navy"><div class="puck-container"><div class="puck-home-hero-grid"><div class="puck-home-hero-copy"><h1>Explore Support or Identity</h1></div><figure class="puck-home-hero-media"><img src="/media/teen-and-adult-services-hero.jpg" width="960" height="640" loading="eager" fetchpriority="high" decoding="async" alt="A hand reaching out to touch a moss-covered fallen log in a dark forest, with twisted branches and mossy foliage behind it"></figure></div></div></div><section class="puck-band puck-band--default" aria-labelledby="plate-1-support-sessions-with-a-disability-d"><div class="puck-container"><h2 id="plate-1-support-sessions-with-a-disability-d">Support Sessions with a Disability Doula</h2><div class="puck-rich"><p>Individual, support sessions are <strong>client-led</strong> sessions that offer intuitive emotional, practical, and bodymind support to teens and adults<strong> through every stage before and after identifying as autistic</strong>. We work together to identify what helps you feel more resourced in your daily life in a just and healing way. We practice embodying the understanding that oppressive systems that are not designed for autistic folks to thrive are the problem, not you, and we get curious about what's getting in the way.</p><p>Adults and teens who find this supportive may be struggling in their daily life and want to explore new ways to meet their needs and feel more empowered in their disability identity. Sessions are 50 minutes and provided virtually.</p></div></div></section><section class="puck-band puck-band--teal" aria-labelledby="plate-2-common-areas-for-exploration-include"><div class="puck-container"><h2 id="plate-2-common-areas-for-exploration-include">Common areas for exploration include:</h2><div class="puck-rich"><ul role="list"><li>Your learning style and what supports your learning</li><li>Barriers to access and well-being</li><li>Sensory experiences and needs</li><li>Sources of support and joy</li><li>College or workplace accommodations</li><li>Relationships</li><li>Communication and Self-Advocacy</li><li>Intersecting identities</li><li>Disclosure in professional and personal relationships</li><li>Unlearning internalized ableism</li><li>Developing positive neurodivergent identity</li></ul></div></div></section><section class="puck-band puck-band--teal" aria-labelledby="plate-3-why-peer-support"><div class="puck-container"><h2 id="plate-3-why-peer-support">Why peer support?</h2><div class="puck-rich"><p>Individual support from a neurodivergent peer allows us to imagine what it means to hold space and support someone beyond the medical industrial complex and educational systems designed to "intervene" and "treat" diversity. It is non-hierarchical, disrupting power imbalances by centering trust, consent, and solidarity, rather than positioning one person as the professional authority and relying on licensing boards that often prioritize the liability of the therapist over safety and justice for the client.</p></div></div></section><section class="puck-band puck-band--teal puck-cta"><div class="puck-container"><div class="puck-actions"><a class="puck-btn" href="/contact">Contact</a></div></div></section><section class="puck-band puck-band--default puck-width--narrow" aria-labelledby="quote-5-section"><div class="puck-container"><h2 id="quote-5-section"></h2><figure class="puck-quote"><blockquote class="puck-rich"><p><strong>"Crip mentorship/coaching/modeling at its best is 'disability doulaship.' [...] I am thankful for every person who has trusted me with the honor of supporting them through their journey and those who have supported me through the same. My survival and resilience has depended on it."</strong></p></blockquote><figcaption><strong>Stacey Milbern</strong>, disability justice organizer quoted in Piepazna-Samarasinha&#39;s Care work: Dreaming disability justice.</figcaption></figure></div></section><section class="puck-band puck-band--navy" aria-labelledby="split-6-autistic-identity-consultations"><div class="puck-container"><div class="puck-split puck-split--left"><div class="puck-split-copy"><h2 id="split-6-autistic-identity-consultations">Autistic Identity Consultations</h2><div class="puck-rich"><p>Identity consultations are client-led sessions that support your <strong>inner exploration and self-reflection</strong> in a neurodiversity-affirming way.</p><p>The goal is not to determine whether or not you are autistic according to diagnostic criteria, but to provide a space for your questions, thoughts, and collaborative exploration. These are not clinical services, and there is no diagnosis. Liz brings lived and learned experiences to consultation sessions. Sessions are 50 minutes long and provided virtually or in-person as walk and talks in nature upon request.</p><p>Based on your goals, consultations might include:</p><ul role="list"><li>Sharing what you already know</li><li>Processing experiences, environments, and relationships through a new lens</li><li>Seeking feedback</li><li>Receiving validation</li></ul></div></div><figure class="puck-split-media"><img src="/media/7C2ECD55-046E-4C23-8E0E-13BDB0664B7D.jpeg" width="960" height="640" loading="lazy" decoding="async" alt="This is too rad for me to try to describe."></figure></div></div></section><section class="puck-band puck-band--teal" aria-labelledby="plate-7-who-is-this-for"><div class="puck-container"><h2 id="plate-7-who-is-this-for">Who is this for?</h2><div class="puck-rich"><p><strong>People ages 18+ who may:</strong></p><ul role="list"><li>Be questioning whether they are autistic</li><li>Want to explore whether or not pursuing a diagnosis may be helpful to them or needed</li><li>Have no desire or need for a formal diagnosis to access supports</li><li>Already have a diagnosis and would like support processing it or exploring what's next</li><li>Seek a space for exploration, feedback, validation, and resource mapping</li></ul></div></div></section><section class="puck-band puck-band--teal" aria-labelledby="plate-8-identity-consultation-vs-diagnosis"><div class="puck-container"><h2 id="plate-8-identity-consultation-vs-diagnosis">Identity Consultation vs. Diagnosis</h2><div class="puck-rich"><p>The diagnostic criteria for autism largely reflects how autism presents in white, english-speaking cisgender boys, and most providers lack training in how to subvert a construct that erases racial, ethnic, cultural, and gender diversity to meaningfully assess clients of all identities. Diagnostic criteria also relies on the medical model's deficit lens of autism, devalues the individual's experience, and can be extremely expensive.</p><p>I believe that self-identifying as autistic with the support of resources created by autistics, and/or the support of other autistics, is more reliable than a diagnosis from a non-autistic professional who does not address issues of bias, pathologization, and inaccuracy in the diagnostic criteria and their assessment process. While any diagnosis from a medical provider is still often the only way for some people to access documentation for accommodations in their workplace or college, those who do not require formal autism diagnosis may opt for a more individualized, supported self-identification process to better understand themselves.</p></div></div></section><section class="puck-band puck-band--default" aria-labelledby="plate-9-individual-session-pricing"><div class="puck-container"><h2 id="plate-9-individual-session-pricing">Individual Session Pricing</h2><div class="puck-rich"><p>Pricing is designed to make services as financially accessible as possible. We invite you to self-assess your access to financial resources and choose a rate that is possible for you.</p><p><strong>Mutual Aid Donation Rate</strong> | $ 250</p><p>If you are able to redistribute wealth to community through our mutual aid fund and help ensure we can offer accessible rates to others.</p><p><strong>Sustainable Rate</strong> | $ 150</p><p>The "regular rate," which covers the cost of providing the service. It can be paid in full, or via a payment plan. A payment plan allows you to pay in multiple, smaller amounts over a specific amount of time, rather than paying the full amount upfront. Payment plans are used to make services more affordable by spreading the cost over time.</p><p><strong>Accessible Rate | </strong>Pay-what-you-can</p><p>Accessible rates are below the cost of providing the service, and for people with less access to financial resources who cannot commit to a payment plan. This rate is made possible by accessing community wealth through mutual aid. <a href="/contact">Contact</a> to make arrangements.</p></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li role="listitem"><a href="/">Homepage</a></li><li role="listitem"><a href="/teen-and-adult-services">Individual Support</a></li><li role="listitem"><a href="/therapeutic-art">Expressive Art</a></li><li role="listitem"><a href="/family-education-and-advising">Family Services</a></li><li role="listitem"><a href="/about-and-approach">About &amp; Approach</a></li><li role="listitem"><a href="/bio">Who We Are</a></li><li role="listitem"><a href="/resources">FAQs</a></li><li role="listitem"><a href="/values">Values</a></li><li role="listitem"><a href="/accessibility">Accessibility</a></li><li role="listitem"><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li role="listitem"><a href="/contact">Contact</a></li><li role="listitem"><a href="/privacy-policy">Privacy Policy</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>

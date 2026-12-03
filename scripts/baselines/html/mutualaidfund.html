@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Mutual Aid Fund | Held in Humanity</title><link rel="preload" href="/fonts/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/open-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Neuro-affirming support and co-advocacy by and for autistic and disabled people">
+<meta name="description" content="Mutual Aid Fund — redistributing wealth to offer accessible services.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mutual Aid Fund">
-<meta name="twitter:description" content="Neuro-affirming support and co-advocacy by and for autistic and disabled people">
+<meta name="twitter:description" content="Mutual Aid Fund — redistributing wealth to offer accessible services.">
 <meta name="twitter:image" content="http://__server__/og-card.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mutual Aid Fund">
-<meta property="og:description" content="Neuro-affirming support and co-advocacy by and for autistic and disabled people">
+<meta property="og:description" content="Mutual Aid Fund — redistributing wealth to offer accessible services.">
 <meta property="og:image" content="http://__server__/og-card.png">
 <meta property="og:url" content="http://__server__/mutual-aid-fund">
 <meta property="og:site_name" content="Held in Humanity">
@@ -1471,6 +1471,102 @@ a:hover {
 		transition-duration: 0.001ms !important;
 	}
 }
+
+/* ---- Contact form (shared: native PageContent + Puck contact page) ------ */
+.contact-form-wrap {
+		margin: 1.5rem 0 0;
+	}
+	.contact-form {
+			display: grid;
+		/* ~18px between field groups — measured field pitch in
+		   reference/screens/wp/contact-1280.png (label-to-label ≈ 45px) */
+		gap: 1.1rem;
+		max-width: 560px;
+	}
+	.cf-row {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		/* the input's non-wrapping intrinsic width otherwise forces the 1fr
+		   track (and the whole form) past the container on narrow screens */
+		min-width: 0;
+	}
+	.cf-field {
+		display: grid;
+		gap: 0.4rem;
+		align-content: start;
+		min-width: 0;
+	}
+	/* the input's ~170px intrinsic width would otherwise set the auto track
+	   minimum, defeating the 140px minmax (and the WP-style side-by-side name
+	   pair at 390px) */
+	.cf-row .cf-field input {
+		min-width: 0;
+	}
+	.cf-field > label {
+		font-weight: 600;
+		color: var(--ink);
+	}
+	/* WP contact fields are underline-style: no box, no left padding, one hairline
+	   under the value (measured in reference/screens/wp/contact-1280.png). */
+	.contact-form input {
+		width: 100%;
+		box-sizing: border-box;
+		/* WP wpforms form-control sets 14px — the base body size (18px) is
+		   taller than the reference shows, so the placeholder wraps/clips. */
+		font-size: 14px;
+		color: var(--ink);
+		padding: 0.15rem 0 0.45rem;
+		border: 0;
+		border-bottom: 1px solid var(--line);
+		border-radius: 0;
+		background: transparent;
+	}
+	.contact-form ::placeholder {
+		color: var(--muted);
+		font-style: italic;
+		opacity: 1;
+	}
+	.contact-form input:focus {
+		border-bottom-color: var(--navy);
+	}
+	/* keyboard focus ring: the site-wide amber/black double ring (theme.css)
+	   applies here too — no extra outline needed */
+	.cf-req {
+		color: #a4352f;
+	}
+	/* WP SUBMIT: solid #066ab1, white uppercase, ~130×40, right-aligned under the
+	   fields (measured x536-665, y879-919 in contact-1280.png). */
+	.cf-actions {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 0.5rem;
+	}
+	.btn--submit {
+		background: #066ab1;
+		color: var(--white);
+		border-color: #066ab1;
+		padding: 12px 26px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.btn--submit:hover,
+	.btn--submit:focus {
+		background: #05578f;
+		border-color: #05578f;
+		color: var(--white);
+	}
+	.cf-status {
+		min-height: 1.4rem;
+		margin: 0;
+		font-weight: 600;
+	}
+	.cf-status:not(:empty) {
+		color: var(--navy);
+	}
+.cf-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 </style><style data-vite-dev-id="__REPO__/src/styles/chrome.css">/* ==========================================================================
    chrome.css — site chrome: header/nav + footer.
 
@@ -1860,106 +1956,6 @@ a:hover {
 	outline: 2px solid var(--navy);
 	outline-offset: 2px;
 }
-</style><style data-vite-dev-id="__REPO__/src/components/ContactForm.astro?astro&amp;type=style&amp;index=0&amp;lang.css">.contact-form-wrap[data-astro-cid-______] {
-  margin: 1.5rem 0 0;
-}
-
-.contact-form[data-astro-cid-______] {
-  display: grid;
-  gap: 1.1rem;
-  max-width: 560px;
-}
-
-.cf-row[data-astro-cid-______] {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  min-width: 0;
-}
-
-.cf-field[data-astro-cid-______] {
-  display: grid;
-  gap: .4rem;
-  align-content: start;
-  min-width: 0;
-}
-
-.cf-row[data-astro-cid-______] .cf-field[data-astro-cid-______] input[data-astro-cid-______] {
-  min-width: 0;
-}
-
-.cf-field[data-astro-cid-______] > label[data-astro-cid-______] {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.contact-form[data-astro-cid-______] input[data-astro-cid-______] {
-  width: 100%;
-  box-sizing: border-box;
-  font-size: 14px;
-  color: var(--ink);
-  padding: .15rem 0 .45rem;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: none;
-}
-
-.contact-form[data-astro-cid-______] [data-astro-cid-______]::placeholder {
-  color: var(--muted);
-  font-style: italic;
-  opacity: 1;
-}
-
-.contact-form[data-astro-cid-______] input[data-astro-cid-______]:focus {
-  border-bottom-color: var(--navy);
-}
-
-.cf-req[data-astro-cid-______] {
-  color: #a4352f;
-}
-
-.cf-actions[data-astro-cid-______] {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: .5rem;
-}
-
-.btn--submit[data-astro-cid-______] {
-  background: #066ab1;
-  color: var(--white);
-  border-color: #066ab1;
-  padding: 12px 26px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-
-.btn--submit[data-astro-cid-______]:hover, .btn--submit[data-astro-cid-______]:focus {
-  background: #05578f;
-  border-color: #05578f;
-  color: var(--white);
-}
-
-.cf-status[data-astro-cid-______] {
-  min-height: 1.4rem;
-  margin: 0;
-  font-weight: 600;
-}
-
-.cf-status[data-astro-cid-______]:not(:empty) {
-  color: var(--navy);
-}
-
-.cf-honeypot[data-astro-cid-______] {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  overflow: hidden;
-}
 </style><style data-vite-dev-id="__REPO__/src/components/PageContent.astro?astro&amp;type=style&amp;index=0&amp;lang.css">.page-content[data-astro-cid-______] > .band[data-astro-cid-______] + .band[data-astro-cid-______] {
   margin-top: 0;
 }
@@ -2052,7 +2048,7 @@ a:hover {
     padding-block: 64px;
   }
 }
-</style><script type="module" src="/@vite/client"></script><script type="module" src="/@id/__x00__virtual:astro:image-styles.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=1&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Block.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Image.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Code.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Embed.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Gallery.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Columns.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Break.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlockFrame.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlock.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Iframe.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Video.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Table.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Button.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Buttons.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Cover.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/File.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Pullquote.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/styles/theme.css"></script><script type="module" src="/src/styles/chrome.css"></script><script type="module" src="/src/components/ContactForm.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/components/PageContent.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/components/FlatPageContent.astro?astro&type=style&index=0&lang.css"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" id="masthead"><!-- No `.container` here on purpose: the WP header full-bleeds (custom CSS
+</style><script type="module" src="/@vite/client"></script><script type="module" src="/@id/__x00__virtual:astro:image-styles.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=1&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Block.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Image.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Code.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Embed.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Gallery.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Columns.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Break.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlockFrame.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlock.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Iframe.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Video.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Table.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Button.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Buttons.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Cover.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/File.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Pullquote.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/styles/theme.css"></script><script type="module" src="/src/styles/chrome.css"></script><script type="module" src="/src/components/PageContent.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/components/FlatPageContent.astro?astro&type=style&index=0&lang.css"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" id="masthead"><!-- No `.container` here on purpose: the WP header full-bleeds (custom CSS
 		forces Hestia's .container to width:100%, dropping the max-width centre).
 		.site-header__inner supplies its own padding-inline:22px so the brand sits
 		far-left and justify-content:space-between pushes the nav to far-right. --><div class="site-header__inner"><a href="/" class="site-header__brand" aria-label="Held in Humanity">Held in <strong>Humanity</strong></a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation" aria-label="Menu"><!-- 3-bar hamburger, measured from home-390.png (~26px bars) --><svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true" focusable="false"><rect width="26" height="2" fill="var(--navy)"></rect><rect y="9" width="26" height="2" fill="var(--navy)"></rect><rect y="18" width="26" height="2" fill="var(--navy)"></rect></svg></button><nav class="site-nav" id="site-nav" aria-label="Primary"><ul class="nav-menu" id="main-navigation" role="list">
@@ -2143,4 +2139,388 @@ a:hover {
 					<a href="/contact">
 						Contact
 					</a>
-				</li></ul></nav></div></header><script type="module" src="__REPO__/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><div class="page-content" data-astro-cid-______><section class="band band--navy" style="--band-pad-top:65px;--band-pad-bottom:110px" data-astro-cid-______><div class="container" data-astro-cid-______><div class="row-2col row-2col--image-left" style="--media-w:324px;--row-gap:102px" data-astro-cid-______><div class="row-copy" data-astro-cid-______><h1 class=" heading-color heading-color--green"><strong>Mutual Aid Fund</strong></h1><p class>We believe in community care through the redistribution of individualized wealth and resources. We strive to increase the financial accessibility of services and understand that accessibility is about more than cost.</p><p class>Mutual aid fund contributions help us to offer reduced rates that are accessible to clients with less access to financial resources, while providing sustainable income.</p><div class="cta cta--left"><a class="btn btn--flat" href="https://donorbox.org/mutualaidfund">Contribute</a></div></div><div class="row-media" data-astro-cid-______><img src="/media/7DFB85F3-03DC-4F49-BBB3-2E71F7C3A96B.jpeg" alt="Heart of flowers." loading="lazy" decoding="async" width="1920" height="1416" class="astro-7nvwkkkq" data-astro-cid-______></div></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li role="listitem"><a href="/">Homepage</a></li><li role="listitem"><a href="/teen-and-adult-services">Individual Support</a></li><li role="listitem"><a href="/therapeutic-art">Expressive Art</a></li><li role="listitem"><a href="/family-education-and-advising">Family Services</a></li><li role="listitem"><a href="/about-and-approach">About &amp; Approach</a></li><li role="listitem"><a href="/bio">Who We Are</a></li><li role="listitem"><a href="/resources">FAQs</a></li><li role="listitem"><a href="/values">Values</a></li><li role="listitem"><a href="/accessibility">Accessibility</a></li><li role="listitem"><a href="/mutual-aid-fund" aria-current="page">Mutual Aid Fund</a></li><li role="listitem"><a href="/contact">Contact</a></li><li role="listitem"><a href="/privacy-policy">Privacy Policy</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>
+				</li></ul></nav></div></header><script type="module" src="__REPO__/src/components/Header.astro?astro&type=script&index=0&lang.ts"></script><main id="main" tabindex="-1"><style>/* ==========================================================================
+   Puck visual-page styles — locked semantic components (emdash-plugin-puck)
+   Ported to the Held in Humanity design system (theme.css tokens). Only
+   WCAG AA-verified token pairs appear here; no freeform colors or font sizes.
+   Used by /visual/<slug>/ pages and the admin canvas — 0 KB visitor React.
+   ==========================================================================*/
+
+.puck-root {
+	background: var(--cream);
+	color: var(--ink);
+	font-family: "Open Sans", Arial, sans-serif;
+	font-size: 1.125rem;
+	line-height: 1.7;
+	-webkit-font-smoothing: antialiased;
+}
+
+.puck-container {
+	max-width: 64rem;
+	margin-inline: auto;
+	padding-inline: 1.25rem;
+}
+
+/* ---- spacing / width / align modifiers ----------------------------------- */
+.puck-band.puck-space--tight, .puck-hero.puck-space--tight { padding-block: 2.25rem; }
+.puck-band.puck-space--airy, .puck-hero.puck-space--airy { padding-block: 5.5rem; }
+.puck-band.puck-space--default, .puck-hero.puck-space--default { padding-block: 3.75rem; }
+
+.puck-band.puck-width--narrow .puck-container, .puck-hero.puck-width--narrow .puck-container { max-width: 44rem; }
+.puck-band.puck-width--wide .puck-container, .puck-hero.puck-width--wide .puck-container { max-width: 72rem; }
+
+.puck-band.puck-align--center, .puck-hero.puck-align--center { text-align: center; }
+.puck-align--center .puck-actions { justify-content: center; }
+.puck-align--center .puck-rich ul,
+.puck-align--center .puck-rich ol { text-align: left; }
+
+/* ---- type scale modifiers ------------------------------------------------- */
+.puck-scale--compact { font-size: 1rem; }
+.puck-scale--compact h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
+.puck-scale--compact h2 { font-size: 1.5rem; }
+.puck-scale--large { font-size: 1.3rem; }
+.puck-scale--large h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); }
+.puck-scale--large h2 { font-size: 1.9rem; }
+
+/* ---- hero ------------------------------------------------------------------ */
+.puck-hero {
+	padding-block: 4.5rem;
+	background: var(--cream);
+}
+.puck-hero h1 {
+	color: var(--navy);
+	font-size: clamp(2rem, 6.5vw, 3rem);
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	font-weight: 700;
+	margin: 0 0 1.25rem;
+	max-width: 18ch;
+}
+.puck-hero .puck-lede {
+	color: var(--ink-soft);
+	font-size: 1.3rem;
+	line-height: 1.55;
+	font-weight: 400;
+	max-width: 38rem;
+	margin: 0 0 1.5rem;
+}
+.puck-hero .puck-lede p:first-child { margin-top: 0; }
+.puck-hero .puck-lede p:last-child { margin-bottom: 0; }
+.puck-hero .puck-lede p { margin: 0 0 0.75rem; }
+.puck-align--center .puck-hero h1 { margin-inline: auto; }
+.puck-align--center .puck-hero .puck-lede { margin-inline: auto; }
+
+.puck-actions {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+.puck-btn {
+	display: inline-block;
+	background: var(--navy);
+	color: var(--cream);
+	padding: 0.75rem 1.5rem;
+	border-radius: 0.375rem;
+	font-weight: 700;
+	font-size: 1rem;
+	text-decoration: none;
+	border: 2px solid var(--navy);
+	transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.puck-btn:hover { background: var(--navy-hover); border-color: var(--navy-hover); color: var(--cream); }
+.puck-btn:focus-visible { outline: 3px solid var(--teal-deep-text); outline-offset: 3px; }
+.puck-hero .puck-link {
+	color: var(--navy);
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.puck-hero .puck-link:focus-visible, .puck-band a:focus-visible { outline: 3px solid var(--teal-deep-text); outline-offset: 3px; }
+
+/* ---- bands ----------------------------------------------------------------- */
+.puck-band { padding-block: 3.75rem; }
+.puck-band h2 {
+	color: var(--navy);
+	font-size: 1.8rem;
+	line-height: 1.25;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	margin: 0 0 0.75rem;
+}
+.puck-band .puck-eyebrow {
+	color: var(--teal-deep-text);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-size: 0.8rem;
+	margin: 0 0 0.5rem;
+}
+.puck-band--navy { background: var(--navy); color: var(--link-on-dark); }
+.puck-band--navy h2 { color: var(--cream); }
+.puck-band--navy .puck-eyebrow { color: var(--mint); }
+.puck-band--navy .puck-rich, .puck-band--navy .puck-rich p, .puck-band--navy .puck-rich li { color: var(--cream); }
+.puck-band--navy a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.puck-band--navy a:hover { color: var(--white); }
+.puck-band--navy .puck-btn { background: var(--cream); border-color: var(--cream); color: var(--navy); }
+.puck-band--navy .puck-btn:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
+.puck-band--navy .puck-btn:focus-visible { outline-color: var(--mint); }
+.puck-band--navy .puck-link:focus-visible, .puck-band--navy a:focus-visible { outline-color: var(--mint); }
+
+.puck-band--card { background: var(--white); }
+.puck-band--card h2 { color: var(--navy); }
+
+/* Teal band — the audited SOW/team teal (#d3edea; navy 14.12:1, ink-soft 7.55:1, teal-deep-text link 4.55:1). */
+.puck-band--teal { background: #d3edea; }
+.puck-band--teal h2 { color: var(--navy); }
+
+/* ---- rich text ------------------------------------------------------------ */
+.puck-rich p { margin: 0 0 0.9rem; }
+.puck-rich p:last-child { margin-bottom: 0; }
+.puck-rich ul, .puck-rich ol { margin: 0 0 0.9rem; padding-left: 1.5rem; }
+.puck-rich ul[role="list"], .puck-rich ol[role="list"] { padding-left: 1.5rem; }
+.puck-rich li { margin-bottom: 0.35rem; }
+.puck-rich blockquote {
+	margin: 0 0 0.9rem;
+	padding-left: 1.25rem;
+	border-left: 4px solid var(--mint);
+	color: inherit;
+}
+.puck-rich strong { font-weight: 700; }
+.puck-rich code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.85em;
+	background: rgba(0, 25, 62, 0.08);
+	padding: 0.15em 0.4em;
+	border-radius: 0.25rem;
+}
+.puck-band--navy .puck-rich code { background: rgba(249, 246, 239, 0.15); }
+.puck-rich a { color: var(--teal-deep-text); text-decoration: underline; text-underline-offset: 3px; }
+.puck-rich a:hover { color: var(--navy); }
+.puck-band--navy .puck-rich a { color: var(--mint); }
+.puck-band--navy .puck-rich a:hover { color: var(--white); }
+
+/* ---- cards ------------------------------------------------------------------ */
+.puck-cards { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.puck-cards.puck-cols--2 { grid-template-columns: repeat(2, 1fr); }
+.puck-cards.puck-cols--3 { grid-template-columns: repeat(3, 1fr); }
+.puck-cards.puck-cols--4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 767px) {
+	.puck-cards.puck-cols--2, .puck-cards.puck-cols--3, .puck-cards.puck-cols--4 { grid-template-columns: 1fr; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+	.puck-cards.puck-cols--4 { grid-template-columns: repeat(2, 1fr); }
+}
+.puck-card {
+	background: var(--white);
+	border: 1px solid rgba(0, 25, 62, 0.16);
+	border-radius: 0.5rem;
+	padding: 1.5rem;
+	box-shadow: 0 1px 2px rgba(0, 25, 62, 0.06);
+}
+.puck-card h3 { color: var(--navy); font-size: 1.15rem; margin: 0 0 0.5rem; line-height: 1.35; }
+.puck-card .puck-rich { color: var(--ink-soft); }
+.puck-card .puck-rich p:last-child { margin-bottom: 0; }
+.puck-card--navy { background: var(--navy); color: var(--cream); border-color: transparent; }
+.puck-card--navy h3 { color: var(--mint); }
+.puck-card--navy .puck-rich { color: var(--cream); }
+.puck-card--navy .puck-rich a { color: var(--mint); }
+.puck-card-media {
+	width: 100%;
+	height: auto;
+	border-radius: 0.375rem;
+	margin: 0.75rem 0 0.5rem;
+}
+.puck-btn--card {
+	display: inline-block;
+	margin-top: 0.5rem;
+	padding: 0.6rem 1.1rem;
+	font-size: 0.9rem;
+}
+
+/* ---- FAQ -------------------------------------------------------------------- */
+.puck-faq { margin-top: 1rem; }
+.puck-faq details {
+	border-bottom: 1px solid rgba(0, 25, 62, 0.2);
+}
+.puck-faq details:first-child { border-top: 1px solid rgba(0, 25, 62, 0.2); }
+.puck-faq summary {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	padding: 1.1rem 0.25rem;
+	font-weight: 700;
+	color: var(--navy);
+	font-size: 1.05rem;
+	cursor: pointer;
+	list-style: none;
+}
+.puck-faq summary::-webkit-details-marker { display: none; }
+.puck-faq summary::after {
+	content: "+";
+	font-size: 1.4rem;
+	line-height: 1;
+	color: var(--teal-deep-text);
+	flex-shrink: 0;
+}
+.puck-faq details[open] summary::after { content: "−"; }
+.puck-faq summary:focus-visible { outline: 3px solid var(--teal-deep-text); outline-offset: 3px; border-radius: 0.25rem; }
+.puck-faq .puck-faq-answer { padding: 0 0.25rem 1.1rem; color: var(--ink-soft); }
+.puck-band--navy .puck-faq details { border-color: rgba(249, 246, 239, 0.28); }
+.puck-band--navy .puck-faq summary { color: var(--cream); }
+.puck-band--navy .puck-faq summary::after { color: var(--mint); }
+.puck-band--navy .puck-faq summary:focus-visible { outline-color: var(--mint); }
+.puck-band--navy .puck-faq .puck-faq-answer { color: var(--cream); }
+.puck-band--navy .puck-faq .puck-rich a { color: var(--mint); }
+
+/* ---- quote ------------------------------------------------------------------- */
+.puck-quote blockquote {
+	margin: 0;
+	font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+	font-weight: 400;
+	line-height: 1.5;
+	color: var(--navy);
+	border-left: 4px solid var(--mint);
+	padding-left: 1.25rem;
+}
+.puck-quote figcaption { margin-top: 0.9rem; color: var(--ink-soft); font-size: 0.95rem; }
+.puck-quote figcaption strong { color: var(--navy); }
+.puck-band--navy .puck-quote blockquote { color: var(--cream); border-left-color: var(--mint); }
+.puck-band--navy .puck-quote figcaption { color: var(--link-on-dark); }
+.puck-band--navy .puck-quote figcaption strong { color: var(--mint); }
+.puck-align--center .puck-quote blockquote { border-left: none; text-align: center; }
+.puck-align--center .puck-quote { text-align: center; }
+
+/* ---- CTA -------------------------------------------------------------------- */
+.puck-cta { text-align: center; }
+.puck-cta h2 { margin-bottom: 0.9rem; }
+.puck-cta .puck-actions { justify-content: center; margin-top: 1.25rem; }
+
+/* ---- split ------------------------------------------------------------------- */
+.puck-split { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 992px) {
+	.puck-split { grid-template-columns: 1.05fr 1fr; }
+	.puck-split--left { grid-template-columns: 1.05fr 1fr; }
+	.puck-split--left .puck-split-media { order: -1; }
+	.puck-split--left .puck-split-copy { order: 0; }
+	.puck-split--right { grid-template-columns: 1fr 1.05fr; }
+	.puck-split--right .puck-split-media { order: 2; }
+	.puck-split--right .puck-split-copy { order: 1; }
+}
+/* Mobile: the split stacks copy then media, like the native row. */
+.puck-split-media img {
+	width: 100%;
+	height: auto;
+	border-radius: 0.5rem;
+	box-shadow: 0 12px 30px rgba(0, 25, 62, 0.18);
+}
+.puck-split-copy h2 { margin-bottom: 0.75rem; }
+.puck-split-copy .puck-rich { max-width: 34rem; }
+
+/* ---- section wrapper --------------------------------------------------------- */
+.puck-band--default { background: var(--cream); }
+
+/* ---- home hero (H1 + eyebrow + lede + image) -------------------------------- */
+.puck-home-hero {
+	padding-block: 4.5rem;
+	background: var(--cream);
+}
+.puck-home-hero h1 {
+	color: var(--navy);
+	font-size: clamp(2.1rem, 5.2vw, 3rem);
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	font-weight: 700;
+	margin: 0 0 1.1rem;
+	max-width: 20ch;
+}
+.puck-home-hero .puck-eyebrow {
+	color: var(--teal-deep-text);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.09em;
+	font-size: 0.8rem;
+	margin: 0 0 0.5rem;
+}
+.puck-home-hero .puck-lede {
+	color: var(--ink-soft);
+	font-size: 1.2rem;
+	line-height: 1.55;
+	font-weight: 400;
+	max-width: 34rem;
+	margin: 0 0 1.5rem;
+}
+.puck-home-hero .puck-lede p { margin: 0 0 0.75rem; }
+.puck-home-hero .puck-lede p:last-child { margin-bottom: 0; }
+.puck-home-hero .puck-actions { margin: 0 0 0.25rem; }
+.puck-home-hero .puck-actions .puck-btn { margin-top: 0; }
+
+/* Mobile: single column; a media-left hero stacks the image above the copy. */
+.puck-home-hero-grid {
+	display: grid;
+	gap: 2rem;
+	align-items: center;
+}
+@media (min-width: 992px) {
+	.puck-home-hero-grid {
+		grid-template-columns: 1.05fr 1fr;
+		gap: 2.5rem;
+	}
+	.puck-home-hero--media-left .puck-home-hero-grid { grid-template-columns: 1fr 1.05fr; }
+}
+.puck-home-hero--media-left .puck-home-hero-media { order: -1; }
+.puck-home-hero--media-left .puck-home-hero-copy { order: 0; }
+.puck-home-hero-media { margin: 0; min-width: 0; }
+.puck-home-hero-media img {
+	width: 100%;
+	height: auto;
+	border-radius: 0.5rem;
+	box-shadow: 0 18px 40px rgba(0, 25, 62, 0.22);
+}
+.puck-home-hero .puck-home-hero-copy { min-width: 0; }
+
+/* Navy home hero variant — same geometry as the cream one; headings cream,
+   eyebrow mint, lede cream, actions follow the navy-band rules. */
+.puck-home-hero--navy {
+	background: var(--navy);
+	color: var(--cream);
+}
+.puck-home-hero--navy h1 { color: var(--cream); }
+.puck-home-hero--navy .puck-eyebrow { color: var(--mint); }
+.puck-home-hero--navy .puck-lede,
+.puck-home-hero--navy .puck-lede p { color: var(--cream); }
+.puck-home-hero--navy a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.puck-home-hero--navy a:hover { color: var(--white); }
+.puck-home-hero--navy .puck-btn { background: var(--cream); border-color: var(--cream); color: var(--navy); }
+.puck-home-hero--navy .puck-btn:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
+.puck-home-hero--navy .puck-btn:focus-visible { outline-color: var(--mint); }
+.puck-home-hero--navy .puck-home-hero-media img { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+.puck-split-copy .puck-actions { margin-top: 1.25rem; }
+
+/* Locked contact-form component — the editor canvas renders a shell (the live
+   form is a11y-locked markup rendered on the published page), so the shell must
+   read as a deliberate placeholder, not a broken form. */
+.puck-form-shell {
+	display: grid;
+	gap: 0.4rem;
+	justify-items: center;
+	padding: 2.5rem 1.5rem;
+	border: 2px dashed var(--line);
+	border-radius: 10px;
+	text-align: center;
+}
+.puck-form-shell__label {
+	font-weight: 700;
+	color: var(--ink);
+	letter-spacing: 0.02em;
+}
+.puck-form-shell__note {
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+/* Public renderer: the form is a plain locked component inside the band — no
+   extra chrome. */
+.puck-contact-form .contact-form-wrap { margin-top: 1rem; }
+
+</style><div class="puck-root"><div class="puck-home-hero puck-home-hero--navy puck-home-hero--media-left"><div class="puck-container"><div class="puck-home-hero-grid"><div class="puck-home-hero-copy"><h1>Mutual Aid Fund</h1><div class="puck-lede puck-rich"><p>We believe in community care through the redistribution of individualized wealth and resources. We strive to increase the financial accessibility of services and understand that accessibility is about more than cost.</p><p>Mutual aid fund contributions help us to offer reduced rates that are accessible to clients with less access to financial resources, while providing sustainable income.</p></div><div class="puck-actions"><a class="puck-btn" href="https://donorbox.org/mutualaidfund">Contribute</a></div></div><figure class="puck-home-hero-media"><img src="/media/7DFB85F3-03DC-4F49-BBB3-2E71F7C3A96B.jpeg" width="960" height="640" loading="eager" fetchpriority="high" decoding="async" alt="Heart of flowers."></figure></div></div></div></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li role="listitem"><a href="/">Homepage</a></li><li role="listitem"><a href="/teen-and-adult-services">Individual Support</a></li><li role="listitem"><a href="/therapeutic-art">Expressive Art</a></li><li role="listitem"><a href="/family-education-and-advising">Family Services</a></li><li role="listitem"><a href="/about-and-approach">About &amp; Approach</a></li><li role="listitem"><a href="/bio">Who We Are</a></li><li role="listitem"><a href="/resources">FAQs</a></li><li role="listitem"><a href="/values">Values</a></li><li role="listitem"><a href="/accessibility">Accessibility</a></li><li role="listitem"><a href="/mutual-aid-fund" aria-current="page">Mutual Aid Fund</a></li><li role="listitem"><a href="/contact">Contact</a></li><li role="listitem"><a href="/privacy-policy">Privacy Policy</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>

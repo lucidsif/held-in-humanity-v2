@@ -29,6 +29,12 @@ if (typeof data === "string") {
 
 const items: PuckItem[] = Array.isArray(parsed.content) ? parsed.content : [];
 
+// Lazy-import the locked contact form so its CSS/scripts only reach pages that
+// actually render it — a static import would hoist the form styles into every
+// Puck page through this shared renderer.
+const needsContactForm = items.some((item) => item?.type === "ContactFormSection");
+const ContactForm = needsContactForm ? (await import("./ContactForm.astro")).default : null;
+
 const safeHref = (raw: unknown): string | null => {
 	const href = typeof raw === "string" ? raw.trim() : "";
 	return href && allowedHref(href) ? href : null;
@@ -316,6 +322,24 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 								</a>
 							</div>
 						)}
+					</div>
+				</section>
+			);
+		}
+
+		// ContactFormSection — a locked Puck component that hosts the site's only form.
+		// The canvas shows a shell; the public renderer renders the real, a11y-locked
+		// ContactForm.astro (labels, honeypot, aria-live status) inside the same band.
+		if (item.type === "ContactFormSection") {
+			const heading = textOf(p.heading).trim();
+			const hasHeading = heading !== "";
+			const id = headingId(idx, "form", heading);
+			const surf = surface(p.surface);
+			return (
+				<section class={cx("puck-band", bandClass(surf), "puck-contact-form", mods)} aria-labelledby={hasHeading ? id : undefined}>
+					<div class="puck-container">
+						{hasHeading && <h2 id={id}>{heading}</h2>}
+						{ContactForm && <ContactForm />}
 					</div>
 				</section>
 			);

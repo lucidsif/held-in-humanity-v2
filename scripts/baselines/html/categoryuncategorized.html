@@ -1469,6 +1469,102 @@ a:hover {
 		transition-duration: 0.001ms !important;
 	}
 }
+
+/* ---- Contact form (shared: native PageContent + Puck contact page) ------ */
+.contact-form-wrap {
+		margin: 1.5rem 0 0;
+	}
+	.contact-form {
+			display: grid;
+		/* ~18px between field groups — measured field pitch in
+		   reference/screens/wp/contact-1280.png (label-to-label ≈ 45px) */
+		gap: 1.1rem;
+		max-width: 560px;
+	}
+	.cf-row {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		/* the input's non-wrapping intrinsic width otherwise forces the 1fr
+		   track (and the whole form) past the container on narrow screens */
+		min-width: 0;
+	}
+	.cf-field {
+		display: grid;
+		gap: 0.4rem;
+		align-content: start;
+		min-width: 0;
+	}
+	/* the input's ~170px intrinsic width would otherwise set the auto track
+	   minimum, defeating the 140px minmax (and the WP-style side-by-side name
+	   pair at 390px) */
+	.cf-row .cf-field input {
+		min-width: 0;
+	}
+	.cf-field > label {
+		font-weight: 600;
+		color: var(--ink);
+	}
+	/* WP contact fields are underline-style: no box, no left padding, one hairline
+	   under the value (measured in reference/screens/wp/contact-1280.png). */
+	.contact-form input {
+		width: 100%;
+		box-sizing: border-box;
+		/* WP wpforms form-control sets 14px — the base body size (18px) is
+		   taller than the reference shows, so the placeholder wraps/clips. */
+		font-size: 14px;
+		color: var(--ink);
+		padding: 0.15rem 0 0.45rem;
+		border: 0;
+		border-bottom: 1px solid var(--line);
+		border-radius: 0;
+		background: transparent;
+	}
+	.contact-form ::placeholder {
+		color: var(--muted);
+		font-style: italic;
+		opacity: 1;
+	}
+	.contact-form input:focus {
+		border-bottom-color: var(--navy);
+	}
+	/* keyboard focus ring: the site-wide amber/black double ring (theme.css)
+	   applies here too — no extra outline needed */
+	.cf-req {
+		color: #a4352f;
+	}
+	/* WP SUBMIT: solid #066ab1, white uppercase, ~130×40, right-aligned under the
+	   fields (measured x536-665, y879-919 in contact-1280.png). */
+	.cf-actions {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 0.5rem;
+	}
+	.btn--submit {
+		background: #066ab1;
+		color: var(--white);
+		border-color: #066ab1;
+		padding: 12px 26px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.btn--submit:hover,
+	.btn--submit:focus {
+		background: #05578f;
+		border-color: #05578f;
+		color: var(--white);
+	}
+	.cf-status {
+		min-height: 1.4rem;
+		margin: 0;
+		font-weight: 600;
+	}
+	.cf-status:not(:empty) {
+		color: var(--navy);
+	}
+.cf-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 </style><style data-vite-dev-id="__REPO__/src/styles/chrome.css">/* ==========================================================================
    chrome.css — site chrome: header/nav + footer.
 

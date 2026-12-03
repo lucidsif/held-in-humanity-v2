@@ -1471,6 +1471,102 @@ a:hover {
 		transition-duration: 0.001ms !important;
 	}
 }
+
+/* ---- Contact form (shared: native PageContent + Puck contact page) ------ */
+.contact-form-wrap {
+		margin: 1.5rem 0 0;
+	}
+	.contact-form {
+			display: grid;
+		/* ~18px between field groups — measured field pitch in
+		   reference/screens/wp/contact-1280.png (label-to-label ≈ 45px) */
+		gap: 1.1rem;
+		max-width: 560px;
+	}
+	.cf-row {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		/* the input's non-wrapping intrinsic width otherwise forces the 1fr
+		   track (and the whole form) past the container on narrow screens */
+		min-width: 0;
+	}
+	.cf-field {
+		display: grid;
+		gap: 0.4rem;
+		align-content: start;
+		min-width: 0;
+	}
+	/* the input's ~170px intrinsic width would otherwise set the auto track
+	   minimum, defeating the 140px minmax (and the WP-style side-by-side name
+	   pair at 390px) */
+	.cf-row .cf-field input {
+		min-width: 0;
+	}
+	.cf-field > label {
+		font-weight: 600;
+		color: var(--ink);
+	}
+	/* WP contact fields are underline-style: no box, no left padding, one hairline
+	   under the value (measured in reference/screens/wp/contact-1280.png). */
+	.contact-form input {
+		width: 100%;
+		box-sizing: border-box;
+		/* WP wpforms form-control sets 14px — the base body size (18px) is
+		   taller than the reference shows, so the placeholder wraps/clips. */
+		font-size: 14px;
+		color: var(--ink);
+		padding: 0.15rem 0 0.45rem;
+		border: 0;
+		border-bottom: 1px solid var(--line);
+		border-radius: 0;
+		background: transparent;
+	}
+	.contact-form ::placeholder {
+		color: var(--muted);
+		font-style: italic;
+		opacity: 1;
+	}
+	.contact-form input:focus {
+		border-bottom-color: var(--navy);
+	}
+	/* keyboard focus ring: the site-wide amber/black double ring (theme.css)
+	   applies here too — no extra outline needed */
+	.cf-req {
+		color: #a4352f;
+	}
+	/* WP SUBMIT: solid #066ab1, white uppercase, ~130×40, right-aligned under the
+	   fields (measured x536-665, y879-919 in contact-1280.png). */
+	.cf-actions {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 0.5rem;
+	}
+	.btn--submit {
+		background: #066ab1;
+		color: var(--white);
+		border-color: #066ab1;
+		padding: 12px 26px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.btn--submit:hover,
+	.btn--submit:focus {
+		background: #05578f;
+		border-color: #05578f;
+		color: var(--white);
+	}
+	.cf-status {
+		min-height: 1.4rem;
+		margin: 0;
+		font-weight: 600;
+	}
+	.cf-status:not(:empty) {
+		color: var(--navy);
+	}
+.cf-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 </style><style data-vite-dev-id="__REPO__/src/styles/chrome.css">/* ==========================================================================
    chrome.css — site chrome: header/nav + footer.
 
@@ -1860,106 +1956,6 @@ a:hover {
 	outline: 2px solid var(--navy);
 	outline-offset: 2px;
 }
-</style><style data-vite-dev-id="__REPO__/src/components/ContactForm.astro?astro&amp;type=style&amp;index=0&amp;lang.css">.contact-form-wrap[data-astro-cid-______] {
-  margin: 1.5rem 0 0;
-}
-
-.contact-form[data-astro-cid-______] {
-  display: grid;
-  gap: 1.1rem;
-  max-width: 560px;
-}
-
-.cf-row[data-astro-cid-______] {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  min-width: 0;
-}
-
-.cf-field[data-astro-cid-______] {
-  display: grid;
-  gap: .4rem;
-  align-content: start;
-  min-width: 0;
-}
-
-.cf-row[data-astro-cid-______] .cf-field[data-astro-cid-______] input[data-astro-cid-______] {
-  min-width: 0;
-}
-
-.cf-field[data-astro-cid-______] > label[data-astro-cid-______] {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.contact-form[data-astro-cid-______] input[data-astro-cid-______] {
-  width: 100%;
-  box-sizing: border-box;
-  font-size: 14px;
-  color: var(--ink);
-  padding: .15rem 0 .45rem;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: none;
-}
-
-.contact-form[data-astro-cid-______] [data-astro-cid-______]::placeholder {
-  color: var(--muted);
-  font-style: italic;
-  opacity: 1;
-}
-
-.contact-form[data-astro-cid-______] input[data-astro-cid-______]:focus {
-  border-bottom-color: var(--navy);
-}
-
-.cf-req[data-astro-cid-______] {
-  color: #a4352f;
-}
-
-.cf-actions[data-astro-cid-______] {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: .5rem;
-}
-
-.btn--submit[data-astro-cid-______] {
-  background: #066ab1;
-  color: var(--white);
-  border-color: #066ab1;
-  padding: 12px 26px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-
-.btn--submit[data-astro-cid-______]:hover, .btn--submit[data-astro-cid-______]:focus {
-  background: #05578f;
-  border-color: #05578f;
-  color: var(--white);
-}
-
-.cf-status[data-astro-cid-______] {
-  min-height: 1.4rem;
-  margin: 0;
-  font-weight: 600;
-}
-
-.cf-status[data-astro-cid-______]:not(:empty) {
-  color: var(--navy);
-}
-
-.cf-honeypot[data-astro-cid-______] {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  overflow: hidden;
-}
 </style><style data-vite-dev-id="__REPO__/src/components/PageContent.astro?astro&amp;type=style&amp;index=0&amp;lang.css">.page-content[data-astro-cid-______] > .band[data-astro-cid-______] + .band[data-astro-cid-______] {
   margin-top: 0;
 }
@@ -2052,7 +2048,7 @@ a:hover {
     padding-block: 64px;
   }
 }
-</style><script type="module" src="/@vite/client"></script><script type="module" src="/@id/__x00__virtual:astro:image-styles.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=1&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Block.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Image.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Code.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Embed.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Gallery.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Columns.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Break.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlockFrame.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlock.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Iframe.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Video.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Table.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Button.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Buttons.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Cover.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/File.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Pullquote.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/styles/theme.css"></script><script type="module" src="/src/styles/chrome.css"></script><script type="module" src="/src/components/ContactForm.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/components/PageContent.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/components/FlatPageContent.astro?astro&type=style&index=0&lang.css"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" id="masthead"><!-- No `.container` here on purpose: the WP header full-bleeds (custom CSS
+</style><script type="module" src="/@vite/client"></script><script type="module" src="/@id/__x00__virtual:astro:image-styles.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/EmDashImage.astro?astro&type=style&index=1&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Block.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Image.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Code.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Embed.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Gallery.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Columns.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Break.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlockFrame.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/HtmlBlock.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Iframe.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Video.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Table.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Button.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Buttons.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Cover.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/File.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/node_modules/.pnpm/__DIR__/node_modules/emdash/src/components/Pullquote.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/styles/theme.css"></script><script type="module" src="/src/styles/chrome.css"></script><script type="module" src="/src/components/PageContent.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/components/FlatPageContent.astro?astro&type=style&index=0&lang.css"></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" id="masthead"><!-- No `.container` here on purpose: the WP header full-bleeds (custom CSS
 		forces Hestia's .container to width:100%, dropping the max-width centre).
 		.site-header__inner supplies its own padding-inline:22px so the brand sits
 		far-left and justify-content:space-between pushes the nav to far-right. --><div class="site-header__inner"><a href="/" class="site-header__brand" aria-label="Held in Humanity">Held in <strong>Humanity</strong></a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation" aria-label="Menu"><!-- 3-bar hamburger, measured from home-390.png (~26px bars) --><svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true" focusable="false"><rect width="26" height="2" fill="var(--navy)"></rect><rect y="9" width="26" height="2" fill="var(--navy)"></rect><rect y="18" width="26" height="2" fill="var(--navy)"></rect></svg></button><nav class="site-nav" id="site-nav" aria-label="Primary"><ul class="nav-menu" id="main-navigation" role="list">
@@ -2501,5 +2497,30 @@ a:hover {
 .puck-home-hero--navy .puck-btn:focus-visible { outline-color: var(--mint); }
 .puck-home-hero--navy .puck-home-hero-media img { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
 .puck-split-copy .puck-actions { margin-top: 1.25rem; }
+
+/* Locked contact-form component — the editor canvas renders a shell (the live
+   form is a11y-locked markup rendered on the published page), so the shell must
+   read as a deliberate placeholder, not a broken form. */
+.puck-form-shell {
+	display: grid;
+	gap: 0.4rem;
+	justify-items: center;
+	padding: 2.5rem 1.5rem;
+	border: 2px dashed var(--line);
+	border-radius: 10px;
+	text-align: center;
+}
+.puck-form-shell__label {
+	font-weight: 700;
+	color: var(--ink);
+	letter-spacing: 0.02em;
+}
+.puck-form-shell__note {
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+/* Public renderer: the form is a plain locked component inside the band — no
+   extra chrome. */
+.puck-contact-form .contact-form-wrap { margin-top: 1rem; }
 
 </style><div class="puck-root"><div class="puck-home-hero puck-home-hero--navy puck-home-hero--media-left"><div class="puck-container"><div class="puck-home-hero-grid"><div class="puck-home-hero-copy"><h1>Liz</h1><div class="puck-lede puck-rich"><p><strong>Disability Doula, Community Care Worker, and Advocate</strong></p><p>Liz (she/her) uses an anti-oppression lens to create relationships and spaces where people feel seen, heard, and valued. She leads with curiousity about clients’ lived experiences, interests, feelings, and strengths. By deepening her understanding of and connection with clients, she is able to collaborate with them to facilitate access to resources that work with their identities to meet their needs and goals.</p><p>Liz has made it her mission to affect change that profoundly honors disabled, sick, mad/mentally ill people, and their authentic ways of being in the world. Her approach is deeply informed by the lived experiences of marginalized communities, intersectional justice work, inclusive education, trauma studies, art therapy, Eastern healing practices, and neuroscience. She is committed to helping clients step into their authentic power in a way that honors both personal liberation and collective well-being. She is passionate about creating safe(r), identity-affirming, and culturally sustaining space, particularly for disabled, chronically ill, BIPOC, queer folks and trauma survivors. She engages in ongoing unlearning of her own social conditioning, which she holds as critical to this work.</p></div></div><figure class="puck-home-hero-media"><img src="/media/Screen-Shot-2025-01-03-at-11.37.11-AM.webp" width="960" height="640" loading="eager" fetchpriority="high" decoding="async" alt="Portrait of Liz outdoors in a high mountain valley, with snow-patched peaks behind her"></figure></div></div></div><section class="puck-band puck-band--default" aria-labelledby="split-1-her-why"><div class="puck-container"><div class="puck-split puck-split--right"><div class="puck-split-copy"><h2 id="split-1-her-why">Her Why</h2><div class="puck-rich"><p>Liz’s commitment to supporting disabled folks was sparked by her own experiences in spaces and systems that are not designed for the many ways that she learns, thinks, feels, knows, moves, produces, and exists as a disabled and chronically ill person. As someone who has experienced the ways in which disability is constructed as a problem to be solved, it means a lot to her to hold a space where people are always enough and never a burden.</p><p>Liz has improved access for a caseload of 222 disabled students at the college level, promoted the inclusion of disabled people in DEI initiatives, and guided countless colleagues in deepening their understanding of ableism. After a decade advancing equity and dignity for disabled people in non-profits, educational settings, therapy centers, disability services agencies, higher education, and research institutes, she has created a space where she can be her authentic self while providing others with healing resources. Her path towards eastern healing modalities is a result of her own experience of disability and chronic illness.</p></div></div><figure class="puck-split-media"><img src="/media/IMG_1143.jpg" width="960" height="640" loading="lazy" decoding="async" alt="Liz sitting on red wooden deck steps with a young person using a letter-grid communication board"></figure></div></div></section><section class="puck-band puck-band--navy" aria-labelledby="split-2-the-journey"><div class="puck-container"><div class="puck-split puck-split--left"><div class="puck-split-copy"><h2 id="split-2-the-journey">The Journey</h2><div class="puck-rich"><p>Early in her career, Liz taught visual art and facilitated therapeutic art for adults and children, including students with developmental and intellectual disabilities without access to communication placed in group homes functioning as modern-day institutions. Her commitment to combatting the dehumanization of her students and ensuring communication rights led Liz to seek immersive training in a wide range of user-supported methodologies that strengthen the mind-body connection necessary for multimodal text-based augmentative and alternative communication (AAC). She has developed AAC skills with individual clients, trained families and support staff, designed accessible academic programs, and implemented multimodal text-based AAC in classroom settings. Liz knows that with the right support, all disabled people can communicate their thoughts, questions, boundaries, dreams, and resistance in words, and that open communication is a human right. Her work continues to be guided by disabled and multiply marginalized folks’ lived experiences at the intersections of communication, education, and the medical industrial complex, particularly those of nonspeakers who could only obtain access to communication in their own words outside of systems as a result of being labeled nonverbal. Outside of work, you can find her hiking, reading, and spending time with the people and animals who bring her joy.</p></div></div><figure class="puck-split-media"><img src="/media/IMG_1144.jpg" width="960" height="640" loading="lazy" decoding="async" alt="Liz standing under crisscrossing laser beams in a dark outdoor space, one arm raised, head tipped back"></figure></div></div></section><section class="puck-band puck-band--default" aria-labelledby="plate-3-credentials"><div class="puck-container"><h2 id="plate-3-credentials">Credentials</h2><div class="puck-rich"><ul role="list"><li>MS Teaching &amp; Curriculum: Inclusive Special Education &amp; Disability Studies, 2021, Syracuse University</li><li>CAS Disability Studies, 2021, Syracuse University</li><li>BA Studio Art, 2014, Vassar College</li><li>Accessible Yoga 200-Hour Teacher Training, Accessible Yoga School</li><li>Usui Holy Fire Reiki, Level 1 and 2, Innergetic Alchemy</li></ul><p><strong>Training Internships</strong></p><ul role="list"><li>Art therapy, Create Arts Center, 2016</li><li>Supported typing research, Hussman Institute for Autism, 2016-2018</li><li>Pointing to letters to communicate, Growing Kids Therapy Center, 2016-2017</li></ul></div></div></section><section class="puck-band puck-band--navy" aria-labelledby="split-4-crosby"><div class="puck-container"><div class="puck-split puck-split--right"><div class="puck-split-copy"><h2 id="split-4-crosby">Crosby</h2><div class="puck-rich"><p><strong>Director of Wellness and Morale</strong></p><p>Crosby (he/him) has made it his mission to put a smile on the face of everyone he meets. Whether simply existing or providing sensory support with his weight or soft fur, he always succeeds. Outside of work, you can find Crosby hiking, chasing balls, and exploring new places.</p></div></div><figure class="puck-split-media"><img src="/media/C699A301-6FC5-4799-A3C3-D4F5DBE113AC_1_105_c.jpeg" width="960" height="640" loading="lazy" decoding="async" alt="Crosby, a corgi wearing an orange patterned bandana, sitting on a wooden porch and smiling"></figure></div></div></section><section class="puck-band puck-band--card puck-cta"><div class="puck-container"><div class="puck-actions"><a class="puck-btn" href="/contact">Get In Touch</a></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li role="listitem"><a href="/">Homepage</a></li><li role="listitem"><a href="/teen-and-adult-services">Individual Support</a></li><li role="listitem"><a href="/therapeutic-art">Expressive Art</a></li><li role="listitem"><a href="/family-education-and-advising">Family Services</a></li><li role="listitem"><a href="/about-and-approach">About &amp; Approach</a></li><li role="listitem"><a href="/bio" aria-current="page">Who We Are</a></li><li role="listitem"><a href="/resources">FAQs</a></li><li role="listitem"><a href="/values">Values</a></li><li role="listitem"><a href="/accessibility">Accessibility</a></li><li role="listitem"><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li role="listitem"><a href="/contact">Contact</a></li><li role="listitem"><a href="/privacy-policy">Privacy Policy</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>
