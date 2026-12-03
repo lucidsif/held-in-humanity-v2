@@ -112,26 +112,30 @@ automatically via the same wiring) without touching code.
   total first-party-asset size. Smoke it against the preview before any deploy:
   `NODE_USE_ENV_PROXY=1 node scripts/release/audit-seo-perf.mjs --url http://127.0.0.1:3006`
 
-## Deploy state (workers.dev, 2026-11-30+)
+## Deploy state (workers.dev, 2026-12-03)
 
 - Live URL: **https://held-in-humanity.c4at.workers.dev** (workers.dev-only;
   apex `heldinhumanity.com` stays owner-deferred).
-- Latest deploy for this pass: **version `96281821-19e0-4e69-b1db-9f9d38b7fb2a`**
-  (shared share card, width/height, Organization JSON-LD, `/homepage-2`
-  redirect, `public/_headers`, commit `ac351af`). Deploy = `pnpm run deploy`
-  (build + wrangler deploy). Verified live for the **previous** deploy (ac351af): smoke 14/14, audit clean (6 large-PNG warnings).
-  Current pass: committed locally, verified against the production build
-  preview (36-route smoke green; full suite green; audit clean except
-  three short-description warnings — owner copy).
-- **Committed SEO/perf pass** (not yet deployed): worker
-  `src/worker.ts` strips the staging noindex on the **workers.dev deploy
-  host** (`held-in-humanity.c4at.workers.dev`), not only the apex — this is
-  the fix for the "page is blocked from indexing" audit finding. Perf:
-  inline CSS (`build.inlineStylesheets: "always"`), font preloads, WebP
-  media, immutable `_headers` (incl. favicons), `decoding="async"`,
-  parallel D1 page+settings fetch, favicon set. Verified on the fresh
-  preview (14/14 pages: 0 violations, snapshots/links/nav/axe all green).
-  Deploy is owner-gated (`pnpm run deploy`).
+- Latest deploy: **version `d60ced56-a640-4d10-9978-aa861f0fd917`**
+  (2026-12-03, commit `b8f2c90` + skill cut `9dd7910`): SEO/perf pass —
+  worker `src/worker.ts` strips the staging noindex on the workers.dev
+  deploy host, inline CSS (`build.inlineStylesheets: "always"`), font
+  preloads, WebP media, immutable `_headers` (incl. favicons),
+  `decoding="async"`, parallel D1 page+settings fetch, favicon set,
+  snapshot harness re-baselined against the production build. Deploy =
+  `pnpm run deploy` (build + wrangler deploy) — run by the owner.
+- **Verified live**: smoke 24/36 — every native route passes; the 12
+  `/visual/*` routes 404 because production has no `visual_pages`
+  content (the worker deploy ships static `.webp` files, but the production
+  D1 still references the original `.jpg`/`.jpeg` filenames — content
+  sync is a separate owner-run step: `pnpm run content:sync-prod`,
+  dry-run by default, `--apply` to write, needs the dev server on :3000 +
+  production EMDASH_TOKEN). Audit: 0 SEO/Performance issues found —
+  but the live pages still load the original large images (7.46 MB total
+  first-party vs 2.84 MB local) until the content sync lands.
+- Previous deploy: version `96281821-19e0-4e69-b1db-9f9d38b7fb2a` (ac351af,
+  shared share card, width/height, Organization JSON-LD, `/homepage-2`
+  redirect, `public/_headers`) — superseded.
 - `site:staging` is `true` and `EMDASH_SITE_URL` is still the workers.dev URL —
   **both correct for a workers.dev-only deploy**; the noindex strip IS
   active on the workers.dev host (and on the apex), so the live site is
@@ -152,7 +156,7 @@ automatically via the same wiring) without touching code.
   `.webp` files and width/height comes from the manifest, but the live D1
   still references the original `.jpg`/`.jpeg` filenames; converting production
   content (run the migrate scripts, then `scripts/data/sync-local-to-prod.mjs`)
-  is the owner's call, same gating as the SEO/perf deploy.
+  is the owner's call — the content sync is a separate owner-run step.
 - **No apex** — `heldinhumanity.com` (and its noindex-strip path) stays
   deferred by the owner. Nothing about SEO should be "verified live" here
   until then.
@@ -167,7 +171,7 @@ automatically via the same wiring) without touching code.
 
 ```bash
 node scripts/release/audit-seo-perf.mjs --url <site-url>   # live read-only audit
-pnpm smoke --url https://held-in-humanity.c4at.workers.dev  # GETs only, 14/14
+pnpm smoke --url https://held-in-humanity.c4at.workers.dev  # GETs only; 24/36 live — the 12 /visual/* routes 404 until content sync lands
 BASE=http://127.0.0.1:<preview-port> pnpm test   # snapshots, links, nav, axe — against the production build (astro preview), never the dev server
 ```
 
