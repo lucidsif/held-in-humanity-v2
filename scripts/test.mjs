@@ -37,6 +37,7 @@ const steps = [
   ["Route list ↔ database sync", path.join(__dirname, "check-routes-in-sync.mjs"), []],
   ["HTML snapshots (structure/links/images/copy)", path.join(__dirname, "snapshot.mjs"), ["check", BASE]],
   ["Internal links & CTAs resolve", path.join(__dirname, "links.mjs"), [BASE]],
+  ["All images resolve (img + picture sources)", path.join(__dirname, "check-images.mjs"), [BASE]],
   ["Nav keyboard/click behavior (WP hestia-child port)", path.join(__dirname, "nav-behavior.mjs"), []],
   ["axe-core WCAG 2 A/AA on every route", path.join(__dirname, "axe.mjs"), [BASE]],
 ];
