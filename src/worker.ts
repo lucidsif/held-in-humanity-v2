@@ -46,12 +46,15 @@ const dropNoindex = (response: Response) =>
 
 const EDGE_HTML_CACHE_CONTROL = "public, max-age=0, s-maxage=60, stale-while-revalidate=3600";
 
+const isDev = typeof process !== "undefined" && process.env?.NODE_ENV === "development";
+
 /**
  * True when this request may be satisfied from / written into the Cloudflare
  * edge cache: anonymous GET on a non-admin HTML route with no preview/edit flags.
  * (shouldEdgeCacheHtml additionally checks the response side.)
  */
 function canReadEdgeCache(request: Request): boolean {
+	if (isDev) return false;
 	if (request.method !== "GET") return false;
 	const url = new URL(request.url);
 	if (url.pathname.startsWith("/_emdash")) return false;
@@ -80,6 +83,7 @@ const PUBLIC_CSP = [
  * query flag, or explicit private/no-store directive bypasses edge caching.
  */
 function shouldEdgeCacheHtml(request: Request, response: Response): boolean {
+	if (isDev) return false;
 	if (request.method !== "GET") return false;
 	if (response.status !== 200) return false;
 	const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
