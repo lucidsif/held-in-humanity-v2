@@ -46,17 +46,19 @@ const dropNoindex = (response: Response) =>
 
 const EDGE_HTML_CACHE_CONTROL = "public, max-age=0, s-maxage=60, stale-while-revalidate=3600";
 
-const isDev = typeof process !== "undefined" && process.env?.NODE_ENV === "development";
-
 /**
  * True when this request may be satisfied from / written into the Cloudflare
  * edge cache: anonymous GET on a non-admin HTML route with no preview/edit flags.
  * (shouldEdgeCacheHtml additionally checks the response side.)
+ *
+ * Only the public production hosts cache. Preview surfaces (localhost, the
+ * tailnet, astro preview) run the same worker and would serve HTML stale out
+ * of miniflare's persistent cache; dev-mode is covered by the same gate.
  */
 function canReadEdgeCache(request: Request): boolean {
-	if (isDev) return false;
 	if (request.method !== "GET") return false;
 	const url = new URL(request.url);
+	if (!INDEXABLE_HOSTS.has(url.hostname)) return false;
 	if (url.pathname.startsWith("/_emdash")) return false;
 	if (url.searchParams.has("_preview") || url.searchParams.has("_edit")) return false;
 	const cookie = request.headers.get("cookie");
@@ -81,10 +83,11 @@ const PUBLIC_CSP = [
  * Decide whether an SSR HTML response may be cached at the edge for anonymous visitors.
  * Conservative allowlist: any cookie, Set-Cookie, non-200, non-GET, admin path, preview/edit
  * query flag, or explicit private/no-store directive bypasses edge caching.
+ * Only the public production hosts cache (see canReadEdgeCache).
  */
 function shouldEdgeCacheHtml(request: Request, response: Response): boolean {
-	if (isDev) return false;
 	if (request.method !== "GET") return false;
+	if (!INDEXABLE_HOSTS.has(new URL(request.url).hostname)) return false;
 	if (response.status !== 200) return false;
 	const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
 	if (!contentType.startsWith("text/html")) return false;
