@@ -2173,15 +2173,6 @@ a:hover {
 .puck-align--center .puck-actions { justify-content: center; }
 .puck-align--center .puck-rich ul,
 .puck-align--center .puck-rich ol { text-align: left; }
-
-/* ---- type scale modifiers ------------------------------------------------- */
-.puck-scale--compact { font-size: 1rem; }
-.puck-scale--compact h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
-.puck-scale--compact h2 { font-size: 1.5rem; }
-.puck-scale--large { font-size: 1.3rem; }
-.puck-scale--large h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); }
-.puck-scale--large h2 { font-size: 1.9rem; }
-
 /* ---- hero ------------------------------------------------------------------ */
 .puck-hero {
 	padding-block: 4.5rem;
@@ -2523,4 +2514,19 @@ a:hover {
    extra chrome. */
 .puck-contact-form .contact-form-wrap { margin-top: 1rem; }
 
+
+/* ---- type scale modifiers -- must come LAST ------------------------------- */
+/* Every component rule above sets an explicit font-size at equal-or-higher
+   specificity, so the scale only wins when it cascades last. Covers the root
+   font-size (body text inherits), h1/h2, lede and blockquote. */
+.puck-scale--compact { font-size: 1rem; }
+.puck-scale--compact h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
+.puck-scale--compact h2 { font-size: 1.5rem; }
+.puck-scale--compact .puck-lede { font-size: 1.05rem; }
+.puck-scale--compact blockquote { font-size: 1.15rem; }
+.puck-scale--large { font-size: 1.3rem; }
+.puck-scale--large h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); }
+.puck-scale--large h2 { font-size: 1.9rem; }
+.puck-scale--large .puck-lede { font-size: 1.5rem; }
+.puck-scale--large blockquote { font-size: 1.85rem; }
 </style><div class="puck-root"><div class="puck-home-hero puck-home-hero--navy puck-home-hero--media-left"><div class="puck-container"><div class="puck-home-hero-grid"><div class="puck-home-hero-copy"><h1>Mutual Aid Fund</h1><div class="puck-lede puck-rich"><p>We believe in community care through the redistribution of individualized wealth and resources. We strive to increase the financial accessibility of services and understand that accessibility is about more than cost.</p><p>Mutual aid fund contributions help us to offer reduced rates that are accessible to clients with less access to financial resources, while providing sustainable income.</p></div><div class="puck-actions"><a class="puck-btn" href="https://donorbox.org/mutualaidfund">Contribute</a></div></div><figure class="puck-home-hero-media"><img src="/media/7DFB85F3-03DC-4F49-BBB3-2E71F7C3A96B.jpeg" width="960" height="640" loading="eager" fetchpriority="high" decoding="async" alt="Heart of flowers."></figure></div></div></div></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li role="listitem"><a href="/">Homepage</a></li><li role="listitem"><a href="/teen-and-adult-services">Individual Support</a></li><li role="listitem"><a href="/therapeutic-art">Expressive Art</a></li><li role="listitem"><a href="/family-education-and-advising">Family Services</a></li><li role="listitem"><a href="/about-and-approach">About &amp; Approach</a></li><li role="listitem"><a href="/bio">Who We Are</a></li><li role="listitem"><a href="/resources">FAQs</a></li><li role="listitem"><a href="/values">Values</a></li><li role="listitem"><a href="/accessibility">Accessibility</a></li><li role="listitem"><a href="/mutual-aid-fund" aria-current="page">Mutual Aid Fund</a></li><li role="listitem"><a href="/contact">Contact</a></li><li role="listitem"><a href="/privacy-policy">Privacy Policy</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>

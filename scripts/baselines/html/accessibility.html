@@ -2173,15 +2173,6 @@ a:hover {
 .puck-align--center .puck-actions { justify-content: center; }
 .puck-align--center .puck-rich ul,
 .puck-align--center .puck-rich ol { text-align: left; }
-
-/* ---- type scale modifiers ------------------------------------------------- */
-.puck-scale--compact { font-size: 1rem; }
-.puck-scale--compact h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
-.puck-scale--compact h2 { font-size: 1.5rem; }
-.puck-scale--large { font-size: 1.3rem; }
-.puck-scale--large h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); }
-.puck-scale--large h2 { font-size: 1.9rem; }
-
 /* ---- hero ------------------------------------------------------------------ */
 .puck-hero {
 	padding-block: 4.5rem;
@@ -2523,4 +2514,19 @@ a:hover {
    extra chrome. */
 .puck-contact-form .contact-form-wrap { margin-top: 1rem; }
 
+
+/* ---- type scale modifiers -- must come LAST ------------------------------- */
+/* Every component rule above sets an explicit font-size at equal-or-higher
+   specificity, so the scale only wins when it cascades last. Covers the root
+   font-size (body text inherits), h1/h2, lede and blockquote. */
+.puck-scale--compact { font-size: 1rem; }
+.puck-scale--compact h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
+.puck-scale--compact h2 { font-size: 1.5rem; }
+.puck-scale--compact .puck-lede { font-size: 1.05rem; }
+.puck-scale--compact blockquote { font-size: 1.15rem; }
+.puck-scale--large { font-size: 1.3rem; }
+.puck-scale--large h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); }
+.puck-scale--large h2 { font-size: 1.9rem; }
+.puck-scale--large .puck-lede { font-size: 1.5rem; }
+.puck-scale--large blockquote { font-size: 1.85rem; }
 </style><div class="puck-root"><div class="puck-hero"><div class="puck-container"><h1>Accessibility</h1><div class="puck-lede puck-rich"><p>Held in Humanity holds accessibility as a core value and is committed to making this website and other resources it produces accessible to people with disabilities and health conditions. Held in Humanity is currently investing resources to create a new website that will conform to the Web Content Accessibility Guidelines (WCAG) v2.1 Technical Standards (Level AA).</p></div></div></div><section class="puck-band puck-band--navy" aria-labelledby="plate-1-disclaimer"><div class="puck-container"><h2 id="plate-1-disclaimer">Disclaimer</h2><div class="puck-rich"><p>Held in Humanity commits to working continuously to improve the accessibility of this site and its other services. We believe we have a collective moral obligation to provide seamless, accessible, and unhindered access for people with disabilities. Despite our efforts, websites must be continuously updated to maintain accessibility. If you find it difficult to access any content on this site, require any assistance, or have suggestions for improved accessibility, please contact us and we will be happy to assist.</p></div></div></section></div></main><footer class="site-footer"><div class="container"><nav aria-label="Footer" class="footer-menu-wrap"><ul class="footer-menu" role="list"><li role="listitem"><a href="/">Homepage</a></li><li role="listitem"><a href="/teen-and-adult-services">Individual Support</a></li><li role="listitem"><a href="/therapeutic-art">Expressive Art</a></li><li role="listitem"><a href="/family-education-and-advising">Family Services</a></li><li role="listitem"><a href="/about-and-approach">About &amp; Approach</a></li><li role="listitem"><a href="/bio">Who We Are</a></li><li role="listitem"><a href="/resources">FAQs</a></li><li role="listitem"><a href="/values">Values</a></li><li role="listitem"><a href="/accessibility" aria-current="page">Accessibility</a></li><li role="listitem"><a href="/mutual-aid-fund">Mutual Aid Fund</a></li><li role="listitem"><a href="/contact">Contact</a></li><li role="listitem"><a href="/privacy-policy">Privacy Policy</a></li></ul></nav><div class="footer-brand"><p class="footer-brand__name">Held in <strong>Humanity</strong></p><p class="footer-brand__copy">©2024 All Rights Reserved</p></div></div></footer></body></html>

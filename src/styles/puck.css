@@ -33,14 +33,6 @@
 .puck-align--center .puck-rich ul,
 .puck-align--center .puck-rich ol { text-align: left; }
 
-/* ---- type scale modifiers ------------------------------------------------- */
-.puck-scale--compact { font-size: 1rem; }
-.puck-scale--compact h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
-.puck-scale--compact h2 { font-size: 1.5rem; }
-.puck-scale--large { font-size: 1.3rem; }
-.puck-scale--large h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); }
-.puck-scale--large h2 { font-size: 1.9rem; }
-
 /* ---- hero ------------------------------------------------------------------ */
 .puck-hero {
 	padding-block: 4.5rem;
@@ -382,3 +374,17 @@
    extra chrome. */
 .puck-contact-form .contact-form-wrap { margin-top: 1rem; }
 
+/* ---- type scale modifiers -- must come LAST ------------------------------- */
+/* Every component rule above sets an explicit font-size at equal-or-higher
+   specificity, so the scale only wins when it cascades last. Covers the root
+   font-size (body text inherits), h1/h2, lede and blockquote. */
+.puck-scale--compact { font-size: 1rem; }
+.puck-scale--compact h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
+.puck-scale--compact h2 { font-size: 1.5rem; }
+.puck-scale--compact .puck-lede { font-size: 1.05rem; }
+.puck-scale--compact blockquote { font-size: 1.15rem; }
+.puck-scale--large { font-size: 1.3rem; }
+.puck-scale--large h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); }
+.puck-scale--large h2 { font-size: 1.9rem; }
+.puck-scale--large .puck-lede { font-size: 1.5rem; }
+.puck-scale--large blockquote { font-size: 1.85rem; }
