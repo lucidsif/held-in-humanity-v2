@@ -45,3 +45,17 @@ describe("src/styles/puck.css", () => {
 		assert.ok(firstScaleRule > lastComponentRule, ".puck-scale--* rules must come after the component rules, or the scale silently loses the cascade (the bug reported for compact/large text scale)");
 	});
 });
+
+describe("empty-heading quote sections", () => {
+	test("config and SSR renderer both guard the quote h2 on a non-empty heading", async () => {
+		const { readFileSync } = await import("node:fs");
+		const config = readFileSync(new URL("../src/puck/config.tsx", import.meta.url), "utf8");
+		const renderer = readFileSync(new URL("../src/components/PuckRenderer.astro", import.meta.url), "utf8");
+		assert.match(config, /const hasHeading = typeof heading === "string" && heading\.trim\(\) !== "";/);
+		assert.match(config, /aria-labelledby=\{hasHeading \? `\$\{id\}-h` : undefined\}/);
+		assert.match(config, /\{hasHeading && <h2 id=\{`\$\{id\}-h`\}>\{heading\}<\/h2>\}/);
+		assert.match(renderer, /const hasHeading = heading !== "";/);
+		assert.match(renderer, /aria-labelledby=\{hasHeading \? id : undefined\}/);
+		assert.match(renderer, /\{hasHeading && <h2 id=\{id\}>\{heading\}<\/h2>\}/);
+	});
+});

@@ -178,70 +178,70 @@
   <h1>The visual editor — what you can change today</h1>
   <p class="lede">This page tells you, plainly, what the admin editor is already good at, what it is not good at yet, and how the editor is designed so the site stays accessible. It is a reference for non-technical editing work, not a spec.</p>
 
-  <p class="status-chip"><span class="dot" aria-hidden="true"></span> Status: Phase 1 built (2026-11-30) — six custom block types (cta, figure, cards, band, row, cols) are registered in the admin slash menu, build-verified. In-admin verification (Phase 0) is the owner’s step — see <code>docs/VISUAL-EDITOR.md</code>.</p>
+  <p class="status-chip"><span class="dot" aria-hidden="true"></span> Status: live — every published page is managed in the Puck canvas (<code>visual_pages</code> entries, 9 registered components). Build-verified and axe-checked — see <code>docs/SITE-ARCHITECTURE.md</code> → Puck layer.</p>
 
   <section id="today" aria-labelledby="today-h">
     <h2 id="today-h">What works today</h2>
-    <p>The admin at <code>/_emdash/admin</code> is built and works. What you can change, with the current build:</p>
+    <p>The admin at <code>/_emdash/admin</code> is built and works. Every published page is a Puck-managed <code>visual_pages</code> entry. What you can change, with the current build:</p>
     <div class="card">
       <table class="rows">
         <thead>
           <tr><th>Surface</th><th>State</th><th>Notes</th></tr>
         </thead>
         <tbody>
-          <tr><td>Page text (headings, paragraphs, lists, links, images)</td><td><span class="pill pill--now">Built</span></td><td>Live rich-text editing — click into any text and edit it.</td></tr>
-          <tr><td>Images (media library + alt text)</td><td><span class="pill pill--now">Built</span></td><td>Upload via the media library; alt text is required and read aloud.</td></tr>
-          <tr><td>Page titles, slugs, publishing</td><td><span class="pill pill--now">Built</span></td><td>Standard page form in the admin. Drafts stay out of the live site.</td></tr>
+          <tr><td>Page text (headings, paragraphs, lists, links, images)</td><td><span class="pill pill--now">Built</span></td><td>Click into any text in the Puck canvas and type — the same markup visitors read.</td></tr>
+          <tr><td>Images (media library + alt text)</td><td><span class="pill pill--now">Built</span></td><td>Pick a photo in the canvas; the alt-text field is required and read aloud.</td></tr>
+          <tr><td>Page titles, slugs, publishing</td><td><span class="pill pill--now">Built</span></td><td>Saved and published from the canvas — the public page shows the result immediately.</td></tr>
+          <tr><td>Component layout (add / remove sections, reorder, nest)</td><td><span class="pill pill--now">Built</span></td><td>9 locked components: home hero, hero band, split, narrative band, cards, FAQ, quote, call to action, contact form (locked).</td></tr>
+          <tr><td>Theming and accessibility tokens</td><td><span class="pill pill--now">Built</span></td><td>Fixed surface, text-size, spacing, width, alignment and media-side selects — never freeform styling.</td></tr>
           <tr><td>Menus (primary nav)</td><td><span class="pill pill--now">Built</span></td><td>Editable in the admin — the same nav visitors see.</td></tr>
           <tr><td>Site settings (title, tagline)</td><td><span class="pill pill--now">Built</span></td><td>Standard settings screen.</td></tr>
           <tr><td>Contact messages</td><td><span class="pill pill--now">Built</span></td><td>Visible and moderatable in the admin; nothing emails anyone automatically.</td></tr>
-          <tr><td>Standard PT nested inside custom blocks</td><td><span class="pill pill--partial">Unverified</span></td><td>Being checked in the admin; the content normaliser keeps links, bold, italics, and links alike.</td></tr>
-          <tr><td>Custom blocks (cta, figure, cards, band, row, cols)</td><td><span class="pill pill--partial">Built, unverified in admin</span></td><td>Registered via <code>src/plugins/visual-editor.mjs</code> (Phase 1, 2026-11-30). In-admin verification is the owner’s step (Phase 0 checklist in <code>docs/VISUAL-EDITOR.md</code>).</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section id="not-yet" aria-labelledby="not-yet-h">
-    <h2 id="not-yet-h">What is not editable yet</h2>
-    <p>The site uses a custom layout system underneath the built-in editor. Six block types are registered in the admin slash menu (Phase 1, built 2026-11-30). These choices remain <strong>developer-side</strong> — they live in the content JSON, and a non-technical edit session cannot reach them:</p>
+    <h2 id="not-yet-h">What is not editable</h2>
+    <p>The Puck canvas owns everything above the developer line. These choices remain <strong>developer-side</strong> — they live in code, and a non-technical edit session cannot reach them:</p>
     <div class="grid2">
       <div class="card">
-        <h3>Nested children of containers</h3>
-        <p>Bands, rows and two-column sections hold nested text columns. The plugin registers their <em>geometry</em> (variant, width, padding, media side, gap, hero toggle) — not the text columns themselves. That stays in code (<code>PageContent.astro</code>).</p>
+        <h3>New component types</h3>
+        <p>The nine components are fixed in <code>src/puck/config.tsx</code>. Adding a new one (or changing one’s fields) is a code change — it is reviewed and contrast-checked like any other code.</p>
       </div>
       <div class="card">
-        <h3>Column widths and alignment</h3>
-        <p>Two-column sections (“Who is this for?”) — <code>widths</code> per column and per-column alignment are per-page layout decisions with no documented number-list field in the editor.</p>
+        <h3>Freeform styling</h3>
+        <p>No raw colour pickers, no font-size sliders, no arbitrary spacing. Editors pick from fixed selects: surface (cream / teal / navy / white), text scale (compact / default / large), spacing (tight / default / airy), width (narrow / default / wide), alignment, media side, columns. New looks need a new preset — see the design system section below.</p>
       </div>
       <div class="card">
-        <h3>Body-text tint</h3>
-        <p>Teal quote text and teal bullets — the <code>textColor</code> field. It is deliberately a curated set (teal, teal-deep, green, cream, navy), not a colour picker, so contrast never drifts below AA.</p>
+        <h3>The contact form itself</h3>
+        <p>The form on the Contact page is a locked component — its fields, labels and validation are fixed in code so the site’s only form stays accessible. You can change the section heading and choose its surface/spacing, but not the form’s internals.</p>
       </div>
       <div class="card">
-        <h3>Dark-overlay hero heading</h3>
-        <p>The full-bleed hero image with a centred white heading is a renderer-level variant of an image block. The image and caption are editable; the overlay chrome (the centred heading) is not.</p>
+        <h3>Page-level fields outside the canvas</h3>
+        <p>Slug, publish status and date are standard admin fields, not part of the canvas. The native (rollback) page path is developer-side too — every published page renders from the Puck entry.</p>
       </div>
     </div>
     <div class="callout">
-      <p><strong>Why the split?</strong> Layout geometry is the kind of change that silently breaks contrast and layout for the next person. The plugin registers <strong>fixed variants</strong> (teal, navy, cream, hero on/off, alignment) — never raw colour pickers or heading-level overrides. That is what keeps WCAG AA by construction, and it is the whole design of the editor.</p>
+      <p><strong>Why the split?</strong> Layout and contrast are the kind of change that silently breaks WCAG AA for the next person. The canvas registers <strong>fixed token selects</strong> — never raw colour pickers or heading-level overrides. That is what keeps contrast, focus and structure by construction, and it is the whole design of the editor.</p>
     </div>
   </section>
 
   <section id="how" aria-labelledby="how-h">
     <h2 id="how-h">How the editor is designed</h2>
-    <p>Two editor models were compared — a freeform “page builder” and the locked native approach. <strong>Freeform was rejected</strong>: a drag-and-drop builder with raw colour pickers, heading-level overrides and raw spacing controls would break WCAG contrast, landmarks and focus — the same reason the site is built this way. The locked approach:</p>
+    <p>Two editor models were compared — a freeform “page builder” and the locked approach. <strong>Freeform was rejected</strong>: a drag-and-drop builder with raw colour pickers, heading-level overrides and raw spacing controls would break WCAG contrast, landmarks and focus — the same reason the site is built this way. The locked Puck approach:</p>
     <div class="grid2">
       <div class="card">
-        <h3>Native, no client JavaScript</h3>
-        <p>Anonymous visitors get zero client-side editor code. Editors get live TipTap rich text and the native image picker — and the admin keeps the WCAG-locked block set: fixed heading levels, fixed semantic surface tokens, deterministic structure.</p>
+        <h3>Client-side editor, 0 KB for visitors</h3>
+        <p>Anonymous visitors get zero client-side editor code. The Puck canvas runs in the admin (React), and every public page is rendered server-side from the same Puck JSON — the component code is hand-mirrored in <code>src/puck/config.tsx</code> (canvas) and <code>src/components/PuckRenderer.astro</code> (public SSR).</p>
       </div>
       <div class="card">
         <h3>Geometry is a choice, not a freeform</h3>
-        <p>Editors pick a <em>variant</em> (teal / navy / cream) and geometry (alignment, hero on/off, media width). Layout, contrast and heading outline stay owned by the renderer.</p>
+        <p>Editors pick a <em>surface</em> (cream / teal / navy / white), a <em>text scale</em>, <em>spacing</em> and <em>width</em>, plus alignment and media side. Layout, contrast and heading outline stay owned by the renderer.</p>
       </div>
     </div>
-    <p>Phase 0 (verify current admin behaviour on this checkout) is the owner’s step — it decides exactly which flat fields the Phase 1 registration should keep. The mapping is in <code>docs/VISUAL-EDITOR.md</code>. Phase 1 is built (2026-11-30); the in-admin verification is still pending.</p>
+    <p><code>pnpm puck:check</code> (offline) enforces the WCAG-locked invariants on every build — no freeform styling, one H1 hero, unique component ids — plus the seed/config parity, so the locked set cannot silently drift.</p>
   </section>
 
   <section id="design" aria-labelledby="design-h">
@@ -261,14 +261,14 @@
   </section>
 
   <section id="use" aria-labelledby="use-h">
-    <h2 id="use-h">Using the admin today</h2>
+    <h2 id="use-h">Using the editor today</h2>
     <ol class="steps">
-      <li>Start the site (<code>pnpm dev</code>) and open <code>/_emdash/admin</code>.</li>
-      <li>Pick <strong>Pages</strong> in the side panel. Each page lists its title.</li>
-      <li>Click the page to edit. The home page is <code>homepage-2</code>.</li>
-      <li>Click any text and edit it, like a document. Use <strong>Heading 1</strong> for the main title only — the normaliser promotes it automatically, but keeping it a Heading 1 keeps the page healthy.</li>
+      <li>Open the admin at <code>/_emdash/admin</code> and go to <strong>Pages</strong>. Each page lists its title.</li>
+      <li>Click the page to open it in the Puck canvas. The home page is <code>homepage-2</code>.</li>
+      <li>Click any text and edit it — the canvas shows the same markup visitors read.</li>
+      <li>Add, remove, or reorder sections with the add menu; pick a component and fill in its fixed fields (surface, text scale, spacing, width, alignment, media side, columns…).</li>
       <li>Swap photos via the media library; always give every image an alt text in plain words — screen readers read it aloud.</li>
-      <li>Save. What you see in the admin is what visitors get (except the admin bar) — preview from the page’s normal URL.</li>
+      <li>Click <strong>Publish</strong> (or save). The public page shows the result immediately. <code>/visual/&lt;slug&gt;</code> is a public preview route that renders the same Puck layout without the chrome.</li>
     </ol>
     <div class="callout">
       <p><strong>When something looks wrong:</strong> screenshot it with the URL visible and ask a developer which page and which section. Nothing else should be changed without that step.</p>
@@ -280,14 +280,15 @@
     <table class="rows card">
       <thead><tr><th>What</th><th>Where</th></tr></thead>
       <tbody>
-        <tr><td>Visual editor plan + tiers</td><td><code>docs/VISUAL-EDITOR.md</code></td></tr>
-        <tr><td>Editor guide (non-technical)</td><td><code>docs/CONTENT-EDITING.md</code></td></tr>
+        <tr><td>How the Puck layer works</td><td><code>docs/SITE-ARCHITECTURE.md</code> → Puck layer</td></tr>
+        <tr><td>Design system (the palette contract)</td><td><code>docs/DESIGN-SYSTEM.md</code></td></tr>
+        <tr><td>Legacy editor plan (superseded by Puck)</td><td><code>docs/VISUAL-EDITOR.md</code></td></tr>
         <tr><td>Architecture + block model</td><td><code>docs/SITE-ARCHITECTURE.md</code></td></tr>
         <tr><td>Design decisions (do not “fix”)</td><td><code>docs/THEME-PORT.md</code></td></tr>
         <tr><td>Content backups</td><td><code>.scratch/site-backup.emdash</code> · <code>.scratch/data.db.pre-visual-editor.bak</code></td></tr>
       </tbody>
     </table>
-    <p style="margin-top: 16px;"><strong>Backups.</strong> Code: git tag <code>pre-visual-editor</code>. Content: the untouched export and local DB backups above. If anything in the editor history looks wrong, a developer can take it back.</p>
+    <p style="margin-top: 16px;"><strong>Backups.</strong> Code: see <code>git log</code> and the Puck layer commits. Content: the untouched export and local DB backups above. If anything in the editor history looks wrong, a developer can take it back.</p>
   </section>
 
 </main>
@@ -296,12 +297,12 @@
   <div class="wrap">
     <div>
       <div class="brand">Held in Humanity</div>
-      <p>Visual editor · guide for the editor · 2026-11-30</p>
+      <p>Visual editor · guide for the editor · 2026-12-02</p>
       <p><a href="#top">Back to top</a></p>
     </div>
     <div>
-      <p><code>docs/VISUAL-EDITOR.md</code> — the full plan (in the repo; not an in-admin link)</p>
-      <p><code>docs/CONTENT-EDITING.md</code> — the editing guide (in the repo; not an in-admin link)</p>
+      <p><code>docs/SITE-ARCHITECTURE.md</code> — how the Puck layer works (in the repo; not an in-admin link)</p>
+      <p><code>docs/DESIGN-SYSTEM.md</code> — the palette contract (in the repo; not an in-admin link)</p>
     </div>
   </div>
 </footer>

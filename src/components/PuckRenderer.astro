@@ -278,16 +278,17 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 		}
 
 		if (item.type === "QuoteSection") {
-			const heading = textOf(p.heading);
+			const heading = textOf(p.heading).trim();
+			const hasHeading = heading !== "";
 			const id = headingId(idx, "quote", heading);
 			const quoteHtml = sanitizePuckHtml(p.quote);
 			const author = textOf(p.author);
 			const role = textOf(p.role);
 			const surf = surface(p.surface);
 			return (
-				<section class={cx("puck-band", bandClass(surf), mods)} aria-labelledby={id}>
+				<section class={cx("puck-band", bandClass(surf), mods)} aria-labelledby={hasHeading ? id : undefined}>
 					<div class="puck-container">
-						<h2 id={id}>{heading}</h2>
+						{hasHeading && <h2 id={id}>{heading}</h2>}
 						<figure class="puck-quote">
 							<blockquote class="puck-rich" set:html={quoteHtml} />
 							{(author || role) && (

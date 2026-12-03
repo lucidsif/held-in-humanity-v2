@@ -740,10 +740,12 @@ export const config: Config<PuckProps> = {
 				spacing: "default",
 				width: "narrow",
 			},
-			render: ({ id, heading, quote, author, role, surface, textScale, spacing, width }) => (
-				<section className={cx("puck-band", bandClass(surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={`${id}-h`}>
+			render: ({ id, heading, quote, author, role, surface, textScale, spacing, width }) => {
+				const hasHeading = typeof heading === "string" && heading.trim() !== "";
+				return (
+				<section className={cx("puck-band", bandClass(surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
 					<div className="puck-container">
-						<h2 id={`${id}-h`}>{heading}</h2>
+						{hasHeading && <h2 id={`${id}-h`}>{heading}</h2>}
 						<figure className="puck-quote">
 							<blockquote>
 								<RichValue value={quote} />
@@ -757,7 +759,8 @@ export const config: Config<PuckProps> = {
 						</figure>
 					</div>
 				</section>
-			),
+				);
+			},
 		},
 
 		CtaSection: {
