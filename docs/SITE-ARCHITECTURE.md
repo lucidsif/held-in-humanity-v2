@@ -236,6 +236,14 @@ Dev-server gotcha: non-login shells (approval commands, some sandboxes)
 don't have the nvm bin dir on PATH — `pnpm: No such file`. Prefix with
 `PATH=/Users/lucid_ego/.nvm/versions/node/v24.0.1/bin:$PATH`.
 
+Dev-server cache gotcha: the Astro dev server proxies through the production
+worker (`src/worker.ts`), which carries an edge-cache layer. Both cache
+predicates are guarded by `NODE_ENV === "development"`, so dev mode renders
+fresh HTML and never serves or writes the miniflare edge cache. If an edit
+"never shows up", check for `x-edge-cache: HIT`/`cf-cache-status: HIT` on a
+`curl -sD - -o /dev/null <url>` — that means the dev server is serving stale
+cached HTML, not running the render.
+
 ## Ports & processes (this machine)
 
 - **3000** — dev server (`pnpm dev`), pinned in `astro.config.mjs` (`host: 127.0.0.1`, `port: 3000`, `strictPort`). This is what humans look at. (4321 belongs to another project on this machine; `localhost`-bound servers bind `::1` only, which silently broke BASE.)
