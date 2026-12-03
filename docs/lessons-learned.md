@@ -46,6 +46,7 @@ Last updated: 2026-11-30. Concise, zero-fluff reference adapted from the Perenni
 ### Don't
 - **Don't run synchronous rebuilds while `document.activeElement?.isContentEditable`.** Defer rebuilds to `focusout` (the dev-mode harness assumes inline editing works).
 - **Don't test `GET`-only edge caching with `curl -sI` (`HEAD`).** It intentionally skips `HEAD`; use `curl -sD - -o /dev/null <url>`.
+- **Don't let the edge cache leak into dev.** The Astro dev server proxies through the production worker, so it runs the same edge-cache predicates. Without the `NODE_ENV === "development"` guard in `src/worker.ts`, anonymous `GET /` is served from miniflare's persistent `.wrangler/state` cache indefinitely — an edit silently never shows up (and `x-edge-cache: HIT` + `cf-cache-status: HIT` make it invisible).
 
 ---
 

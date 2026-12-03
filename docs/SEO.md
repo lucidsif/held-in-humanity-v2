@@ -58,7 +58,12 @@ automatically via the same wiring) without touching code.
   written on a miss. Conservative allowlist — any cookie, Set-Cookie, non-GET,
   non-200, `/_emdash/*`, preview/edit query params, or an explicit
   `no-store`/`private` directive bypasses the cache. Edit-mode/preview renders
-  are never cached.
+  are never cached. **Dev bypass:** when `NODE_ENV === "development"` (the
+  Astro dev server proxies through the production worker), both cache
+  predicates return false and no response is cached or served from the edge —
+  the dev server always renders fresh HTML. Do not remove the guard: without
+  it, anonymous `GET /` is served from miniflare's persistent `.wrangler/state`
+  cache indefinitely and an edit never shows up in the dev server.
 - **HSTS** (HTTPS responses): `strict-transport-security: max-age=31536000; includeSubDomains`.
 - **CSP** on public-route HTML (admin routes excluded):
   `default-src 'self'` with `script-src 'self' 'unsafe-inline'`, `style-src 'self' 'unsafe-inline'`,
