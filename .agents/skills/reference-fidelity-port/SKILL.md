@@ -63,6 +63,19 @@ fetch failure — check the HTML before concluding the site doesn't use it.
 9. **Record** any new intentional difference or residual gap in
    `docs/THEME-PORT.md` before finishing.
 
+## Images & media (every page that ships photography)
+
+Photos ship display-sized WebP, never the originals:
+
+- Add the file to `public/media/`, then run `node scripts/media-webp.mjs`
+  (2x display width, q82) and `node scripts/media-dimensions.mjs` (the
+  width/height manifest `src/data/media-dimensions.json`).
+- Re-sync refs: seed (`seed/seed.json`) and the local D1 Puck entries
+  (`node scripts/migrate-images-webp.mjs` / `scripts/migrate-copy-images-webp.mjs`)
+  must point at the `.webp` version, or `<img>`s render a 404.
+- Never hand-edit image dimensions/filenames in markup — the manifest is
+  the source of truth.
+
 ## Sandbox gotchas (this box)
 
 - Loopback TCP (curl to 127.0.0.1) and Chrome are sandbox-blocked →
