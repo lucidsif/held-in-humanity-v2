@@ -32,7 +32,6 @@
 .puck-align--center .puck-actions { justify-content: center; }
 .puck-align--center .puck-rich ul,
 .puck-align--center .puck-rich ol { text-align: left; }
-
 /* ---- hero ------------------------------------------------------------------ */
 .puck-hero {
 	padding-block: 4.5rem;
