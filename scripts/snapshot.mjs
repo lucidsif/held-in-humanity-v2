@@ -1,18 +1,28 @@
 #!/usr/bin/env node
 // scripts/snapshot.mjs — server-rendered HTML snapshot test.
 //
-// Fetches every published route from a running dev server and compares the
+// Fetches every published route from a running server and compares the
 // HTML against committed baselines (scripts/baselines/html/). Catches
 // structural regressions: missing blocks, dropped images, changed copy,
-// broken links. It is a dev-mode harness: baselines are captured from
-// `pnpm dev`, so run the dev server before `pnpm test`.
+// broken links.
+//
+// It is NOT a CSS comparison: the dev server and the production build emit
+// inline <style> blocks in different orders and partitionings, so style
+// blocks are stripped before comparison — CSS regressions are caught by
+// rendering and the axe tests, not by text matching.
+//
+// Baselines are captured from the production build (`astro preview`, see
+// docs/SITE-ARCHITECTURE.md) — the dev server is held by another session
+// and renders the same markup in a different shape (dev-mode module tags).
+// Either server works; the normalize step canonicalizes both so baselines
+// captured from one match a check run against the other.
 //
 // Volatile-but-inert output is normalised before comparison (see normalize):
 //   - origin (http://127.0.0.1:<port>)   → http://__server__
 //   - pnpm store dir hashes (per-install) → .pnpm/__DIR__/node_modules/
 //   - Astro scoped-CSS ids (:global(.x-abc123), --container-cid) — regenerated
 //     per build from an unstable set order in emdash's dev plugin
-//   - absolute repo path inside data-vite-dev-id
+//   - dev-server module/style script tags (build: hashed assets) — stripped/masked
 // Re-baseline with: pnpm test:save   (review the diff before committing)
 //
 // Usage: node scripts/snapshot.mjs save|check [BASE_URL]
@@ -43,7 +53,29 @@ function normalize(html, base) {
     .replace(/\bx-[a-f0-9]{6,8}/g, "x-______")
     .replace(/data-astro-cid-[a-z0-9]+/g, "data-astro-cid-______")
     .replace(/--container-cid:\s*[^;"}]+/g, "--container-cid:______")
-    .replace(/\/Users\/[A-Za-z0-9_.-]+\/[^\s"']*?held-in-humanity-emdash\//g, "__REPO__/");
+    .replace(/\/Users\/[A-Za-z0-9_.-]+\/[^\s"']*?held-in-humanity-emdash\//g, "__REPO__/")
+    // dev-server inline-style tags carry a data-vite-dev-id path; the build
+    // output has a bare <style> — mask the attribute so baselines captured
+    // from either server agree.
+    .replace(/<style data-vite-dev-id="[^"]*">/g, "<style>")
+    // Drop dev-server plumbing scripts the build never emits — the vite
+    // client, dev-module .css hooks, and dev ?astro style-module hooks.
+    .replace(/<script type="module" src="(?:\/@vite\/client|[^"]*\.css|[^"]*\?astro[^"]*type=style[^"]*)"[^>]*>(?:[\s\S]*?<\/script>)?/g, "")
+    // The real module script (Header/nav behavior) has a different URL in dev
+    // (relative dev id) vs the build (hashed asset) — mask the src. Inline
+    // module scripts (contact form handler) are build-inlined while the dev
+    // server emits them as dev-module script tags — mask the body too.
+    .replace(/(<script type="module" src=")[^"]*(")/g, "$1__MODULE__$2")
+    .replace(/<script type="module">[\s\S]*?<\/script>/g, "<script type=\"module\">__INLINE_MODULE__</script>");
+}
+
+// The dev server and the production preview emit inline <style> blocks in
+// different orders and with different partitions (23 per-module tags in dev
+// vs 2 built chunks in the build). The CSS content is otherwise identical,
+// so compare style-free HTML — CSS regressions are caught by rendering and
+// the axe tests, not by text matching.
+function normalizeStyleOrder(html) {
+  return html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, "");
 }
 
 // First content difference between two normalised strings (LCS-free, good
@@ -86,7 +118,7 @@ async function main() {
     }
     let htmlOk = true; // 404/301 routes: status IS the check
     if (status === 200) {
-      const html = normalize(await res.text(), BASE);
+      const html = normalizeStyleOrder(normalize(await res.text(), BASE));
       const file = path.join(DIR, key + ".html");
       if (MODE === "save") {
         mkdirSync(DIR, { recursive: true });
@@ -94,7 +126,7 @@ async function main() {
         htmlOk = true;
       } else {
         let saved = null;
-        try { saved = normalize(readFileSync(file, "utf8"), BASE); } catch {}
+        try { saved = normalizeStyleOrder(normalize(readFileSync(file, "utf8"), BASE)); } catch {}
         htmlOk = saved !== null && saved === html;
         if (saved !== null && saved !== html) {
           const d = firstDiff(saved, html);

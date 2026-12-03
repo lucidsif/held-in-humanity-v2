@@ -1264,12 +1264,12 @@
 					},
 					"paradigm_image": {
 						"$media": {
-							"file": "public/media/IMG_7173-3.jpg"
+							"file": "public/media/IMG_7173-3.webp"
 						}
 					},
 					"practices_image": {
 						"$media": {
-							"file": "public/media/pexels-alliefeeley-20671757-scaled.jpg",
+							"file": "public/media/pexels-alliefeeley-20671757-scaled.webp",
 							"alt": "An image with a note - You are enough."
 						}
 					},
@@ -1473,7 +1473,7 @@
 									"lede": "",
 									"ctaLabel": "",
 									"ctaHref": "",
-									"mediaSrc": "/media/children-playing-in-forest-accessibility-scaled.jpg",
+									"mediaSrc": "/media/children-playing-in-forest-accessibility-scaled.webp",
 									"mediaAlt": "Children playing in a misty forest",
 									"mediaSide": "right",
 									"surface": "navy",
@@ -2165,7 +2165,7 @@
 									"lede": "<p>Expressive art offers a space for creative expression, self-discovery, regulation, healing, and connection in nature. Through accessible art-making practices, participants explore their inner world in a non-judgmental environment that values all forms of communication and creativity.</p><p>Benefits include:</p><ul role=\"list\"><li>Externalizing and expressing emotions</li><li>Promoting self-awareness</li><li>Identifying and building on strengths</li><li>Expanding problem-solving, communication, and regulation resources</li></ul>",
 									"ctaLabel": "Reach out",
 									"ctaHref": "/contact",
-									"mediaSrc": "/media/IMG-7738-scaled.jpg",
+									"mediaSrc": "/media/IMG-7738-scaled.webp",
 									"mediaAlt": "Abstract painting with vivid colors and bold brushstrokes.",
 									"mediaSide": "left",
 									"surface": "navy",
@@ -2180,7 +2180,7 @@
 								"props": {
 									"heading": "Neurodefiance: Expressive Art for Autistic Folks",
 									"body": "<p>A neuro-affirming space for autistic folks to come together to experiment with authentic self-expression through art-making and seek connection. Mixed media materials will be provided for participants to explore a theme provided or follow their own lead. You will find a supportive space to express yourself, practice unmasking, and connect with people who just get it. Intuitive art-making can inherently release stored emotions, but is not therapy. We gather with a shared understanding of community care as integral to healing, self-care, collective liberation, and neurodefiance: a commitment to challenge and resist systems that pathologize neurodivergence and expect conformity to neurotypical standards.</p>",
-									"mediaSrc": "/media/76879B91-9E82-488E-B326-6A86D04B843D.jpeg",
+									"mediaSrc": "/media/76879B91-9E82-488E-B326-6A86D04B843D.webp",
 									"mediaAlt": "Art piece expressing neuro defiance.",
 									"mediaSide": "right",
 									"surface": "default",
@@ -2214,7 +2214,7 @@
 									"lede": "<p>We believe in community care through the redistribution of individualized wealth and resources. We strive to increase the financial accessibility of services and understand that accessibility is about more than cost.</p><p>Mutual aid fund contributions help us to offer reduced rates that are accessible to clients with less access to financial resources, while providing sustainable income.</p>",
 									"ctaLabel": "Contribute",
 									"ctaHref": "https://donorbox.org/mutualaidfund",
-									"mediaSrc": "/media/7DFB85F3-03DC-4F49-BBB3-2E71F7C3A96B.jpeg",
+									"mediaSrc": "/media/7DFB85F3-03DC-4F49-BBB3-2E71F7C3A96B.webp",
 									"mediaAlt": "Heart of flowers.",
 									"mediaSide": "left",
 									"surface": "navy",
@@ -2376,7 +2376,7 @@
 								"props": {
 									"heading": "Shifting the Paradigm",
 									"body": "<p>The dominant eurocentric, medicalized, and neurotypical lens that guides our understanding of autism fails to accurately convey who we are, why we struggle, and what true support looks like. Our current approach to autism is rooted in ableism and shaped by systems of compliance, control, and colonization. The existing system creates a narrow view of what’s acceptable and “functional.”</p><p>Disabled people, especially those who are BIPOC, refugees, immigrants, trans, or queer, are systemically othered, pathologized, and dehumanized by our schools, healthcare system, and communities, often without resistance. Most of us are taught how to suppress our needs, and how to endure environments that harm us. Many are left out altogether—denied even the most basic access to communication, care, and community. The result is trauma, isolation, poverty, abuse, and violence with limited avenues for self-advocacy.</p><p>Held in Humanity addresses the deeper root: systems that disconnect us from our bodyminds, our identities, community, culture, and authentic expression. We need more people ready to help co-create a world where autistic people aren’t just surviving—but connecting, healing, and thriving. My mission is to affirm the humanity of disabled people, centering their rights, authenticity, and joy.</p>",
-									"mediaSrc": "/media/IMG_7173-3.jpg",
+									"mediaSrc": "/media/IMG_7173-3.webp",
 									"mediaAlt": "A stack of books about autism, disability and education on a wooden table.",
 									"mediaSide": "right",
 									"surface": "navy",
@@ -2409,7 +2409,7 @@
 								"props": {
 									"heading": "What Are Neurodiversity-affirming Practices?",
 									"body": "<p>How can you tell if something is truly neuro-affirming or appropriating the language of the neurodiversity movement?</p><p><strong>Neurodiversity-affirming Practices:</strong></p><ul><li>Recognize neurodivergence as a natural way of being and identity rather than constructing it as different, other, or flawed</li><li>Deconstruct expectations rooted in neuronormativity and white supremacy</li><li>Prioritize the lived experience an needs of neurodivergent people</li><li>Design supports and environments that ensure communication, safety, rights, access, and joy for neurodivergent people</li><li>Celebrate the culture of neurodivergence and the richness of neurodiversity</li></ul><p><strong>They Do Not:</strong></p><ul><li>Use strategies to make people comply</li><li>Form hypotheses about people's motivations or the functions of their behavior based on observations</li><li>Change how someone behaves or lives without their expressed desire and consent</li><li>Positively reinforce people for performing neurotypicality or negatively reinforce people for presenting as neurodivergent</li></ul>",
-									"mediaSrc": "/media/pexels-alliefeeley-20671757-scaled.jpg",
+									"mediaSrc": "/media/pexels-alliefeeley-20671757-scaled.webp",
 									"mediaAlt": "An image with a note - You are enough.",
 									"mediaSide": "left",
 									"surface": "navy",
@@ -2458,7 +2458,7 @@
 								"props": {
 									"heading": "Her Why",
 									"body": "<p>Liz’s commitment to supporting disabled folks was sparked by her own experiences in spaces and systems that are not designed for the many ways that she learns, thinks, feels, knows, moves, produces, and exists as a disabled and chronically ill person. As someone who has experienced the ways in which disability is constructed as a problem to be solved, it means a lot to her to hold a space where people are always enough and never a burden.</p><p>Liz has improved access for a caseload of 222 disabled students at the college level, promoted the inclusion of disabled people in DEI initiatives, and guided countless colleagues in deepening their understanding of ableism. After a decade advancing equity and dignity for disabled people in non-profits, educational settings, therapy centers, disability services agencies, higher education, and research institutes, she has created a space where she can be her authentic self while providing others with healing resources. Her path towards eastern healing modalities is a result of her own experience of disability and chronic illness.</p>",
-									"mediaSrc": "/media/IMG_1143.jpg",
+									"mediaSrc": "/media/IMG_1143.webp",
 									"mediaAlt": "Liz sitting on red wooden deck steps with a young person using a letter-grid communication board",
 									"mediaSide": "right",
 									"surface": "default",
@@ -2475,7 +2475,7 @@
 								"props": {
 									"heading": "The Journey",
 									"body": "<p>Early in her career, Liz taught visual art and facilitated therapeutic art for adults and children, including students with developmental and intellectual disabilities without access to communication placed in group homes functioning as modern-day institutions. Her commitment to combatting the dehumanization of her students and ensuring communication rights led Liz to seek immersive training in a wide range of user-supported methodologies that strengthen the mind-body connection necessary for multimodal text-based augmentative and alternative communication (AAC). She has developed AAC skills with individual clients, trained families and support staff, designed accessible academic programs, and implemented multimodal text-based AAC in classroom settings. Liz knows that with the right support, all disabled people can communicate their thoughts, questions, boundaries, dreams, and resistance in words, and that open communication is a human right. Her work continues to be guided by disabled and multiply marginalized folks’ lived experiences at the intersections of communication, education, and the medical industrial complex, particularly those of nonspeakers who could only obtain access to communication in their own words outside of systems as a result of being labeled nonverbal. Outside of work, you can find her hiking, reading, and spending time with the people and animals who bring her joy.</p>",
-									"mediaSrc": "/media/IMG_1144.jpg",
+									"mediaSrc": "/media/IMG_1144.webp",
 									"mediaAlt": "Liz standing under crisscrossing laser beams in a dark outdoor space, one arm raised, head tipped back",
 									"mediaSide": "left",
 									"surface": "navy",
@@ -2508,7 +2508,7 @@
 								"props": {
 									"heading": "Crosby",
 									"body": "<p><strong>Director of Wellness and Morale</strong></p><p>Crosby (he/him) has made it his mission to put a smile on the face of everyone he meets. Whether simply existing or providing sensory support with his weight or soft fur, he always succeeds. Outside of work, you can find Crosby hiking, chasing balls, and exploring new places.</p>",
-									"mediaSrc": "/media/C699A301-6FC5-4799-A3C3-D4F5DBE113AC_1_105_c.jpeg",
+									"mediaSrc": "/media/C699A301-6FC5-4799-A3C3-D4F5DBE113AC_1_105_c.webp",
 									"mediaAlt": "Crosby, a corgi wearing an orange patterned bandana, sitting on a wooden porch and smiling",
 									"mediaSide": "right",
 									"surface": "navy",
@@ -2570,7 +2570,7 @@
 								"props": {
 									"heading": "Approach",
 									"body": "<p>Held in Humanity is informed by the ethics, values, and practices of <a href=\"https://www.sinsinvalid.org/blog/10-principles-of-disability-justice\">disability justice</a>. I envision a world free from discrimination and oppression, where disability is a natural part of human diversity and multiply marginalized disabled people are valued and liberated. Some beliefs that guide me include:</p><p>Interlocking systems of oppression—like racism, xenaphobia, ableism, transphobia, homophobia, ageism, fatphobia, and sexism—are designed to make us feel shame about our identities and bodyminds.</p><ul role=\"list\"><li>Every human is already whole, worthy of love, dignity, belonging, safety, and joy.</li><li>Our access, equity, liberation, well-being, and healing are interconnected.</li><li>Nonspeaking neurodivergent people can communicate thoughts, questions, resistance, and dreams in their own words.</li><li>There is joy that is inextricably linked to disability.</li><li>Approaches to supports and services should be intersectional, abolitionist, transnational, anti-carceral, anti-oppressive, and trauma-sensitive.</li><li>Disabled adults and children are the experts on their disabilities and supports.</li></ul><p>Knowledge is drawn from a combination of lived experience and research led by those who we aim to support.</p>",
-									"mediaSrc": "/media/B69EE9F6-64FC-43A1-BB6B-0D3DE7AEE1B0.jpeg",
+									"mediaSrc": "/media/B69EE9F6-64FC-43A1-BB6B-0D3DE7AEE1B0.webp",
 									"mediaAlt": "Liz's fidget toys like...",
 									"mediaSide": "left",
 									"surface": "default",
@@ -2620,7 +2620,7 @@
 									"lede": "",
 									"ctaLabel": "",
 									"ctaHref": "",
-									"mediaSrc": "/media/teen-and-adult-services-hero.jpg",
+									"mediaSrc": "/media/teen-and-adult-services-hero.webp",
 									"mediaAlt": "A hand reaching out to touch a moss-covered fallen log in a dark forest, with twisted branches and mossy foliage behind it",
 									"mediaSide": "right",
 									"surface": "navy",
@@ -2711,7 +2711,7 @@
 								"props": {
 									"heading": "Autistic Identity Consultations",
 									"body": "<p>Identity consultations are client-led sessions that support your <strong>inner exploration and self-reflection</strong> in a neurodiversity-affirming way.</p><p>The goal is not to determine whether or not you are autistic according to diagnostic criteria, but to provide a space for your questions, thoughts, and collaborative exploration. These are not clinical services, and there is no diagnosis. Liz brings lived and learned experiences to consultation sessions. Sessions are 50 minutes long and provided virtually or in-person as walk and talks in nature upon request.</p><p>Based on your goals, consultations might include:</p><ul role=\"list\"><li>Sharing what you already know</li><li>Processing experiences, environments, and relationships through a new lens</li><li>Seeking feedback</li><li>Receiving validation</li></ul>",
-									"mediaSrc": "/media/7C2ECD55-046E-4C23-8E0E-13BDB0664B7D.jpeg",
+									"mediaSrc": "/media/7C2ECD55-046E-4C23-8E0E-13BDB0664B7D.webp",
 									"mediaAlt": "This is too rad for me to try to describe.",
 									"mediaSide": "left",
 									"surface": "navy",
