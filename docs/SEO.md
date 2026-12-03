@@ -100,7 +100,7 @@ automatically via the same wiring) without touching code.
 - **Fonts preloaded** (`src/layouts/Base.astro`): only the two above-the-fold Open Sans weights (400 body, 700 headings) get `<link rel="preload">` (`font/woff2` + `crossorigin`) — extra weights would steal Slow-4G bandwidth from the hero.
 - **Favicon set** (`public/favicon-32.png`, `public/favicon.ico`, `public/apple-touch-icon.png`): 32px + 180px monogram from the brand colours (`scripts/favicon.py` — same pattern as `scripts/og-card.py`); the links live in the shared `<head>`, so every page carries them.
 - **Inline stylesheets** (`build.inlineStylesheets: "always"`): the public theme is 28 KB raw (~6 KB Brotli) — small enough to inline per the EmDash playbook (<20 KiB), so no render-blocking stylesheet ahead of the hero. The 331 KB EmDash admin stylesheet is unaffected (admin routes keep their own).
-- **WebP media**: the six large PNG photos (hero/row images) are converted to WebP under `public/media/` (~89% fewer bytes on the two heaviest, e.g. 1964 KB → 129 KB). The dimensions manifest (`src/data/media-dimensions.json`, `scripts/media-dimensions.mjs`) parses PNG/JPEG/WebP headers, so width/height needs no edits. `data.db` and the local D1 reference the `.webp` files.
+- **WebP media**: every large photo (hero/row images and most content media) ships as a display-sized `.webp` under `public/media/` — converted by `scripts/media-webp.mjs` (2x display width, q82, ~50–60% smaller than the originals); at least one original is NOT worth re-encoding (a tall image at 1462px: keep it, just convert format). The dimensions manifest (`src/data/media-dimensions.json`, `scripts/media-dimensions.mjs`) parses PNG/JPEG/WebP headers, so width/height needs no edits. `seed/seed.json` and the **local** D1 (`.wrangler/state`) reference the `.webp` files (`scripts/migrate-images-webp.mjs` / `scripts/migrate-copy-images-webp.mjs`); `data.db` still references the original `.jpeg`/`.jpg` (it is the WP rollback artifact, not the runtime) and **production** still serves the original formats until the owner runs the migrate + sync.
 - **`decoding="async"` on every non-hero image** (`Cards.astro`, `PageContent.astro`): cards and figures opt in; the hero image stays eager (LCP) with `fetchpriority="high"`.
 - **Parallel D1 fetches** (`src/pages/index.astro`, `src/pages/[slug].astro`): page + site settings load via one `Promise.all` — two independent loads stop serializing cold-miss TTFB.
 - **Render time**: ~39ms server render on the local dev server (2026-11-30
@@ -119,9 +119,11 @@ automatically via the same wiring) without touching code.
 - Latest deploy for this pass: **version `96281821-19e0-4e69-b1db-9f9d38b7fb2a`**
   (shared share card, width/height, Organization JSON-LD, `/homepage-2`
   redirect, `public/_headers`, commit `ac351af`). Deploy = `pnpm run deploy`
-  (build + wrangler deploy). Verified live: smoke 14/14, audit clean —
-  only 6 large-PNG warnings (owner's call to convert to WebP).
-- **Uncommitted SEO/perf pass** (local only, not deployed): worker
+  (build + wrangler deploy). Verified live for the **previous** deploy (ac351af): smoke 14/14, audit clean (6 large-PNG warnings).
+  Current pass: committed locally, verified against the production build
+  preview (36-route smoke green; full suite green; audit clean except
+  three short-description warnings — owner copy).
+- **Committed SEO/perf pass** (not yet deployed): worker
   `src/worker.ts` strips the staging noindex on the **workers.dev deploy
   host** (`held-in-humanity.c4at.workers.dev`), not only the apex — this is
   the fix for the "page is blocked from indexing" audit finding. Perf:
@@ -146,29 +148,27 @@ automatically via the same wiring) without touching code.
   reported to the peer thread; do not retry).
 - **Per-page og:image not set** — every page shares the site share card
   until the editor sets SEO images per entry in the admin.
-- **Production images not yet converted** — `public/media/` carries the
-  `.webp` files and width/height comes from the manifest, but the live
-  D1 still references the `.png` filenames; converting production content
-  (re-import or an admin edit) is the owner's call. The local D1 + `data.db`
-  are already on `.webp`.
+- **Production images still use the original formats** — `public/media/` carries the
+  `.webp` files and width/height comes from the manifest, but the live D1
+  still references the original `.jpg`/`.jpeg` filenames; converting production
+  content (run the migrate scripts, then `scripts/data/sync-local-to-prod.mjs`)
+  is the owner's call, same gating as the SEO/perf deploy.
 - **No apex** — `heldinhumanity.com` (and its noindex-strip path) stays
   deferred by the owner. Nothing about SEO should be "verified live" here
   until then.
 - **`/homepage-2`** gets a 301 to `/`, but the admin entry is not marked
   no-index/hidden — if it appears in sitemaps or search it should be
   no-indexed by the editor in the admin.
-- **Baselines captured from the production preview** (`astro preview`),
-  not the `pnpm dev` server, because the stale dev server on 3000
-  (pid 59814) returns 500s (miniflare/D1 infra failure — not mine to stop).
-  Once a healthy dev server is running, re-capture with `pnpm test:save`
-  and commit the diff.
+- **Short meta descriptions on 3 routes** (audit 2026-11-30): `/bio` (60 chars),
+  `/mutual-aid-fund` (69 chars), `/accessibility` (63 chars) — the audit flags
+  these as short (<70). Extending them is owner copy; the rest of the site is clean.
 
 ## Verification
 
 ```bash
 node scripts/release/audit-seo-perf.mjs --url <site-url>   # live read-only audit
 pnpm smoke --url https://held-in-humanity.c4at.workers.dev  # GETs only, 14/14
-pnpm test   # needs the dev server on 127.0.0.1:3000 (snapshots, links, nav, axe)
+BASE=http://127.0.0.1:<preview-port> pnpm test   # snapshots, links, nav, axe — against the production build (astro preview), never the dev server
 ```
 
 Live HTML checks via `curl` to workers.dev are handled by the sandbox card

@@ -266,7 +266,7 @@ script also takes a base URL as its first argument).
 
 | Step | Script | What it proves |
 |---|---|---|
-| HTML snapshots | `scripts/snapshot.mjs` | Every route's rendered HTML matches the normalized baseline in `scripts/baselines/html/` (dev-server asset URLs stripped, class hashes masked, host → `__server__`) — structure, links, images and copy can't drift silently. `snapshot.mjs save [URL]` re-records baselines after an intentional markup change (review the git diff!). |
+| HTML snapshots | `scripts/snapshot.mjs` | Every route's rendered HTML matches the normalized baseline in `scripts/baselines/html/` — structure, links, images and copy can't drift silently. **Content-only, not CSS-compare**: any inline `<style>` blocks and dev-server module/style script tags are stripped/masked before comparison (dev-vs-preview partitionings must match). Baselines are captured from the **production build** (`npx astro preview`, see the Performance note above), **never** from `pnpm dev`; `snapshot.mjs save [URL]` re-records after an intentional markup change (review the git diff!). |
 | Links | `scripts/links.mjs` | Follows **every internal `href`** (nav, footer, cards, CTAs, content) on every route and requires a 200 — a missing destination is a content bug, so this step is **live-only — no baseline**; failures name the anchor text and the linking page. External `http(s)`, `mailto:` and `tel:` links are counted but not followed (network flakiness is not a content regression). Also asserts: no `javascript:`/malformed hrefs anywhere; every button-styled anchor (`a.btn`) is a real, named link (a CTA must go somewhere and be announced); and the owner-verified hero CTA “About Held in Humanity” links to `/about-and-approach`. This is the check that caught the dead `/about` hero CTA and the two host-stripped external CTA URLs (content fixes 2026-11-13). |
 | Nav behavior | `scripts/nav-behavior.mjs` | The ported hestia-child disclosure contract, behavior-tested on a real page: desktop keyboard (arrows, Home/End, Enter/Space navigation + focus return to `#main`), click behavior (single-open invariant, click-outside, Escape), and a **mobile 390×844 section** — burger visible, menu open/close/row toggles with live-region announcements, plus the regression guard for the 2026-11-13 “mobile nav is gone” bug: band media must not cover the header, and `elementFromPoint` at the burger centre must return the burger (real clicks must reach the toggle). |
 | axe | `scripts/axe.mjs` | axe-core WCAG 2 A/AA injected on every route; failures are reported per rule with impact. |
@@ -313,10 +313,32 @@ the front-page entry (`homepage-2`) redirects 301 to `/`; every `<img>`
 gets explicit width/height from a checked-in manifest
 (`scripts/media-dimensions.mjs` → `src/data/media-dimensions.json`);
 hero images (homepage row-hero and full-bleed figure-heroes) render eager
-with `fetchpriority="high"`, everything else lazy. Baselines are
-captured from the production preview (`astro preview`) — the dev server on
-3000 is stale (500s, not mine to kill); re-capture via `pnpm test:save`
-once a healthy dev server is up.
+with `fetchpriority="high"`, everything else lazy. Baselines are captured from the production build (`npx astro preview`), never from `pnpm dev` — run the tests with `BASE=http://127.0.0.1:<preview-port> pnpm test`. Re-capture via `node scripts/snapshot.mjs save http://127.0.0.1:<preview-port>` (review the diff!). A stale node process squatting a port is not a reason to kill it — pick a free port (`devserver ports`) and say so.
+
+## Media performance
+
+Photos ship display-sized WebP, never the originals (see `docs/SEO.md` →
+WebP media). The toolchain:
+
+- `scripts/media-webp.mjs` — build-time converter: every raster in
+  `public/media/` not yet re-derived becomes a `.webp` at 2x display width
+  (~560px display → 1120px max, q82), and the manifest
+  `src/data/media-dimensions.json` is re-synced to include the new files.
+  Run after any media change.
+- `scripts/migrate-images-webp.mjs` — rewrites .jpg/.jpeg/.png media refs in
+  **published Puck entries** in the local D1 to the sibling .webp version
+  (idempotent, dry-run by default).
+- `scripts/migrate-copy-images-webp.mjs` — the same for `pages`/`posts`
+  copy JSON in the local D1 (`copy` blocks).
+
+The production D1 is NOT touched by these local scripts — see the
+**Production state** section and `docs/CLOUDFLARE-MIGRATION.md`. If a
+production image update is needed, it is a deliberate owner-side step:
+run the local migration, then `scripts/data/sync-local-to-prod.mjs`.
+
+data.db (the WP-imported rollback artifact) is NOT the runtime and is
+not kept in parity with .webp — runtime state is `.wrangler/state` (local)
+and the remote D1 (production).
 
 ## Production state (workers.dev, 2026-11-30)
 

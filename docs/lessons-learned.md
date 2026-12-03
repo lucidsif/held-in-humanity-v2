@@ -62,6 +62,8 @@ Last updated: 2026-11-30. Concise, zero-fluff reference adapted from the Perenni
 - **Don't run `pnpm run deploy` from an assistant session** — that's owner-only (wrangler login, R2/D1/KV, DNS, deploy).
 - **Don't pass `--` to `pnpm run <script>`** — pnpm forwards args already.
 - **Don't `git add .`** — stage with explicit pathspecs.
+- **Don't trust `pnpm dev` for measurement or snapshot baselines.** The dev server emits unbundled, unminified HTML with component-scoped style blocks partitioned differently than the production build, so text-diffing against `pnpm dev` baselines always diffs. Byte-for-byte HTML snapshots are only meaningful against the production build (`npx astro preview`); run `BASE=http://127.0.0.1:<port> pnpm test` against it, and re-capture baselines from it. `scripts/snapshot.mjs` strips/masks the dev-vs-preview plumbing so a baseline captured from one server matches a check against the other.
+- **Don't hand-edit `public/media` <img> dimensions or filenames.** Run `scripts/media-webp.mjs` (2x display width, q82), then `scripts/media-dimensions.mjs` for the manifest. Image files referenced from seed/local D1 copy blocks must be re-synced to the new `.webp` refs (`scripts/migrate-images-webp.mjs`, `scripts/migrate-copy-images-webp.mjs`) — the scripts are the tool, not a sed.
 
 ---
 
@@ -70,7 +72,7 @@ Last updated: 2026-11-30. Concise, zero-fluff reference adapted from the Perenni
 1. Before code: check platform limits (D1 100-column, Workers Free CPU), confirm `.wrangler/state` local D1 is populated (run `node scripts/import-local-content.mjs` if empty).
 2. Worker wrapper is in place (`src/worker.ts`) — check it before editing route behavior.
 3. Keep `docs/CLOUDFLARE-MIGRATION.md` current as phases close.
-4. When the dev server is reachable (owner's terminal), run `pnpm test` and re-verify the snapshot baselines before deploying.
+4. Run `pnpm test` against the production build (`astro preview`) and re-verify the snapshot baselines before deploying (`BASE=http://127.0.0.1:<port> pnpm test`; re-capture via `node scripts/snapshot.mjs save <url>`).
 
 ---
 
