@@ -230,7 +230,7 @@ The published page is served by `[slug].astro` / `index.astro` from the
 |---|---|
 | Dev server (official) | `pnpm dev` → `http://127.0.0.1:3000/`, admin at `/_emdash/admin` |
 | Build | `npx astro build` (or `pnpm build`) |
-| Serve the build | `pnpm start` (or `HOST=127.0.0.1 PORT=4401 node dist/server/entry.mjs`) |
+| Serve the build | `npx astro preview` (port 3002+ recommended — 3000 is the dev server). Serves the exact production bundle (Cloudflare adapter, including the `src/worker.ts` edge-cache worker) — the right target for web-vitals/axe/snapshot runs. Also: `node dist/server/entry.mjs` with `HOST`/`PORT` env vars. **Not** `pnpm start` — that script does not exist. |
 | Types | `npx emdash types` (needs a running site) |
 | Regression tests | `pnpm test` — `node scripts/test.mjs` (playwright; needs a running server, `BASE=` to override) |
 
@@ -261,6 +261,8 @@ cached HTML, not running the render.
 check scripts. Requires a running server: `pnpm dev` (pinned at 127.0.0.1:3000) by default,
 or point it elsewhere with `BASE=http://127.0.0.1:PORT` (each individual
 script also takes a base URL as its first argument).
+
+**Performance numbers are only meaningful against the production build, never the dev server.** The dev server (`pnpm dev`) serves unbundled, unminified, un-optimized HTML and unoptimized images — web-vitals measurements (LCP/INP/CLS/TTFB), transfer size and asset-count audits are dev-server-noise, not production signals. Test against `astro preview` (`npx astro preview --port <P> --host 127.0.0.1`, pointing `BASE=` at it): it serves the exact production bundle (Cloudflare adapter, including the `src/worker.ts` edge cache) and mimics what the live worker serves. Dev-server baselines/screenshots are for visual iteration only.
 
 | Step | Script | What it proves |
 |---|---|---|
