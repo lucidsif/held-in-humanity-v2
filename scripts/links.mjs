@@ -75,12 +75,22 @@ const btnIssues = [];
 for (const route of ROUTES) {
   const p = typeof route === "string" ? route : route.path;
   const want = typeof route === "string" ? 200 : route.status;
-  const res = await fetch(BASE + p, { redirect: "follow" });
+  const wantLocation = typeof route === "string" ? null : (route.location ?? null);
+  // Redirect routes are fetched manually so the 301 (and Location) is what we
+  // see — a followed redirect would mask the assertion.
+  const res = await fetch(BASE + p, { redirect: want === 200 ? "follow" : "manual" });
   if (res.status !== want) {
     fail(`route ${p}`, `status ${res.status}, want ${want} (link check skipped)`);
     continue;
   }
-  if (want !== 200) continue; // draft-404 routes have no content to check
+  if (wantLocation !== null) {
+    const loc = res.headers.get("location");
+    if (!loc || new URL(loc, BASE).pathname !== new URL(wantLocation, BASE).pathname) {
+      fail(`route ${p}`, `location ${loc || "(none)"}, want ${wantLocation}`);
+      continue;
+    }
+  }
+  if (want !== 200) continue; // draft-404/redirect routes have no content to check
   const html = await res.text();
 
   // Every <a ... href="..."> in the served HTML.
