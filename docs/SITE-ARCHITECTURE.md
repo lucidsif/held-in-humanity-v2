@@ -92,6 +92,8 @@ Every published page is driven by a **`visual_pages`** entry (the `visual_pages`
 
 **Public preview routes** — `/visual/<slug>` (public SSR, 0 KB client React) renders the same Puck layout; `scripts/lib/routes.mjs` lists one preview route per Puck-managed page, so snapshot/links/axe/navigation harnesses cover every page both as `/<slug>` and as `/visual/<slug>`.
 
+**Home fallback chain.** The home page (`src/pages/index.astro`) renders the `visual_pages` entry for `home` when one is published (the preferred surface). When it is absent, it falls back in this order: (1) the `copy_home` typed entry (the pre-Puck typed-editor surface); (2) the raw `pages` entry `homepage-2` (the WP-derived front-page content) through the native `pages` render path, lazy-imported via `await import()` so its scoped styles never leak into Puck-rendered home pages; (3) an honest 404 if neither exists. The native fallback must never fail loudly on a production site that only has no Puck home — the 2026-12-03 production home 404 was exactly this: `index.astro` rewritten to expect a Puck entry and had no native path.
+
 **Page-rollout recipe (one command per page):** `scripts/visual-pages/<slug>.mjs` spec → `node scripts/generate-puck-page.mjs <slug>` (validation + `seed/seed.json` write) → `--post-local` (create/publish the entry in the local D1 via a running dev server) → `node scripts/dump-blocks.mjs <slug>` to compare the generated content against the native page before pushing. The generator validates: registered components, one H1 hero, no unsafe markup, no freeform styling, unique `props.id`. See `docs/lessons-learned.md` §5 for the gotchas.
 
 ## Visual editor plugin (admin slash menu) — superseded by Puck

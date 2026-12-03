@@ -58,6 +58,7 @@ Last updated: 2026-11-30. Concise, zero-fluff reference adapted from the Perenni
 - **Keep the contact rules pure (`src/lib/contact.ts`)** and the server side thin (`src/lib/contact-server.ts`) so the rules are offline-testable.
 
 ### Don't
+- **Don't rewrite a page to expect a Puck entry without a native fallback.** The 2026-12-03 production home 404 was this: `index.astro` was made to render only the `visual_pages` Puck entry, and production had no Puck home (it still only had the WP `homepage-2` page) — every visitor saw "page not found". The fix: `index.astro` falls back to `copy_home` → the `pages` entry `homepage-2` (native render) → honest 404, and the native path is `await import()`-lazy so its styles never reach Puck-rendered homes.
 - **Don't run `pnpm run deploy` from an assistant session** — that's owner-only (wrangler login, R2/D1/KV, DNS, deploy).
 - **Don't pass `--` to `pnpm run <script>`** — pnpm forwards args already.
 - **Don't `git add .`** — stage with explicit pathspecs.

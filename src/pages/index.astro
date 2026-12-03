@@ -1,5 +1,5 @@
 ---
-import { getSiteSettings } from "emdash";
+import { getSiteSettings, getEmDashEntry } from "emdash";
 import Base from "../layouts/Base.astro";
 import Cta from "../components/Cta.astro";
 import RichCopy from "../components/RichCopy.astro";
@@ -10,12 +10,13 @@ import { loadCopy } from "../lib/copy";
 import { ctaNode } from "../lib/cta";
 import PuckRenderer from "../components/PuckRenderer.astro";
 import { loadVisualPage } from "../lib/visual-page";
-import { isEntryEditing } from "../utils/editing";
+import { isEntryEditing, setCacheHint } from "../utils/editing";
+import { isFlatContent } from "../utils/content-shape";
 import puckCss from "../styles/puck.css?raw";
 
 // The home page renders from the Puck layout when a published visual_pages
-// entry with slug "home" exists (the preferred editor surface); otherwise it
-// renders the native copy_home page — the same copy and the same sections.
+// entry with slug "home" exists (the preferred editor surface). Otherwise it
+// renders the native fallback — the same copy and the same sections.
 const { entry: visualEntry, puckData, hasContent } = await loadVisualPage(Astro, "home");
 
 const settings = await getSiteSettings();
@@ -39,7 +40,36 @@ const baseProps = { title: siteTitle, description: siteTagline, canonical, image
 
 // Native fallback — only loaded when the Puck home is absent, so a site with
 // only a published Puck home never fails loudly here (see docs/VISUAL-EDITOR.md).
-const copy = hasContent ? null : await loadCopy(Astro, "copy_home");
+// Chain of native sources, most-preferred first:
+//   1. copy_home (typed home copy — the pre-Puck typed-editor surface)
+//   2. the native pages entry "homepage-2" (the WP-derived front-page rollback
+//      content — the only home source present in production)
+// If neither exists the page 404s honestly rather than rendering stale copy.
+let copy = null;
+let native = null;
+if (!hasContent) {
+	const copyProbe = await getEmDashEntry("copy_home", "main").then((r) => r?.entry ?? null).catch(() => null);
+	if (copyProbe) {
+		copy = await loadCopy(Astro, "copy_home");
+	} else {
+		const { entry, cacheHint } = await getEmDashEntry("pages", "homepage-2");
+		if (!entry) {
+			return Astro.rewrite("/404");
+		}
+		const nativeEditing = isEntryEditing(entry);
+		setCacheHint(Astro, cacheHint, nativeEditing);
+		native = { entry, editing: nativeEditing, flat: isFlatContent(entry.data.content) };
+	}
+}
+
+// Lazy-load the native renderer so its styles reach only pages that render it —
+// a static import would hoist the scoped CSS into every Puck home page.
+let NativeContent = null;
+if (native) {
+	NativeContent = native.flat
+		? (await import("../components/FlatPageContent.astro")).default
+		: (await import("../components/PageContent.astro")).default;
+}
 ---
 
 {hasContent ? (
@@ -47,7 +77,7 @@ const copy = hasContent ? null : await loadCopy(Astro, "copy_home");
 		<style set:html={puckCss} />
 		<PuckRenderer data={puckData} />
 	</Base>
-) : (
+) : copy ? (
 	<Base {...baseProps}>
 	<div class="page-content">
 		{/* Hero */}
@@ -163,5 +193,13 @@ const copy = hasContent ? null : await loadCopy(Astro, "copy_home");
 			</div>
 		</section>
 	</div>
+	</Base>
+) : (
+	<Base
+		{...baseProps}
+		content={{ collection: "pages", id: native!.entry.data.id, slug: "homepage-2" }}
+		editing={native!.editing}
+	>
+		{native && NativeContent ? <NativeContent value={native.entry.data.content} /> : null}
 	</Base>
 )}
