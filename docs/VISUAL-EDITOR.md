@@ -27,6 +27,46 @@ Peer verdict 2026-12-01 (hybrid, Option a), incorporating the three corrections:
 
 Still owner-run: Phase 0 (authenticated Admin verification — see below), and a v2 decision on named top-level home fields (needs a schema + content decision).
 
+## Design system — the palette behind the live editor
+
+The live editor never asks an editor to pick a colour or a font size. The
+design system — one `site_theme` entry, one admin-selectable `palette`
+preset, contrast-verified by tests — is the single source of the site's
+visual identity, and it is wired to the live editor at every stage:
+
+- **Presets** (`src/lib/design-system.ts`): three contrast-verified presets —
+  `heritage` (the site's own brand, byte-identical to `theme.css`),
+  `high-contrast` (near-black ink on near-white paper), `warm-bark` (earth-tone
+  variant). The palette registry is the 15 tokens in
+  `src/lib/design-system.ts` (navy, navyDeep, navyHover, cream, white, mint,
+  mintSoft, teal, tealDeep, greenSoft, tealDeepText, ink, inkSoft, link,
+  linkOnDark). Everything else on the page — focus rings, `--line`, `--muted`,
+  fonts, the type scale, spacing and radii — is intentionally **not** part of a
+  palette: those are measured, neutral values, and a palette should not restyle
+  them.
+- **Admin**: `site_theme` collection (routable: false, entry `main`) with a
+  `palette` select field. Changing a palette re-themes the whole site on the
+  next cache miss. The seed options are checked against the registry in
+  `tests/design-system.test.mjs`, so the two cannot drift.
+- **Puck editor** (the live editor): the canvas iframe links `/canvas-theme`,
+  an endpoint that serves `theme.css + puck.css +` the live override — the
+  preview re-themes live when the `palette` changes, without a restart or
+  rebuild, and nothing is inlined from the admin bundle.
+- **Public pages**: `Base.astro` awaits `loadDesignSystem()`, emits the same
+  override inline **after** the theme (empty for the default `heritage`
+  preset) and registers the entry's cache hint, so a palette change invalidates
+  edge-cached HTML.
+- **Locked components**: the live editor (Puck) only renders vetted, semantic
+  components — `surface`/`textScale`/`spacing`/`mediaSide`/`width`/`radius`
+  token selects, never raw colour/size fields — so the palette is the only
+  visual-system input. WCAG invariants (one H1 hero, no freeform styling,
+  keyboard focusability) are enforced by `pnpm puck:check`.
+
+Do not add a palette that fails the contrast pairs in the test, do not add a
+free colour field to the admin (arbitrary hex would bypass the contrast gate),
+and do not add a per-page palette — build a separate preset instead. Full
+contract: `docs/DESIGN-SYSTEM.md`.
+
 ## Goal
 
 Give a non-technical user a rich-text visual editor for everything they might want to modify: text, content, images, links, and page layout — without touching JSON or code.

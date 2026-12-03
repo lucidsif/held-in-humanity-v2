@@ -219,7 +219,7 @@ footer.sources a { color: var(--info); }
     </ul></div>
     <div class="cost"><h3>EmDash buys you</h3><ul>
       <li><b>Owned markup</b> — every element the remediation must fix is code you write and can diff.</li>
-      <li><b>A narrow attack surface</b> — no third-party theme, 3 native plugins, zero client React.</li>
+      <li><b>A narrow attack surface</b> — no third-party theme, 4 native plugins, zero client React.</li>
       <li><b>A portable, agent-friendly codebase</b> — JSON block arrays, typed Astro, one command to verify.</li>
     </ul></div>
   </div>
@@ -289,10 +289,10 @@ footer.sources a { color: var(--info); }
 
 <section id="security" aria-labelledby="security-h">
   <div class="sec-head"><span class="eyebrow">Security</span><h2 id="security-h">The attack surface, and the one honest caveat</h2></div>
-  <p class="lead" style="margin-bottom:var(--s-5)">A WordPress site is a supply chain — core, a theme, and plugins, where the incident you get blamed for is usually the plugin nobody tracks. Held in Humanity’s WP stack: Hestia 7.1.4 (parent) + hestia-child (the client’s own a11y layer), SiteOrigin Panels 2.29.22 + SO Widgets Bundle, WPForms (the contact form), wp-accessibility 2.1.12, hover-effects 2.1.2. That is <b>5 plugins plus two themes</b>, plus a raw-HTML page builder in the middle. EmDash’s surface is <b>three native plugins</b> (contact-form, visual-editor, cloudflare-email), a worker that only proxies SSR pages, and public pages that do no client-side work.</p>
+  <p class="lead" style="margin-bottom:var(--s-5)">A WordPress site is a supply chain — core, a theme, and plugins, where the incident you get blamed for is usually the plugin nobody tracks. Held in Humanity’s WP stack: Hestia 7.1.4 (parent) + hestia-child (the client’s own a11y layer), SiteOrigin Panels 2.29.22 + SO Widgets Bundle, WPForms (the contact form), wp-accessibility 2.1.12, hover-effects 2.1.2. That is <b>5 plugins plus two themes</b>, plus a raw-HTML page builder in the middle. EmDash’s surface is <b>four native plugins</b> (contact-form, visual-editor, cloudflare-email, docs) plus the Puck editor (npm), a worker that only proxies SSR pages, and public pages that do no client-side work.</p>
   <figure>
     <div class="frame">
-      <svg class="fig-svg" viewBox="0 0 900 268" role="img" aria-label="Two dependency diagrams side by side. The left column is a tall WordPress stack: core + database, Hestia parent + child theme, SiteOrigin panels and widgets, WPForms plus wp-accessibility and hover-effects, with a red row stating that every theme update can break an accessibility patch. The right column is a single small green box: Astro + EmDash, server-rendered, three native plugins, zero client React, deps in a lockfile.">
+      <svg class="fig-svg" viewBox="0 0 900 268" role="img" aria-label="Two dependency diagrams side by side. The left column is a tall WordPress stack: core + database, Hestia parent + child theme, SiteOrigin panels and widgets, WPForms plus wp-accessibility and hover-effects, with a red row stating that every theme update can break an accessibility patch. The right column is a single small green box: Astro + EmDash, server-rendered, four native plugins, zero client React, deps in a lockfile.">
         <text x="215" y="26" fill="var(--text)" font-weight="600" text-anchor="middle" style="font-size:12.5px;letter-spacing:.06em">WORDPRESS — WIDE SURFACE</text>
         <rect x="40" y="40" width="350" height="24" rx="3" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>
         <text x="52" y="56" fill="var(--text-dim)" style="font:10.5px var(--font-mono)">wordpress core + database</text>
@@ -308,7 +308,7 @@ footer.sources a { color: var(--info); }
         <rect x="560" y="44" width="304" height="148" rx="4" fill="none" stroke="var(--ok)" stroke-width="2"/>
         <text x="712" y="76" fill="var(--text)" text-anchor="middle" style="font:12px var(--font-mono);font-weight:600">Astro + EmDash</text>
         <text x="712" y="104" fill="var(--text-dim)" text-anchor="middle" style="font:11px var(--font-mono)">server-rendered</text>
-        <text x="712" y="128" fill="var(--text-dim)" text-anchor="middle" style="font:11px var(--font-mono)">3 native plugins</text>
+        <text x="712" y="128" fill="var(--text-dim)" text-anchor="middle" style="font:11px var(--font-mono)">4 native plugins</text>
         <text x="712" y="152" fill="var(--text-dim)" text-anchor="middle" style="font:11px var(--font-mono)">0 client React</text>
         <text x="712" y="176" fill="var(--text-dim)" text-anchor="middle" style="font:11px var(--font-mono)">deps in a lockfile</text>
       </svg>
@@ -700,7 +700,7 @@ if (heads.length) {
     </table>
   </div>
   <footer class="sources" aria-label="Sources">
-    <p><b>Built for</b> the accessibility-specialist audience of the Held in Humanity port. In-repo reference guides: <a href="site-architecture.html">site-architecture.html</a> · <a href="visual-editor.html">visual-editor.html</a>. Design exemplar: the WP-vs-EmDash framework in the same register.</p>
+    <p><b>Built for</b> the accessibility-specialist audience of the Held in Humanity port. In-repo reference guides: <b>Site architecture</b> · <b>Visual editor</b> (in the admin Docs page). Design exemplar: the WP-vs-EmDash framework in the same register.</p>
     <p class="ve-label">WordPress: <code>reference/wp/INVENTORY.md</code> · <code>reference/screens/wp/</code> · Hestia 7.1.4 + hestia-child · SiteOrigin Panels 2.29.22 · WPForms · wp-accessibility 2.1.12 · hover-effects 2.1.2</p>
     <p class="ve-label">EmDash: <code>docs/SITE-ARCHITECTURE.md</code> · <code>docs/SEO.md</code> · <code>docs/CLOUDFLARE-MIGRATION.md</code> · <code>docs/VISUAL-EDITOR.md</code> · <code>docs/ACCESSIBILITY.md</code> · <code>docs/THEME-PORT.md</code></p>
   </footer>

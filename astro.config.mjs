@@ -4,6 +4,7 @@ import { d1, r2 } from "@emdash-cms/cloudflare";
 import { cloudflareEmail } from "@emdash-cms/cloudflare/plugins";
 import { visualEditor } from "./src/plugins/visual-editor.mjs";
 import { contactForm } from "./src/plugins/contact.mjs";
+import { docs } from "./src/plugins/docs.mjs";
 import { defineConfig } from "astro/config";
 import emdash from "emdash/astro";
 import puck from "emdash-plugin-puck";
@@ -82,6 +83,9 @@ export default defineConfig({
 				puck({
 					adminEntry: new URL("./src/puck/admin.tsx", import.meta.url).href,
 				}),
+				// Docs plugin: the site's HTML docs (visual editor, architecture,
+				// WP-vs-EmDash) served in the admin under a Docs page.
+				docs(),
 			],
 		}),
 	],
