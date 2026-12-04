@@ -124,15 +124,17 @@ automatically via the same wiring) without touching code.
   `decoding="async"`, parallel D1 page+settings fetch, favicon set,
   snapshot harness re-baselined against the production build. Deploy =
   `pnpm run deploy` (build + wrangler deploy) — run by the owner.
-- **Verified live**: smoke 24/36 — every native route passes; the 12
-  `/visual/*` routes 404 because production has no `visual_pages`
-  content (the worker deploy ships static `.webp` files, but the production
-  D1 still references the original `.jpg`/`.jpeg` filenames — content
-  sync is a separate owner-run step: `pnpm run content:sync-prod`,
-  dry-run by default, `--apply` to write, needs the dev server on :3000 +
-  production EMDASH_TOKEN). Audit: 0 SEO/Performance issues found —
-  but the live pages still load the original large images (7.46 MB total
-  first-party vs 2.84 MB local) until the content sync lands.
+- **Verified live (2026-12-03)**: smoke **36/36** — every native route and
+  every `/visual/*` route passes. The production D1 now carries the Puck
+  content (12 `visual_pages` entries with real sections + WebP media refs)
+  synced from the local D1 by the owner (`pnpm run content:sync-prod --apply`,
+  needs the dev server on :3000 + production EMDASH_TOKEN). Audit: 0
+  SEO/Performance issues found; first-party media now ~2.8 MB (was 7.46 MB
+  with original formats). `visual_pages` was registered in production via
+  `pnpm run content:ensure-visual-pages-schema --apply` (title/required,
+  description maxLength 160, puck_data `puck:canvas` widget, titleField,
+  supports) — the CLI path under-specifies the collection; see
+  SITE-ARCHITECTURE.md § "Registering `visual_pages`".
 - Previous deploy: version `96281821-19e0-4e69-b1db-9f9d38b7fb2a` (ac351af,
   shared share card, width/height, Organization JSON-LD, `/homepage-2`
   redirect, `public/_headers`) — superseded.
@@ -152,26 +154,19 @@ automatically via the same wiring) without touching code.
   reported to the peer thread; do not retry).
 - **Per-page og:image not set** — every page shares the site share card
   until the editor sets SEO images per entry in the admin.
-- **Production images still use the original formats** — `public/media/` carries the
-  `.webp` files and width/height comes from the manifest, but the live D1
-  still references the original `.jpg`/`.jpeg` filenames; converting production
-  content (run the migrate scripts, then `scripts/data/sync-local-to-prod.mjs`)
-  is the owner's call — the content sync is a separate owner-run step.
 - **No apex** — `heldinhumanity.com` (and its noindex-strip path) stays
   deferred by the owner. Nothing about SEO should be "verified live" here
   until then.
 - **`/homepage-2`** gets a 301 to `/`, but the admin entry is not marked
   no-index/hidden — if it appears in sitemaps or search it should be
   no-indexed by the editor in the admin.
-- **Short meta descriptions on 3 routes** (audit 2026-11-30): `/bio` (60 chars),
-  `/mutual-aid-fund` (69 chars), `/accessibility` (63 chars) — the audit flags
-  these as short (<70). Extending them is owner copy; the rest of the site is clean.
+- ~~Short meta descriptions on 3 routes~~ — closed 2026-12-03 (per-page descriptions added to the seed and synced to production; the live descriptions are in place).
 
 ## Verification
 
 ```bash
 node scripts/release/audit-seo-perf.mjs --url <site-url>   # live read-only audit
-pnpm smoke --url https://held-in-humanity.c4at.workers.dev  # GETs only; 24/36 live — the 12 /visual/* routes 404 until content sync lands
+pnpm smoke --url https://held-in-humanity.c4at.workers.dev  # GETs only; 36/36 live (native + /visual/*)
 BASE=http://127.0.0.1:<preview-port> pnpm test   # snapshots, links, nav, axe — against the production build (astro preview), never the dev server
 ```
 

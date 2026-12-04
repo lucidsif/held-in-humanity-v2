@@ -27,9 +27,11 @@ the client's child theme, not from us.
   paths are Escape, focus-in outside the menu, and the burger toggle.
   *(ported — this was the
   main accessibility improvement over the stock Hestia hover menu.)*
-- **Focus visibility** — double-ring `:focus-visible` on links, buttons,
-  and form fields, tuned per background (light bands and navy bands);
-  a `@supports not selector(:focus-visible)` fallback for older engines.
+- **Focus visibility** — one standard double ring (2px rings / 8px total,
+  thickness the `--focus-ring-width` token) on links, buttons, form fields
+  and disclosure `<summary>` toggles, tuned per background (light bands and
+  navy bands); a `@supports not selector(:focus-visible)` fallback for older
+  engines.
   In the open desktop dropdown, the ring follows the **entire option row**:
   submenu anchors are blocks filling the 250px panel, so both the ring and
   the cream highlight light up the whole option. This regressed silently in
@@ -39,8 +41,8 @@ the client's child theme, not from us.
   option. Fixed by scoping the row rule to direct children
   (`.nav-menu > .nav-item > …`, `src/styles/chrome.css`, 2026-11-09); the
   CDP probe `.scratch/focus-probe.mjs` pins the geometry (option anchor
-  `display:block`, width = panel width, 8/16px box-shadow rings). The black
-  ring overshoots the panel edge by its 16px on all sides — the reference
+  `display:block`, width = panel width, 8px box-shadow rings). The black
+  ring overshoots the panel edge by its 8px on all sides — the reference
   child theme's ring behaves the same (see intentional difference 9 in
   `docs/THEME-PORT.md`). *(ported)*
 - All interactive elements are real `<a>`/`<button>`/`<form>` elements —
@@ -86,7 +88,8 @@ the client's child theme, not from us.
   per field, required markers, and a visible error/confirmation region.
 - Input boundaries meet WCAG 1.4.11: 1px border at `rgba(0,0,0,0.45)`
   (~4.8:1 on white — WP's own `rgba(0,0,0,0.25)` measured value was 1.9:1 and
-  fails). Keyboard focus on inputs shows a 2px navy outline (2.4.7).
+  fails). Keyboard focus on inputs shows the same standard site-wide double
+  ring (2px rings / 8px total) as links and buttons (2.4.7).
 
 ## What to check when adding or changing a block
 

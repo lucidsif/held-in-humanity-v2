@@ -279,7 +279,7 @@
 	/* Whole-row hover/focus highlight (the anchor is a block filling the
 	   panel, so the background lights up the entire option; the global
 	   double-ring box-shadow on :focus-visible wraps that same full row,
-	   overshooting the panel edge by its 16px black ring on all sides —
+	   overshooting the panel edge by its 8px black ring on all sides —
 	   same as the reference child theme's ring technique). */
 	.dropdown-menu li a:hover,
 	.dropdown-menu li a:focus-visible {
@@ -381,9 +381,5 @@
 	color: var(--navy);
 }
 
-/* focus visibility (WCAG 2.4.7) */
-.site-header :focus-visible,
-.site-footer :focus-visible {
-	outline: 2px solid var(--navy);
-	outline-offset: 2px;
-}
+/* focus visibility (WCAG 2.4.7): the global double ring (theme.css) is the
+   single standard indicator — no per-component outline here. */

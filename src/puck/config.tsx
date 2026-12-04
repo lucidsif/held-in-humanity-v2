@@ -8,6 +8,7 @@
 import type { Config } from "@puckeditor/core";
 import { mediaField } from "emdash-plugin-puck/fields";
 import React from "react";
+import { imageDims } from "../utils/media-dimensions";
 
 export type SurfaceToken = "default" | "teal" | "navy" | "card";
 export type ScaleToken = "compact" | "default" | "large";
@@ -436,7 +437,7 @@ export const config: Config<PuckProps> = {
 								</div>
 								{mediaSrc && (
 									<figure className="puck-home-hero-media">
-										<img src={mediaSrc} alt={mediaAlt || ""} width={960} height={640} fetchpriority="high" decoding="async" />
+										<img src={mediaSrc} alt={mediaAlt || ""} fetchpriority="high" decoding="async" {...imageDims(mediaSrc)} />
 									</figure>
 								)}
 							</div>
@@ -547,7 +548,7 @@ export const config: Config<PuckProps> = {
 							</div>
 							{mediaSrc && (
 								<figure className="puck-split-media">
-									<img src={mediaSrc} alt={mediaAlt || ""} width={960} height={640} loading="lazy" decoding="async" />
+									<img src={mediaSrc} alt={mediaAlt || ""} loading="lazy" decoding="async" {...imageDims(mediaSrc)} />
 								</figure>
 							)}
 						</div>
@@ -655,7 +656,7 @@ export const config: Config<PuckProps> = {
 									<div className={cx("puck-card", cardSurface === "navy" && "puck-card--navy")} key={i}>
 										<h3>{card.title}</h3>
 										<RichValue value={card.body} />
-										{card.imageSrc && <img className="puck-card-media" src={card.imageSrc} alt={card.imageAlt || ""} width={960} height={640} loading="lazy" decoding="async" />}
+										{card.imageSrc && <img className="puck-card-media" src={card.imageSrc} alt={card.imageAlt || ""} loading="lazy" decoding="async" {...imageDims(card.imageSrc)} />}
 										{cardHref && card.linkLabel && (
 											<a className="puck-btn puck-btn--card" href={cardHref}>
 												{card.linkLabel}

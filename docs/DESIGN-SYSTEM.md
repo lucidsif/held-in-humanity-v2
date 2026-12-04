@@ -63,6 +63,34 @@ and `greenSoft` is `#437a38` (reference `#defc9c` measured 1.05:1). See
    presets exactly).
 4. Run `npm test`.
 
+## The focus-ring tokens
+
+The double focus ring is the one focus indicator on the site — links, buttons,
+form fields, the header, the footer, and the Puck bands all share it. It is
+deliberately **not** part of the palette presets (a palette recolors the
+site; it should not restyle the focus indicator), but it is a fully
+owner-tunable system:
+
+| token | default | role |
+|---|---|---|
+| `--focus-ring-width` | `2px` | Ring/gap thickness (total footprint 4×, i.e. 8px). WCAG 2.4.11 wants >=2px of visible ring — do not go below 2px. |
+| `--focus-ring-inner` | `#ffb300` | Inner ring. Must clear 3:1 non-text contrast on the navy bands. |
+| `--focus-ring-outer` | `#000` | Outer ring. Must clear 3:1 non-text contrast on the cream/white bands. |
+
+On navy bands the puck layer overrides both rings to the palette's `mint`
+(`.puck-band--navy`, `.puck-home-hero--navy`) — mint is a contrast-verified
+palette token, so it clears 3:1 on navy by construction.
+
+The contrast contract is enforced by `tests/design-system.test.mjs`, which
+reads the tokens from `theme.css` and asserts the inner ring on navy and the
+outer ring on cream and white each clear 3:1. The light-band outer ring is
+black precisely because amber alone is ~1.9:1 on white (fails 1.4.11). To
+change the colors safely: edit the two tokens, then run `npm test` — a value
+that fails the gate goes red before it ever ships. There is no admin hex
+field by deliberate design (see below); if per-token owner editing is ever
+wanted in the admin, it must be backed by the same check, never a raw
+color picker.
+
 ## What is deliberately not editable
 
 - No free color fields in the admin, on purpose. Arbitrary hex values would

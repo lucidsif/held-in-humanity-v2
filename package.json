@@ -30,6 +30,7 @@
     "smoke": "node scripts/release/smoke.mjs",
     "content:sync-prod": "node scripts/data/sync-local-to-prod.mjs",
     "content:pull-prod": "node scripts/data/sync-local-to-prod.mjs --pull",
+    "content:ensure-visual-pages-schema": "node scripts/data/ensure-visual-pages-schema.mjs",
     "dev:admin": "open \"http://127.0.0.1:3000/_emdash/api/setup/dev-bypass?content=0&redirect=/_emdash/admin\""
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 # Lessons Learned — Held in Humanity (EmDash → Cloudflare)
 
-Last updated: 2026-11-30. Concise, zero-fluff reference adapted from the PerennialA11y EmDash+Cloudflare kit (see `/Users/lucid_ego/code/perenniala11y-site/docs/lessons-learned.md`). Full doc index: [README](README.md) · [SITE-ARCHITECTURE.md](SITE-ARCHITECTURE.md).
+Last updated: 2026-12-03. Concise, zero-fluff reference adapted from the PerennialA11y EmDash+Cloudflare kit (see `/Users/lucid_ego/code/perenniala11y-site/docs/lessons-learned.md`). Full doc index: [README](README.md) · [SITE-ARCHITECTURE.md](SITE-ARCHITECTURE.md).
 
 ---
 
@@ -8,6 +8,7 @@ Last updated: 2026-11-30. Concise, zero-fluff reference adapted from the Perenni
 
 ### EmDash & Cloudflare D1
 - **`seed/seed.json` is a blueprint, never a live DB sync.** Schema changes go through `pnpm emdash schema ...` or migrations, not by editing the seed.
+- **`emdash schema create` + `schema add-field` under-specifies a collection.** The CLI sets only the label/type — no `titleField`, no `supports` flags (e.g. `no-scheduling`), no `puck:canvas` widget binding, no `maxLength` validation. A collection created this way renders the raw JSON editor in the admin instead of the Puck canvas, and the sync dies with HTTP 400 "title: unknown field" (missing title field). In an already-initialized instance, register the collection via `pnpm run content:ensure-visual-pages-schema --apply` (idempotent: reads live state, prints a drift report, writes only with `--apply`; never deletes anything; desired shape is the single source of truth) and verify with `npx emdash schema get visual_pages --json -u <url> -t "$EMDASH_TOKEN"`. The seed only applies on first boot — it never teaches a live DB anything. (Learned 2026-12-03: production had the collection but with the CLI-default shape — the admin showed the raw JSON editor, and the first `--apply` sync died with HTTP 400 "title: unknown field" — fixed by registering the collection through the API-equivalent steps the script encodes.)
 - **Runtime migrations on the first request jam the lock.** Keep `migrations: { runtime: "check", dev: "auto" }` in `astro.config.mjs`. Run `emdash migrate` from the machine before deploy; never let the Worker run the migration set.
 - **First visitor to `/_emdash/admin/setup` wins admin.** Claim immediately on the apex domain, never on `workers.dev`. (This project claimed on `workers.dev` 2026-11-30 — the admin passkey is bound to that hostname and will not work on the apex; re-register or plan an email/magic-link path before the apex deploy.) Do not import a local DB dump to production — it carries localhost passkeys and private posts; a content-only import (explicit column allowlist) is a different, owner-authorized operation.
 - **`trailingSlash: "always"` breaks `/_emdash/*`** with 404s. Keep `trailingSlash: "ignore"`.

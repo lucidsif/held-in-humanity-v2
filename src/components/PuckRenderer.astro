@@ -4,6 +4,7 @@
 // and every richtext value passes through sanitizePuckHtml.
 import { allowedHref } from "../lib/rich";
 import { sanitizePuckHtml } from "../lib/puck-sanitize";
+import { imageDims } from "../utils/media-dimensions";
 
 export interface PuckItem {
 	type?: string;
@@ -84,6 +85,12 @@ const cardSurface = (raw: unknown): "default" | "navy" => (raw === "navy" ? "nav
 
 const textOf = (raw: unknown): string => (typeof raw === "string" ? raw : "");
 
+// Real intrinsic dimensions from the manifest (images live in public/media/) —
+// reserves honest space before load instead of the stale 3:2 hardcode that
+// no Puck image actually uses. Unknown srcs omit the attributes (today's
+// behavior for missing manifest entries).
+const dimsFor = (src: string) => imageDims(src);
+
 const asArray = (raw: unknown): Record<string, any>[] => {
 	if (!Array.isArray(raw)) return [];
 	return raw.filter((v) => v && typeof v === "object") as Record<string, any>[];
@@ -119,7 +126,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 							</div>
 							{img && (
 								<figure class="puck-home-hero-media">
-									<img src={img} width="960" height="640" loading="eager" fetchpriority="high" decoding="async" alt={textOf(p.mediaAlt)} />
+									<img src={img} loading="eager" fetchpriority="high" decoding="async" alt={textOf(p.mediaAlt)} {...dimsFor(img)} />
 								</figure>
 							)}
 						</div>
@@ -184,7 +191,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 							</div>
 							{img && (
 								<figure class="puck-split-media">
-									<img src={img} width="960" height="640" loading="lazy" decoding="async" alt={textOf(p.mediaAlt)} />
+									<img src={img} loading="lazy" decoding="async" alt={textOf(p.mediaAlt)} {...dimsFor(img)} />
 								</figure>
 							)}
 						</div>
@@ -238,7 +245,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 										<h3>{textOf(card.title)}</h3>
 										<div class="puck-rich" set:html={sanitizePuckHtml(card.body)} />
 										{cardImg && (
-											<img class="puck-card-media" src={cardImg} width="960" height="640" loading="lazy" decoding="async" alt={textOf(card.imageAlt)} />
+											<img class="puck-card-media" src={cardImg} loading="lazy" decoding="async" alt={textOf(card.imageAlt)} {...dimsFor(cardImg)} />
 										)}
 										{cardHref && cardLabel && (
 											<a class="puck-btn puck-btn--card" href={cardHref}>

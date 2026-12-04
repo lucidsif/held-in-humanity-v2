@@ -35,7 +35,8 @@ Every component exposes only fixed, contrast-safe choices: surface (cream / teal
   Save when done.
 - **Swap a photo:** open the split/cards/hero that holds it, replace the
   image file. Give every image an **alt text** in plain words describing what the
-  photo shows — screen readers read it out loud.
+  photo shows — screen readers read it out loud. (Leave it empty for a purely
+  decorative image.)
 - **Reorder sections:** drag sections up/down in the Puck canvas.
 - **Move a photo to the other side of its text:** change the split section's
   *media side* (left/right).
@@ -73,9 +74,10 @@ Every component exposes only fixed, contrast-safe choices: surface (cream / teal
 
 ## When something looks wrong
 
-1. Screenshot it (with the URL visible) and send it.
-2. Tell a developer which page and which section.
-3. The developer compares against the archived original
+1. **If the admin shows a raw JSON text box instead of the Puck canvas** (no sections to drag, no add/remove/reorder) — this is developer-side. The page is a `visual_pages` entry whose collection is either missing or under-specified in the database (no title field / no `puck:canvas` widget binding). Do not paste or hand-edit JSON. Tell a developer — the fix is `pnpm run content:ensure-visual-pages-schema` (see `docs/SITE-ARCHITECTURE.md` → Puck layer → "Registering `visual_pages`"); it registers the collection idempotently and never deletes anything.
+2. Screenshot it (with the URL visible) and send it.
+3. Tell a developer which page and which section.
+4. The developer compares against the archived original
    (`reference/screens/wp/`) using the documented process
    (`.agents/skills/reference-fidelity-port/`).
 

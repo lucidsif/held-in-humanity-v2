@@ -11,9 +11,11 @@ import {
 	normalizePaletteId,
 } from "../src/lib/design-system.ts";
 
-// Solid contrast math (WCAG relative luminance + contrast ratio).
+// Solid contrast math (WCAG relative luminance + contrast ratio). Values
+// may be 3-char hex (#000) as well as 6-char — normalise first.
 const luminance = (hex) => {
-	const c = hex.replace("#", "");
+	let c = hex.replace("#", "").trim();
+	if (c.length === 3) c = [...c].map((ch) => ch + ch).join("");
 	const [r, g, b] = [
 		parseInt(c.slice(0, 2), 16) / 255,
 		parseInt(c.slice(2, 4), 16) / 255,
@@ -150,6 +152,66 @@ describe("theme.css is the default preset", () => {
 				themeVars[hyphenated],
 				value,
 				`theme.css --${hyphenated} drifted from the heritage preset (or the preset is missing the token)`,
+			);
+		}
+	});
+});
+
+describe("focus-ring tokens", () => {
+	// The double focus ring is the one site-wide focus indicator. Thickness
+	// and colours are owner-tunable tokens (docs/DESIGN-SYSTEM.md); this gate
+	// keeps a bad edit from shipping a ring that is invisible or too thin.
+	const css = readFileSync(new URL("../src/styles/theme.css", import.meta.url), "utf8");
+	const rootBlock = css.match(/:root\s*{([\s\S]*?)}/);
+	assert.ok(rootBlock, "theme.css has no :root block");
+	const themeVars = Object.fromEntries(
+		[...rootBlock[1].matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((match) => [
+			match[1],
+			match[2].trim(),
+		]),
+	);
+
+	test("thickness is standard (>=2px per ring, 8px total, WCAG 2.4.11)", () => {
+		const width = themeVars["focus-ring-width"];
+		assert.ok(width, "theme.css is missing --focus-ring-width");
+		const px = parseFloat(width);
+		assert.ok(
+			Number.isFinite(px) && px >= 2,
+			`--focus-ring-width is ${width} — WCAG 2.4.11 wants >=2px of visible ring per ring (2px = 8px total)`,
+		);
+	});
+
+	test("the inner ring clears 3:1 on navy (the navy-band ring)", () => {
+		const inner = themeVars["focus-ring-inner"];
+		const navy = themeVars["navy"];
+		assert.ok(inner && navy, "theme.css is missing --focus-ring-inner or --navy");
+		assert.ok(
+			contrastRatio(inner, navy) >= 3,
+			`--focus-ring-inner ${inner} on navy ${navy} is ${contrastRatio(inner, navy).toFixed(2)}:1 (needs >= 3:1)`,
+		);
+	});
+
+	test("the outer ring clears 3:1 on cream and white (the light-band ring)", () => {
+		const outer = themeVars["focus-ring-outer"];
+		const cream = themeVars["cream"];
+		const white = themeVars["white"];
+		assert.ok(outer && cream && white, "theme.css is missing --focus-ring-outer/--cream/--white");
+		assert.ok(
+			contrastRatio(outer, cream) >= 3,
+			`--focus-ring-outer ${outer} on cream ${cream} is ${contrastRatio(outer, cream).toFixed(2)}:1 (needs >= 3:1)`,
+		);
+		assert.ok(
+			contrastRatio(outer, white) >= 3,
+			`--focus-ring-outer ${outer} on white ${white} is ${contrastRatio(outer, white).toFixed(2)}:1 (needs >= 3:1)`,
+		);
+	});
+
+	test("every preset's mint clears 3:1 on its own navy (the mint override on navy bands)", () => {
+		for (const palette of DESIGN_PALETTES) {
+			const { mint, navy } = palette.tokens;
+			assert.ok(
+				contrastRatio(mint, navy) >= 3,
+				`${palette.id}: mint ${mint} on navy ${navy} is ${contrastRatio(mint, navy).toFixed(2)}:1 (needs >= 3:1)`,
 			);
 		}
 	});

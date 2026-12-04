@@ -100,10 +100,16 @@
 
 	--nav-h: 75px;
 
-	/* Focus double-ring colours (child-theme a11y layer, #2). Amber inner +
-	   black outer. The black outer ring is what keeps >=3:1 non-text contrast
-	   on the light bands — amber #ffb300 alone is ~1.9:1 on white (fails
-	   1.4.11). */
+	/* Focus double-ring — one standard indicator site-wide (child-theme
+	   a11y layer, #2). Thickness is a single token: the rings and the gaps are
+	   all --focus-ring-width, so the total footprint is 4x that (2px -> 8px
+	   total, the standard double-ring thickness; WCAG 2.4.11 wants >=2px of
+	   visible ring). Colours: amber inner + black outer. The black outer ring
+	   is what keeps >=3:1 non-text contrast on the light bands — amber #ffb300
+	   alone is ~1.9:1 on white (fails 1.4.11). On navy bands the puck layer
+	   overrides both to mint. Deliberately NOT part of the palette presets
+	   (docs/DESIGN-SYSTEM.md). */
+	--focus-ring-width: 2px;
 	--focus-ring-inner: #ffb300;
 	--focus-ring-outer: #000;
 
@@ -791,10 +797,12 @@ a:hover {
 /* ---- Focus: double-ring indicator (child-theme, WCAG 2.4.7 / 1.4.11) ---- */
 /*
  * Amber inner + black outer double ring (Piccalili pattern), ported from
- * hestia-child/style.css (docs/ACCESSIBILITY.md #2). Rendered with box-shadow
- * so it layers over any background; the transparent gap between the rings
- * shows the element's own background, making the two rings clearly distinct
- * on both the navy hero and the light bands.
+ * hestia-child/style.css (docs/ACCESSIBILITY.md #2). Thickness is the single
+ * --focus-ring-width token (2px = 8px total, the standard double-ring
+ * thickness). Rendered with box-shadow so it layers over any background; the
+ * transparent gaps between the rings let the page through, keeping the two
+ * rings clearly distinct on both the navy hero and the light bands. Navy
+ * bands (the puck layer) override the ring colours to mint.
  */
 @supports selector(:focus-visible) {
 	a:focus-visible,
@@ -802,13 +810,14 @@ a:hover {
 	input:focus-visible,
 	select:focus-visible,
 	textarea:focus-visible,
+	summary:focus-visible,
 	[tabindex]:focus-visible {
 		outline: none;
 		box-shadow:
-			0 0 0 calc(0.25rem * 1) var(--_bg, transparent),
-			0 0 0 calc(0.25rem * 2) var(--focus-ring-inner),
-			0 0 0 calc(0.25rem * 3) var(--_bg, transparent),
-			0 0 0 calc(0.25rem * 4) var(--focus-ring-outer) !important;
+			0 0 0 calc(var(--focus-ring-width) * 1) var(--_bg, transparent),
+			0 0 0 calc(var(--focus-ring-width) * 2) var(--focus-ring-inner),
+			0 0 0 calc(var(--focus-ring-width) * 3) var(--_bg, transparent),
+			0 0 0 calc(var(--focus-ring-width) * 4) var(--focus-ring-outer) !important;
 	}
 	/* Suppress the ring for pointer (non-keyboard) focus. */
 	a:focus:not(:focus-visible),
@@ -816,6 +825,7 @@ a:hover {
 	input:focus:not(:focus-visible),
 	select:focus:not(:focus-visible),
 	textarea:focus:not(:focus-visible),
+	summary:focus:not(:focus-visible),
 	[tabindex]:focus:not(:focus-visible) {
 		box-shadow: none !important;
 	}
@@ -827,13 +837,14 @@ a:hover {
 	input:focus,
 	select:focus,
 	textarea:focus,
+	summary:focus,
 	[tabindex]:focus {
 		outline: none;
 		box-shadow:
-			0 0 0 calc(0.25rem * 1) var(--_bg, transparent),
-			0 0 0 calc(0.25rem * 2) var(--focus-ring-inner),
-			0 0 0 calc(0.25rem * 3) var(--_bg, transparent),
-			0 0 0 calc(0.25rem * 4) var(--focus-ring-outer) !important;
+			0 0 0 calc(var(--focus-ring-width) * 1) var(--_bg, transparent),
+			0 0 0 calc(var(--focus-ring-width) * 2) var(--focus-ring-inner),
+			0 0 0 calc(var(--focus-ring-width) * 3) var(--_bg, transparent),
+			0 0 0 calc(var(--focus-ring-width) * 4) var(--focus-ring-outer) !important;
 	}
 }
 /* Windows High Contrast / forced colours: drop the ring, use the OS outline. */
@@ -843,6 +854,7 @@ a:hover {
 	input:focus,
 	select:focus,
 	textarea:focus,
+	summary:focus,
 	[tabindex]:focus {
 		box-shadow: none !important;
 		outline: 2px solid LinkText;

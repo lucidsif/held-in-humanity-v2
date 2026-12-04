@@ -108,10 +108,12 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
    originally reproduced it as `.site-footer__bottom`; removed 2026-11-09
    after the client flagged it on the live site. The 37px it occupied is kept
    as `.site-footer` bottom padding.
-9. **The nav focus double ring overshoots the open dropdown panel by 16px.**
+9. **The nav focus double ring overshoots the open dropdown panel by 8px.**
    The ring is a box-shadow on the focused anchor, so with a submenu open,
-   the outer black ring crosses the white panel's edge by its 16px margin on
-   all four sides. The reference child theme's ring technique (2px currentColor
+   the outer black ring crosses the white panel's edge by its 8px margin on
+   all four sides. The standard double-ring thickness (2px rings + 2px gaps,
+   8px total, since the 2026-12 bump from the WP child theme's 4px rings).
+   The reference child theme's ring technique (2px currentColor
    outline, offset 3px, on `#main-navigation .dropdown-menu a:focus-visible`)
    overshoots the same way — the ring belongs to the focused link, not the
    panel. Not a bug; don't clip it to the panel.
@@ -300,10 +302,10 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
       the cream highlight had the same leak. The row rule (display/padding,
       hover-underline, aria-current) is now scoped to direct children
       (`.nav-menu > .nav-item > …`); options are full-width blocks again and
-      the ring wraps the whole option. The 16px ring overshoot past the panel
+      the ring wraps the whole option. The 8px ring overshoot past the panel
       edge remains — see intentional difference 9. Verified with the CDP
       geometry probe (`.scratch/focus-probe.mjs` @1280: option anchor
-      `display:block`, w = panel w, 8/16px box-shadow rings on the full row).
+      `display:block`, w = panel w, 8px box-shadow rings on the full row).
       Mobile menu is untouched (its base row rule still applies to the
       options; the mobile ring already tracked the full-width rows).
 

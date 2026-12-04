@@ -79,14 +79,16 @@
 	transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 .puck-btn:hover { background: var(--navy-hover); border-color: var(--navy-hover); color: var(--cream); }
-.puck-btn:focus-visible { outline: 3px solid var(--teal-deep-text); outline-offset: 3px; }
+/* Focus: no per-component outline here — the global double ring (theme.css)
+   renders as the single standard indicator; navy bands override the ring
+   colours to mint below. */
 .puck-hero .puck-link {
 	color: var(--navy);
 	font-weight: 700;
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
-.puck-hero .puck-link:focus-visible, .puck-band a:focus-visible { outline: 3px solid var(--teal-deep-text); outline-offset: 3px; }
+
 
 /* ---- bands ----------------------------------------------------------------- */
 .puck-band { padding-block: 3.75rem; }
@@ -114,8 +116,11 @@
 .puck-band--navy a:hover { color: var(--white); }
 .puck-band--navy .puck-btn { background: var(--cream); border-color: var(--cream); color: var(--navy); }
 .puck-band--navy .puck-btn:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
-.puck-band--navy .puck-btn:focus-visible { outline-color: var(--mint); }
-.puck-band--navy .puck-link:focus-visible, .puck-band--navy a:focus-visible { outline-color: var(--mint); }
+.puck-band--navy .puck-btn:focus-visible,
+.puck-band--navy a:focus-visible {
+	--focus-ring-inner: var(--mint);
+	--focus-ring-outer: var(--mint);
+}
 
 .puck-band--card { background: var(--white); }
 .puck-band--card h2 { color: var(--navy); }
@@ -180,8 +185,7 @@
 .puck-card--navy .puck-rich a { color: var(--mint); }
 .puck-card-media {
 	width: 100%;
-	aspect-ratio: 3 / 2;
-	object-fit: cover;
+	height: auto;
 	border-radius: 0.375rem;
 	flex: 0 0 auto;
 }
@@ -219,12 +223,16 @@
 	flex-shrink: 0;
 }
 .puck-faq details[open] summary::after { content: "−"; }
-.puck-faq summary:focus-visible { outline: 3px solid var(--teal-deep-text); outline-offset: 3px; border-radius: 0.25rem; }
+/* No per-component outline — the global double ring renders. */
+.puck-faq summary:focus-visible { border-radius: 0.25rem; }
 .puck-faq .puck-faq-answer { padding: 0 0.25rem 1.1rem; color: var(--ink-soft); }
 .puck-band--navy .puck-faq details { border-color: rgba(249, 246, 239, 0.28); }
 .puck-band--navy .puck-faq summary { color: var(--cream); }
 .puck-band--navy .puck-faq summary::after { color: var(--mint); }
-.puck-band--navy .puck-faq summary:focus-visible { outline-color: var(--mint); }
+.puck-band--navy .puck-faq summary:focus-visible {
+	--focus-ring-inner: var(--mint);
+	--focus-ring-outer: var(--mint);
+}
 .puck-band--navy .puck-faq .puck-faq-answer { color: var(--cream); }
 .puck-band--navy .puck-faq .puck-rich a { color: var(--mint); }
 
@@ -348,7 +356,10 @@
 .puck-home-hero--navy a:hover { color: var(--white); }
 .puck-home-hero--navy .puck-btn { background: var(--cream); border-color: var(--cream); color: var(--navy); }
 .puck-home-hero--navy .puck-btn:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
-.puck-home-hero--navy .puck-btn:focus-visible { outline-color: var(--mint); }
+.puck-home-hero--navy .puck-btn:focus-visible {
+	--focus-ring-inner: var(--mint);
+	--focus-ring-outer: var(--mint);
+}
 .puck-home-hero--navy .puck-home-hero-media img { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
 .puck-split-copy .puck-actions { margin-top: 1.25rem; }
 

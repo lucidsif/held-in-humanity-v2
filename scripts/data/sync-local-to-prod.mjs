@@ -2,6 +2,12 @@
 // (https://held-in-humanity.c4at.workers.dev) over the EmDash REST API.
 // Draft pages are NEVER synced. Posts are synced only when published posts exist (currently none).
 //
+// Prerequisite: production's visual_pages collection must exist with the full
+// shape (titleField, supports, puck:canvas widget, maxLength validation).
+// `emdash schema create` + `add-field` does NOT produce that shape — run
+//   pnpm run content:ensure-visual-pages-schema -- --apply
+// first (dry-run by default, prints what would change).
+//
 // Dry run by default; pass --apply to write. With --pull, mirrors production -> local.
 //
 // Usage (owner terminal, with the dev server running on :3000 and production EMDASH_TOKEN exported):

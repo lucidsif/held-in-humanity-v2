@@ -170,6 +170,8 @@ npx emdash schema remove-field posts featured
 
 `schema add-field` supports the field types printed by `npx emdash schema add-field --help`. The full product schema supports additional field types that are not necessarily creatable through this command.
 
+**CLI under-specifies collections — read before creating a collection for an already-initialized instance.** `schema create` sets only the label/description; it does **not** set `titleField`, `supports` (e.g. `no-scheduling`), the `widget` binding (e.g. `puck:canvas`), or per-field `validation` (e.g. `maxLength`). A collection created this way misbehaves in a live instance: the admin shows a raw JSON editor instead of the widget, and content validation fails against the missing fields. In an already-initialized instance, don't rely on the CLI — use `pnpm run content:ensure-visual-pages-schema` (or the guarded API calls in that script), which creates the collection/fields when absent, re-PUTs the desired `widget`/`validation`/`required`/`titleField`/`supports` idempotently, and never deletes anything (dry run by default). Verify the live result with `npx emdash schema get <collection> --json -u <url> -t "$EMDASH_TOKEN"` (note: `--json` is what shows field-level `validation`/`widget`/`titleField`). The seed (`seed/seed.json`) only applies on first boot and never re-applies to a live DB.
+
 ### Media
 
 ```bash

@@ -96,6 +96,38 @@ Every published page is driven by a **`visual_pages`** entry (the `visual_pages`
 
 **Page-rollout recipe (one command per page):** `scripts/visual-pages/<slug>.mjs` spec → `node scripts/generate-puck-page.mjs <slug>` (validation + `seed/seed.json` write) → `--post-local` (create/publish the entry in the local D1 via a running dev server) → `node scripts/dump-blocks.mjs <slug>` to compare the generated content against the native page before pushing. The generator validates: registered components, one H1 hero, no unsafe markup, no freeform styling, unique `props.id`. See `docs/lessons-learned.md` §5 for the gotchas.
 
+**Registering `visual_pages` in an existing (already-initialized) instance.**
+
+The seed only applies on **first boot** — it never re-applies to a live database, so a production DB initialized before the `visual_pages` collection existed has no collection and no fields until you register them. The CLI path does not produce the seed shape either: `emdash schema create` + `schema add-field` set only the label/type — **no `titleField`, no `supports` (`no-scheduling`), no `puck:canvas` widget binding, no `maxLength` validation**. The result is an admin with the raw JSON editor instead of the Puck canvas and a sync that dies with HTTP 400 "title: unknown field".
+
+Use the idempotent registration script (it reads live state, prints a drift report, and writes only with `--apply`):
+
+```bash
+# dry run — local dev: minted dev-bypass token, no env needed
+pnpm run content:ensure-visual-pages-schema -- --url http://127.0.0.1:3000
+
+# production — requires the production EMDASH_TOKEN in the environment
+pnpm run content:ensure-visual-pages-schema              # dry run
+pnpm run content:ensure-visual-pages-schema --apply      # write
+```
+
+Then verify with:
+
+```bash
+npx emdash schema get visual_pages --json -u https://held-in-humanity.c4at.workers.dev -t "$EMDASH_TOKEN"
+# -> title (required, maxLength 60), description (maxLength 160), puck_data (widget puck:canvas),
+#    titleField "title", supports [drafts, revisions, no-scheduling]
+```
+
+**What the script does and does not do.** It creates the collection if absent, creates only the missing fields, re-PUTs the desired widget/validation/required/titleField/supports, and **never** deletes anything, never drops fields, never reorders fields, never touches entries. The desired shape lives in one place — the `DESIRED_FIELDS`/`DESIRED_SUPPORTS`/etc. constants in `scripts/data/ensure-visual-pages-schema.mjs` (keep them in sync with `seed/seed.json`) — never in the admin UI.
+
+**Troubleshooting — the Puck canvas is missing in the admin:**
+1. Collection missing or under-specified → run the ensure script (above), then `Cmd+Shift+R` the admin (the admin caches collections).
+2. Binding set but the canvas is still missing → the `emdash-plugin-puck` plugin may not be loaded: check `plugins[]` in `astro.config.mjs` and that the collection's `puck_data` field carries `widget: "puck:canvas"`.
+3. The sync fails with HTTP 400 "title: unknown field" → the `title` field is missing (under-specified collection) — run the ensure script first.
+4. The sync fails with 404 "collection visual_pages not found" → the collection was never registered — run the ensure script (it is the only way a fresh instance learns about `visual_pages`).
+5. `description` shows empty in the admin → the seed is first-boot-only; the sync carries the descriptions, not the seed (see `scripts/data/sync-local-to-prod.mjs`).
+
 ## Visual editor plugin (admin slash menu) — superseded by Puck
 
 > **Superseded (2026-12-02):** published pages now render through the Puck layer, not this plugin. The plugin is kept registered (it still serves the fallback `pages` path — `src/components/PageContent.astro` — and emits its slash-menu affordances), but it is no longer the live editor. Do not build new work on it; extend the Puck layer instead.
@@ -343,9 +375,10 @@ and the remote D1 (production).
 ## Production state (workers.dev, 2026-12-03)
 
 - Live URL: **https://held-in-humanity.c4at.workers.dev** (workers.dev-only; apex `heldinhumanity.com` stays owner-deferred).
-- Latest deploy: **version `d60ced56-a640-4d10-9978-aa861f0fd917`** (2026-12-03, SEO/perf pass). Live smoke: native routes pass, `/visual/*` routes 404 until the owner runs the content sync. Live audit: 0 SEO/Performance issues — but production content still references the original `.jpg`/`.jpeg` images (7.46 MB first-party) until the sync lands.
-- Production content lives in the remote D1 (`held-in-humanity-db`, env `production`), seeded at deploy. The 16 real pages, the `main` menu (14 items) and the `category` taxonomy were imported 2026-11-30 from `data.db` (host-terminal SQL: `wrangler d1 execute --remote --env production --file .scratch-import-prod.sql`) — content-only, explicit column allowlist; no users, no auth state, no settings, no PII.
-- The claimed admin exists in production (1 user, passkey registered on the workers.dev hostname — see the migration doc for the apex caveat).
+- Latest deploy: **version `d60ced56-a640-4d10-9978-aa861f0fd917`** (2026-12-03, SEO/perf pass). Live smoke: native routes and all 12 `/visual/*` routes pass (36/36).
+- `visual_pages` registered in production 2026-12-03 via `pnpm run content:ensure-visual-pages-schema --apply` (title required + maxLength 60, description maxLength 160, puck_data widget `puck:canvas`, titleField `title`, supports [drafts, revisions, no-scheduling]) — see the Puck layer section above.
+- Production content lives in the remote D1 (`held-in-humanity-db`, env `production`). The 16 real pages, the `main` menu (14 items) and the `category` taxonomy were imported 2026-11-30 from `data.db` (host-terminal SQL: `wrangler d1 execute --remote --env production --file .scratch-import-prod.sql`) — content-only, explicit column allowlist; no users, no auth state, no settings, no PII. The 12 Puck content entries (real sections, WebP media refs) came via the owner-run sync 2026-12-03 (`pnpm run content:sync-prod --apply`, dry-run by default, owner terminal, production EMDASH_TOKEN).
+- The claimed admin exists in production (1 user, passkey registered on the workers.dev hostname — see the migration doc for the apex caveat). The admin shows the Puck canvas (verified in browser 2026-12-03).
 - Local dev still renders from `.wrangler/state` (miniflare) seeded via `scripts/import-local-content.mjs`, not from `data.db` directly.
-- Media in production is static (`public/media/*` served by the Worker) — no media records exist in production.
+- Media in production is static (`public/media/*` served by the Worker) — no media records exist in production; content references `.webp` files via the post-sync D1 state.
 - Search index is empty in production (the SQL import bypasses the app) — rebuild it from the admin UI or via `POST /_emdash/api/search/rebuild` with the admin's session. Public pages are unaffected.

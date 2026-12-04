@@ -8,9 +8,9 @@
 //   node scripts/media-webp.mjs --check       (report only, exit 1 if any referenced photo is unconverted)
 //
 // What it does:
-//   1. Loads public/media/<basename>, downsizes to MAX_W wide (2x the ~560px
-//      display size), re-encodes as WebP q82 (same quality band as the
-//      existing conversions), writes the .webp next to the original.
+//   1. Loads public/media/<basename>, downsizes to MAX_W wide (about 2x the
+//      actual ~460-560px display size — 920px on the home page, the tightest
+//      audit target), re-encodes as WebP q82, writes the .webp next to the original.
 //   2. Regenerates src/data/media-dimensions.json (width/height/bytes manifest).
 //   3. Rewrites media refs in seed/seed.json (visual_pages data.puck_data).
 //   The local D1 + production D1 are updated separately via the admin API
@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MEDIA = path.join(repoRoot, "public", "media");
-const MAX_W = 1120; // 2x the ~560px hero/row display width
+const MAX_W = 920; // ~2x the actual ~460px display width (audit target)
 
 function referencedImages() {
 	const seedPath = path.join(repoRoot, "seed", "seed.json");
