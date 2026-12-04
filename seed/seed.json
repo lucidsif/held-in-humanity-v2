@@ -1385,6 +1385,70 @@
 		],
 		"visual_pages": [
 			{
+				"id": "visual_about_and_approach_main",
+				"slug": "about-and-approach",
+				"status": "published",
+				"data": {
+					"title": "About & Approach",
+					"description": "Neuro-affirming support and co-advocacy by and for autistic and disabled people.",
+					"puck_data": {
+						"root": {},
+						"content": [
+							{
+								"type": "HomeHero",
+								"props": {
+									"eyebrow": "",
+									"heading": "About",
+									"lede": "<p>Held in Humanity addresses the harm of interlocking systems of oppression by creating identity-affirming, accessible ways for disabled people to access support, connection, and healing.</p><p>I recognize the systemic inequities and structural violence that block access to needs related to communication, safety, regulation, autonomy, and connection—especially for BIPOC, queer, and multiply marginalized disabled people. Through peer support, resourcing, co-advocacy, holistic wellness, and community, we work to address the root cause of unmet needs and offer spaces where people can receive support that honors their authentic ways of being. My commitment to lifelong unlearning, cultural humility, and collective liberation guides our work.</p>",
+									"ctaLabel": "",
+									"ctaHref": "",
+									"mediaSrc": "/media/Screen-Shot-2024-09-25-at-3.54.32-PM.webp",
+									"mediaAlt": "Let it rain oh let it rain",
+									"surface": "navy",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"id": "about-hero"
+								}
+							},
+							{
+								"type": "SplitSection",
+								"props": {
+									"heading": "Approach",
+									"body": "<p>Held in Humanity is informed by the ethics, values, and practices of <a href=\"https://www.sinsinvalid.org/blog/10-principles-of-disability-justice\">disability justice</a>. I envision a world free from discrimination and oppression, where disability is a natural part of human diversity and multiply marginalized disabled people are valued and liberated. Some beliefs that guide me include:</p><p>Interlocking systems of oppression—like racism, xenaphobia, ableism, transphobia, homophobia, ageism, fatphobia, and sexism—are designed to make us feel shame about our identities and bodyminds.</p><ul role=\"list\"><li>Every human is already whole, worthy of love, dignity, belonging, safety, and joy.</li><li>Our access, equity, liberation, well-being, and healing are interconnected.</li><li>Nonspeaking neurodivergent people can communicate thoughts, questions, resistance, and dreams in their own words.</li><li>There is joy that is inextricably linked to disability.</li><li>Approaches to supports and services should be intersectional, abolitionist, transnational, anti-carceral, anti-oppressive, and trauma-sensitive.</li><li>Disabled adults and children are the experts on their disabilities and supports.</li></ul><p>Knowledge is drawn from a combination of lived experience and research led by those who we aim to support.</p>",
+									"mediaSrc": "/media/B69EE9F6-64FC-43A1-BB6B-0D3DE7AEE1B0.webp",
+									"mediaAlt": "Liz's fidget toys like...",
+									"mediaSide": "left",
+									"surface": "default",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "about-approach"
+								}
+							},
+							{
+								"type": "PlateSection",
+								"props": {
+									"heading": "A Note on Language",
+									"anchorId": "",
+									"body": "<p>We respect people's right to use language for their identities that is meaningful to them. We use identity-first language in reference to disability identity unless a person lets us know that they use different language to describe themselves. This means we say \"autistic\" and \"disabled.\"</p><p>For more information on language:</p><p><a href=\"https://www.autistichoya.com/2011/08/significance-of-semantics-person-first.html\">The Significance of Semantics: Person-First Language: Why It Matters</a></p>",
+									"surface": "navy",
+									"align": "left",
+									"textScale": "default",
+									"spacing": "default",
+									"width": "default",
+									"linkLabel": "",
+									"linkHref": "",
+									"id": "about-note"
+								}
+							}
+						]
+					}
+				}
+			},
+			{
 				"id": "visual_contact_main",
 				"slug": "contact",
 				"status": "published",
@@ -2532,70 +2596,6 @@
 									"spacing": "default",
 									"width": "default",
 									"id": "bio-cta"
-								}
-							}
-						]
-					}
-				}
-			},
-			{
-				"id": "visual_about_and_approach_main",
-				"slug": "about-and-approach",
-				"status": "published",
-				"data": {
-					"title": "About & Approach",
-					"description": "Neuro-affirming support and co-advocacy by and for autistic and disabled people.",
-					"puck_data": {
-						"root": {},
-						"content": [
-							{
-								"type": "HomeHero",
-								"props": {
-									"eyebrow": "",
-									"heading": "About",
-									"lede": "<p>Held in Humanity addresses the harm of interlocking systems of oppression by creating identity-affirming, accessible ways for disabled people to access support, connection, and healing.</p><p>I recognize the systemic inequities and structural violence that block access to needs related to communication, safety, regulation, autonomy, and connection—especially for BIPOC, queer, and multiply marginalized disabled people. Through peer support, resourcing, co-advocacy, holistic wellness, and community, we work to address the root cause of unmet needs and offer spaces where people can receive support that honors their authentic ways of being. My commitment to lifelong unlearning, cultural humility, and collective liberation guides our work.</p>",
-									"ctaLabel": "",
-									"ctaHref": "",
-									"mediaSrc": "/media/Screen-Shot-2024-09-25-at-3.54.32-PM.webp",
-									"mediaAlt": "Let it rain oh let it rain",
-									"surface": "navy",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"id": "about-hero"
-								}
-							},
-							{
-								"type": "SplitSection",
-								"props": {
-									"heading": "Approach",
-									"body": "<p>Held in Humanity is informed by the ethics, values, and practices of <a href=\"https://www.sinsinvalid.org/blog/10-principles-of-disability-justice\">disability justice</a>. I envision a world free from discrimination and oppression, where disability is a natural part of human diversity and multiply marginalized disabled people are valued and liberated. Some beliefs that guide me include:</p><p>Interlocking systems of oppression—like racism, xenaphobia, ableism, transphobia, homophobia, ageism, fatphobia, and sexism—are designed to make us feel shame about our identities and bodyminds.</p><ul role=\"list\"><li>Every human is already whole, worthy of love, dignity, belonging, safety, and joy.</li><li>Our access, equity, liberation, well-being, and healing are interconnected.</li><li>Nonspeaking neurodivergent people can communicate thoughts, questions, resistance, and dreams in their own words.</li><li>There is joy that is inextricably linked to disability.</li><li>Approaches to supports and services should be intersectional, abolitionist, transnational, anti-carceral, anti-oppressive, and trauma-sensitive.</li><li>Disabled adults and children are the experts on their disabilities and supports.</li></ul><p>Knowledge is drawn from a combination of lived experience and research led by those who we aim to support.</p>",
-									"mediaSrc": "/media/B69EE9F6-64FC-43A1-BB6B-0D3DE7AEE1B0.webp",
-									"mediaAlt": "Liz's fidget toys like...",
-									"mediaSide": "left",
-									"surface": "default",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "",
-									"linkHref": "",
-									"id": "about-approach"
-								}
-							},
-							{
-								"type": "PlateSection",
-								"props": {
-									"heading": "A Note on Language",
-									"anchorId": "",
-									"body": "<p>We respect people's right to use language for their identities that is meaningful to them. We use identity-first language in reference to disability identity unless a person lets us know that they use different language to describe themselves. This means we say \"autistic\" and \"disabled.\"</p><p>For more information on language:</p>",
-									"surface": "navy",
-									"align": "left",
-									"textScale": "default",
-									"spacing": "default",
-									"width": "default",
-									"linkLabel": "The Significance of Semantics: Person-First Language: Why It Matters",
-									"linkHref": "https://www.autistichoya.com/2011/08/significance-of-semantics-person-first.html",
-									"id": "about-note"
 								}
 							}
 						]

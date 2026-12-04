@@ -7,7 +7,7 @@
 // site's real renderBlocks renderer), validation (registered components / one hero /
 // no unsafe markup / no freeform styling props) and the seed entry assembly.
 // It never writes to the local D1 itself — that stays in lib-visual-page.mjs.
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -151,5 +151,12 @@ export function siteMedia(src, label) {
 	const s = String(src ?? "").trim();
 	assert(s, `${label}: expected a media src`);
 	assert(s.startsWith("/"), `${label}: media src must be site-relative, got ${s}`);
+	// The native pages entries still reference the WP-imported .jpg/.jpeg/.png;
+	// prefer the display-sized .webp sibling (see scripts/media-webp.mjs).
+	const stem = s.replace(/\.(?:jpe?g|png)$/i, "");
+	if (stem !== s) {
+		const webp = `${stem}.webp`;
+		if (existsSync(resolve(ROOT, "public", webp.replace(/^\//, "")))) return webp;
+	}
 	return s;
 }

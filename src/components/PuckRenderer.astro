@@ -207,11 +207,11 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 						<h2 id={id}>{heading}</h2>
 						{bodyHtml && <div class="puck-rich" set:html={bodyHtml} />}
 						{linkLabel && linkHref && (
-							<p>
-								<a class="puck-link" href={linkHref}>
+							<div class="puck-actions">
+								<a class="puck-btn" href={linkHref}>
 									{linkLabel}
 								</a>
-							</p>
+							</div>
 						)}
 					</div>
 				</section>

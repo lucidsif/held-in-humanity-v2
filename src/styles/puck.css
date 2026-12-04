@@ -110,7 +110,7 @@
 .puck-band--navy h2 { color: var(--cream); }
 .puck-band--navy .puck-eyebrow { color: var(--mint); }
 .puck-band--navy .puck-rich, .puck-band--navy .puck-rich p, .puck-band--navy .puck-rich li { color: var(--cream); }
-.puck-band--navy a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.puck-band--navy a:not(.puck-btn) { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
 .puck-band--navy a:hover { color: var(--white); }
 .puck-band--navy .puck-btn { background: var(--cream); border-color: var(--cream); color: var(--navy); }
 .puck-band--navy .puck-btn:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
@@ -167,9 +167,12 @@
 	border-radius: 0.5rem;
 	padding: 1.5rem;
 	box-shadow: 0 1px 2px rgba(0, 25, 62, 0.06);
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
 }
-.puck-card h3 { color: var(--navy); font-size: 1.15rem; margin: 0 0 0.5rem; line-height: 1.35; }
-.puck-card .puck-rich { color: var(--ink-soft); }
+.puck-card h3 { color: var(--navy); font-size: 1.15rem; margin: 0; line-height: 1.35; }
+.puck-card .puck-rich { color: var(--ink-soft); flex: 1 1 auto; }
 .puck-card .puck-rich p:last-child { margin-bottom: 0; }
 .puck-card--navy { background: var(--navy); color: var(--cream); border-color: transparent; }
 .puck-card--navy h3 { color: var(--mint); }
@@ -177,13 +180,14 @@
 .puck-card--navy .puck-rich a { color: var(--mint); }
 .puck-card-media {
 	width: 100%;
-	height: auto;
+	aspect-ratio: 3 / 2;
+	object-fit: cover;
 	border-radius: 0.375rem;
-	margin: 0.75rem 0 0.5rem;
+	flex: 0 0 auto;
 }
 .puck-btn--card {
 	display: inline-block;
-	margin-top: 0.5rem;
+	align-self: flex-start;
 	padding: 0.6rem 1.1rem;
 	font-size: 0.9rem;
 }
@@ -340,7 +344,7 @@
 .puck-home-hero--navy .puck-eyebrow { color: var(--mint); }
 .puck-home-hero--navy .puck-lede,
 .puck-home-hero--navy .puck-lede p { color: var(--cream); }
-.puck-home-hero--navy a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.puck-home-hero--navy a:not(.puck-btn) { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
 .puck-home-hero--navy a:hover { color: var(--white); }
 .puck-home-hero--navy .puck-btn { background: var(--cream); border-color: var(--cream); color: var(--navy); }
 .puck-home-hero--navy .puck-btn:hover { background: var(--white); border-color: var(--white); color: var(--navy); }

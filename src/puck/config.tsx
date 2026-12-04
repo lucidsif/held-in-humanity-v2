@@ -395,7 +395,7 @@ export const config: Config<PuckProps> = {
 				ctaLabel: { type: "text", label: "Primary button label", contentEditable: true },
 				ctaHref: { type: "text", label: "Primary button URL (e.g. /contact or mailto:)" },
 				mediaSrc: mediaField("Image (library or /images/ URL)"),
-				mediaAlt: { type: "textarea", label: "Image alt text (required for accessibility)" },
+				mediaAlt: { type: "textarea", label: "Image alt text (leave empty for decorative images)" },
 				mediaSide: MEDIA_SIDE_FIELD,
 				surface: HERO_SURFACE_FIELD(),
 				textScale: SCALE_FIELD,
@@ -506,7 +506,7 @@ export const config: Config<PuckProps> = {
 				heading: { type: "text", label: "Section heading (H2)", contentEditable: true },
 				body: RICH_FIELD("Body (rich text)"),
 				mediaSrc: mediaField("Image (library or /images/ URL)"),
-				mediaAlt: { type: "textarea", label: "Image alt text (required for accessibility)" },
+				mediaAlt: { type: "textarea", label: "Image alt text (leave empty for decorative images)" },
 				mediaSide: MEDIA_SIDE_FIELD,
 				surface: SURFACE_FIELD(),
 				textScale: SCALE_FIELD,
@@ -568,8 +568,8 @@ export const config: Config<PuckProps> = {
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
 				width: WIDTH_FIELD,
-				linkLabel: { type: "text", label: "Link label (optional)", contentEditable: true },
-				linkHref: { type: "text", label: "Link URL (optional)" },
+				linkLabel: { type: "text", label: "Button label (optional)", contentEditable: true },
+				linkHref: { type: "text", label: "Button URL (optional)" },
 			},
 			defaultProps: {
 				heading: "What we do",
@@ -596,11 +596,11 @@ export const config: Config<PuckProps> = {
 							<h2 id={`${id}-h`}>{heading}</h2>
 							<RichValue value={body} />
 							{href && (
-								<p>
-									<a className="puck-link" href={href}>
+								<div className="puck-actions">
+									<a className="puck-btn" href={href}>
 										{linkLabel}
 									</a>
-								</p>
+								</div>
 							)}
 						</div>
 					</section>
@@ -625,9 +625,9 @@ export const config: Config<PuckProps> = {
 						title: { type: "text", label: "Card heading (H3)" },
 						body: { type: "textarea", label: "Card text" },
 						imageSrc: mediaField("Card image (optional)"),
-						imageAlt: { type: "text", label: "Card image alt text" },
-						linkLabel: { type: "text", label: "Link label (optional)", contentEditable: true },
-						linkHref: { type: "text", label: "Link URL (optional)" },
+						imageAlt: { type: "text", label: "Card image alt text (leave empty for decorative images)" },
+						linkLabel: { type: "text", label: "Button label (optional)", contentEditable: true },
+						linkHref: { type: "text", label: "Button URL (optional)" },
 					},
 				},
 			},

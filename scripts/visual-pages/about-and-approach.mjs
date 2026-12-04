@@ -61,12 +61,12 @@ export default async function build() {
 	const noteBlocks = noteChildren.filter((b) => b !== noteHeadingBlock);
 	assert(noteBlocks.length >= 2, "note: expected at least 2 non-heading blocks");
 	// The WP reference links the last paragraph to the Significance of Semantics article.
-	// The native PT lost the anchor — restore it as the section link.
+	// The native PT lost the anchor — restore it as an inline link inside the body — the same citation pattern the Approach section uses (a standalone section link now renders as a button).
 	const noteLinkLabel = "The Significance of Semantics: Person-First Language: Why It Matters";
 	const noteLinkHref = "https://www.autistichoya.com/2011/08/significance-of-semantics-person-first.html";
 	const noteLinkText = ptText(noteBlocks[noteBlocks.length - 1], "note link");
 	assert(noteLinkText === noteLinkLabel, `note link text mismatch: got "${noteLinkText}"`);
-	const noteBody = await ptBodyHtml(noteBlocks.slice(0, -1), "note");
+	const noteBody = await ptBodyHtml(noteBlocks.slice(0, -1), "note") + `<p><a href="${noteLinkHref}">${noteLinkLabel}</a></p>`;
 
 	const puckData = {
 		root: {},
@@ -117,8 +117,8 @@ export default async function build() {
 					textScale: "default",
 					spacing: "default",
 					width: "default",
-					linkLabel: noteLinkLabel,
-					linkHref: noteLinkHref,
+					linkLabel: "",
+					linkHref: "",
 				},
 			},
 		],
