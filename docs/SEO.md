@@ -169,4 +169,4 @@ BASE=http://127.0.0.1:<preview-port> pnpm test   # snapshots, links, nav, axe �
 ```
 
 The full pipeline and what "done" means live in `docs/RELEASE-PLAYBOOK.md`.
-Lighthouse on the live URL: `~/.local/bin/lighthouse-safe <url> --preset mobile --summary-only` — read the warm re-run, not the first-visit cold score.
+Lighthouse on the live URL: `/usr/local/bin/lighthouse-safe <url> --preset mobile --summary-only` — read the warm re-run, not the first-visit cold score.

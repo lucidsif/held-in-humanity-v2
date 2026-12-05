@@ -29,7 +29,7 @@ node scripts/release/verify.mjs --url <live-url> --lighthouse
 
 This runs `smoke.mjs` (status, title markers, editor markers, noindex-on-staging check) then `audit-seo-perf.mjs` (canonical/og/JSON-LD/perf hints), and prints Lighthouse commands. Exit 1 = a check failed.
 
-- **Lighthouse**: `~/.local/bin/lighthouse-safe <url> --preset mobile --summary-only` (and `--preset desktop`). First-visit cold scores can read 99; warm-cache runs are the real signal (this site lands 100 warm). Do not chase the cold score by busting the edge cache.
+- **Lighthouse**: `/usr/local/bin/lighthouse-safe <url> --preset mobile --summary-only` (and `--preset desktop`). First-visit cold scores can read 99; warm-cache runs are the real signal (this site lands 100 warm). Do not chase the cold score by busting the edge cache.
 - **If the live URL is unreachable from the sandbox**, do the two read-only checks from the host terminal — they need no auth, no tokens, and no writes.
 - After a pass: record the version/result in `docs/CLOUDFLARE-MIGRATION.md` and the state in the docs, then commit the docs update.
 

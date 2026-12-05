@@ -36,7 +36,7 @@ Or directly: `pnpm run smoke` (status / title / editor markers / staging-noindex
 If headless Chrome is available on the machine, run Lighthouse against the live URL:
 
 ```bash
-~/.local/bin/lighthouse-safe <live-url> --preset mobile --summary-only
+/usr/local/bin/lighthouse-safe <live-url> --preset mobile --summary-only
 ```
 
 - A cold first-visit score can read **99**; warm-cache runs are the real signal (this site lands **100** warm). Do not "fix" a cold 99 by busting the edge cache — the cache is a feature (see `docs/SITE-ARCHITECTURE.md` → Production state).

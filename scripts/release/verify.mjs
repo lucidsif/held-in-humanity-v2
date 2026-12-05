@@ -55,8 +55,8 @@ const audit = run("Audit — SEO + performance (meta, canonical, og, JSON-LD, pe
 
 if (PRINT_LH) {
 	console.log(`\nLighthouse (run where headless Chrome is allowed, e.g. the host terminal):`);
-	console.log(`  ~/.local/bin/lighthouse-safe ${BASE} --preset mobile --summary-only`);
-	console.log(`  ~/.local/bin/lighthouse-safe ${BASE} --preset desktop --summary-only`);
+	console.log(`  /usr/local/bin/lighthouse-safe ${BASE} --preset mobile --summary-only`);
+	console.log(`  /usr/local/bin/lighthouse-safe ${BASE} --preset desktop --summary-only`);
 	console.log(`Note: a cold first-visit score can read 99 while warm-cache runs read 100.`);
 	console.log(`The warm number is the real signal; do not chase the cold one by busting the edge cache.`);
 }
