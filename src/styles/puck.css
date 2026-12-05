@@ -133,7 +133,6 @@
 .puck-rich p { margin: 0 0 0.9rem; }
 .puck-rich p:last-child { margin-bottom: 0; }
 .puck-rich ul, .puck-rich ol { margin: 0 0 0.9rem; padding-left: 1.5rem; }
-.puck-rich ul[role="list"], .puck-rich ol[role="list"] { padding-left: 1.5rem; }
 .puck-rich li { margin-bottom: 0.35rem; }
 .puck-rich blockquote {
 	margin: 0 0 0.9rem;

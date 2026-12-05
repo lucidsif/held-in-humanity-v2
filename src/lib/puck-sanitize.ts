@@ -45,7 +45,7 @@ export function sanitizePuckHtml(raw: unknown): string {
 		if (tag === "b") return "<strong>";
 		if (tag === "i") return "<em>";
 		if (tag === "del") return "<s>";
-		if (tag === "ul") return '<ul role="list">';
+		if (tag === "ul") return '<ul>';
 		if (tag === "a") {
 			const hrefMatch = rawAttrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
 			const href = (hrefMatch?.[1] ?? hrefMatch?.[2] ?? hrefMatch?.[3] ?? "").trim();

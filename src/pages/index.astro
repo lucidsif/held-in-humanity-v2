@@ -102,7 +102,7 @@ if (native) {
 				<RichCopy copy={copy} field="intro_p1" />
 				<RichCopy copy={copy} field="intro_p2" />
 				<RichInline copy={copy} field="intro_h2" as="h2" />
-				<ul role="list" {...copy.edit("intro_bullets")}>
+				<ul {...copy.edit("intro_bullets")}>
 					{copy.list("intro_bullets").map((item) => <li>{item}</li>)}
 				</ul>
 				<Cta node={ctaNode(copy, "intro", "flat")} />
@@ -179,11 +179,11 @@ if (native) {
 						<RichInline copy={copy} field="practices_h2" as="h2" />
 						<RichCopy copy={copy} field="practices_p" />
 						<RichInline copy={copy} field="practices_list_h3" as="h3" />
-						<ul role="list" {...copy.edit("practices_bullets")}>
+						<ul {...copy.edit("practices_bullets")}>
 							{copy.list("practices_bullets").map((item) => <li>{item}</li>)}
 						</ul>
 						<RichInline copy={copy} field="practices_not_h3" as="h3" />
-						<ul role="list" {...copy.edit("practices_not_bullets")}>
+						<ul {...copy.edit("practices_not_bullets")}>
 							{copy.list("practices_not_bullets").map((item) => <li>{item}</li>)}
 						</ul>
 						<Cta node={ctaNode(copy, "practices", "flat")} />

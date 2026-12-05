@@ -4,11 +4,11 @@ import { sanitizePuckHtml } from "../src/lib/puck-sanitize.ts";
 import { runPuckChecks } from "../scripts/puck/check.mjs";
 
 describe("src/lib/puck-sanitize.ts", () => {
-	test("keeps safe rich formatting and adds role=list on ul", () => {
+	test("keeps safe rich formatting and emits <ul>", () => {
 		const html = sanitizePuckHtml(
 			'<p>Hello <strong>world</strong>, <em>friend</em>, <s>old</s>, <code>code</code>.</p><ul><li>One</li></ul>',
 		);
-		assert.equal(html, '<p>Hello <strong>world</strong>, <em>friend</em>, <s>old</s>, <code>code</code>.</p><ul role="list"><li>One</li></ul>');
+		assert.equal(html, '<p>Hello <strong>world</strong>, <em>friend</em>, <s>old</s>, <code>code</code>.</p><ul><li>One</li></ul>');
 	});
 
 	test("strips scripts, event handlers, inline styles, and unsafe javascript: links", () => {

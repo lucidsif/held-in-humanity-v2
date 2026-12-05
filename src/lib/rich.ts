@@ -136,13 +136,13 @@ const richWrap: Wrap = (text, marks) => {
 /** Inline HTML with strong, em and safe links. Anything else keeps its text and loses its markup. */
 export const renderRich = (value: unknown, ctx: RichContext = {}) => render(value, richWrap, true, ctx);
 
-/** Block HTML with paragraphs and bullet lists (ul[role="list"]), strong, em and safe links. */
+/** Block HTML with paragraphs and bullet lists, strong, em and safe links. */
 export function renderBlocks(value: unknown, ctx: RichContext = {}): string {
 	const out: string[] = [];
 	let listItems: string[] = [];
 	const flushList = () => {
 		if (listItems.length > 0) {
-			out.push(`<ul role="list">${listItems.map((item) => `<li>${item}</li>`).join("")}</ul>`);
+			out.push(`<ul>${listItems.map((item) => `<li>${item}</li>`).join("")}</ul>`);
 			listItems = [];
 		}
 	};
