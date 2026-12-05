@@ -33,15 +33,15 @@ node scripts/release/verify.mjs --url <live-url> --lighthouse
 
 Or directly: `pnpm run smoke` (status / title / editor markers / staging-noindex) and `node scripts/release/audit-seo-perf.mjs --url <live-url>` (canonical, og, JSON-LD, perf hints, media size). Both are plain GETs; neither deploys, writes, or logs visitor data. `verify.mjs` exits 1 on any failure.
 
-### Perf gate — mobile performance is a checked contract
+### Perf gate — 4x100 in both viewports is a checked contract
 
 ```bash
 pnpm run perf:gate -- --url <live-url>
 ```
 
-The gate runs `/usr/local/bin/lighthouse-safe --preset mobile --summary-only` across warm runs and **fails (exit 1) unless the final run scores 100**, with FCP/LCP/TBT/CLS/SI checked against the healthy envelope (see `scripts/release/perf-gate.mjs`). It never deploys, writes, or logs visitor data. If the wrapper refuses the target (e.g. a host blocked by the sandbox allowlist), the gate fails with the refusal — do not treat it as a pass; run the same command from the host terminal instead. Cold first-visit scores can read **99**; the warm re-run is the gate — do not bust the edge cache to chase a cold 99 (the cache is a feature; see `docs/SITE-ARCHITECTURE.md` → Production state).
+The gate runs `/usr/local/bin/lighthouse-safe --summary-only` across warm runs — **two runs in each viewport (mobile and desktop)** — and **fails (exit 1) unless every score is 100 in both viewports** (performance, accessibility, best-practices, SEO), with FCP/LCP/TBT/CLS/SI checked against the healthy envelope (see `scripts/release/perf-gate.mjs`). It never deploys, writes, or logs visitor data. If the wrapper refuses the target (e.g. a host blocked by the sandbox allowlist), the gate fails with the refusal — do not treat it as a pass; run the same command from the host terminal instead. Cold first-visit scores can read **99**; the warm re-run is the gate — do not bust the edge cache to chase a cold 99 (the cache is a feature; see `docs/SITE-ARCHITECTURE.md` → Production state).
 
-For desktop, the same wrapper works with `--preset desktop` — a desktop 99 is acceptable (worker TTFB); mobile is the gated one.
+The gate runs both viewports by default; `--preset mobile` or `--preset desktop` narrows it to one. A cold first-visit score can read 99 — the warm re-run is the gate.
 
 ## 4. Close the loop
 

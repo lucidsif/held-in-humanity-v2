@@ -4,16 +4,18 @@
 // The playbook's Lighthouse step used to be "run the command, look at the
 // number" — which left 100 to chance. This gate makes it a checked contract:
 //
-//   node scripts/release/perf-gate.mjs --url <live> [--runs 2] [--preset mobile]
+//   node scripts/release/perf-gate.mjs --url <live> [--runs 2] [--preset both]
 //
-// It runs /usr/local/bin/lighthouse-safe N times (warm re-run for determinism),
-// parses the summary JSON, and exits 1 unless the FINAL run scores 100 on
-// mobile performance — and every metric stays inside the healthy envelope.
+// It runs /usr/local/bin/lighthouse-safe N times per viewport (warm re-run for
+// determinism), parses the summary JSON, and exits 1 unless every score is 100
+// in BOTH viewports — performance, accessibility, best-practices and SEO —
+// and every metric stays inside the healthy envelope. A four-score pass in one
+// viewport is not a pass; the contract is 4x100 in both.
 //
 // It never deploys, writes, or logs visitor data. Exit codes:
-//   0 = pass (warm run performance == 100)
-//   1 = fail (score below 100 or a metric outside the envelope, or the wrapper
-//       refused the target)
+//   0 = pass (all 4 scores 100 in both viewports, metrics inside envelope)
+//   1 = fail (any score below 100, any metric outside the envelope, or the
+//       wrapper refused the target)
 //   2 = usage error
 import { spawnSync } from "node:child_process";
 
@@ -24,10 +26,12 @@ const flag = (name, fallback) => {
 };
 const url = flag("--url", null);
 const runs = Math.max(1, Number.parseInt(flag("--runs", "2"), 10) || 2);
-const preset = flag("--preset", "mobile");
+// --preset mobile|desktop|both (default both). The 4x100 contract is
+// measured across both viewports — the gate fails if either side regresses.
+const preset = flag("--preset", "both");
 
 if (!url) {
-	console.error("Usage: node scripts/release/perf-gate.mjs --url <base> [--runs 2] [--preset mobile|desktop]");
+	console.error("Usage: node scripts/release/perf-gate.mjs --url <base> [--runs 2] [--preset mobile|desktop|both]");
 	process.exit(2);
 }
 const BASE = url.replace(/\/$/, "");
@@ -38,17 +42,19 @@ try {
 	console.error(`--url must be a valid http(s) URL, got: ${BASE}`);
 	process.exit(2);
 }
-if (!/^(mobile|desktop)$/.test(preset)) {
-	console.error(`--preset must be 'mobile' or 'desktop', got: ${preset}`);
+if (!/^(mobile|desktop|both)$/.test(preset)) {
+	console.error(`--preset must be 'mobile', 'desktop', or 'both', got: ${preset}`);
 	process.exit(2);
 }
+const presets = preset === "both" ? ["mobile", "desktop"] : [preset];
 
 const LIGHTHOUSE = process.env.LIGHTHOUSE_SAFE ?? "/usr/local/bin/lighthouse-safe";
 
 // Healthy envelope (measured envelope on this site, 2026-12-05 — see
 // docs/wp-vs-emdash.html). Scoring 100 already implies these pass; the
 // explicit bounds make a marginal regression fail loudly with a metric,
-// not just an opaque score.
+// not just an opaque score. Applies to both viewports — mobile is the
+// gated performance preset; desktop 100 implies the envelope passes too.
 const ENVELOPE = {
 	fcp_ms: 1200,
 	lcp_ms: 1600,
@@ -58,56 +64,61 @@ const ENVELOPE = {
 	ttfb_ms: 2000, // diagnostic — reported, not gated
 };
 
+const SCORE_KEYS = ["performance", "accessibility", "best-practices", "seo"];
+
 const failures = [];
 const results = [];
 
-for (let i = 1; i <= runs; i += 1) {
-	console.log(`\n=== Run ${i}/${runs} (${preset}): ${BASE} ===`);
-	const r = spawnSync(LIGHTHOUSE, [BASE, "--preset", preset, "--summary-only"], {
-		cwd: process.cwd(),
-		encoding: "utf8",
-		timeout: 5 * 60 * 1000,
-	});
+for (const presetLabel of presets) {
+	for (let i = 1; i <= runs; i += 1) {
+		console.log(`\n=== Run ${i}/${runs} (${presetLabel}): ${BASE} ===`);
+		const r = spawnSync(LIGHTHOUSE, [BASE, "--preset", presetLabel, "--summary-only"], {
+			cwd: process.cwd(),
+			encoding: "utf8",
+			timeout: 5 * 60 * 1000,
+		});
 
-	if (r.error || r.status !== 0) {
-		const detail = (r.stdout || "").trim() || (r.stderr || "").trim() || (r.error?.message ?? "unknown");
-		console.log(`wrapper refused/failed (run ${i}): ${detail}`);
-		failures.push(`lighthouse-safe run ${i} refused or failed: ${detail}`);
-		results.push(null);
-		continue;
-	}
+		if (r.error || r.status !== 0) {
+			const detail = (r.stdout || "").trim() || (r.stderr || "").trim() || (r.error?.message ?? "unknown");
+			console.log(`wrapper refused/failed (run ${i}/${presetLabel}): ${detail}`);
+			failures.push(`lighthouse-safe run ${i}/${presetLabel} refused or failed: ${detail}`);
+			results.push(null);
+			continue;
+		}
 
-	let report;
-	try {
-		report = JSON.parse(r.stdout);
-	} catch {
-		console.log(`could not parse wrapper output (run ${i})`);
-		failures.push(`lighthouse-safe run ${i} returned unparseable output`);
-		results.push(null);
-		continue;
-	}
-	results.push(report);
+		let report;
+		try {
+			report = JSON.parse(r.stdout);
+		} catch {
+			console.log(`could not parse wrapper output (run ${i}/${presetLabel})`);
+			failures.push(`lighthouse-safe run ${i}/${presetLabel} returned unparseable output`);
+			results.push(null);
+			continue;
+		}
+		results.push(report);
 
-	const s = report.scores ?? {};
-	const m = report.metrics ?? {};
-	console.log(`performance=${s.performance ?? "?"} accessibility=${s.accessibility ?? "?"} best-practices=${s["best-practices"] ?? "?"} seo=${s.seo ?? "?"}`);
-	console.log(`fcp=${m.fcp_ms ?? "?"} ms  lcp=${m.lcp_ms ?? "?"} ms  tbt=${m.tbt_ms ?? "?"} ms  cls=${m.cls ?? "?"}  si=${m.si_ms ?? "?"} ms  ttfb=${m.ttfb_ms ?? "?"} ms`);
-	const issues = (report.top_issues ?? []).map((t) => `${t.id}(${t.displayValue ?? "no value"})`).join(", ");
-	if (issues) console.log(`insight-level findings (not score-affecting): ${issues}`);
+		const s = report.scores ?? {};
+		const m = report.metrics ?? {};
+		console.log(`performance=${s.performance ?? "?"} accessibility=${s.accessibility ?? "?"} best-practices=${s["best-practices"] ?? "?"} seo=${s.seo ?? "?"}`);
+		console.log(`fcp=${m.fcp_ms ?? "?"} ms  lcp=${m.lcp_ms ?? "?"} ms  tbt=${m.tbt_ms ?? "?"} ms  cls=${m.cls ?? "?"}  si=${m.si_ms ?? "?"} ms  ttfb=${m.ttfb_ms ?? "?"} ms`);
+		const issues = (report.top_issues ?? []).map((t) => `${t.id}(${t.displayValue ?? "no value"})`).join(", ");
+		if (issues) console.log(`insight-level findings (not score-affecting): ${issues}`);
 
-	if (s.performance !== 100) {
-		failures.push(`run ${i}: performance score ${s.performance} < 100 (required)`);
-	}
-	for (const key of ["fcp_ms", "lcp_ms", "tbt_ms", "cls", "si_ms"]) {
-		const v = m[key];
-		if (typeof v === "number" && v > ENVELOPE[key]) {
-			failures.push(`run ${i}: metric ${key}=${v} exceeds envelope (${ENVELOPE[key]})`);
+		for (const key of SCORE_KEYS) {
+			if (s[key] !== 100) {
+				failures.push(`run ${i}/${presetLabel}: ${key} ${s[key] ?? "?"} < 100 (required)`);
+			}
+		}
+		for (const key of ["fcp_ms", "lcp_ms", "tbt_ms", "cls", "si_ms"]) {
+			const v = m[key];
+			if (typeof v === "number" && v > ENVELOPE[key]) {
+				failures.push(`run ${i}/${presetLabel}: metric ${key}=${v} exceeds envelope (${ENVELOPE[key]})`);
+			}
 		}
 	}
 }
 
 console.log("\n=== Summary ===");
-const last = results[results.length - 1];
 if (failures.length > 0) {
 	for (const f of failures) console.error(`FAIL: ${f}`);
 	console.error(
@@ -116,6 +127,6 @@ if (failures.length > 0) {
 	);
 	process.exit(1);
 }
-console.log(`PASS — ${runs}/${runs} run(s) scored 100 (final: ${last.scores.performance}), all metrics inside the healthy envelope.`);
+console.log(`PASS — ${runs}/${runs} run(s) per viewport, all 4 scores 100 in both viewports, all metrics inside the healthy envelope.`);
 console.log("Re-run after each deploy; the live score is the real signal — do not bust the edge cache to chase a cold 99.");
 process.exit(0);
