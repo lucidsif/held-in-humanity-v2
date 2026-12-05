@@ -148,7 +148,7 @@ automatically via the same wiring) without touching code.
 
 ## Known gaps (not done)
 
-- **Lighthouse measured 2026-12-04** — mobile 99 cold (first-ever uncached visit) → 100 warm (3 consecutive re-runs; Speed index 3.0s → 1.56s, TBT 80ms → 21ms). Warm score is the real signal; a cold 99 is network + origin render, not app debt. Desktop is not yet measured — that is the remaining gap.
+- **Lighthouse measured 2026-12-04** on the live URL — mobile 99 cold (first-ever uncached visit) → 100 warm (3 consecutive re-runs; Speed index 3.0s → 1.56s, TBT 80ms → 21ms). Warm score is the real signal; a cold 99 is network + origin render, not app debt. **Measured again 2026-12-05** (3/3 warm runs 100; mobile FCP ~0.94s / LCP ~1.24s / TBT 0 / CLS 0 / SI ~0.94–1.53s; desktop 99 — worker TTFB). The mobile number is now a checked contract, not a printout — see Verification below.
 - **Per-page og:image not set** — every page shares the site share card
   until the editor sets SEO images per entry in the admin.
 - **No apex** — `heldinhumanity.com` (and its noindex-strip path) stays
@@ -169,4 +169,4 @@ BASE=http://127.0.0.1:<preview-port> pnpm test   # snapshots, links, nav, axe �
 ```
 
 The full pipeline and what "done" means live in `docs/RELEASE-PLAYBOOK.md`.
-Lighthouse on the live URL: `/usr/local/bin/lighthouse-safe <url> --preset mobile --summary-only` — read the warm re-run, not the first-visit cold score.
+Lighthouse on the live URL (the gate — fails on any run below 100): `pnpm run perf:gate -- --url <site-url>` — runs the mobile preset across warm runs and enforces performance == 100 with the healthy envelope; a cold 99 is not a pass, the warm re-run is. For desktop, `/usr/local/bin/lighthouse-safe <url> --preset desktop --summary-only` (a 99 is expected — worker TTFB; not the gated one).

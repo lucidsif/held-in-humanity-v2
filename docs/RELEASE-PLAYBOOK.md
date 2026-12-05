@@ -33,14 +33,15 @@ node scripts/release/verify.mjs --url <live-url> --lighthouse
 
 Or directly: `pnpm run smoke` (status / title / editor markers / staging-noindex) and `node scripts/release/audit-seo-perf.mjs --url <live-url>` (canonical, og, JSON-LD, perf hints, media size). Both are plain GETs; neither deploys, writes, or logs visitor data. `verify.mjs` exits 1 on any failure.
 
-If headless Chrome is available on the machine, run Lighthouse against the live URL:
+### Perf gate — mobile performance is a checked contract
 
 ```bash
-/usr/local/bin/lighthouse-safe <live-url> --preset mobile --summary-only
+pnpm run perf:gate -- --url <live-url>
 ```
 
-- A cold first-visit score can read **99**; warm-cache runs are the real signal (this site lands **100** warm). Do not "fix" a cold 99 by busting the edge cache — the cache is a feature (see `docs/SITE-ARCHITECTURE.md` → Production state).
-- If the sandbox cannot reach the live URL (workers.dev may be blocked), do the same two checks from the host terminal — they need no auth, tokens, or writes.
+The gate runs `/usr/local/bin/lighthouse-safe --preset mobile --summary-only` across warm runs and **fails (exit 1) unless the final run scores 100**, with FCP/LCP/TBT/CLS/SI checked against the healthy envelope (see `scripts/release/perf-gate.mjs`). It never deploys, writes, or logs visitor data. If the wrapper refuses the target (e.g. a host blocked by the sandbox allowlist), the gate fails with the refusal — do not treat it as a pass; run the same command from the host terminal instead. Cold first-visit scores can read **99**; the warm re-run is the gate — do not bust the edge cache to chase a cold 99 (the cache is a feature; see `docs/SITE-ARCHITECTURE.md` → Production state).
+
+For desktop, the same wrapper works with `--preset desktop` — a desktop 99 is acceptable (worker TTFB); mobile is the gated one.
 
 ## 4. Close the loop
 
