@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="WordPress vs EmDash for Held in Humanity — measured, both audiences: what the two builds hold, what they weigh, how they deploy, and when to keep WordPress.">
+<meta name="description" content="WordPress vs EmDash for Held in Humanity — measured both builds: LOC, plugins, page weight, Lighthouse, attack surface, and what to know before choosing. Written for a non-technical owner first, a builder second.">
 <title>WordPress vs EmDash — measured — Held in Humanity</title>
 <style>
   :root {
     --navy: #00193e; --cream: #f9f6ef; --white: #ffffff; --teal: #247277; --teal-mint: #dcf0ee;
     --ink: #00193e; --muted: #3c4858; --line: #e3e0d4; --amber: #ffd66b; --focus: #ffc42e;
-    --ok: #1d7443; --warn: #836000; --bad: #a8341e;
+    --ok: #1d7443; --warn: #836000; --bad: #a8341e; --code-bg: #0f1d2e; --code-ink: #e8eef5;
   }
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -47,7 +47,7 @@
   .tbl th, .tbl td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
   .tbl th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
   .tbl tr:last-child td { border-bottom: none; }
-  .tbl td .num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--navy); }
+  .tbl td .num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--navy); white-space: nowrap; }
   .scroll-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   @media (max-width: 720px) { .tbl { min-width: 560px; } }
   .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
@@ -55,17 +55,22 @@
   .bars { display: grid; gap: 14px; margin: 18px 0 6px; }
   .bar-row { display: grid; gap: 5px; }
   .bar-row .lab { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 700; color: var(--navy); }
-  .bar-row .lab .val { font-variant-numeric: tabular-nums; color: var(--teal); }
+  .bar-row .lab .val { font-variant-numeric: tabular-nums; color: var(--teal); white-space: nowrap; }
   .bar { display: block; height: 14px; border-radius: 999px; background: #efece3; overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 999px; background: var(--teal); }
   .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff; border: 1px solid var(--line); margin: 0 6px 8px 0; }
-  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
   .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
   .vs .col { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--white); }
   .vs .col h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; border: 0; padding: 0; }
   .vs .col ul { padding-left: 18px; font-size: 15.5px; }
   .vs .col li { margin-bottom: 5px; }
   @media (max-width: 720px) { .vs { grid-template-columns: 1fr; } }
+  .snippet { margin: 16px 0; border-radius: 12px; border: 2px solid var(--navy); overflow: hidden; background: var(--code-bg); }
+  .snippet .snippet-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 10px 16px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #ffd66b; background: #16273b; border-bottom: 1px solid #2a3f57; }
+  .snippet .snippet-head .src { color: #c9ced6; letter-spacing: .06em; font-weight: 700; text-transform: none; }
+  .snippet pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; color: var(--code-ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .snippet code { font-family: inherit; }
+  .snippet-note { font-size: 13px; color: var(--muted); border-left: 4px solid var(--amber); padding: 8px 12px; margin: 8px 0 0; }
   footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
   footer .brand { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
@@ -87,9 +92,11 @@
   <div class="wrap">
     <a href="#plain">In plain words</a>
     <a href="#numbers">The numbers</a>
+    <a href="#snippets">Snippets</a>
     <a href="#surface">Attack surface</a>
+    <a href="#determinism">Code, content &amp; media</a>
     <a href="#caveats">Honest gaps</a>
-    <a href="#keep">When keep WP</a>
+    <a href="#keep">When to keep WP</a>
   </div>
 </nav>
 
@@ -97,24 +104,24 @@
 
   <p class="eyebrow">Held in Humanity · WP → EmDash</p>
   <h1>WordPress vs EmDash — the same site, two builds, side by side</h1>
-  <p class="lede">The site this engagement started from was a WordPress build; this repo is the same site rebuilt on EmDash. This page compares the two <strong>with real numbers</strong> — folder size, lines of code, plugin count, page weight, and attack surface. It is written for two readers: someone with no technical background, first; the person who built it, second.</p>
+  <p class="lede">The site this engagement started from was a WordPress build; this repo is the same site rebuilt on EmDash. This page compares the two <strong>with real numbers</strong> — folders, lines of code, plugins, page weight, performance, attack surface — written for two readers: someone with no technical background, first; the person who built it, second. Measured 2026-12-05.</p>
 
   <section id="plain" aria-labelledby="plain-h">
     <span class="audience-tag plain">For you — plain language</span>
     <h2 id="plain-h">What changed and why, in plain words</h2>
 
-    <p>The old WordPress site was <strong>a big, plugin-heavy machine</strong>: a core CMS, a theme you did not write, 5 plugins, 2 themes, and a custom accessibility layer in the theme's child overrides. Every feature — forms, layout, navigation, accessibility — depended on one of those pieces, and each one had to be tracked, updated and re-checked by hand.</p>
-    <p>This site is <strong>a small, owned codebase</strong>: about 15,000 lines, 4 native plugins, zero client React, everything in one git repo. You don't export it — you clone it. You don't track plugins — you install a lockfile. You don't re-verify after an update — you run one command.</p>
+    <p>The old WordPress site was <strong>a big, plugin-heavy machine</strong>: a core CMS, a theme you never wrote, <strong>15 plugins</strong> (of which roughly 5–6 did real visible work), <strong>6 themes</strong> (4 of them stock defaults), a child theme that carried the whole accessibility layer, and a 385 MB media folder. Every feature — the forms, the layout, the navigation, the accessibility work — depended on one of those pieces, and each one had to be tracked, updated and re-checked by hand.</p>
+    <p>This site is <strong>a small, owned codebase</strong>: roughly <strong>18,500 lines of hand-written code</strong> across about 130 files, 5 native plugins, <strong>0 client React</strong> on public pages, and everything in one git repository. You don't export it — you clone it. You don't track 15 plugins — you install a lockfile. You don't re-verify after an update — you run one command.</p>
 
     <ul>
       <li><strong>Easier to understand.</strong> Every page is a JSON block array rendered by one small renderer. A new person can hold the whole site in their head.</li>
       <li><strong>Easier to keep.</strong> Changes are git diffs you can review, and every check runs with one command.</li>
       <li><strong>Easier to deploy.</strong> One command (<code>wrangler deploy</code>) to a free-tier Cloudflare account — same content, same pages.</li>
-      <li><strong>More portable.</strong> Cloudflare is the tested path today; the same build runs on a self-hosted Node server with a different adapter. Neither path needs WordPress's stack.</li>
+      <li><strong>Easier to hand to a new contributor.</strong> A <code>git clone</code> reproduces the code; there is no database dump to hold the piece together.</li>
     </ul>
 
     <div class="callout">
-      <p><strong>The short version:</strong> the WordPress build is powerful but fragile — a hundred thousand lines of borrowed code, with the accessibility work sitting on the theme. The EmDash build is smaller, owned, tested, and reproducible — everything the accessibility work needs is in the code you control.</p>
+      <p><strong>The short version:</strong> the WordPress build is powerful but fragile — millions of lines of borrowed code, with the accessibility work sitting on top. The EmDash build is smaller, owned, tested, and reproducible — everything the accessibility work needs is in the code you control.</p>
     </div>
   </section>
 
@@ -122,51 +129,124 @@
     <span class="audience-tag dev">For developers — measured</span>
     <h2 id="numbers-h">The numbers, verified</h2>
 
-    <p><strong>WordPress</strong> = the reference capture from the client's live WordPress build (<code>reference/wp/</code>, gitignored). <strong>EmDash</strong> = this repo. Every figure below is measured, not estimated — sources noted per row.</p>
+    <p><strong>WordPress</strong> = the exact Local Sites clone at <code>localhost:10016</code> (<code>/Users/lucid_ego/Local Sites/heldinhumanityforever</code>) — same themes, plugins, DB and media as the live site. <strong>EmDash</strong> = this repo. Every figure below is measured, not estimated.</p>
 
-    <div class="bars" role="list" aria-label="Lines of code: WordPress ~103 KB vs EmDash ~15 KB">
-      <div class="bar-row" role="listitem">
-        <span class="lab"><span>Lines of code (theme)</span><span class="val">~103,000 vs ~15,000</span></span>
+    <div class="bars">
+      <div class="bar-row">
+        <span class="lab"><span>Whole-repo code</span><span class="val">2.92M lines vs ~18.5k lines</span></span>
         <span class="bar"><i style="width:100%; background: var(--bad);"></i></span>
       </div>
-      <div class="bar-row" role="listitem">
-        <span class="lab"><span>Lines of code (whole repo)</span><span class="val">~103,000 vs 25,600</span></span>
-        <span class="bar"><i style="width:100%; background: var(--bad);"></i></span>
+      <div class="bar-row">
+        <span class="lab"><span>App code (non-core)</span><span class="val">~1.10M vs ~7.9k</span></span>
+        <span class="bar"><i style="width:99%; background: var(--bad);"></i></span>
       </div>
-      <div class="bar-row" role="listitem">
-        <span class="lab"><span>Public page size (home)</span><span class="val">~99 KB vs ~60 KB</span></span>
+      <div class="bar-row">
+        <span class="lab"><span>Home page weight</span><span class="val">~100 KB vs ~60 KB</span></span>
         <span class="bar"><i style="width:65%; background: var(--teal);"></i></span>
       </div>
-      <div class="bar-row" role="listitem">
-        <span class="lab"><span>Script tags (home)</span><span class="val">26 vs 2</span></span>
+      <div class="bar-row">
+        <span class="lab"><span>Script tags on home</span><span class="val">25 vs 1</span></span>
+        <span class="bar"><i style="width:6%; background: var(--teal);"></i></span>
+      </div>
+      <div class="bar-row">
+        <span class="lab"><span>CSS links on home</span><span class="val">31 vs 2</span></span>
         <span class="bar"><i style="width:8%; background: var(--teal);"></i></span>
       </div>
     </div>
 
     <div class="scroll-table">
       <table class="tbl">
-        <thead><tr><th scope="col">Metric</th><th scope="col">WordPress (reference)</th><th scope="col">EmDash (this site)</th></tr></thead>
+        <thead><tr><th scope="col">Metric</th><th scope="col">WordPress (exact Local Sites clone)</th><th scope="col">EmDash (this site)</th></tr></thead>
         <tbody>
-          <tr><td>Lines of code (app code)</td><td><span class="num">~103,000</span></td><td><span class="num">~15,100</span> (ts/tsx/mjs/js/astro/css)</td></tr>
-          <tr><td>Code + docs + config (whole tree)</td><td>—</td><td><span class="num">25,600</span> (incl. ~6k HTML docs, ~3k JSON, ~2k Astro)</td></tr>
-          <tr><td>Files (app code)</td><td><span class="num">281</span> (171 PHP · 46 JS · 64 CSS)</td><td><span class="num">~100</span> (src + scripts + tests + seed)</td></tr>
-          <tr><td>Folder size (app + assets)</td><td><span class="num">12 MB</span> theme + <span class="num">8.7 MB</span> images (+ 68.5 MB extraction junk in reference/wp/)</td><td><span class="num">14 MB</span> public/ (media + fonts) + <span class="num">~1.6 MB</span> code (src + scripts + tests + seed)</td></tr>
-          <tr><td>Plugins / add-ons</td><td><span class="num">5</span> (WPForms, SiteOrigin Panels + SO Widgets Bundle, wp-accessibility, hover-effects) + <span class="num">2 themes</span> (Hestia + hestia-child)</td><td><span class="num">4</span> native plugins (contact, docs, visual-editor, cloudflare-email) + Puck editor (npm)</td></tr>
-          <tr><td>Client-side JS on home</td><td><span class="num">26</span> script tags (jQuery, Bootstrap, Hestia theme, per-widget CSS) — all localhost-captured</td><td><span class="num">2</span> script tags (one 5.4 KB disclosure-nav module + the page shell) — live prod</td></tr>
-          <tr><td>CSS on home</td><td><span class="num">31</span> link tags (theme, bootstrap, ~20 widget-specific CSS files)</td><td><span class="num">2</span> link tags (one font sheet + stylesheet) — self-hosted fonts</td></tr>
-          <tr><td>Document weight (home)</td><td><span class="num">~99 KB</span> HTML (localhost capture)</td><td><span class="num">~60 KB</span> HTML (live prod, workers.dev)</td></tr>
-          <tr><td>Client React</td><td>n/a (jQuery, PHP)</td><td><span class="num">0</span> on public pages (React only powers the admin)</td></tr>
-          <tr><td>Dependencies</td><td>Theme + plugins pinned by WordPress installer + bundle</td><td><span class="num">9</span> deps + <span class="num">6</span> devDeps, lockfile-pinned</td></tr>
-          <tr><td>Data (prod)</td><td>MySQL dump + uploads (~88 MB of captured extracts)</td><td><span class="num">3.5 MB</span> local D1 (16 pages) + R2 media</td></tr>
-          <tr><td>Reproducibility</td><td>Manual export (AIO-style) of a live Local WP install — not a clean artifact</td><td><span class="num">git clone</span> + <code>pnpm install</code> + <code>pnpm build</code> — deterministic</td></tr>
-          <tr><td>Deploy</td><td>PHP host + MySQL; exports/imports, plugin re-checks</td><td>One command (<code>wrangler deploy</code>) to a free-tier Workers + D1 + R2 + KV account</td></tr>
+          <tr><td>Whole-repo code</td><td><span class="num">2,916,638</span> lines (1,344,842 PHP · 369,078 CSS · 1,202,718 JS) across 11,112 files</td><td><span class="num">~18,500</span> lines hand-written (src 7,900 · scripts 6,830 · tests 610 · seed 2,780 · configs ~340) across ~130 files; ~17,000 more auto-generated Cloudflare types excluded</td></tr>
+          <tr><td>Core (WordPress engine)</td><td><span class="num">~1.8M</span> lines — wp-includes (2,729 files, 1,556,177) + wp-admin (593 files, 248,876) + 16 root files</td><td><span class="num">0</span> — no CMS core; Astro + EmDash are the engine (~130 deps, lockfile-pinned)</td></tr>
+          <tr><td>Theme (parent)</td><td><span class="num">112,169</span> lines across 427 files (45,719 PHP · 56,192 CSS · 10,258 JS), incl. 11,799 vendored PHP; lockfile 726 packages (3 prod / 723 dev)</td><td><span class="num">—</span> theme is code in <code>src/</code> (~7,900 lines)</td></tr>
+          <tr><td>Custom code</td><td><span class="num">~5,100</span> — hestia-child (21 files, 4,852 lines) + 2 mu-plugins (270)</td><td><span class="num">~18,500</span> — the whole repo is owned code</td></tr>
+          <tr><td>Plugins</td><td><span class="num">15</span> installed (5 carry visible features: wpforms-lite, siteorigin-panels, so-widgets-bundle, wp-accessibility, hover-effects), <span class="num">975,057</span> lines across 5,217 files</td><td><span class="num">5</span> native plugins (contact, docs, visual-editor, email, puck)</td></tr>
+          <tr><td>Themes installed</td><td><span class="num">6</span> (hestia, hestia-child, twentytwentyfive/four/three/two) — 4 are stock defaults, unused</td><td><span class="num">1</span> (this repo's <code>src/</code>)</td></tr>
+          <tr><td>Media</td><td><span class="num">385 MB</span> — 1,373 uploaded files in <code>wp-content/uploads</code></td><td><span class="num">14 MB</span> — 36 committed files in <code>public/media</code></td></tr>
+          <tr><td>Home page weight</td><td><span class="num">~100 KB</span> HTML (25 script tags incl. jQuery 3.7.1 + jquery-migrate 3.4.1 + jQuery UI 1.14.2 + hestia + child-theme scripts)</td><td><span class="num">~60 KB</span> HTML (1 module script + 2 link tags + font preloads)</td></tr>
+          <tr><td>Dependencies</td><td>No package.json at the site root; core + theme + plugins pinned by the WP installer; parent theme ships a 726-package lockfile (3 prod)</td><td><span class="num">9</span> runtime + <span class="num">6</span> dev deps, lockfile-pinned</td></tr>
+          <tr><td>Client React</td><td>n/a (jQuery, PHP)</td><td><span class="num">0</span> on public pages (React only powers the admin + Puck canvas)</td></tr>
+          <tr><td>Deploy</td><td>PHP host + MySQL; exports/imports, plugin re-checks after every update</td><td>One command (<code>wrangler deploy</code>) to a free-tier Workers + D1 + R2 + KV account</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="callout">
-      <p><strong>Sources:</strong> WP figures from <code>reference/wp/INVENTORY.md</code> + <code>reference/screens/wp/home.html</code> (measured). EmDash figures from this repo + a live curl of <code>https://held-in-humanity.c4at.workers.dev/</code>. The WP "home" was captured locally, so nothing there is a live production measure — treat relative comparisons as directional, not absolute.</p>
+      <p><strong>Why WordPress is so big:</strong> the 2.92M-line repo is ~1.8M lines of WordPress core (wp-includes + wp-admin + root) plus the parent theme's 112k, 4 stock themes' ~13k, and 15 plugins' ~975k. Only ~5k lines — the child theme plus mu-plugins — are anything this site actually wrote. A "big WordPress site" is dominated by borrowed code, not by the site itself.</p>
     </div>
+
+    <h3 id="perf-h">Lighthouse — the same home page, two builds</h3>
+    <p><strong>WordPress</strong> measured on the exact Local Sites clone at <code>localhost:10016</code> (heldinhumanity.com itself is refused by this sandbox's SSRF allowlist — see honest gaps). <strong>EmDash</strong> measured on live production (<code>held-in-humanity.c4at.workers.dev</code>), 2026-12-05.</p>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th scope="col">Metric</th><th scope="col">WordPress — localhost</th><th scope="col">EmDash — live prod</th></tr></thead>
+        <tbody>
+          <tr><td>Performance — mobile</td><td><span class="num">54</span></td><td><span class="num">100</span></td></tr>
+          <tr><td>Performance — desktop</td><td><span class="num">74</span></td><td><span class="num">99</span></td></tr>
+          <tr><td>Accessibility — both</td><td><span class="num">99</span></td><td><span class="num">100</span></td></tr>
+          <tr><td>Best practices — both</td><td><span class="num">77</span></td><td><span class="num">100</span></td></tr>
+          <tr><td>SEO — both</td><td><span class="num">100</span></td><td><span class="num">100</span></td></tr>
+          <tr><td>Mobile FCP / LCP / CLS</td><td>3.2 s / 4.4 s / 1.00</td><td>947 ms / 1.24 s / 0.00</td></tr>
+          <tr><td>Mobile TTFB</td><td>93 ms</td><td>489 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><strong>Read directionally, not absolutely.</strong> The WP column is a localhost capture (same content, same DB, same plugins); the EmDash column is live production with a cold worker sometimes. The win is real regardless — the WP column is dragged down by render-blocking CSS, ~2.7 MB of unminified JS, a deliberate 1.00 CLS and a heading-order finding that the child theme works around in code; the EmDash column has none of these.</p>
+  </section>
+
+  <section id="snippets" aria-labelledby="snippets-h">
+    <span class="audience-tag dev">For developers — code, side by side</span>
+    <h2 id="snippets-h">Snippets: what the actual work looks like</h2>
+
+    <h3>1 · The disclosure nav (the accessibility-critical piece)</h3>
+    <p>The old site carried its WAI-ARIA disclosure model in the child theme — a ~270-line PHP walker that extends a parent class and duplicates half the nav-menu tree. This site emits the same model from one Astro component plus one 474-line vanilla module:</p>
+    <div class="snippet">
+      <div class="snippet-head"><span>Hestia Child — nav-walker.php (excerpt)</span><span class="src">WordPress</span></div>
+      <pre><code>class HeldHH_Disclosure_Navwalker extends Walker_Nav_Menu {
+    public function start_lvl( $output, $depth = 0, $args = null ) {
+        // NO role="menu" — the disclosure pattern uses no menu roles.
+        $output .= '&lt;ul class="sub-menu" id="submenu-'
+            . $this-&gt;current_dropdown_id . '" …&gt;';
+        return $output;
+    }
+    // … start_el / end_el / end_lvl emit the native buttons + list styling,
+    // duplicated "no parent update may break this".
+}</code></pre>
+    </div>
+    <div class="snippet">
+      <div class="snippet-head"><span>Header.astro (excerpt) — src/components/Header.astro</span><span class="src">EmDash</span></div>
+      <pre><code>&lt;button class="dropdown-toggle" aria-expanded="false"
+        aria-controls={`dm-${item.id}`}&gt;
+  ${esc(item.label)}
+  &lt;span class="nav-caret" aria-hidden="true"&gt;&lt;/span&gt;
+&lt;/button&gt;
+&lt;ul id={`dm-${item.id}`} class="dropdown-menu"&gt;
+  ${renderChildren(kids)}
+&lt;/ul&gt;</code></pre>
+    </div>
+    <p class="snippet-note">Both are honest implementations of the same WAI-ARIA disclosure model — one lives in a runtime whose update chain you don't own (PHP + parent theme + 15 plugins), the other in the same repo as the page it renders.</p>
+
+    <h3>2 · The contact form (the one public write route)</h3>
+    <p>On the old site the form is a third-party plugin shortcode dropped into a raw-HTML layout block — the repo never sees the form's validation, its markup, or its submission handler:</p>
+    <div class="snippet">
+      <div class="snippet-head"><span>WP — a panel-grid block containing</span><span class="src">WordPress</span></div>
+      <pre><code>&lt;?php echo do_shortcode('[wpforms id="964"]'); ?&gt;</code></pre>
+    </div>
+    <p>On this site the form is one Astro component plus one plugin route, both in the repo, both reviewable:</p>
+    <div class="snippet">
+      <div class="snippet-head"><span>ContactForm.astro — src/components/ContactForm.astro (excerpt)</span><span class="src">EmDash</span></div>
+      <pre><code>&lt;form method="post" action="/_emdash/api/plugins/contact-form/submit"&gt;
+  &lt;label for="cf-email"&gt;Email &lt;span class="cf-req" aria-hidden="true"&gt;*&lt;/span&gt;&lt;/label&gt;
+  &lt;input type="email" id="cf-email" name="email"
+         autocomplete="email" required
+         aria-required="true" … /&gt;
+  &lt;!-- honeypot + hidden field --&gt;
+  &lt;button type="submit"&gt;Send&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+    </div>
+    <p class="snippet-note">The server side — validate, honeypot, rate-limit, same-origin check, first-error-wins, collection write — is <code>src/plugins/contact.mjs</code>: about 95 lines, reviewed as code, and testable in the same test suite as everything else.</p>
   </section>
 
   <section id="surface" aria-labelledby="surface-h">
@@ -177,47 +257,67 @@
       <div class="col">
         <h3>WordPress — wide, and nobody owns it</h3>
         <ul>
-          <li><strong>Supply chain:</strong> core + theme + 5 plugins + a raw-HTML page builder. Most incidents come from a plugin nobody tracks.</li>
-          <li><strong>Accessibility is a patch:</strong> the skip link, heading order and disclosure nav are child-theme code that a theme or builder update can silently drop.</li>
-          <li><strong>Headers/CSP:</strong> managed per-theme and per-plugin — inconsistent and hand-tuned.</li>
-          <li><strong>Attack surface:</strong> REST API, oembed, xmlrpc, comments, RSS, cron — all reachable when the site is configured to expose them.</li>
+          <li><strong>Supply chain:</strong> 15 plugins + 6 themes + a page builder — most incidents come from a plugin nobody tracks.</li>
+          <li><strong>Updates:</strong> plugin, theme and core updates land individually; hestia-child exists precisely because a parent update can silently erase the accessibility work.</li>
+          <li><strong>Attack surface:</strong> REST API, oembed, xmlrpc, comments, RSS, cron — all reachable when the site exposes them.</li>
+          <li><strong>Accessibility is a patch:</strong> the skip link, heading order and disclosure nav are child-theme code that can be silently dropped.</li>
         </ul>
       </div>
       <div class="col">
         <h3>EmDash — narrow, and owned</h3>
         <ul>
-          <li><strong>Supply chain:</strong> 9 dependencies, lockfile-pinned; native plugins run in the server process (no third-party code in the public path).</li>
-          <li><strong>Accessibility is the code:</strong> headings enforced by the renderer, one h1 per page, semantic markup in <code>Base.astro</code> — the fix is the markup.</li>
-          <li><strong>Headers/CSP:</strong> the worker sets public CSP, HSTS, nosniff, SAMEORIGIN frame protection, <code>upgrade-insecure-requests</code>.</li>
-          <li><strong>Attack surface:</strong> one public write route (the contact form) behind same-origin check, honeypot, rate limits, no-store; everything else is read-only SSR HTML.</li>
+          <li><strong>Supply chain:</strong> 9 runtime dependencies, lockfile-pinned; no third-party code in the public path.</li>
+          <li><strong>One public write route</strong> — the contact form, behind a same-origin check, honeypot, rate limit, no-store and a collection write; everything else is read-only SSR HTML.</li>
+          <li><strong>Accessibility is the code:</strong> headings enforced by the renderer, one h1 per page, semantic markup in <code>Base.astro</code>.</li>
+          <li><strong>Headers:</strong> the worker sets public CSP, HSTS, nosniff, frame protection and <code>upgrade-insecure-requests</code>.</li>
         </ul>
       </div>
     </div>
 
+    <div class="callout">
+      <p><strong>One honest correction:</strong> this site's own plugins are <strong>native</strong> — they run in the same server process as the app, and there is no sandbox in the public path. EmDash also ships a <strong>sandboxed plugin tier</strong>: plugins from the registry run in dedicated, isolated Dynamic Workers (an isolated isolate per plugin), the same model as a small "function" per plugin, not a shared-process blast radius like WP. This site could use that tier for future third-party functionality; today it is not using it.</p>
+    </div>
+
     <p class="lede"><strong>Honesty:</strong> EmDash is not "more secure by abstraction." It is a narrower surface with controls you own. It is still code, still a framework, still a dependency chain. The win is that every failure mode is visible, reviewable and reversible — which is exactly what accessibility-first work needs.</p>
+  </section>
+
+  <section id="determinism" aria-labelledby="determinism-h">
+    <span class="audience-tag dev">For developers — how a clone works</span>
+    <h2 id="determinism-h">Code, content &amp; media — what a clone gives you</h2>
+
+    <p><strong>The question:</strong> if someone runs <code>git clone</code>, what do they get?</p>
+    <ul>
+      <li><strong>You get:</strong> the full source tree — pages, components, plugins, styles, seed (schema + demo content), the media files committed to <code>public/media</code> (~14 MB) and the docs.</li>
+      <li><strong>You don't get:</strong> the real content (pages in <code>ec_pages</code> + <code>ec_visual_pages</code>), which lives in the D1 database — locally in <code>data.db</code> (gitignored) and in production in the remote D1. Contact-message PII stays in D1 and is never in the repo. Media records don't exist — media is plain committed files.</li>
+      <li><strong>The WP equivalent:</strong> there was never a clone at all — you have a <em>file tree</em> (~4.3 GB with uploads, of which 385 MB is the media) plus a <em>MySQL database</em>. Reproducing the live site meant exporting/importing a database and all the uploaded files — the AIO-migration route, not a <code>git clone</code>.</li>
+    </ul>
+    <div class="callout">
+      <p><strong>Sync path (owner terminal):</strong> <code>pnpm run content:pull-prod -- --apply</code> exports the remote prod pages into local D1; content changes are admin edits. Exporting content to a git-tracked snapshot is the structured answer to "one git commit should move the site" — it's a manual step today, not an automatic one.</p>
+    </div>
   </section>
 
   <section id="caveats" aria-labelledby="caveats-h">
     <span class="audience-tag dev">For developers — honest gaps</span>
     <h2 id="caveats-h">What's not verified yet</h2>
     <ul>
-      <li><strong>WP "numbers" are a localhost capture</strong> — from the live WordPress at the time of the port, not a public-site measure.</li>
-      <li><strong>The EmDash numbers are live (workers.dev)</strong> for HTML size, headers and scripts; performance (Lighthouse 1.00, LCP 1.7 s) was measured locally, not in production.</li>
-      <li><strong>Search index</strong> — a raw content import leaves FTS tables empty in production; rebuild from an admin session before relying on search.</li>
-      <li><strong>Apex domain</strong> — this site runs on <code>workers.dev</code> today; the custom domain + passkeys are owner-side and pending.</li>
+      <li><strong>The live WP numbers are not in this page.</strong> <code>heldinhumanity.com</code> is refused by this sandbox's SSRF allowlist (external host blocked), so the WP column is the exact Local Sites clone at <code>localhost:10016</code> — same content, same plugins, same DB, measured 2026-12-05. To get the true live-WP numbers, run <code>/usr/local/bin/lighthouse-safe https://heldinhumanity.com/ --preset mobile --summary-only</code> from your terminal (the playbook's documented route).</li>
+      <li><strong>EmDash numbers are live</strong> (workers.dev) — but cold first visits can read ~99 in Lighthouse; the warm re-run is the real signal (see <code>docs/lessons-learned.md</code>).</li>
+      <li><strong>Search index</strong> — a raw content import leaves FTS tables empty; rebuild from an admin session before relying on search.</li>
+      <li><strong>Apex domain</strong> — this site runs on <code>workers.dev</code> today; the custom domain + passkeys remain the owner's pending work.</li>
+      <li><strong>Home LCP (desktop)</strong> is 99/100 — a 1.5 s TTFB shows up on the worker edge. Not regressed; worth tracking.</li>
     </ul>
   </section>
 
   <section id="keep" aria-labelledby="keep-h">
     <span class="audience-tag plain">For you — plain language</span>
-    <h2 id="keep-h">When WordPress is the right answer</h2>
+    <h2 id="keep-h">When WordPress is worth considering</h2>
     <ul>
-      <li><strong>Staff build and edit the site themselves</strong> — the editor experience is the engagement.</li>
-      <li><strong>Deep plugin dependencies</strong> — WooCommerce, LMS, membership, a comment community — that would not port cleanly.</li>
-      <li><strong>A short, shallow fix is enough</strong> — skip links, focus styles, alt-text discipline on a theme the client will keep. That is a WP remediation, not a port.</li>
-      <li><strong>A big archive of old URLs</strong> needs hand-mapping before launch.</li>
+      <li><strong>When the site outgrows the flat-page model.</strong> EmDash is built to serve pages like this one. A class calendar, a video course, a membership gate, a blog with comments, or a community forum are real capabilities — WP plugins install them in a click; in EmDash each is new code, not an install. <strong>That is not a "WP wins" verdict — it's a consideration.</strong> EmDash can build these; it's just not as cheap as installing a plugin today.</li>
+      <li><strong>When the owner isn't the only person editing.</strong> WordPress's admin is familiar to non-technical staff who don't want to learn a new stack. The owner here owns the port and invested in learning the new editor — that's what this site is built for.</li>
+      <li><strong>When the budget for a rebuild is too high for a shallow fix.</strong> Skip links, focus styles and alt text on a theme the client will keep is a WP remediation, not a port.</li>
+      <li><strong>When the archive is enormous and URL-mapped.</strong> Redirecting hundreds of old WP URLs is a project of its own; EmDash doesn't hand you that either.</li>
     </ul>
-    <p>WordPress is not obsolete. It is mature, familiar, and maintained. EmDash wins when the markup is the product, the site is small, and the team can hold it in their head — which is exactly where Held in Humanity sits.</p>
+    <p>WordPress is not obsolete. It is mature, familiar, and maintained. EmDash wins when the markup is the product, the site is small, and the team can hold it in their head — which is exactly where Held in Humanity sits. It wins harder the longer a larger set of capabilities accumulates — this is the honest boundary of that case.</p>
   </section>
 
 </main>
@@ -229,7 +329,7 @@
       <p>WordPress vs EmDash — measured · in this repo or in the admin Docs page</p>
     </div>
     <div>
-      <p><strong>Sources:</strong> <code>reference/wp/INVENTORY.md</code> · <code>reference/screens/wp/home.html</code> · repo <code>package.json</code> · live prod (workers.dev)</p>
+      <p><strong>Sources:</strong> Local Sites clone (localhost:10016) · this repo · live prod (workers.dev) · measured 2026-12-05</p>
       <p>Companion docs: <strong>Site architecture</strong> · <strong>Visual editor</strong> · <strong>Security</strong> (in the admin Docs page)</p>
     </div>
   </div>
