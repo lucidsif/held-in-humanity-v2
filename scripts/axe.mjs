@@ -5,7 +5,7 @@
 // route. Exit 1 on any violation.
 //
 // Per-route JSON goes to .scratch/axe-latest/ (gitignored — run artifacts,
-// not baselines). The a11y state that IS tracked lives in docs/ACCESSIBILITY.md.
+// not baselines). The a11y state that IS tracked lives in docs/accessibility.html.
 //
 // Usage: node scripts/axe.mjs [BASE_URL]   (default $BASE or 4321)
 

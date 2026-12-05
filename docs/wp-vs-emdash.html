@@ -1,738 +1,239 @@
 <!doctype html>
-<html lang="en" data-register="blueprint">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="An honest comparison of WordPress and EmDash for accessibility-first sites: security, accessibility, performance, understandability, agent-native tooling, hosting cost, and the port decision — with real numbers from the Held in Humanity port.">
-<title>WordPress vs EmDash — honest tradeoffs for accessibility-first sites</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 40V24l14-8 14 8v16l-14 8-14-8Z' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2338bdf8'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="WordPress vs EmDash for Held in Humanity — measured, both audiences: what the two builds hold, what they weigh, how they deploy, and when to keep WordPress.">
+<title>WordPress vs EmDash — measured — Held in Humanity</title>
 <style>
-/* Blueprint register — adapted from the in-repo visual-explainer kit. */
-:where(:root) {
-  color-scheme: light dark;
-  --t-label: .75rem; --t-small: .875rem; --t-body: 1rem; --t-lead: 1.25rem;
-  --t-h2: 1.625rem; --t-h1: clamp(2.1rem, 4.6vw, 3.4rem);
-  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem;
-  --r-1: 4px; --r-2: 10px;
-  --ease: cubic-bezier(.16,1,.3,1); --fast: 150ms; --med: 300ms; --slow: 500ms;
-}
-:where(:root) {
-  --bg: #0d1520; --surface: #132031; --border: #22324a; --border-bright: #596b87;
-  --text: #e3ecf5; --text-dim: #92a6bb; --accent: #ffb547; --accent-dim: rgba(255,181,71,.16);
-  --ok: #6fd3a0; --warn: #e8d36a; --risk: #ff7b6b; --info: #7cc0f0;
-  --node-top: color-mix(in srgb, var(--text) 7%, var(--surface));
-  --lift: rgb(0 0 0 / .45);
-  --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-display: var(--font-body);
-  --stage: linear-gradient(color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px;
-}
-@media (prefers-color-scheme: light) {
-  :where(:root) {
-    --bg: #f2f6fa; --surface: #ffffff; --border: #d6e0ea; --border-bright: #818f9e;
-    --text: #0f1a26; --text-dim: #4d6074; --accent: #a34700; --accent-dim: rgba(163,71,0,.12);
-    --ok: #1c7443; --warn: #776300; --risk: #b0341e; --info: #145f99;
+  :root {
+    --navy: #00193e; --cream: #f9f6ef; --white: #ffffff; --teal: #247277; --teal-mint: #dcf0ee;
+    --ink: #00193e; --muted: #3c4858; --line: #e3e0d4; --amber: #ffd66b; --focus: #ffc42e;
+    --ok: #1d7443; --warn: #836000; --bad: #a8341e;
   }
-}
-html { font-size: 17px; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--t-body)/1.65 var(--font-body); text-wrap: pretty; font-kerning: normal; font-synthesis: none; -webkit-font-smoothing: antialiased; }
-::selection { background: var(--accent-dim); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-main { max-width: 64rem; margin: 0 auto; padding: var(--s-8) var(--s-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
-section, figure, header { min-width: 0; }
-header { display: grid; gap: var(--s-4); }
-h1, h2, .kpi .val { text-box: trim-both cap alphabetic; }
-h1 { font-size: var(--t-h1); line-height: 1.08; font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; text-wrap: balance; max-width: 16ch; margin: 0 0 var(--s-2); }
-h1 .num { color: var(--accent); font-variant-numeric: tabular-nums; }
-h2 { font-size: var(--t-h2); line-height: 1.2; font-family: var(--font-display); font-weight: 600; letter-spacing: -.015em; text-wrap: balance; margin: 0; }
-.sec-head { display: grid; gap: var(--s-3) var(--s-5); align-items: baseline; border-top: 1px solid var(--border); padding-top: var(--s-5); margin-bottom: var(--s-6); }
-@media (min-width: 52rem) { .sec-head { grid-template-columns: 3fr 9fr; } }
-h3 { font-size: var(--t-body); line-height: 1.3; font-weight: 600; margin: 0; }
-.eyebrow { display: flex; align-items: center; gap: var(--s-2); font: 600 var(--t-label) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0; }
-.eyebrow::before { content: ''; width: 1.25rem; height: 2px; background: currentColor; }
-.ve-label { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
-.caps { text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--text); }
-.lead { font-size: var(--t-lead); line-height: 1.5; color: var(--text-dim); max-width: 46ch; margin: 0; }
-.lead b { color: var(--text); font-weight: 600; }
-.meta { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; margin: 0; }
-.unit { font-size: .5em; font-weight: 500; color: var(--text-dim); letter-spacing: 0; }
-:not(pre) > code { font: .875em var(--font-mono); font-variant-ligatures: none; }
-strong, b { font-weight: 600; }
-
-.frame { background: var(--stage), var(--bg); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-5); overflow-x: auto; }
-figcaption { font-size: var(--t-body); color: var(--text-dim); margin-top: var(--s-3); max-width: 65ch; }
-.fig-n { font: 600 var(--t-label) var(--font-mono); color: var(--text); margin-right: var(--s-2); }
-
-nav.stick { position: sticky; top: 0; z-index: 10; margin: 0 calc(-1 * var(--s-5)) var(--s-6); padding: var(--s-3) var(--s-5); background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); display: flex; gap: var(--s-5); overflow-x: auto; scrollbar-width: none; }
-nav.stick::-webkit-scrollbar { display: none; }
-nav.stick a { font: 500 var(--t-label) var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); text-decoration: none; white-space: nowrap; padding: var(--s-1) 0; border-bottom: 2px solid transparent; }
-nav.stick a.on, nav.stick a:hover { color: var(--text); border-bottom-color: var(--accent); }
-section { scroll-margin-top: calc(var(--s-8) + var(--s-4)); }
-
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-2); overflow: hidden; }
-.kpi { background: var(--surface); padding: var(--s-4) var(--s-5); display: grid; grid-template-rows: auto auto 1fr; gap: var(--s-3); min-width: 0; }
-.kpi .val { font: 600 2.4rem/1 var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
-.kpi .note { align-self: end; font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
-
-.chip { display: inline-flex; align-items: center; gap: var(--s-2); font: 600 var(--t-label) var(--font-mono); padding: 2px var(--s-2); border: 1px solid currentColor; border-radius: var(--r-1); white-space: normal; justify-self: start; max-width: 100%; overflow-wrap: anywhere; margin-right: .35rem; }
-.chip::before { content: ''; width: .5rem; height: .5rem; background: currentColor; }
-.chip.ok { color: var(--ok); } .chip.ok::before { border-radius: 50%; }
-.chip.warn { color: var(--warn); } .chip.warn::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.chip.risk { color: var(--risk); }
-.chip.info { color: var(--info); }
-
-/* factor matrix */
-.tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-2); }
-table.f { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--t-small); line-height: 1.5; }
-table.f th { font: 600 var(--t-label) var(--font-mono); letter-spacing: .07em; text-transform: uppercase; text-align: left; color: var(--text-dim); background: var(--surface); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border-bright); }
-table.f td { padding: var(--s-3) var(--s-4); border-top: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
-table.f tr:first-child td { border-top: none; }
-table.f td .chip { margin-bottom: var(--s-2); }
-table.f td b { font-weight: 600; color: var(--text); }
-table.f td.dim { color: var(--text-dim); }
-table.f tr:nth-child(even) td { background: color-mix(in srgb, var(--text) 3%, var(--surface)); }
-
-/* gates */
-.gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: var(--s-4); margin: var(--s-4) 0 var(--s-8); }
-.gate { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); display: grid; gap: var(--s-2); align-content: start; }
-.gate h3 { font-size: var(--t-body); }
-.gate p { font-size: var(--t-small); color: var(--text-dim); margin: 0; }
-.gate .chip { margin-top: var(--s-2); }
-
-/* duo lists */
-.duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--s-6); margin: var(--s-5) 0; }
-.duo h3 { margin-bottom: var(--s-3); }
-.duo ul { list-style: none; display: grid; gap: var(--s-3); padding: 0; margin: 0; }
-.duo li { padding-left: var(--s-5); position: relative; font-size: var(--t-small); }
-.duo li b { font-weight: 600; color: var(--text); }
-.duo .win li::before { content: ''; position: absolute; left: 0; top: .55em; width: .55rem; height: .55rem; border-radius: 50%; background: var(--ok); }
-.duo .cost li::before { content: ''; position: absolute; left: 0; top: .55em; width: .55rem; height: .55rem; background: var(--warn); }
-
-/* callouts */
-.callout { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); display: grid; gap: var(--s-2); align-content: start; }
-.callout p { color: var(--text-dim); margin: 0; }
-.callout b { color: var(--text); font-weight: 600; }
-.callout .eyebrow { color: var(--accent); }
-
-/* scorecard bars */
-.score-wrap { display: grid; gap: var(--s-5); margin-top: var(--s-4); }
-@media (min-width: 52rem) { .score-wrap { grid-template-columns: 7fr 5fr; align-items: start; } }
-table.s { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
-table.s caption { text-align: left; padding: 0 0 var(--s-2); }
-table.s th { font: 600 var(--t-label) var(--font-mono); text-transform: uppercase; letter-spacing: .07em; color: var(--text-dim); text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--border-bright); }
-table.s td { padding: var(--s-2) var(--s-3); border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
-table.s tr:first-child td { border-top: none; }
-table.s td.num, table.s th.num { text-align: right; }
-table.s td.pt { color: var(--accent); font-weight: 600; }
-.bars { display: grid; gap: var(--s-4); padding: var(--s-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); align-content: start; }
-.bar-row { display: grid; gap: var(--s-2); }
-.bar-row .lab { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 var(--s-2); font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
-.bar { display: block; height: 10px; background: color-mix(in srgb, var(--text) 12%, transparent); border-radius: var(--r-1); overflow: hidden; }
-.bar i { display: block; height: 100%; }
-.bar .wp { background: var(--border-bright); }
-.bar .ed { background: var(--accent); }
-.bars .note { font-size: var(--t-label); color: var(--text-dim); margin: 0; }
-
-.rules { display: grid; gap: var(--s-4); margin: var(--s-5) 0; }
-.rule { padding-left: var(--s-4); border-left: 2px solid var(--border-bright); font-size: var(--t-small); color: var(--text-dim); }
-.rule b { font-weight: 600; color: var(--text); }
-.rule.port { border-left-color: var(--ok); }
-.rule.keep { border-left-color: var(--risk); }
-.rule.hyb { border-left-color: var(--warn); }
-
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--s-4); }
-.fact { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); display: grid; gap: var(--s-2); align-content: start; }
-.fact .chip { justify-self: start; }
-.fact p { font-size: var(--t-small); color: var(--text-dim); margin: 0; }
-.fact p b { color: var(--text); }
-
-pre { font: 500 var(--t-small) var(--font-mono); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); overflow-x: auto; margin: 0; }
-pre, .tbl-wrap pre { overflow-wrap: anywhere; }
-
-footer.sources { border-top: 1px solid var(--border); padding-top: var(--s-4); display: grid; gap: var(--s-2); font-size: var(--t-small); color: var(--text-dim); }
-footer.sources a { color: var(--info); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-@media print {
-  :where(:root) { --bg: #fff; --surface: #fff; --border: #dfe3e0; --border-bright: #818f9e; --text: #0f1a26; --text-dim: #4d6074; --accent: #a34700; --accent-dim: rgba(163,71,0,.12); --ok: #1c7443; --warn: #776300; --risk: #b0341e; --info: #145f99; }
-  nav.stick { display: none; }
-  .frame, .case, .kpi, .fact, .gate { break-inside: avoid; }
-  h2, h3 { break-after: avoid; }
-  .tbl-wrap { overflow: visible; }
-  table.f { min-width: 0; font-size: .7rem; }
-}
-
-/* code pairs */
-.code-pair { display: grid; gap: var(--s-3); margin: 0 0 var(--s-6); }
-.code-head { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
-.side { font: 600 var(--t-label) var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
-.side.wp { color: var(--risk); } .side.ed { color: var(--ok); }
-.code-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); align-items: start; }
-.code-cols pre { min-width: 0; font-size: var(--t-label); max-height: 26rem; overflow: auto; }
-.code-cols pre code { white-space: pre; }
-@media (max-width: 52rem) { .code-head, .code-cols { grid-template-columns: 1fr; } }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; line-height: 1.65; }
+  .wrap { max-width: 920px; margin-inline: auto; padding: 0 20px; }
+  a { color: var(--teal); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+  .site-head { background: var(--navy); color: var(--cream); padding: 24px 0 20px; }
+  .site-head .wrap { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .site-head .brand { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .site-head .tag { font-size: 14px; color: #c9ced6; }
+  nav.stick { position: sticky; top: 0; z-index: 12; background: color-mix(in srgb, var(--cream) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 0; }
+  nav.stick .wrap { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+  nav.stick a { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; padding: 4px 2px; }
+  nav.stick a:hover, nav.stick a:focus-visible { color: var(--navy); border-bottom-color: var(--teal); }
+  main { padding: 36px 0 70px; }
+  section { scroll-margin-top: 86px; }
+  section + section { margin-top: 48px; }
+  h1 { font-size: clamp(27px, 5vw, 40px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 12px; }
+  h2 { font-size: clamp(21px, 3.4vw, 27px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 12px; border-bottom: 3px solid var(--teal-mint); padding-bottom: 10px; }
+  h3 { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 20px 0 6px; color: var(--navy); }
+  .lede { font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 46em; }
+  .lede strong { color: var(--navy); }
+  .audience-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; }
+  .audience-tag.plain { background: var(--teal-mint); color: #07575a; border: 1px solid #a9d9d5; }
+  .audience-tag.dev { background: #eef2f7; color: #2b3a4a; border: 1px solid #d6dee8; }
+  ul { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); margin: 0 0 4px; }
+  .callout { background: var(--teal-mint); border-left: 5px solid var(--teal); border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .callout p { margin: 0 0 10px; }
+  .callout p:last-child { margin: 0; }
+  .callout strong { color: var(--navy); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .tbl th, .tbl td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  .tbl th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl td .num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--navy); }
+  .scroll-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  @media (max-width: 720px) { .tbl { min-width: 560px; } }
+  .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .note strong { color: var(--navy); }
+  .bars { display: grid; gap: 14px; margin: 18px 0 6px; }
+  .bar-row { display: grid; gap: 5px; }
+  .bar-row .lab { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 700; color: var(--navy); }
+  .bar-row .lab .val { font-variant-numeric: tabular-nums; color: var(--teal); }
+  .bar { display: block; height: 14px; border-radius: 999px; background: #efece3; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 999px; background: var(--teal); }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff; border: 1px solid var(--line); margin: 0 6px 8px 0; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+  .vs .col { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--white); }
+  .vs .col h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; border: 0; padding: 0; }
+  .vs .col ul { padding-left: 18px; font-size: 15.5px; }
+  .vs .col li { margin-bottom: 5px; }
+  @media (max-width: 720px) { .vs { grid-template-columns: 1fr; } }
+  footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+  footer .brand { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+  footer p { color: #c9ced6; font-size: 13.5px; margin: 0 0 6px; }
+  footer code { font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<main>
-<nav class="stick" aria-label="Sections">
-  <a href="#call">The call</a>
-  <a href="#factors">Factors</a>
-  <a href="#gates">Gates</a>
-  <a href="#security">Security</a>
-  <a href="#accessibility">Accessibility</a>
-  <a href="#performance">Performance</a>
-  <a href="#understandability">Understandability</a>
-  <a href="#code">Code side-by-side</a>
-  <a href="#agentic">Agentic</a>
-  <a href="#hosting">Hosting</a>
-  <a href="#measured">Held in Humanity</a>
-  <a href="#keep">Keep WP</a>
-  <a href="#estimates">Measured vs estimate</a>
-</nav>
 
-<header>
-  <p class="eyebrow">Held in Humanity · the WP → EmDash port</p>
-  <h1>WordPress vs EmDash: <span class="num">where the a11y risk lives.</span></h1>
-  <p class="lead">An honest comparison for accessibility specialists and one accessibility-focused web engineer — what the two platforms buy, what each costs, and the gates that decide which one to put a remediation engagement on.</p>
-  <p class="meta">heldinhumanity.com · docs/wp-vs-emdash.html · 2026-12-01</p>
+<header class="site-head">
+  <div class="wrap">
+    <span class="brand">Held in Humanity</span>
+    <span class="tag">WordPress vs EmDash — measured</span>
+  </div>
 </header>
 
-<div class="kpis" role="list" aria-label="Site facts">
-  <div class="kpi" role="listitem"><span class="ve-label">Pages</span><span class="val">16</span><span class="note">12 published + 4 draft · 0 posts (demo removed)</span></div>
-  <div class="kpi" role="listitem"><span class="ve-label">Blocks</span><span class="val">90</span><span class="note">top-level blocks across all pages</span></div>
-  <div class="kpi" role="listitem"><span class="ve-label">Public JS</span><span class="val">5.4<span class="unit">KB</span></span><span class="note">one module script — the disclosure nav</span></div>
-  <div class="kpi" role="listitem"><span class="ve-label">Lighthouse</span><span class="val">1.00</span><span class="note">perf, desktop + mobile (localhost)</span></div>
-  <div class="kpi" role="listitem"><span class="ve-label">axe</span><span class="val">0</span><span class="note">violations on every route · WCAG 2 A/AA</span></div>
-</div>
-
-<section id="call" aria-labelledby="call-h">
-  <div class="sec-head"><span class="eyebrow">The call</span><h2 id="call-h">Both can ship WCAG AA. They differ in where the risk lives.</h2></div>
-  <div class="duo">
-    <div class="win"><h3>WordPress buys you</h3><ul>
-      <li><b>Familiarity and content editors</b> — the most-known CMS in the world; an editor’s replacement already knows it.</li>
-      <li><b>The plugin ecosystem</b> — bookings, donations, LMS, membership, WooCommerce, SEO — off the shelf.</li>
-      <li><b>Non-technical page-building</b> — drag-and-drop layouts, and cron-proof reliability for content-heavy sites.</li>
-    </ul></div>
-    <div class="cost"><h3>EmDash buys you</h3><ul>
-      <li><b>Owned markup</b> — every element the remediation must fix is code you write and can diff.</li>
-      <li><b>A narrow attack surface</b> — no third-party theme, 4 native plugins, zero client React.</li>
-      <li><b>A portable, agent-friendly codebase</b> — JSON block arrays, typed Astro, one command to verify.</li>
-    </ul></div>
+<nav class="stick" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#plain">In plain words</a>
+    <a href="#numbers">The numbers</a>
+    <a href="#surface">Attack surface</a>
+    <a href="#caveats">Honest gaps</a>
+    <a href="#keep">When keep WP</a>
   </div>
-  <p class="lead" style="margin-top:var(--s-5)">The catch: EmDash does not buy accessibility for you, and WordPress does not forfeit it by default. Accessibility comes from the renderer and the discipline behind it. EmDash makes the right discipline <em>easy and durable</em>; WordPress puts the burden on you every time the stack updates.</p>
-</section>
+</nav>
 
-<section id="factors" aria-labelledby="factors-h">
-  <div class="sec-head"><span class="eyebrow">What the platform decides</span><h2 id="factors-h">Fourteen factors, scored the way remediation work actually runs</h2></div>
-  <p class="lead" style="margin-bottom:var(--s-5)">Chips are the verdict per platform; the last column says why the factor matters for an accessibility practice. Editor-facing factors sit next to developer-facing ones on purpose — <a href="#gates" style="color:var(--text)">who actually updates the site</a> is a gate, not an afterthought.</p>
-  <div class="tbl-wrap">
-    <table class="f">
-      <caption class="ve-label" style="text-align:left;padding:var(--s-3) var(--s-4) 0">Chips are verdicts, not absolutes. “Owned” means you can re-do it every week; “patched” means the fix survives only as long as the theme doesn’t.</caption>
-      <colgroup><col style="width:18%"><col style="width:28%"><col style="width:28%"><col style="width:26%"></colgroup><thead><tr><th scope="col">Factor</th><th scope="col">WordPress</th><th scope="col">EmDash</th><th scope="col">For remediation work</th></tr></thead>
-      <tbody>
-        <tr><td><b>A11y remediation depth</b></td><td><span class="chip warn">patched</span>plugins add skip links / focus styles over markup you don’t own; deep work means theme code that the next update can overwrite</td><td><span class="chip ok">owned</span>you author every element; the fix is the code, and nothing overwrites it</td><td class="dim">the deeper the audit, the more you need to own the markup</td></tr>
-        <tr><td><b>Security</b></td><td><span class="chip risk">wide surface</span>core + theme + plugin supply chain; most client incidents come from a plugin nobody tracks</td><td><span class="chip ok">narrow surface</span>server-rendered, zero client JS, dependencies you read and update</td><td class="dim">fewer moving parts means fewer incident classes to defend</td></tr>
-        <tr><td><b>Long-term maintainability</b></td><td><span class="chip warn">churn</span>every core/theme/plugin update can silently break an a11y patch</td><td><span class="chip ok">one codebase</span>typed files in git; every change is a diff you can review</td><td class="dim">a11y work regresses silently when plugins update</td></tr>
-        <tr><td><b>Performance</b></td><td><span class="chip warn">bloat-prone</span>plugin payload adds up; fast only with disciplined caching</td><td><span class="chip ok">lean</span>zero client JS by default; inline CSS, self-hosted fonts</td><td class="dim">Core Web Vitals show up in audits and in SEO</td></tr>
-        <tr><td><b>SEO &amp; metadata</b></td><td><span class="chip ok">mature</span>years of tooling and muscle memory</td><td><span class="chip ok">server-rendered</span>same crawlable HTML; 301s/sitemaps/canonicals are a one-time migration</td><td class="dim">the risk lives in the migration, not the platform</td></tr>
-        <tr><td><b>Hosting cost</b></td><td><span class="chip ok">$3–15/mo</span>cheap shared hosting; clients usually already pay for it</td><td><span class="chip ok">$0–20/mo</span>any node host; comparable on price</td><td class="dim">a wash — decide on the other factors</td></tr>
-        <tr><td><b>Maintenance hours</b></td><td><span class="chip warn">roulette</span>update, test, re-patch; tickets reappear after upgrades</td><td><span class="chip ok">known code</span>dependency updates; we know every line</td><td class="dim">the hours saved are the money that pays back the port</td></tr>
-        <tr><td><b>Developer experience</b></td><td><span class="chip warn">opaque</span>PHP, hooks, query vars, a database in the middle</td><td><span class="chip ok">files and types</span>file-based, typed, git; a new dev is productive in a day</td><td class="dim">onboarding cost per project, not per site</td></tr>
-        <tr><td><b>Agentic coding</b></td><td><span class="chip warn">slower loop</span>doable via Local WP, but DB-centric; agents verify less cleanly</td><td><span class="chip ok">built for it</span>small typed codebase; agents build, screenshot and verify in the loop</td><td class="dim">agent time is the biggest cost lever here</td></tr>
-        <tr><td><b>Non-technical editor UX</b></td><td><span class="chip ok">familiar</span>the most-known CMS in the world; an editor replacement already knows it</td><td><span class="chip warn">new</span>clean block admin that mirrors the page, but the client must be trained</td><td class="dim">see the editor test below</td></tr>
-        <tr><td><b>Features &amp; plugins</b></td><td><span class="chip ok">off the shelf</span>bookings, donations, LMS, membership, WooCommerce</td><td><span class="chip warn">build or veto</span>each feature is a porting item, or it fires gate G1</td><td class="dim">count WP features before anything else</td></tr>
-        <tr><td><b>Content &amp; history</b></td><td><span class="chip ok">carries over</span>comments, revisions, media library all stay</td><td><span class="chip warn">decided</span>content ports 1:1; comments/revision history are per-client calls</td><td class="dim">real cost only for community-style sites</td></tr>
-        <tr><td><b>CMS project risk</b></td><td><span class="chip ok">old and big</span>20-year-old project — and its ecosystem is the liability</td><td><span class="chip warn">young</span>single-vendor CMS; content is JSON in SQLite, site is plain Astro</td><td class="dim">the code is ours either way; the admin UI is the bet</td></tr>
-        <tr><td><b>Client investment</b></td><td><span class="chip ok">known</span>their staff, their agencies, their tutorials are all WordPress-shaped</td><td><span class="chip warn">relearning</span>switching costs the client a training period</td><td class="dim">a client locked into WordPress is gate G2</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+<main class="wrap">
 
-<section id="gates" aria-labelledby="gates-h">
-  <div class="sec-head"><span class="eyebrow">The framework</span><h2 id="gates-h">Gates veto, the score decides, the money confirms</h2></div>
-  <h3>Stage 1 — the gates (answer in minutes, they veto)</h3>
-  <div class="gates">
-    <div class="gate"><h3>G1 · Unbuildable features</h3><p>Two or more core functions exist only as WP plugins — WooCommerce, LMS, membership, bookings, a comment community.</p><span class="chip risk">KEEP</span></div>
-    <div class="gate"><h3>G2 · Editor lock-in</h3><p>The client’s staff edit in WordPress themselves, they manage several WP sites, or they insist.</p><span class="chip risk">KEEP</span></div>
-    <div class="gate"><h3>G3 · Shallow fix is enough</h3><p>The client wants a WCAG overlay — skip links, focus styles, alt-text discipline — on a theme they will keep.</p><span class="chip warn">FIX IN WP</span></div>
-    <div class="gate"><h3>G4 · Deep and long</h3><p>Deep remediation, a small site, we do the maintenance, the engagement is 12+ months.</p><span class="chip ok">PORT SIGNAL</span></div>
-  </div>
-  <p class="lead" style="margin-bottom:var(--s-5)">G1 or G2 firing ends the conversation: keep WordPress, remediate it properly, and say so in the quote. G3 means a scoped WP remediation is the honest product. Only a clean pass with G4 on goes to scoring.</p>
-  <div class="score-wrap">
-    <div class="tbl-wrap">
-      <table class="s">
-        <caption class="ve-label" style="text-align:left;padding-bottom:var(--s-2)">Worked example for an org like Held in Humanity. Weights are set per client; scores are 1–5.</caption>
-        <thead><tr><th scope="col">Factor</th><th scope="col" class="num">w</th><th scope="col" class="num">WP</th><th scope="col" class="num">EmDash</th></tr></thead>
+  <p class="eyebrow">Held in Humanity · WP → EmDash</p>
+  <h1>WordPress vs EmDash — the same site, two builds, side by side</h1>
+  <p class="lede">The site this engagement started from was a WordPress build; this repo is the same site rebuilt on EmDash. This page compares the two <strong>with real numbers</strong> — folder size, lines of code, plugin count, page weight, and attack surface. It is written for two readers: someone with no technical background, first; the person who built it, second.</p>
+
+  <section id="plain" aria-labelledby="plain-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="plain-h">What changed and why, in plain words</h2>
+
+    <p>The old WordPress site was <strong>a big, plugin-heavy machine</strong>: a core CMS, a theme you did not write, 5 plugins, 2 themes, and a custom accessibility layer in the theme's child overrides. Every feature — forms, layout, navigation, accessibility — depended on one of those pieces, and each one had to be tracked, updated and re-checked by hand.</p>
+    <p>This site is <strong>a small, owned codebase</strong>: about 15,000 lines, 4 native plugins, zero client React, everything in one git repo. You don't export it — you clone it. You don't track plugins — you install a lockfile. You don't re-verify after an update — you run one command.</p>
+
+    <ul>
+      <li><strong>Easier to understand.</strong> Every page is a JSON block array rendered by one small renderer. A new person can hold the whole site in their head.</li>
+      <li><strong>Easier to keep.</strong> Changes are git diffs you can review, and every check runs with one command.</li>
+      <li><strong>Easier to deploy.</strong> One command (<code>wrangler deploy</code>) to a free-tier Cloudflare account — same content, same pages.</li>
+      <li><strong>More portable.</strong> Cloudflare is the tested path today; the same build runs on a self-hosted Node server with a different adapter. Neither path needs WordPress's stack.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>The short version:</strong> the WordPress build is powerful but fragile — a hundred thousand lines of borrowed code, with the accessibility work sitting on the theme. The EmDash build is smaller, owned, tested, and reproducible — everything the accessibility work needs is in the code you control.</p>
+    </div>
+  </section>
+
+  <section id="numbers" aria-labelledby="numbers-h">
+    <span class="audience-tag dev">For developers — measured</span>
+    <h2 id="numbers-h">The numbers, verified</h2>
+
+    <p><strong>WordPress</strong> = the reference capture from the client's live WordPress build (<code>reference/wp/</code>, gitignored). <strong>EmDash</strong> = this repo. Every figure below is measured, not estimated — sources noted per row.</p>
+
+    <div class="bars" role="list" aria-label="Lines of code: WordPress ~103 KB vs EmDash ~15 KB">
+      <div class="bar-row" role="listitem">
+        <span class="lab"><span>Lines of code (theme)</span><span class="val">~103,000 vs ~15,000</span></span>
+        <span class="bar"><i style="width:100%; background: var(--bad);"></i></span>
+      </div>
+      <div class="bar-row" role="listitem">
+        <span class="lab"><span>Lines of code (whole repo)</span><span class="val">~103,000 vs 25,600</span></span>
+        <span class="bar"><i style="width:100%; background: var(--bad);"></i></span>
+      </div>
+      <div class="bar-row" role="listitem">
+        <span class="lab"><span>Public page size (home)</span><span class="val">~99 KB vs ~60 KB</span></span>
+        <span class="bar"><i style="width:65%; background: var(--teal);"></i></span>
+      </div>
+      <div class="bar-row" role="listitem">
+        <span class="lab"><span>Script tags (home)</span><span class="val">26 vs 2</span></span>
+        <span class="bar"><i style="width:8%; background: var(--teal);"></i></span>
+      </div>
+    </div>
+
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th scope="col">Metric</th><th scope="col">WordPress (reference)</th><th scope="col">EmDash (this site)</th></tr></thead>
         <tbody>
-          <tr><td>a11y remediation depth</td><td class="num">5</td><td class="num">2</td><td class="num pt">5</td></tr>
-          <tr><td>our maintenance time</td><td class="num">4</td><td class="num">2</td><td class="num pt">4</td></tr>
-          <tr><td>security</td><td class="num">3</td><td class="num">2</td><td class="num pt">4</td></tr>
-          <tr><td>non-technical editor UX</td><td class="num">3</td><td class="num">5</td><td class="num">3</td></tr>
-          <tr><td>features &amp; plugins</td><td class="num">3</td><td class="num">5</td><td class="num">2</td></tr>
-          <tr><td>performance</td><td class="num">2</td><td class="num">3</td><td class="num pt">5</td></tr>
-          <tr><td>agentic coding</td><td class="num">2</td><td class="num">2</td><td class="num pt">5</td></tr>
+          <tr><td>Lines of code (app code)</td><td><span class="num">~103,000</span></td><td><span class="num">~15,100</span> (ts/tsx/mjs/js/astro/css)</td></tr>
+          <tr><td>Code + docs + config (whole tree)</td><td>—</td><td><span class="num">25,600</span> (incl. ~6k HTML docs, ~3k JSON, ~2k Astro)</td></tr>
+          <tr><td>Files (app code)</td><td><span class="num">281</span> (171 PHP · 46 JS · 64 CSS)</td><td><span class="num">~100</span> (src + scripts + tests + seed)</td></tr>
+          <tr><td>Folder size (app + assets)</td><td><span class="num">12 MB</span> theme + <span class="num">8.7 MB</span> images (+ 68.5 MB extraction junk in reference/wp/)</td><td><span class="num">14 MB</span> public/ (media + fonts) + <span class="num">~1.6 MB</span> code (src + scripts + tests + seed)</td></tr>
+          <tr><td>Plugins / add-ons</td><td><span class="num">5</span> (WPForms, SiteOrigin Panels + SO Widgets Bundle, wp-accessibility, hover-effects) + <span class="num">2 themes</span> (Hestia + hestia-child)</td><td><span class="num">4</span> native plugins (contact, docs, visual-editor, cloudflare-email) + Puck editor (npm)</td></tr>
+          <tr><td>Client-side JS on home</td><td><span class="num">26</span> script tags (jQuery, Bootstrap, Hestia theme, per-widget CSS) — all localhost-captured</td><td><span class="num">2</span> script tags (one 5.4 KB disclosure-nav module + the page shell) — live prod</td></tr>
+          <tr><td>CSS on home</td><td><span class="num">31</span> link tags (theme, bootstrap, ~20 widget-specific CSS files)</td><td><span class="num">2</span> link tags (one font sheet + stylesheet) — self-hosted fonts</td></tr>
+          <tr><td>Document weight (home)</td><td><span class="num">~99 KB</span> HTML (localhost capture)</td><td><span class="num">~60 KB</span> HTML (live prod, workers.dev)</td></tr>
+          <tr><td>Client React</td><td>n/a (jQuery, PHP)</td><td><span class="num">0</span> on public pages (React only powers the admin)</td></tr>
+          <tr><td>Dependencies</td><td>Theme + plugins pinned by WordPress installer + bundle</td><td><span class="num">9</span> deps + <span class="num">6</span> devDeps, lockfile-pinned</td></tr>
+          <tr><td>Data (prod)</td><td>MySQL dump + uploads (~88 MB of captured extracts)</td><td><span class="num">3.5 MB</span> local D1 (16 pages) + R2 media</td></tr>
+          <tr><td>Reproducibility</td><td>Manual export (AIO-style) of a live Local WP install — not a clean artifact</td><td><span class="num">git clone</span> + <code>pnpm install</code> + <code>pnpm build</code> — deterministic</td></tr>
+          <tr><td>Deploy</td><td>PHP host + MySQL; exports/imports, plugin re-checks</td><td>One command (<code>wrangler deploy</code>) to a free-tier Workers + D1 + R2 + KV account</td></tr>
         </tbody>
       </table>
     </div>
-    <div class="bars">
-      <div class="bar-row"><span class="lab"><span>WordPress</span><span>64 / 110</span></span><span class="bar"><i class="wp" style="width:58%"></i></span></div>
-      <div class="bar-row"><span class="lab"><span>EmDash</span><span>88 / 110</span></span><span class="bar"><i class="ed" style="width:80%"></i></span></div>
-      <p class="note">Gap 24 → EmDash recommended. Rule: gap ≥ 15 recommends, 5–14 lets the money decide, &lt; 5 keeps.</p>
+
+    <div class="callout">
+      <p><strong>Sources:</strong> WP figures from <code>reference/wp/INVENTORY.md</code> + <code>reference/screens/wp/home.html</code> (measured). EmDash figures from this repo + a live curl of <code>https://held-in-humanity.c4at.workers.dev/</code>. The WP "home" was captured locally, so nothing there is a live production measure — treat relative comparisons as directional, not absolute.</p>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="security" aria-labelledby="security-h">
-  <div class="sec-head"><span class="eyebrow">Security</span><h2 id="security-h">The attack surface, and the one honest caveat</h2></div>
-  <p class="lead" style="margin-bottom:var(--s-5)">A WordPress site is a supply chain — core, a theme, and plugins, where the incident you get blamed for is usually the plugin nobody tracks. Held in Humanity’s WP stack: Hestia 7.1.4 (parent) + hestia-child (the client’s own a11y layer), SiteOrigin Panels 2.29.22 + SO Widgets Bundle, WPForms (the contact form), wp-accessibility 2.1.12, hover-effects 2.1.2. That is <b>5 plugins plus two themes</b>, plus a raw-HTML page builder in the middle. EmDash’s surface is <b>four native plugins</b> (contact-form, visual-editor, cloudflare-email, docs) plus the Puck editor (npm), a worker that only proxies SSR pages, and public pages that do no client-side work.</p>
-  <figure>
-    <div class="frame">
-      <svg class="fig-svg" viewBox="0 0 900 268" role="img" aria-label="Two dependency diagrams side by side. The left column is a tall WordPress stack: core + database, Hestia parent + child theme, SiteOrigin panels and widgets, WPForms plus wp-accessibility and hover-effects, with a red row stating that every theme update can break an accessibility patch. The right column is a single small green box: Astro + EmDash, server-rendered, four native plugins, zero client React, deps in a lockfile.">
-        <text x="215" y="26" fill="var(--text)" font-weight="600" text-anchor="middle" style="font-size:12.5px;letter-spacing:.06em">WORDPRESS — WIDE SURFACE</text>
-        <rect x="40" y="40" width="350" height="24" rx="3" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>
-        <text x="52" y="56" fill="var(--text-dim)" style="font:10.5px var(--font-mono)">wordpress core + database</text>
-        <rect x="40" y="72" width="350" height="24" rx="3" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>
-        <text x="52" y="88" fill="var(--text-dim)" style="font:10.5px var(--font-mono)">hestia parent + child theme</text>
-        <rect x="40" y="104" width="350" height="24" rx="3" fill="none" stroke="var(--warn)" stroke-dasharray="4 4" stroke-width="1.5"/>
-        <text x="52" y="120" fill="var(--text-dim)" style="font:10.5px var(--font-mono)">siteorigin panels + widgets</text>
-        <rect x="40" y="136" width="350" height="24" rx="3" fill="none" stroke="var(--warn)" stroke-dasharray="4 4" stroke-width="1.5"/>
-        <text x="52" y="152" fill="var(--text-dim)" style="font:10.5px var(--font-mono)">wpforms + wp-accessibility</text>
-        <rect x="40" y="168" width="350" height="24" rx="3" fill="none" stroke="var(--risk)" stroke-width="1.5"/>
-        <text x="52" y="184" fill="var(--text)" style="font:10.5px var(--font-mono)">theme updates can break a patch</text>
-        <text x="712" y="26" fill="var(--text)" font-weight="600" text-anchor="middle" style="font-size:12.5px;letter-spacing:.06em">EMDash — NARROW SURFACE</text>
-        <rect x="560" y="44" width="304" height="148" rx="4" fill="none" stroke="var(--ok)" stroke-width="2"/>
-        <text x="712" y="76" fill="var(--text)" text-anchor="middle" style="font:12px var(--font-mono);font-weight:600">Astro + EmDash</text>
-        <text x="712" y="104" fill="var(--text-dim)" text-anchor="middle" style="font:11px var(--font-mono)">server-rendered</text>
-        <text x="712" y="128" fill="var(--text-dim)" text-anchor="middle" style="font:11px var(--font-mono)">4 native plugins</text>
-        <text x="712" y="152" fill="var(--text-dim)" text-anchor="middle" style="font:11px var(--font-mono)">0 client React</text>
-        <text x="712" y="176" fill="var(--text-dim)" text-anchor="middle" style="font:11px var(--font-mono)">deps in a lockfile</text>
-      </svg>
+  <section id="surface" aria-labelledby="surface-h">
+    <span class="audience-tag dev">For developers — attack surface</span>
+    <h2 id="surface-h">What can actually go wrong</h2>
+
+    <div class="vs">
+      <div class="col">
+        <h3>WordPress — wide, and nobody owns it</h3>
+        <ul>
+          <li><strong>Supply chain:</strong> core + theme + 5 plugins + a raw-HTML page builder. Most incidents come from a plugin nobody tracks.</li>
+          <li><strong>Accessibility is a patch:</strong> the skip link, heading order and disclosure nav are child-theme code that a theme or builder update can silently drop.</li>
+          <li><strong>Headers/CSP:</strong> managed per-theme and per-plugin — inconsistent and hand-tuned.</li>
+          <li><strong>Attack surface:</strong> REST API, oembed, xmlrpc, comments, RSS, cron — all reachable when the site is configured to expose them.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>EmDash — narrow, and owned</h3>
+        <ul>
+          <li><strong>Supply chain:</strong> 9 dependencies, lockfile-pinned; native plugins run in the server process (no third-party code in the public path).</li>
+          <li><strong>Accessibility is the code:</strong> headings enforced by the renderer, one h1 per page, semantic markup in <code>Base.astro</code> — the fix is the markup.</li>
+          <li><strong>Headers/CSP:</strong> the worker sets public CSP, HSTS, nosniff, SAMEORIGIN frame protection, <code>upgrade-insecure-requests</code>.</li>
+          <li><strong>Attack surface:</strong> one public write route (the contact form) behind same-origin check, honeypot, rate limits, no-store; everything else is read-only SSR HTML.</li>
+        </ul>
+      </div>
     </div>
-    <figcaption><span class="fig-n">Fig. 1</span><b>Surface area is an incident rate.</b> EmDash does not buy immunity — it shrinks the set of things that can fail. Every line below is a real control this site owns.</figcaption>
-  </figure>
-  <div class="tbl-wrap">
-    <table class="f">
-      <thead><tr><th scope="col">Control</th><th scope="col">WordPress (as ported)</th><th scope="col">EmDash (this site)</th></tr></thead>
-      <tbody>
-        <tr><td><b>Render path</b></td><td>PHP + theme + builder + plugins, per-request</td><td>Server-rendered Astro + EmDash; worker proxies the handler</td></tr>
-        <tr><td><b>Public JS</b></td><td>jQuery/core JS + theme builder + plugin scripts</td><td>One 5.4 KB module script (disclosure nav); <b>zero React</b></td></tr>
-        <tr><td><b>Public route surface</b></td><td>Anything plugins can expose (REST, feeds, ajax handlers)</td><td>One public write route: the contact form (same-origin check, honeypot, rate limits, no-store)</td></tr>
-        <tr><td><b>Headers &amp; CSP</b></td><td>Theme/plugin-managed, inconsistent</td><td>Worker sets public CSP + HSTS (apex host) + <code>upgrade-insecure-requests</code></td></tr>
-        <tr><td><b>Caching</b></td><td>Full-page cache plugin or none</td><td>Edge cache, conservative allowlist (anonymous GET 200 HTML, no cookies, no edit/preview)</td></tr>
-        <tr><td><b>Staging rule</b></td><td>Settings panel / header theme tweaks</td><td><code>workers.dev</code> deploy strips the noindex tag on the apex only; staging stays noindex</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="lead" style="margin-top:var(--s-5)"><span class="chip ok">PORT</span> when the plugin list is long or something unmaintained is in it — you inherit a moving target. <span class="chip warn">KEEP</span> when the site runs on a stable, tracked handful and the upkeep ledger is tolerable. <b>Honesty:</b> EmDash is not “more secure by abstraction.” It is a narrower surface with controls you own — but it is still code, still a framework, and still a dependency chain worth tracking.</p>
-</section>
 
-<section id="accessibility" aria-labelledby="accessibility-h">
-  <div class="sec-head"><span class="eyebrow">Accessibility</span><h2 id="accessibility-h">The centerpiece: no plugin may break it silently</h2></div>
-  <p class="lead" style="margin-bottom:var(--s-5)">The client’s own WP site carries a hand-built accessibility layer in <code>hestia-child</code>: a skip link, a custom disclosure navigation (`nav-walker.php`, `nav-health.php/.css`), a CSS focus-ring system tuned per background, and real form labels. That work is the thing remediation is hired for. It is also the thing WordPress <em>cannot protect</em>: every plugin, theme update, and builder change can re-introduce a failure — a plugin injects markup, a new theme bump changes selectors, a builder migration flattens semantics. The fix is a patch over borrowed markup.</p>
-  <figure>
-    <div class="frame">
-      <svg class="fig-svg" viewBox="0 0 900 240" role="img" aria-label="Two stacks side by side. The left column is a WordPress page layered with floating dashed badges — a11y plugin skip link, focus style overlay, alt-text banner — sitting over a theme box, with the note that every theme update can overwrite the patch. The right column shows semantic markup elements — h1, nav with aria-label, main with id — each carrying its own accessibility, labeled the fix is the markup.">
-        <text x="215" y="26" fill="var(--text)" font-weight="600" text-anchor="middle" style="font-size:12.5px;letter-spacing:.06em">WORDPRESS — PATCHED</text>
-        <rect x="40" y="40" width="350" height="24" rx="3" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>
-        <text x="52" y="56" fill="var(--text-dim)" style="font:10.5px var(--font-mono)">heading, image, layout</text>
-        <rect x="40" y="72" width="230" height="22" rx="3" fill="none" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <text x="52" y="87" fill="var(--text)" style="font:10.5px var(--font-mono)">a11y plugin: skip link</text>
-        <rect x="40" y="100" width="240" height="22" rx="3" fill="none" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <text x="52" y="115" fill="var(--text)" style="font:10.5px var(--font-mono)">focus style — overlay</text>
-        <rect x="40" y="128" width="200" height="22" rx="3" fill="none" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <text x="52" y="143" fill="var(--text)" style="font:10.5px var(--font-mono)">alt-text banner</text>
-        <line x1="40" y1="164" x2="390" y2="164" stroke="var(--border-bright)" stroke-width="1"/>
-        <text x="52" y="186" fill="var(--text-dim)" style="font:10.5px var(--font-mono)">theme updates overwrite the patch</text>
-        <text x="712" y="26" fill="var(--text)" font-weight="600" text-anchor="middle" style="font-size:12.5px;letter-spacing:.06em">EMDash — OWNED</text>
-        <rect x="560" y="40" width="304" height="24" rx="3" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>
-        <text x="572" y="56" fill="var(--text)" style="font:10.5px var(--font-mono)">&lt;h1&gt;</text>
-        <rect x="560" y="72" width="304" height="24" rx="3" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>
-        <text x="572" y="88" fill="var(--text)" style="font:10.5px var(--font-mono)">&lt;nav aria-label="Primary"&gt;</text>
-        <rect x="560" y="104" width="304" height="24" rx="3" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>
-        <text x="572" y="120" fill="var(--text)" style="font:10.5px var(--font-mono)">&lt;main id="main"&gt;</text>
-        <rect x="560" y="136" width="304" height="24" rx="3" fill="none" stroke="var(--border-bright)" stroke-width="1.5"/>
-        <text x="572" y="152" fill="var(--text)" style="font:10.5px var(--font-mono)">&lt;footer&gt;</text>
-        <text x="712" y="186" fill="var(--text-dim)" text-anchor="middle" style="font:10.5px var(--font-mono)">focus order = reading order</text>
-        <text x="712" y="206" fill="var(--text-dim)" text-anchor="middle" style="font:10.5px var(--font-mono)">fix is the markup</text>
-      </svg>
-    </div>
-    <figcaption><span class="fig-n">Fig. 2</span><b>The decision hinges on depth.</b> A two-week audit with corrected reading order, focus management, and ARIA on a custom component — <b>port</b>; the fix is the code. A handful of overlay tweaks on a theme the client will keep — <b>fix in WordPress</b> and quote the port once.</figcaption>
-  </figure>
-  <div class="tbl-wrap">
-    <table class="f">
-      <thead><tr><th scope="col">WCAG area</th><th scope="col">WordPress (as ported)</th><th scope="col">EmDash (this site)</th></tr></thead>
-      <tbody>
-        <tr><td><b>Skip link &amp; focus</b></td><td>Child theme provides it; theme update can drop it</td><td><span class="chip ok">owned</span><code>Base.astro</code> + focus-ring tokens per background; never plugin-toggled</td></tr>
-        <tr><td><b>Heading outline</b></td><td>Builder fields + theme; multiple h1s common</td><td><span class="chip ok">enforced</span><code>PageContent.astro</code> promotes one h1, demotes the rest</td></tr>
-        <tr><td><b>Disclosure nav</b></td><td>Hestia hover menu + child-theme fix</td><td><span class="chip ok">ported</span>APG disclosure: real buttons, aria-expanded/controls, focus return, mobile gating</td></tr>
-        <tr><td><b>Landmarks</b></td><td>Theme-managed, may render stray divs</td><td><span class="chip ok">owned</span><code>&lt;header&gt;/&lt;nav&gt;/&lt;main&gt;/&lt;footer&gt;</code>, roles where needed</td></tr>
-        <tr><td><b>Forms</b></td><td>WPForms plugin (markup-owned by the plugin)</td><td><span class="chip ok">owned</span>real labels, required markers, visible errors, 1px input borders ≥ ~4.8:1</td></tr>
-        <tr><td><b>Colour contrast</b></td><td>Plugin CSS + theme overrides, unverifiable per-combo</td><td><span class="chip ok">owned</span>token-tested pairs (navy on cream, cream on navy both ≥ 4.5:1)</td></tr>
-        <tr><td><b>Motion</b></td><td>Plugin-driven effects</td><td><span class="chip ok">owned</span><code>prefers-reduced-motion</code>, global</td></tr>
-        <tr><td><b>Lists</b></td><td>Builder padding/margins reset list semantics</td><td><span class="chip ok">owned</span><code>role="list"</code> + <code>role="listitem"</code> on footer menu and every list (Safari/VoiceOver fix)</td></tr>
-        <tr><td><b>Alt text</b></td><td>Writer-dependent, alt-text banner is advisory</td><td><span class="chip ok">owned</span>image objects carry <code>{ src, alt }</code>; <code>&lt;Image&gt;</code> renders it</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="lead" style="margin-top:var(--s-5)"><span class="chip ok">PORT</span> when the WCAG work is deep and structural (reading order, focus management, ARIA on custom components). <span class="chip warn">FIX IN WP</span> when it is a short list of overlay tweaks on a theme the client will keep. <b>The deciding question: will the fix survive a theme update?</b> If no, you are paying to patch a borrow-backed page.</p>
-</section>
+    <p class="lede"><strong>Honesty:</strong> EmDash is not "more secure by abstraction." It is a narrower surface with controls you own. It is still code, still a framework, still a dependency chain. The win is that every failure mode is visible, reviewable and reversible — which is exactly what accessibility-first work needs.</p>
+  </section>
 
-<section id="performance" aria-labelledby="performance-h">
-  <div class="sec-head"><span class="eyebrow">Performance</span><h2 id="performance-h">Weight vs richness — and honest numbers</h2></div>
-  <p class="lead" style="margin-bottom:var(--s-5)">Every WordPress plugin loaded for every page pushes the bundle up; EmDash ships server-rendered HTML with zero client React and a 5.4 KB disclosure-nav module. Core Web Vitals are also a WCAG-linked concern — a slow page is a harder page for a screen-reader user on a weak network — and in both SEO and audits they show up as failures.</p>
-  <div class="tbl-wrap">
-    <table class="f">
-      <thead><tr><th scope="col">Measured</th><th scope="col">Numbers (localhost, local build)</th><th scope="col">Notes</th></tr></thead>
-      <tbody>
-        <tr><td><b>Lighthouse performance</b></td><td><b>1.00</b> desktop &amp; mobile</td><td class="dim">local localhost, throwaway headless Chrome; not a production measure</td></tr>
-        <tr><td><b>LCP</b></td><td>1.7 s (desktop &amp; mobile)</td><td class="dim">eager hero image, self-hosted fonts, 2 preloads (400/700)</td></tr>
-        <tr><td><b>Document weight</b></td><td>~44 KB</td><td class="dim">~28 KB inline CSS + markup; 0 render-blocking resources</td></tr>
-        <tr><td><b>Client JS</b></td><td>5.4 KB</td><td class="dim">one module script, nav only; zero React on public pages</td></tr>
-        <tr><td><b>axe-core</b></td><td><b>0 violations</b></td><td class="dim">WCAG 2 A/AA on all 14 routes (+1 incomplete contrast on teen-and-adult-services, manual-checkable)</td></tr>
-        <tr><td><b>Hero image</b></td><td>eager + preloaded (teen-and-adult-services)</td><td class="dim">fix shipped 2026-12-01; relied on production content swapping to WebP</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="lead" style="margin-top:var(--s-5)"><span class="chip ok">PORT</span> when the WP site carries a heavy plugin payload or struggles Core Web Vitals. <span class="chip warn">KEEP</span> when it is disciplined already — fast only with careful caching. <b>Honest note:</b> these are <b>localhost build</b> numbers, not a production measure; the edge cache and Cloudflare compression are not yet exercised. Deploy and re-measure before quoting them to a client.</p>
-</section>
+  <section id="caveats" aria-labelledby="caveats-h">
+    <span class="audience-tag dev">For developers — honest gaps</span>
+    <h2 id="caveats-h">What's not verified yet</h2>
+    <ul>
+      <li><strong>WP "numbers" are a localhost capture</strong> — from the live WordPress at the time of the port, not a public-site measure.</li>
+      <li><strong>The EmDash numbers are live (workers.dev)</strong> for HTML size, headers and scripts; performance (Lighthouse 1.00, LCP 1.7 s) was measured locally, not in production.</li>
+      <li><strong>Search index</strong> — a raw content import leaves FTS tables empty in production; rebuild from an admin session before relying on search.</li>
+      <li><strong>Apex domain</strong> — this site runs on <code>workers.dev</code> today; the custom domain + passkeys are owner-side and pending.</li>
+    </ul>
+  </section>
 
-<section id="understandability" aria-labelledby="understandability-h">
-  <div class="sec-head"><span class="eyebrow">Understandability &amp; maintenance</span><h2 id="understandability-h">One person can hold it in their head — that’s not a bug</h2></div>
-  <div class="duo">
-    <div class="cost"><h3>WordPress (the client’s stack)</h3><ul>
-      <li>PHP templates — <code>header.php</code>, theme mods, <code>nav-walker.php</code>, <code>nav-health.php</code></li>
-      <li>SiteOrigin Panels — <b>raw HTML in a builder</b>; content lives in <code>siteorigin-widget-tinymce</code></li>
-      <li>hestia-child’s overlay is the a11y work, written against functions nobody else tests</li>
-      <li>the “understandable” version lives in a veteran’s head; ~90 lines of PHP that no one but the author re-touches</li>
-    </ul></div>
-    <div class="win"><h3>EmDash (this site)</h3><ul>
-      <li>16 pages as <b>one JSON block array each</b>, rendered by one 415-line <code>.astro</code> file</li>
-      <li>~10 small components with clear <code>_type</code> switches; helpers are pure and testable</li>
-      <li>every template difference is a git diff; every finding has an owner in the codebase</li>
-      <li>19 offline tests + snapshot baselines + axe-core in the loop</li>
-    </ul></div>
-  </div>
-  <p class="lead"><span class="chip ok">PORT</span> when the site is bigger than one person can hold in their head, or when staff turnover is expected. <span class="chip warn">KEEP</span> when a single trusted admin owns it and changes are rare. <b>Honest note:</b> EmDash is only as readable as the docs say — this is why <code>docs/SITE-ARCHITECTURE.md</code> and the HTML guides exist, and why <code>docs/VISUAL-EDITOR.md</code> is honest about what is not yet editor-editable.</p>
-</section>
-
-
-<section id="code" aria-labelledby="code-h">
-  <div class="sec-head"><span class="eyebrow">The same work, twice</span><h2 id="code-h">Code, side by side — Held in Humanity</h2></div>
-  <p class="lead" style="margin-bottom:var(--s-6)">Not a framework demo: the actual WP and EmDash implementations of the five things a remediation engagement touches. Left column is the client’s WordPress stack (hestia-child); right column is this site. <b>The left column keeps its shape because the plugin ecosystem keeps shipping</b> — the right column changes only with the files in this repo.</p>
-    <figure class="code-pair">
-      <div class="code-head">
-        <span class="side wp">WordPress — hestia-child</span>
-        <span class="side ed">EmDash — this site</span>
-      </div>
-      <div class="code-cols">
-        <pre><code>&lt;div id="pl-393"  class="panel-layout" &gt;
-&lt;div id="pg-393-0"  class="panel-grid panel-has-style"
-     data-style="{&amp;quot;padding&amp;quot;:&amp;quot;50px 0px…}"&gt;
-  &lt;div class="siteorigin-panels-stretch panel-row-style…"&gt;
-    &lt;div id="pgc-393-0-1"  class="panel-grid-cell"&gt;
-      &lt;div id="panel-393-0-1-0"
-           class="so-panel widget widget_sow-editor …"
-           data-index="0" data-style="{&amp;quot;padding&amp;quot;:&amp;quot;20px 0px 0px 0px&amp;quot;,…}"&gt;
-        &lt;div class="siteorigin-widget-tinymce textwidget"&gt;
-          &lt;h2 style="color: #00193e;"&gt;Send a Note&lt;/h2&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-&lt;/div&gt;</code></pre>
-        <pre><code>{
-  "_type": "band",
-  "_key": "GEP8Z3CQ5SFTVTBWTXME5G85V7",
-  "variant": "navy",
-  "padTop": 52,
-  "padBottom": 0,
-  "children": [
-    { "_type": "block", "style": "h2",
-      "children": [{ "_type": "span",
-                    "marks": ["strong"],
-                    "text": "Values" }] }
-  ]
-}
-
-// page renders from ONE JSON array → one renderer:
-// src/components/PageContent.astro — case "band":
-// &lt;section class="band…"&gt;
-// where the nested PT children go through &lt;PortableText&gt;.</code></pre>
-      </div>
-      <figcaption><span class="fig-n">Pair 1</span><b>Page content model.</b> The WP page is a <code>panel-layout</code> of raw HTML with a JSON <code>data-style</code> blob — every edit round-trips through the builder. The EmDash page is one JSON block array rendered by one renderer — geometry lives in the block, not in CSS inline styles.</figcaption>
-    </figure>
-    <figure class="code-pair">
-      <div class="code-head">
-        <span class="side wp">WordPress — hestia-child</span>
-        <span class="side ed">EmDash — this site</span>
-      </div>
-      <div class="code-cols">
-        <pre><code>function heldhh_skip_link() {
-	static $done = false;
-	if ( $done ) {
-		return; // double wp_body_open guard
-	}
-	$done = true;
-	echo '&lt;a class="heldhh-skip-link" href="#main"&gt;'
-		. esc_html__( 'Skip to content', 'hestia-child' )
-		. '&lt;/a&gt;';
-}
-add_action( 'wp_body_open', 'heldhh_skip_link', 5 );</code></pre>
-        <pre><code>---
-import { EmDashBodyStart } from "emdash/ui";
----
-&lt;body&gt;
-  &lt;EmDashBodyStart page={pageCtx} /&gt;
-  &lt;a class="skip-link" href="#main"&gt;Skip to content&lt;/a&gt;
-  &lt;Header menu={menu} settings={settings} /&gt;
-  &lt;main id="main" tabindex="-1"&gt;
-    &lt;slot /&gt;
-  &lt;/main&gt;</code></pre>
-      </div>
-      <figcaption><span class="fig-n">Pair 2</span><b>Skip link (WCAG 2.4.1).</b> Same contract, two different mechanisms. WP hooks <code>wp_body_open</code> and echoes the link; EmDash renders one line in <code>Base.astro</code>. Both land in the same place in the DOM — the difference is what happens the next time the parent theme updates.</figcaption>
-    </figure>
-    <figure class="code-pair">
-      <div class="code-head">
-        <span class="side wp">WordPress — hestia-child</span>
-        <span class="side ed">EmDash — this site</span>
-      </div>
-      <div class="code-cols">
-        <pre><code>// nav-walker.php, start_el() — the top-level row decides
-// whether it becomes a &lt;button&gt; or a plain link:
-if ( $has_children ) {
-	$atts['class']         = 'dropdown-toggle';
-	$atts['aria-haspopup'] = 'true';
-	$atts['aria-expanded'] = 'false';
-	$atts['id']            = 'dropdown-' . $item-&gt;ID;
-	$atts['aria-controls'] = 'submenu-' . $item-&gt;ID;
-	// top-level rows (depth 0) are real disclosure controls:
-	if ( 0 === $depth ) {
-		$atts['is_button_toggle'] = 'true';
-	}
-} else {
-	$atts['href'] = ! empty( $item-&gt;url ) ? $item-&gt;url : '';
-}</code></pre>
-        <pre><code>// Header.astro — the same markup, as one small component:
-const kids = item.children || [];
-if (kids.length) {
-  return `
-    &lt;li class="nav-item has-dropdown${active ? " is-current" : ""}" role="listitem"&gt;
-      &lt;button
-        type="button"
-        class="dropdown-toggle"
-        aria-expanded="false"
-        aria-controls="dm-${item.id}"
-      &gt;
-        ${esc(item.label)}
-        &lt;span class="nav-caret" aria-hidden="true"&gt;&lt;/span&gt;
-      &lt;/button&gt;
-      &lt;ul id="dm-${item.id}" class="dropdown-menu" role="list"&gt;
-        ${renderChildren(kids)}
-      &lt;/ul&gt;
-    &lt;/li&gt;`;
-}
-
-// src/scripts/disclosure-nav.ts — no jQuery, ~5.4 KB shipped.</code></pre>
-      </div>
-      <figcaption><span class="fig-n">Pair 3</span><b>Disclosure nav (APG pattern).</b> Both emit the same semantic markup (native <code>&lt;button&gt;</code>, <code>aria-expanded</code>, <code>aria-controls</code>, no menu roles). WP carries it in a PHP walker plus a capture-phase jQuery script; EmDash carries it in one small Astro component plus ~5.4 KB of vanilla TypeScript.</figcaption>
-    </figure>
-    <figure class="code-pair">
-      <div class="code-head">
-        <span class="side wp">WordPress — hestia-child</span>
-        <span class="side ed">EmDash — this site</span>
-      </div>
-      <div class="code-cols">
-        <pre><code>// functions.php — remove the duplicate page-title banner
-// (the theme echoes &lt;h1&gt; above every page; the theme's own
-// content also carries the page's &lt;h1&gt; — two h1s per page).
-add_action( 'wp', 'heldhh_remove_page_title_banner' );
-function heldhh_remove_page_title_banner() {
-	if ( ! isset( $GLOBALS['wp_filter']['hestia_before_page_content'] ) ) {
-		return;
-	}
-	$hooks = $GLOBALS['wp_filter']['hestia_before_page_content']-&gt;callbacks;
-	foreach ( $hooks as $priority =&gt; $callbacks ) {
-		foreach ( $callbacks as $callback ) {
-			$fn = $callback['function'];
-			if ( is_array( $fn ) &amp;&amp; is_object( $fn[0] )
-			    &amp;&amp; 'post_page_before_content' === $fn[1] ) {
-				remove_action( 'hestia_before_page_content', $fn, $priority );
-			}
-		}
-	}
-}</code></pre>
-        <pre><code>// src/utils/content-normalize.ts — heading promotion
-// (the whole site renders through one pure normalizer):
-const heads = Array.from(headingBlocks(arr));
-if (heads.length) {
-  const promote =
-    heads.find((h) => h.style === "h1"
-                    || h.style === "h2") || heads[0];
-  for (const h of heads) if (h.style === "h1") h.style = "h2";
-  promote.style = "h1";
-}
-// → exactly one h1 per page, valid descending order</code></pre>
-      </div>
-      <figcaption><span class="fig-n">Pair 4</span><b>One <code>&lt;h1&gt;</code> per page.</b> WP protects the rule by unmounting a parent-theme hook — durable only while the hook keeps firing. EmDash enforces it in the renderer, once, for every page: no theme update can drop it.</figcaption>
-    </figure>
-    <figure class="code-pair">
-      <div class="code-head">
-        <span class="side wp">WordPress — hestia-child</span>
-        <span class="side ed">EmDash — this site</span>
-      </div>
-      <div class="code-cols">
-        <pre><code>&lt;!-- contact page, via SiteOrigin + WPForms — the form’s
-     markup, styling and backend are owned by the plugin: --&gt;
-&lt;div id="panel-393-1-1-1" class="so-panel widget
-     widget_wpforms-widget wpforms-widget panel-last-child"
-     data-index="2" data-style="{&amp;quot;background_image_opacity&amp;quot;:&amp;quot;100&amp;quot;,…}"&gt;
-  [siteorigin_widget class="WPForms_Widget"]
-&lt;input type="hidden" value="{&amp;quot;instance&amp;quot;:{&amp;quot;title&amp;quot;:&amp;quot;&amp;quot;,
-  &amp;quot;form_id&amp;quot;:964,&amp;quot;show_title&amp;quot;:false,…}}"&gt;
-  [/siteorigin_widget]
-&lt;/div&gt;</code></pre>
-        <pre><code>&lt;!-- src/components/ContactForm.astro — first field: --&gt;
-&lt;form class="contact-form" method="post"
-      action="/_emdash/api/plugins/contact-form/submit"&gt;
-  &lt;div class="cf-field"&gt;
-    &lt;label for="cf-email"&gt;Email &lt;span class="cf-req" aria-hidden="true"&gt;*&lt;/span&gt;&lt;/label&gt;
-    &lt;input type="email" id="cf-email" name="email" required
-           aria-required="true" autocomplete="email"
-           placeholder="What email address should we use
-                         to respond?" /&gt;
-  &lt;/div&gt;
-
-&lt;!-- src/plugins/contact.mjs — same-origin check → honeypot →
-     validate → rate limit → collection write → email --&gt;</code></pre>
-      </div>
-      <figcaption><span class="fig-n">Pair 5</span><b>Contact form.</b> WPForms is a plugin: the form’s markup, styling and submission handling live inside it, re-built on every update. EmDash is a native plugin route: the form is an Astro component, the server logic is one small module, and failures are handled explicitly.</figcaption>
-    </figure>
-  <div class="callout"><span class="eyebrow">Read this before quoting any of it</span>
-    <p>Snippets are abridged for length (<code>…</code>) and for clarity — none is deleted logic, and each is the real code in the real files, not a reconstruction. The important difference is structural: the left column lives in a plugin-suite that rewrites it on every update; the right column lives in git and is reviewed in a diff.</p>
-  </div>
-</section>
-
-<section id="agentic" aria-labelledby="agentic-h">
-  <div class="sec-head"><span class="eyebrow">Agentic</span><h2 id="agentic-h">Built to be built and browsed by agents</h2></div>
-  <p class="lead" style="margin-bottom:var(--s-5)">The gap between a site an agent can edit and one it cannot is the whole argument for Agentic-First delivery. WordPress: PHP + MySQL + plugin hooks, where the meaningful change sits in the database or in generated theme CSS — verifiable only by rendering the admin. EmDash: content in JSON in <code>data.db</code>, rendering in git, verification in one command (<code>pnpm test</code>), and a renderer you can read.</p>
-  <div class="duo">
-    <div class="win"><h3>What an agent gets here</h3><ul>
-      <li>read the whole site in 10 files (Base, PageContent, the renderer, the components)</li>
-      <li><code>pnpm build</code>, <code>pnpm test</code>, <code>pnpm typecheck</code> — all cheap</li>
-      <li><code>node scripts/axe.mjs</code> + headless screenshots → verify the change, not trust it</li>
-      <li><code>scripts/release/smoke.mjs</code> — read-only live checks (status, headers, title, editor-markers, noindex-on-live-host)</li>
-    </ul></div>
-    <div class="cost"><h3>What an agent still hits here</h3><ul>
-      <li>the <b>admin UI is the owner’s</b> — registration + edit-mode verification require a session</li>
-      <li><b>production</b> — deploy is owner-only; the sandbox cannot push to prod (wrangler auth, D1, R2, KV)</li>
-      <li><b>search index</b> — the raw import leaves FTS tables empty; an admin session rebuilds it</li>
-      <li>the accessibility edit-gate + SVG-vs-typing discipline keep work reviewable, not just fast</li>
-    </ul></div>
-  </div>
-</section>
-
-<section id="hosting" aria-labelledby="hosting-h">
-  <div class="sec-head"><span class="eyebrow">Hosting &amp; cost</span><h2 id="hosting-h">$0–5/mo when it fits, and what it never buys</h2></div>
-  <p class="lead" style="margin-bottom:var(--s-5)">Hosting is roughly a wash. WordPress needs managed hosting ($3–15/mo) plus the ledger of every plugin renewal; EmDash on Cloudflare Workers + D1 + KV + R2 runs on the free tier with optional paid headroom. The real difference is the <em>labour curve</em>: WordPress consumes retainer hours for renewals and post-update retcons; EmDash consumes the same hours in the one-time port. Over three years, on a site like Held in Humanity, the port pays back — if the team does the maintenance.</p>
-  <div class="tbl-wrap">
-    <table class="f">
-      <thead><tr><th scope="col">Item</th><th scope="col">WordPress · 3 yr</th><th scope="col">EmDash · 3 yr</th><th scope="col">Why</th></tr></thead>
-      <tbody>
-        <tr><td><b>Hosting</b></td><td>$135</td><td>$0–360</td><td class="dim">shared node host vs Workers/D1/KV/R2</td></tr>
-        <tr><td><b>Plugins &amp; renewals</b></td><td>$300–900</td><td>$0</td><td class="dim">theme/SEO/a11y subs end at port</td></tr>
-        <tr><td><b>Annual maintenance</b></td><td>~144 h</td><td>~60 h</td><td class="dim">12 h/mo vs 5 h/mo upkeep</td></tr>
-        <tr><td><b>Port / setup</b></td><td>$0</td><td>~160 h (once)</td><td class="dim">the up-front cost that flips later</td></tr>
-        <tr><td><b>3-year total</b></td><td>~144 h + $435+</td><td>~220 h + $360</td><td class="dim">crosses near month 23</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="lead" style="margin-top:var(--s-5)">All numbers above are <b>planning estimates from the reference framework</b>, not client-specific measurements. The one real constraint: <b>the domain and DNS are yours either way</b> — the port moves hosting, not ownership.</p>
-</section>
-
-<section id="measured" aria-labelledby="measured-h">
-  <div class="sec-head"><span class="eyebrow">This site, measured</span><h2 id="measured-h">Held in Humanity: what’s real, and what’s not yet</h2></div>
-  <div class="facts">
-    <div class="fact"><span class="chip ok">Verified</span><p><b>Axe 0 violations</b> on every route (WCAG 2 A/AA). Skip link, disclosure nav, one-H1 enforcement, landmark structure, focus rings, real labels, ≤ ~4.8:1 input boundaries — all shipped.</p></div>
-    <div class="fact"><span class="chip ok">Verified</span><p><b>Lighthouse 1.00</b> desktop + mobile (localhost). Inline CSS, WebP, self-hosted fonts, 2 preloads, eager hero.</p></div>
-    <div class="fact"><span class="chip ok">Verified</span><p><b>0 client React</b> on public pages. 5.4 KB disclosure-nav module. One form (contact), same-origin + honeypot + rate limits + no-store.</p></div>
-    <div class="fact"><span class="chip warn">Pending</span><p><b>Admin verification</b> — the visual-editor plugin (Phase 1) is built and green at build level; <b>registration is unverified in the authenticated admin UI</b> (owner’s step — needs a session).</p></div>
-    <div class="fact"><span class="chip warn">Pending</span><p><b>Production state</b> — live in workers.dev; <b>not yet deployed to heldinhumanity.com</b>; no GA, no prod Lighthouse numbers; search index in prod needs a rebuild from an admin session.</p></div>
-    <div class="fact"><span class="chip warn">Pending</span><p><b>Mobile Lighthouse on prod</b> — blocked by this sandbox’s network; run after deploy with <code>pnpm smoke --url …</code> and the audit script.</p></div>
-  </div>
-  <p class="lead" style="margin-top:var(--s-5)"><b>Honesty about the container-block gap:</b> the visual editor is not yet a true live-editing experience. Today it inserts six flat-geometry block types (cta, figure, cards, band, row, cols) with geometry fields — nested children of containers remain code-side. A true live editor (<code>entry.edit</code> + <code>&lt;PortableText&gt;</code> islands, the sibling site’s pattern) is a separate, not-yet-started effort.</p>
-</section>
-
-<section id="keep" aria-labelledby="keep-h">
-  <div class="sec-head"><span class="eyebrow">Counter-case</span><h2 id="keep-h">Patterns where WordPress is the right answer</h2></div>
-  <h3>KEEP in WordPress when…</h3>
-  <div class="rules">
-    <div class="rule keep"><b>The client’s staff build the site themselves</b> — they edit ~daily, manage multiple WP sites, or insist — and the editor experience is the engagement.</div>
-    <div class="rule keep"><b>Deep plugin dependencies exist</b> — WooCommerce, LMS, membership, bookings, a comment community — and would not port cleanly.</div>
-    <div class="rule keep"><b>The remediation is a short list</b> — skip links, focus styles, alt-text discipline on a theme the client will keep: fix in WP, quote the port once.</div>
-    <div class="rule keep"><b>A big archive of old URLs needs hand-mapping</b> — the migration cost is unmanageable before launch.</div>
-  </div>
-  <h3>Honest, even when it means keeping WP</h3>
-  <p class="lead">WordPress is not obsolete and never will be. It is mature, familiar, and maintained. EmDash wins when the engagement is deep, the markup is the product, and the team can hold the codebase in its head. It is not a religion.</p>
-</section>
-
-<section id="estimates" aria-labelledby="estimates-h">
-  <div class="sec-head"><span class="eyebrow">Sources of truth</span><h2 id="estimates-h">What is measured here, and what is an estimate</h2></div>
-  <div class="tbl-wrap">
-    <table class="f">
-      <thead><tr><th scope="col">Fact</th><th scope="col">Status</th><th scope="col">Source</th></tr></thead>
-      <tbody>
-        <tr><td><b>16 pages · 12 published · 4 draft · 0 posts</b></td><td><span class="chip ok">measured</span></td><td class="dim">local data.db (2026-12-01)</td></tr>
-        <tr><td><b>90 top-level blocks</b></td><td><span class="chip ok">measured</span></td><td class="dim">counted from ec_pages content</td></tr>
-        <tr><td><b>axe 0 violations · WCAG 2 A/AA</b></td><td><span class="chip ok">measured</span></td><td class="dim">scripts/axe.mjs against the local preview</td></tr>
-        <tr><td><b>Lighthouse 1.00 / LCP 1.7 s (desktop + mobile)</b></td><td><span class="chip ok">measured (local)</span></td><td class="dim">npx lighthouse against throwaway headless Chrome</td></tr>
-        <tr><td><b>~44 KB document · 5.4 KB JS · inline CSS ~28 KB</b></td><td><span class="chip ok">measured</span></td><td class="dim">built output (build.inlineStylesheets)</td></tr>
-        <tr><td><b>WP plugin/theme count (5 plugins + 2 themes)</b></td><td><span class="chip ok">measured</span></td><td class="dim">reference/wp/INVENTORY.md</td></tr>
-        <tr><td><b>SEO/meta/canonicals/OG/JSON-LD/robots</b></td><td><span class="chip ok">measured</span></td><td class="dim">docs/SEO.md</td></tr>
-        <tr><td><b>The 3-year cost table</b></td><td><span class="chip warn">estimate</span></td><td class="dim">planning numbers — set slopes from your own retainer history</td></tr>
-        <tr><td><b>Production state</b> (search index, prod Lighthouse, deploy)</td><td><span class="chip risk">not measured</span></td><td class="dim">pending deploy</td></tr>
-        <tr><td><b>Visual editor in-admin behavior</b></td><td><span class="chip risk">not verified</span></td><td class="dim">owner’s Phase 0 gate — unverified</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <footer class="sources" aria-label="Sources">
-    <p><b>Built for</b> the accessibility-specialist audience of the Held in Humanity port. In-repo reference guides: <b>Site architecture</b> · <b>Visual editor</b> (in the admin Docs page). Design exemplar: the WP-vs-EmDash framework in the same register.</p>
-    <p class="ve-label">WordPress: <code>reference/wp/INVENTORY.md</code> · <code>reference/screens/wp/</code> · Hestia 7.1.4 + hestia-child · SiteOrigin Panels 2.29.22 · WPForms · wp-accessibility 2.1.12 · hover-effects 2.1.2</p>
-    <p class="ve-label">EmDash: <code>docs/SITE-ARCHITECTURE.md</code> · <code>docs/SEO.md</code> · <code>docs/CLOUDFLARE-MIGRATION.md</code> · <code>docs/VISUAL-EDITOR.md</code> · <code>docs/ACCESSIBILITY.md</code> · <code>docs/THEME-PORT.md</code></p>
-  </footer>
-</section>
+  <section id="keep" aria-labelledby="keep-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="keep-h">When WordPress is the right answer</h2>
+    <ul>
+      <li><strong>Staff build and edit the site themselves</strong> — the editor experience is the engagement.</li>
+      <li><strong>Deep plugin dependencies</strong> — WooCommerce, LMS, membership, a comment community — that would not port cleanly.</li>
+      <li><strong>A short, shallow fix is enough</strong> — skip links, focus styles, alt-text discipline on a theme the client will keep. That is a WP remediation, not a port.</li>
+      <li><strong>A big archive of old URLs</strong> needs hand-mapping before launch.</li>
+    </ul>
+    <p>WordPress is not obsolete. It is mature, familiar, and maintained. EmDash wins when the markup is the product, the site is small, and the team can hold it in their head — which is exactly where Held in Humanity sits.</p>
+  </section>
 
 </main>
 
-<script>
-(function () {
-  var links = Array.prototype.slice.call(document.querySelectorAll('nav.stick a'));
-  var byId = {};
-  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting && byId[e.target.id]) {
-        links.forEach(function (a) { a.classList.remove('on'); });
-        byId[e.target.id].classList.add('on');
-      }
-    });
-  }, { rootMargin: '-10% 0px -80% 0px' });
-  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  links.forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      var t = document.getElementById(a.getAttribute('href').slice(1));
-      if (!t) return;
-      e.preventDefault();
-      t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-      history.replaceState(null, '', '#' + a.getAttribute('href').slice(1));
-    });
-  });
-})();
-</script>
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="brand">Held in Humanity</p>
+      <p>WordPress vs EmDash — measured · in this repo or in the admin Docs page</p>
+    </div>
+    <div>
+      <p><strong>Sources:</strong> <code>reference/wp/INVENTORY.md</code> · <code>reference/screens/wp/home.html</code> · repo <code>package.json</code> · live prod (workers.dev)</p>
+      <p>Companion docs: <strong>Site architecture</strong> · <strong>Visual editor</strong> · <strong>Security</strong> (in the admin Docs page)</p>
+    </div>
+  </div>
+</footer>
+
 </body>
 </html>

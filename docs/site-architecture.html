@@ -2,7 +2,8 @@
 <html lang="en" data-register="blueprint">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>One SQLite file renders the whole site</title>
+<meta name="description" content="How the Held in Humanity site works: EmDash on Cloudflare Workers, the Puck layer, data flow, and the parts nobody should touch blindly.">
+<title>How the site works — Held in Humanity</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 40V24l14-8 14 8v16l-14 8-14-8Z' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2338bdf8'/%3E%3C/svg%3E">
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -378,34 +379,34 @@ pre, .callout p code { overflow-wrap: anywhere; }
 
 <header>
   <p class="eyebrow">Held in Humanity · WP → EmDash port</p>
-  <h1><span class="num">15</span> pages. One SQLite file. Zero PHP.</h1>
-  <p class="lead">The client's WordPress site (Hestia theme + their <code>hestia-child</code> a11y layer) is rebuilt on Astro + EmDash. Every page is server-rendered; all content is a block JSON array in <span class="ve-ref" data-ref="db" tabindex="0">data.db</span>, drawn by <span class="ve-ref" data-ref="dom" tabindex="0">PageContent.astro</span> against CSS measured pixel-by-pixel from 1:1 screenshots.</p>
-  <p class="meta">heldinhumanity.org · docs/SITE-ARCHITECTURE.md · dev on :3000</p>
+  <h1><span class="num">16</span> pages. Zero PHP.</h1>
+  <p class="lead">The client's WordPress site (Hestia theme + their <code>hestia-child</code> a11y layer) is rebuilt on Astro + EmDash. Every page is server-rendered; all content lives in the CMS database — locally in <span class="ve-ref" data-ref="db" tabindex="0">data.db</span> (SQLite), in production in the remote Cloudflare D1 — drawn by <span class="ve-ref" data-ref="dom" tabindex="0">PuckRenderer.astro</span> against CSS measured pixel-by-pixel from 1:1 screenshots.</p>
+  <p class="meta">held-in-humanity.c4at.workers.dev · docs/SITE-ARCHITECTURE.md · dev on :3000</p>
 </header>
 
 <div class="kpis">
-  <div class="kpi"><span class="ve-label">Pages ported</span><span class="val"><span data-count="15">15</span></span><span class="note">incl. one misc leftover</span></div>
-  <div class="kpi"><span class="ve-label">Custom block types</span><span class="val"><span data-count="7">7</span></span><span class="note">band · row · cards · cta · figure · cols · contact_form</span></div>
+  <div class="kpi"><span class="ve-label">Pages ported</span><span class="val"><span data-count="16">16</span></span><span class="note">incl. one misc leftover</span></div>
+  <div class="kpi"><span class="ve-label">Custom block types</span><span class="val"><span data-count="7">7</span></span><span class="note">native rollback path · 9 locked Puck components</span></div>
   <div class="kpi"><span class="ve-label">Capture widths</span><span class="val"><span data-count="2">2</span></span><span class="note">1280 + 390, plus WP HTML per page</span></div>
   <div class="kpi"><span class="ve-label">Forms on the site</span><span class="val"><span data-count="1">1</span></span><span class="note">/contact only — home has none</span></div>
 </div>
 
 <figure id="flow">
-  <div class="frame"><svg class="ve-svg ve-flow" style="--min: 827px; --max: 1253px" viewBox="0 0 964 336" role="img" aria-label="The admin UI edits data.db. Astro serves the blocks to the page DOM, with images from public/media. The contact form POSTs to the contact-form plugin route, which writes a message back into the contact_messages collection (appending a JSONL file if that write fails) and sends a best-effort notification email."><g><path class="ve-e" d="M350 136V80"/><text class="ve-el r" x="358" y="113">notify</text></g><g><path class="ve-e" d="M156 168H280"/><text class="ve-el" x="218" y="159">edits</text></g><g><path class="ve-e" d="M420 168H544"/><text class="ve-el" x="482" y="159">serves</text></g><g><path class="ve-e is-hot" d="M684 168H808"/><text class="ve-el" x="746" y="159">renders</text></g><g><path class="ve-e" d="M878 256V200"/><text class="ve-el r" x="886" y="233">img src</text></g><g><path class="ve-e is-hot" data-ref="form" d="M156 288H280"/><text class="ve-el" data-ref="form" x="218" y="279">POST submit</text></g><g><path class="ve-e" d="M350 256V200"/><text class="ve-el r" x="358" y="233">writes msg</text></g><g><path class="ve-e is-async" d="M420 288H544"/><text class="ve-el" x="482" y="279">fallback</text></g><g class="ve-n" transform="translate(16 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Admin UI</text><text class="sub" x="70" y="46">/_emdash/admin</text></g><g class="ve-n is-key" data-ref="db" transform="translate(280 136)"><path class="sh" d="M0 8V56A70 8 0 0 0 140 56V8"/><ellipse class="sh lid" cx="70" cy="8" rx="70" ry="8"/><text x="70" y="31">data.db</text><text class="sub" x="70" y="52">ec_pages · JSON</text></g><g class="ve-n" transform="translate(544 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Astro</text><text class="sub" x="70" y="46">pnpm dev</text></g><g class="ve-n" data-ref="dom" transform="translate(808 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">PageContent</text><text class="sub" x="70" y="46">block DOM</text></g><g class="ve-n" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Email</text><text class="sub" x="70" y="46">best-effort notify</text></g><g class="ve-n" data-ref="form" transform="translate(16 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact form</text><text class="sub" x="70" y="46">ContactForm</text></g><g class="ve-n" transform="translate(280 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact plugin</text><text class="sub" x="70" y="46">contact.mjs</text></g><g class="ve-n" transform="translate(544 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Fallback file</text><text class="sub" x="70" y="46">messages.jsonl</text></g><g class="ve-n" transform="translate(808 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Media</text><text class="sub" x="70" y="46">public/media/</text></g></svg></div>
-  <figcaption><span class="fig-n">Fig. 1</span><code>data.db</code> is the only source of truth — the admin edits it, the site renders from it, and the contact form writes back into it. The contact plugin also sends the owner a best-effort notification email (production only, via the <code>EMAIL</code> binding); it is best-effort, not a guarantee.</figcaption>
+  <div class="frame"><svg class="ve-svg ve-flow" style="--min: 827px; --max: 1253px" viewBox="0 0 964 336" role="img" aria-label="The admin UI edits data.db. Astro serves the blocks to the page DOM, with images from public/media. The contact form POSTs to the contact-form plugin route, which persists the message to the contact_messages collection and sends a best-effort notification email."><g><path class="ve-e" d="M350 136V80"/><text class="ve-el r" x="358" y="113">notify</text></g><g><path class="ve-e" d="M156 168H280"/><text class="ve-el" x="218" y="159">edits</text></g><g><path class="ve-e" d="M420 168H544"/><text class="ve-el" x="482" y="159">serves</text></g><g><path class="ve-e is-hot" d="M684 168H808"/><text class="ve-el" x="746" y="159">renders</text></g><g><path class="ve-e" d="M878 256V200"/><text class="ve-el r" x="886" y="233">img src</text></g><g><path class="ve-e is-hot" data-ref="form" d="M156 288H280"/><text class="ve-el" data-ref="form" x="218" y="279">POST submit</text></g><g><path class="ve-e" d="M350 256V200"/><text class="ve-el r" x="358" y="233">writes msg</text></g><g><path class="ve-e is-async" d="M420 288H544"/><text class="ve-el" x="482" y="279">fallback</text></g><g class="ve-n" transform="translate(16 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Admin UI</text><text class="sub" x="70" y="46">/_emdash/admin</text></g><g class="ve-n is-key" data-ref="db" transform="translate(280 136)"><path class="sh" d="M0 8V56A70 8 0 0 0 140 56V8"/><ellipse class="sh lid" cx="70" cy="8" rx="70" ry="8"/><text x="70" y="31">CMS database</text><text class="sub" x="70" y="52">Puck JSON + ec_pages</text></g><g class="ve-n" transform="translate(544 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Astro</text><text class="sub" x="70" y="46">Astro + EmDash</text></g><g class="ve-n" data-ref="dom" transform="translate(808 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Puck render</text><text class="sub" x="70" y="46">page DOM</text></g><g class="ve-n" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Email</text><text class="sub" x="70" y="46">best-effort notify</text></g><g class="ve-n" data-ref="form" transform="translate(16 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact form</text><text class="sub" x="70" y="46">ContactForm</text></g><g class="ve-n" transform="translate(280 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact plugin</text><text class="sub" x="70" y="46">contact.mjs</text></g><g class="ve-n" transform="translate(544 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact messages</text><text class="sub" x="70" y="46">in the admin</text></g><g class="ve-n" transform="translate(808 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Media</text><text class="sub" x="70" y="46">public/media/</text></g></svg></div>
+  <figcaption><span class="fig-n">Fig. 1</span>The CMS database is the only source of truth — the admin edits it, the site renders from it, and the contact form writes back into it. Production runs on the remote Cloudflare D1; local dev uses <code>data.db</code>. The contact plugin also sends the owner a best-effort notification email (production only, via the <code>EMAIL</code> binding); it is best-effort, not a guarantee.</figcaption>
 </figure>
 
 <section id="provenance">
   <div class="sec-head"><p class="ve-label caps">Provenance</p><h2>The port came from a 1:1 archive, not a live scrape</h2></div>
   <figure>
-    <svg class="ve-svg" viewBox="0 0 760 240" role="img" aria-label="The WordPress site was archived: HTML, screenshots at 1280 and 390, and the themes. A parser turned the Elementor markup into Portable Text and imported it into data.db. Media was copied with a URL map, and the CSS was written by measuring the screenshots.">
+    <svg class="ve-svg" viewBox="0 0 760 240" role="img" aria-label="The WordPress site was archived: HTML, screenshots at 1280 and 390, and the themes. A parser turned the Elementor markup into Portable Text and imported it into the CMS database. Media was copied with a URL map, and the CSS was written by measuring the screenshots.">
       <g><path class="ve-e is-hot" d="M160 72H310"/><text class="ve-el" x="235" y="62">parses</text></g>
       <g><path class="ve-e" d="M450 72H600"/><text class="ve-el" x="525" y="62">imports</text></g>
       <g><path class="ve-e" d="M120 104V136H380V168"/><text class="ve-el" x="250" y="128">copies</text></g>
       <g><path class="ve-e" d="M60 104V168"/><text class="ve-el r" x="52" y="140">measures</text></g>
       <g class="ve-n" transform="translate(20 40)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">WP archive</text><text class="sub" x="70" y="46">reference/</text></g>
       <g class="ve-n" transform="translate(310 40)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Portable Text</text><text class="sub" x="70" y="46">parse_builder</text></g>
-      <g class="ve-n" transform="translate(600 40)"><path class="sh" d="M0 8V56A70 8 0 0 0 140 56V8"/><ellipse class="sh lid" cx="70" cy="8" rx="70" ry="8"/><text x="70" y="31">data.db</text><text class="sub" x="70" y="52">block JSON/page</text></g>
+      <g class="ve-n" transform="translate(600 40)"><path class="sh" d="M0 8V56A70 8 0 0 0 140 56V8"/><ellipse class="sh lid" cx="70" cy="8" rx="70" ry="8"/><text x="70" y="31">CMS database</text><text class="sub" x="70" y="52">block JSON/page</text></g>
       <g class="ve-n" transform="translate(20 168)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Token CSS</text><text class="sub" x="70" y="46">theme.css</text></g>
       <g class="ve-n" transform="translate(310 168)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Media</text><text class="sub" x="70" y="46">public/media/</text></g>
     </svg>
@@ -422,9 +423,9 @@ pre, .callout p code { overflow-wrap: anywhere; }
       <tbody>
         <tr><td><strong>Block JSON array</strong></td><td>The page's body, stored as one JSON column. A discriminated union: <code>[{ _type: "row", … }, { _type: "band", … }, …]</code> — index <em>N</em> is the <em>N</em>-th band on the rendered page, and <code>_type</code> is the tag the renderer switches on.</td></tr>
         <tr><td><strong>Portable Text</strong></td><td>Rich text as an AST — the same JSON shape as ProseMirror / TipTap documents: <code>block</code> nodes with a <code>style</code> (<code>h1</code>, <code>normal</code>…), each holding <code>span</code> text nodes with <code>marks</code> (<code>["strong"]</code> = bold). Rendered by a serializer (<code>&lt;PortableText&gt;</code>), with no editor in the loop.</td></tr>
-        <tr><td><strong>collection</strong></td><td>A content type = one SQLite table. This site uses two: <code>pages</code> and <code>contact_messages</code>.</td></tr>
+        <tr><td><strong>collection</strong></td><td>A content type = one SQLite table. This site uses <code>visual_pages</code> (the live Puck pages) + <code>pages</code> (rollback), <code>contact_messages</code> (the form), plus the settings/menu/taxonomy collection set.</td></tr>
         <tr><td><strong>emdash/ui</strong></td><td>The site's own component library: <code>&lt;Image&gt;</code>, <code>&lt;PortableText&gt;</code>, <code>&lt;Comments&gt;</code>.</td></tr>
-        <tr><td><strong>seed</strong></td><td>Schema + first data. Editing after seed happens in the admin UI (which writes <code>data.db</code>), not in files.</td></tr>
+        <tr><td><strong>seed</strong></td><td>Schema + first data. Editing after seed happens in the admin UI (which writes the CMS database), not in files.</td></tr>
       </tbody>
     </table>
   </div>
@@ -476,13 +477,17 @@ pre, .callout p code { overflow-wrap: anywhere; }
   </figure>
   <div class="callout" style="margin-top: var(--s-6);">
     <span class="chip ok">Where each piece lives</span>
-    <p><b>The switch:</b> <code>src/components/PageContent.astro</code> · <b>the paint:</b> <code>src/styles/theme.css</code> (values measured off the WP capture) · <b>the content:</b> <code>data.db</code>, column <code>ec_pages.content</code>, edited via the admin — not files · <b>the reference truth:</b> gitignored <code>reference/</code> (WP HTML + 1:1 screenshots).</p>
+    <p><b>The switch:</b> <code>src/components/PuckRenderer.astro</code> (native fallback: <code>src/components/PageContent.astro</code>) · <b>the paint:</b> <code>src/styles/theme.css</code> (values measured off the WP capture) · <b>the content:</b> the CMS database (<code>ec_visual_pages.puck_data</code> in production — Puck JSON — with <code>ec_pages.content</code> as the rollback), edited via the admin — not files · <b>the reference truth:</b> gitignored <code>reference/</code> (WP HTML + 1:1 screenshots).</p>
   </div>
 </section>
 
 <section id="blocks">
   <div class="sec-head"><p class="ve-label caps">Block model</p><h2>Each page is a stack of colour bands; the blocks are their shapes</h2></div>
   <p class="lead" style="margin-bottom: var(--s-5);">A page's <code>content</code> is a JSON array of blocks — one element in, one band out (<a href="#model" style="color: var(--accent);">Fig. 3</a> shows a real one). <code>PageContent.astro</code> renders the seven custom types; each block's <code>children</code> is standard Portable Text. Per-page geometry (<code>mediaWidth</code>, <code>mediaSide</code>, …) lives in the content on purpose — <b>layout is an editing decision, not a CSS special case</b>.</p>
+  <div class="callout" style="margin-bottom: var(--s-5);">
+    <span class="chip info">Live path</span>
+    <p><b>Every published page renders from a <code>visual_pages</code> entry (Puck JSON), not this block model.</b> This native path — <code>PageContent.astro</code> + <code>ec_pages.content</code> — is the rollback fallback kept for pages that were never migrated. New content is authored in the Puck canvas.</p>
+  </div>
   <div class="blocks">
     <div class="block">
       <h3>band <code>{ variant, children }</code></h3>
@@ -580,16 +585,17 @@ pre, .callout p code { overflow-wrap: anywhere; }
 </section>
 
 <section id="run">
-  <div class="sec-head"><p class="ve-label caps">Run it</p><h2>Five commands, two ports</h2></div>
+  <div class="sec-head"><p class="ve-label caps">Run it</p><h2>Commands, one port</h2></div>
   <div class="tbl">
     <table>
       <thead><tr><th>Task</th><th>Command</th></tr></thead>
       <tbody>
         <tr><td>Dev server (official)</td><td><code>pnpm dev</code> → <code>http://127.0.0.1:3000/</code> · admin at <code>/_emdash/admin</code></td></tr>
         <tr><td>Build</td><td><code>npx astro build</code> (or <code>pnpm build</code>)</td></tr>
-        <tr><td>Serve the build</td><td><code>pnpm start</code> (or <code>HOST=127.0.0.1 PORT=4401 node dist/server/entry.mjs</code>)</td></tr>
+        <tr><td>Serve the build</td><td><code>npx astro preview</code> (serves <code>dist/</code>) · production deploy: <code>pnpm deploy</code> (owner-only)</td></tr>
         <tr><td>Types</td><td><code>npx emdash types</code> — needs a running site; regenerates <code>emdash-env.d.ts</code></td></tr>
         <tr><td>Regression tests</td><td><code>pnpm test</code> — four steps: HTML snapshots vs <code>scripts/baselines/html/</code>, every internal link resolves (live), nav behavior on desktop + mobile 390, axe-core A/AA on all routes. <code>BASE=http://…</code> to point at another server</td></tr>
+        <tr><td>Live verify (read-only)</td><td><code>pnpm release:verify</code> → <code>node scripts/release/verify.mjs --url &lt;live-url&gt;</code> — smoke + SEO-perf audit; verdict before handoff</td></tr>
       </tbody>
     </table>
   </div>
@@ -614,7 +620,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
 </section>
 
 <section id="pages">
-  <div class="sec-head"><p class="ve-label caps">Pages</p><h2>15 slugs; <code>[slug].astro</code> renders any of them</h2></div>
+  <div class="sec-head"><p class="ve-label caps">Pages</p><h2>16 slugs; <code>[slug].astro</code> renders any of them</h2></div>
   <div class="pages">
     <div class="pg"><span class="slug">homepage-2</span><span class="url">→ /</span><span class="chip warn">no form</span></div>
     <div class="pg"><span class="slug">about-and-approach</span><span class="url">→ /about-and-approach</span></div>
@@ -633,7 +639,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
     <div class="pg"><span class="slug">values</span><span class="url">→ /values</span></div>
     <div class="pg"><span class="slug">2392-2</span><span class="url">→ /2392-2</span><span class="chip risk">leftover</span></div>
   </div>
-  <p class="meta" style="margin-top: var(--s-4);"><code>src/pages/[slug].astro</code> renders any <code>pages</code> entry · <code>index.astro</code> renders the homepage · programmatic edits: update the JSON in python, <code>UPDATE ec_pages SET content=…</code>, verify the round-trip</p>
+  <p class="meta" style="margin-top: var(--s-4);"><code>src/pages/[slug].astro</code> renders any <code>visual_pages</code> entry · <code>index.astro</code> renders the homepage (the Puck one) · the native <code>pages</code> entries remain the rollback fallback · programmatic edits: the admin (Puck canvas) is the editing surface — never hand-edit <code>ec_pages.content</code> for live pages</p>
 </section>
 
 <section id="facts">
@@ -644,7 +650,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
   </div>
   <div class="callout" style="margin-top: var(--s-4);">
     <span class="chip warn">Outstanding gap · email</span>
-    <p>Submissions land in the <code>contact_messages</code> collection (admin: "Contact Messages"; slugs <code>msg-&lt;uuid&gt;</code>) via the <code>contact-form</code> plugin route (<code>POST /_emdash/api/plugins/contact-form/submit</code>, <code>src/plugins/contact.mjs</code>), with a JSONL fallback if the collection write fails. The plugin also sends the owner a best-effort notification email (production only, via the <code>EMAIL</code> binding), from <code>CONTACT_SENDER_EMAIL</code> to <code>CONTACT_RECIPIENT_EMAIL</code>. The WP form (WPForms Pro) almost certainly emailed staff; its Notifications config is unrecoverable (three Local <code>.wpress</code> DB members are truncated/corrupt, verified 2026-11-09).</p>
+    <p>Submissions land in the <code>contact_messages</code> collection (admin: "Contact Messages"; slugs <code>msg-&lt;uuid&gt;</code>) via the <code>contact-form</code> plugin route (<code>POST /_emdash/api/plugins/contact-form/submit</code>, <code>src/plugins/contact.mjs</code>) — a failed write throws a 500, there is no JSONL fallback. The plugin also sends the owner a best-effort notification email (production only, via the <code>EMAIL</code> binding), from <code>CONTACT_SENDER_EMAIL</code> to <code>CONTACT_RECIPIENT_EMAIL</code>. The WP form (WPForms Pro) almost certainly emailed staff; its Notifications config is unrecoverable (three Local <code>.wpress</code> DB members are truncated/corrupt, verified 2026-11-09).</p>
   </div>
   <div class="callout" style="margin-top: var(--s-4);">
     <span class="chip info">Fonts</span>
@@ -654,7 +660,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
 
 <section class="sources" aria-label="Sources">
   <p class="ve-label caps">Sources</p>
-  <p><code>docs/SITE-ARCHITECTURE.md</code> · <code>data.db</code> (<code>ec_pages.content</code>) · <code>reference/</code> (gitignored WP archive) · <code>src/components/PageContent.astro</code> · <code>src/plugins/contact.mjs</code> · <code>docs/THEME-PORT.md</code></p>
+  <p><code>docs/SITE-ARCHITECTURE.md</code> · the CMS database (<code>ec_visual_pages</code> / <code>ec_pages</code>) · <code>reference/</code> (gitignored WP archive) · <code>src/components/PuckRenderer.astro</code> · <code>src/plugins/contact.mjs</code> · <code>docs/THEME-PORT.md</code></p>
 </section>
 
 <script>

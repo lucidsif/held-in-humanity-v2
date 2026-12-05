@@ -2,9 +2,9 @@
  * Docs — in-admin documentation for this site.
  *
  * Renders the static docs/ HTML files inside a sandboxed iframe. The docs
- * are grouped by audience ("for editors" = plain-language, "for developers"
- * = build/architecture reference) so a non-technical user lands in the right
- * half of the list. Doc metadata here is kept in sync with the route map in
+ * are grouped by audience ("everyone" = guides with distinct parts for each
+ * audience, "for editors" = plain-language, "for developers" = build/architecture
+ * reference) so a non-technical user lands in the right half of the list. Doc metadata here is kept in sync with the route map in
  * docs.mjs (same keys).
  *
  * The iframe uses srcDoc (not a public URL) so the docs never become part of
@@ -18,17 +18,52 @@ import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 interface DocMeta {
 	key: string;
 	title: string;
-	audience: "editors" | "developers";
+	audience: "both" | "editors" | "developers";
 	description: string;
 }
 
 const DOCS: DocMeta[] = [
 	{
-		key: "visual-editor",
-		title: "Visual editor — what you can change",
+		key: "index",
+		title: "Documentation index",
+		audience: "both",
+		description:
+			"Master map: who owns what, the whole doc map, and the official external resources.",
+	},
+	{
+		key: "handoff",
+		title: "Handoff & keep-going guide",
 		audience: "editors",
 		description:
-			"Plain-language guide: what you can change today, what stays developer-side, how the editor is designed.",
+			"Plain-language handoff: what was done, why, what is live, how to keep the site strong.",
+	},
+	{
+		key: "emdash-cms",
+		title: "The CMS behind your site",
+		audience: "both",
+		description:
+			"What EmDash is — the plain-language version for you, plus the technical contract for builders.",
+	},
+	{
+		key: "visual-editor",
+		title: "Visual editor — what you can change",
+		audience: "both",
+		description:
+			"Plain-language editor guide plus the technical Puck contract — what is editable today.",
+	},
+	{
+		key: "security",
+		title: "Security",
+		audience: "both",
+		description:
+			"What keeps the site safe — what you should do, and what the build enforces.",
+	},
+	{
+		key: "accessibility",
+		title: "Accessibility",
+		audience: "both",
+		description:
+			"The WCAG AA promise, how it is checked, and what the editor can do.",
 	},
 	{
 		key: "site-architecture",
@@ -39,20 +74,29 @@ const DOCS: DocMeta[] = [
 	{
 		key: "wp-vs-emdash",
 		title: "WordPress vs EmDash",
-		audience: "developers",
+		audience: "both",
 		description:
-			"Honest tradeoffs for accessibility-first sites — security, a11y, performance, cost, the port decision.",
+			"The two builds, side by side — measured: folder size, LOC, plugins, performance, attack surface.",
+	},
+	{
+		key: "deploy",
+		title: "Deploy your site yourself",
+		audience: "both",
+		description:
+			"How to put the site online on your own Cloudflare account — or your own server.",
 	},
 ];
 
 const AUDIENCE_LABELS: Record<DocMeta["audience"], string> = {
+	both: "Everyone",
 	editors: "For editors — plain language",
 	developers: "For developers",
 };
 
-const AUDIENCE_ORDER: DocMeta["audience"][] = ["editors", "developers"];
+const AUDIENCE_ORDER: DocMeta["audience"][] = ["both", "editors", "developers"];
 
 const AUDIENCE_BADGE: Record<DocMeta["audience"], { label: string; bg: string; fg: string }> = {
+	both: { label: "Everyone", bg: "#b45309", fg: "#ffffff" },
 	editors: { label: "Editors · no jargon", bg: "#0f5f6e", fg: "#ffffff" },
 	developers: { label: "Developers", bg: "#1e293b", fg: "#e2e8f0" },
 };

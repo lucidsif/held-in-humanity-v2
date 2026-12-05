@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Master index for Held in Humanity's docs — what this site is, who owns it, the full doc map with audience labels, and where to go for more: official EmDash docs, Puck editor docs, YouTube, and AI assistants.">
+<title>Held in Humanity — documentation index</title>
+<style>
+  :root {
+    --navy: #00193e;
+    --cream: #f9f6ef;
+    --white: #ffffff;
+    --teal: #247277;
+    --teal-mint: #dcf0ee;
+    --ink: #00193e;
+    --muted: #3c4858;
+    --line: #e3e0d4;
+    --amber: #ffd66b;
+    --ok: #1d7443;
+    --warn: #836000;
+    --focus: #ffc42e;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 18px;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 880px; margin-inline: auto; padding: 0 20px; }
+  a { color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+  .site-head { background: var(--navy); color: var(--cream); padding: 24px 0 20px; }
+  .site-head .wrap { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .site-head .brand { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .site-head .tag { font-size: 14px; color: #c9ced6; }
+  nav.stick {
+    position: sticky; top: 0; z-index: 12;
+    background: color-mix(in srgb, var(--cream) 94%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 0;
+  }
+  nav.stick .wrap { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+  nav.stick a {
+    font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none; white-space: nowrap;
+    border-bottom: 2px solid transparent; padding: 4px 2px;
+  }
+  nav.stick a:hover, nav.stick a:focus-visible { color: var(--navy); border-bottom-color: var(--teal); }
+
+  main { padding: 40px 0 70px; }
+  section { scroll-margin-top: 86px; }
+  section + section { margin-top: 52px; }
+  h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 14px; }
+  h2 { font-size: clamp(22px, 3.4vw, 28px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 12px; border-bottom: 3px solid var(--teal-mint); padding-bottom: 10px; }
+  h3 { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 22px 0 6px; color: var(--navy); }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 44em; }
+
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff; border: 1px solid var(--line); margin: 0 6px 8px 0; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+  .chip--warn .dot { background: var(--warn); }
+
+  .callout { background: var(--teal-mint); border-left: 5px solid var(--teal); border-radius: 6px; padding: 15px 18px; margin: 20px 0; }
+  .callout p { margin: 0 0 10px; }
+  .callout p:last-child { margin: 0; }
+
+  .audiences { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .audiences { grid-template-columns: 1fr; } }
+  .audience-card { background: var(--white); border-radius: 12px; padding: 18px; border: 1px solid var(--line); }
+  .audience-card h3 { margin: 0 0 4px; font-size: 21px; }
+  .audience-card .who { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .audience-card ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15.5px; }
+  .audience-card li { margin-bottom: 4px; }
+  .audience-card.you { border-top: 6px solid var(--teal); }
+  .audience-card.devs { border-top: 6px solid var(--navy); }
+
+  table.map { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.map th, table.map td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+  table.map th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+  table.map tr:last-child td { border-bottom: none; }
+  table.map a { word-break: break-word; }
+  @media (max-width: 720px) { .scroll-table { overflow-x: auto; -webkit-overflow-scrolling: touch; } table.map { min-width: 520px; } }
+  .scroll-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  .pill { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+  .pill--edit { background: var(--teal-mint); color: #07575a; border: 1px solid #a9d9d5; }
+  .pill--both { background: #eef2f7; color: #2b3a4a; border: 1px solid #d6dee8; }
+  .pill--dev { background: #e7e3d4; color: #5c5220; border: 1px solid #dcd6ba; }
+
+  .ext-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .ext-grid { grid-template-columns: 1fr; } }
+  .ext { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .ext .ic { font-size: 24px; line-height: 1; }
+  .ext h3 { margin: 0; font-size: 16.5px; }
+  .ext p { font-size: 14.5px; color: var(--muted); margin: 0; }
+  .ext a.btn {
+    display: inline-block; align-self: flex-start; margin-top: auto;
+    background: var(--navy); color: var(--cream); text-decoration: none;
+    font-weight: 700; font-size: 14px; border-radius: 8px; padding: 9px 16px;
+  }
+  .ext a.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; }
+
+  footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; margin-top: 60px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+  footer .brand { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+  footer p { color: #c9ced6; font-size: 13.5px; margin: 0 0 6px; }
+  footer a { color: var(--amber); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="brand">Held in Humanity</span>
+    <span class="tag">Documentation index — start here</span>
+  </div>
+</header>
+
+<nav class="stick" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#what">What this is</a>
+    <a href="#who-owns">Who owns what</a>
+    <a href="#map">Doc map</a>
+    <a href="#external">External links</a>
+    <a href="#ask">Asking questions</a>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+
+  <p class="eyebrow" style="text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 800; color: var(--teal); margin: 0 0 4px;">Held in Humanity · documentation</p>
+  <h1>Your site, in brief — and where to go from here</h1>
+  <p class="lede">This is the master index for every document about this site. It tells you who owns which parts, what each guide is for, and where to go when you have a question. Everything here is maintained inside the project, in plain language where it can be.</p>
+
+  <div style="margin: 18px 0 6px;">
+    <span class="chip"><span class="dot" aria-hidden="true"></span>Live on the web</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>WCAG AA checked</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>Mobile speed 100</span>
+    <span class="chip chip--warn"><span class="dot" aria-hidden="true"></span>Apex domain pending</span>
+  </div>
+
+  <section id="what" aria-labelledby="what-h">
+    <h2 id="what-h">What this is</h2>
+    <p>Held in Humanity is a small, accessible website run on <strong>EmDash</strong> — a modern, accessibility-first CMS built straight into the site, replacing the old WordPress install. It was ported from WordPress to keep the design, content and accessibility layer of the original site while making the site faster, easier to find, and much simpler for any non-technical editor to own.</p>
+    <p>The public site is the product. These docs are the map to it. The public site is what visitors see; the admin (<code>/_emdash/admin</code>) is what the site owner edits. Neither of them is a CMS "platform service" — it is one site, and these docs cover it how it actually works.</p>
+  </section>
+
+  <section id="who-owns" aria-labelledby="who-h">
+    <h2 id="who-h">Who owns what</h2>
+    <p>Two audiences, clearly split. Every guide below is tagged.</p>
+    <div class="audiences">
+      <div class="audience-card you">
+        <p class="who"><strong>You — the site owner / editor (Liz)</strong></p>
+        <h3>Plain language, no jargon</h3>
+        <ul>
+          <li>Handoff &amp; keep-going guide</li>
+          <li>The CMS behind your site (plain part)</li>
+          <li>Visual editor</li>
+          <li>Security (plain part)</li>
+          <li>Accessibility (plain part)</li>
+        </ul>
+      </div>
+      <div class="audience-card devs">
+        <p class="who"><strong>Developers &amp; coding agents</strong></p>
+        <h3>Technical, with file references</h3>
+        <ul>
+          <li>The CMS behind your site (technical part)</li>
+          <li>Visual editor (technical part)</li>
+          <li>Security (technical part)</li>
+          <li>Accessibility (technical part)</li>
+          <li>Site architecture &amp; reference docs</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="map" aria-labelledby="map-h">
+    <h2 id="map-h">The full doc map</h2>
+    <p>In order of usefulness. <span class="pill pill--edit">Editor</span> = plain language · <span class="pill pill--both">Both</span> = parts for each audience · <span class="pill pill--dev">Developers</span> = technical.</p>
+    <div class="scroll-table">
+      <table class="map">
+        <thead>
+          <tr><th>Guide</th><th>Audience</th><th>What it covers</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>This index</strong></td><td><span class="pill pill--both">Both</span></td><td>Start here. Who owns what, the whole doc map, external resources.</td></tr>
+          <tr><td><strong>Handoff &amp; keep-going</strong></td><td><span class="pill pill--edit">Editor</span></td><td>What was done, why, what is live, how to keep the site strong.</td></tr>
+          <tr><td><strong>The CMS behind your site</strong></td><td><span class="pill pill--both">Both</span></td><td>What EmDash is — in plain words, and what's under the hood for the technical parts.</td></tr>
+          <tr><td><strong>The visual editor</strong></td><td><span class="pill pill--both">Both</span></td><td>What you can edit in the admin today (9 locked sections) and how the Puck layer works.</td></tr>
+          <tr><td><strong>Security</strong></td><td><span class="pill pill--both">Both</span></td><td>What keeps the site safe, what you should do, and what the build enforces.</td></tr>
+          <tr><td><strong>Accessibility</strong></td><td><span class="pill pill--both">Both</span></td><td>The accessibility promise, how it is checked, and what she can do.</td></tr>
+          <tr><td><strong>Site architecture</strong></td><td><span class="pill pill--dev">Developers</span></td><td>How pages, blocks, data flow, the admin and the deploy fit together.</td></tr>
+          <tr><td><strong>WordPress vs EmDash</strong></td><td><span class="pill pill--both">Both</span></td><td>The two builds, side by side — measured: size, LOC, plugins, performance, attack surface.</td></tr>
+          <tr><td><strong>Deploy your site yourself</strong></td><td><span class="pill pill--both">Both</span></td><td>Put the site online on your own Cloudflare account — or your own server.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">The repo also holds deeper reference docs for the build: <code>docs/SITE-ARCHITECTURE.md</code>, <code>docs/THEME-PORT.md</code>, <code>docs/DESIGN-SYSTEM.md</code>, <code>docs/SEO.md</code>, <code>docs/CLOUDFLARE-MIGRATION.md</code>, <code>docs/lessons-learned.md</code>, <code>docs/RELEASE-PLAYBOOK.md</code>. Those are for developers and the coding agents working in the repo; they are not admin-served.</p>
+  </section>
+
+  <section id="external" aria-labelledby="ext-h">
+    <h2 id="ext-h">External resources — when you need more</h2>
+    <p>Everything on this page is <em>about this site</em>. Here are the official places to go when you need the underlying tools — all safe to open.</p>
+    <div class="ext-grid">
+      <div class="ext">
+        <span class="ic" aria-hidden="true">📚</span>
+        <h3>EmDash official documentation</h3>
+        <p>The authoritative reference for the CMS itself — collections, fields, blocks, plugins, the admin, and every config option this site uses.</p>
+        <a class="btn" href="https://docs.emdashcms.com/" rel="noopener">Open the docs</a>
+      </div>
+      <div class="ext">
+        <span class="ic" aria-hidden="true">🤖</span>
+        <h3>EmDash docs as an MCP server</h3>
+        <p>An MCP server that lets AI assistants (Claude Code, Cursor, VS Code) read the live docs — so an AI works from current, official documentation instead of guesses. The site's own repo connects to it automatically.</p>
+        <a class="btn" href="https://docs.emdashcms.com/docs-mcp" rel="noopener">What is this?</a>
+      </div>
+      <div class="ext">
+        <span class="ic" aria-hidden="true">🧩</span>
+        <h3>Puck editor documentation</h3>
+        <p>The drag-and-drop block editor this site's visual editor is built on — components, config, and the public renderer.</p>
+        <a class="btn" href="https://puckeditor.com/" rel="noopener">puckeditor.com</a>
+      </div>
+      <div class="ext">
+        <span class="ic" aria-hidden="true">▶️</span>
+        <h3>YouTube videos</h3>
+        <p>Short tutorials and walkthroughs. Search YouTube for <em>EmDash CMS</em> and <em>Puck editor</em> to find current videos.</p>
+        <a class="btn" href="https://www.youtube.com/results?search_query=EmDash+CMS" rel="noopener">EmDash on YouTube</a>
+      </div>
+      <div class="ext">
+        <span class="ic" aria-hidden="true">🧠</span>
+        <h3>AI assistants — and what they help with</h3>
+        <p>AI tools (Claude Code, Cursor, Copilot, ChatGPT-class assistants) are for <strong>technical work</strong> — editing the code, checking a build, writing a report. Daily content work (words, photos, buttons) is done by you, in the admin, no AI needed.</p>
+        <a class="btn" href="https://docs.emdashcms.com/docs-mcp" rel="noopener">How AI reads the docs</a>
+      </div>
+      <div class="ext">
+        <span class="ic" aria-hidden="true">♿</span>
+        <h3>Accessibility references</h3>
+        <p>If you want to understand the WCAG checklist this site is checked against: the official WCAG spec and the WebAIM resources are the canonical places.</p>
+        <a class="btn" href="https://www.w3.org/WAI/WCAG21/quickref/" rel="noopener">WCAG quick reference</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="ask" aria-labelledby="ask-h">
+    <h2 id="ask-h">Asking questions</h2>
+    <div class="callout">
+      <p><strong>For content questions</strong> (how to edit, fix a photo, swap a button) — you can do it yourself in the admin; start with the Visual editor guide.</p>
+      <p><strong>For anything technical</strong> — bring the URL and a plain description to the person who owns the site's build (or ask an AI assistant with the repo open). Don't paste credentials, secrets or visitor data anywhere.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="brand">Held in Humanity</p>
+      <p>Documentation index · maintained inside this repo</p>
+    </div>
+    <div>
+      <p>Site: <a href="https://held-in-humanity.c4at.workers.dev">held-in-humanity.c4at.workers.dev</a></p>
+      <p>Repo docs: <code>docs/</code> · Admin docs: this page</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

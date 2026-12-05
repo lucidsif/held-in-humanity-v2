@@ -31,7 +31,7 @@ renders — details in the test):
 Two values in the heritage preset are **WCAG corrections**, not WP-carryover
 values: `teal` is `#247277` (the reference `#7ac1c5` measured 1.90:1 on cream)
 and `greenSoft` is `#437a38` (reference `#defc9c` measured 1.05:1). See
-`docs/ACCESSIBILITY.md`.
+`docs/accessibility.html`.
 
 ## How it is wired
 

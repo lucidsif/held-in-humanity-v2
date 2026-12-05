@@ -1,0 +1,53 @@
+# Docs — master index
+
+One index for the whole docs tree. Every entry lists its audience; `edits` = plain language for the site
+owner, `both` = plain part + technical part, `dev` = build/architecture reference.
+
+In-admin (served by the docs plugin, admin → **Docs**):
+
+| Guide | Audience | What it covers |
+|---|---|---|
+| `docs/index.html` | both | Master map: who owns what, external resources, where to ask |
+| `docs/handoff.html` | editors | What was done, why, what is live, keep-healthy checklist |
+| `docs/emdash-cms.html` | both | EmDash in plain words + the technical contract |
+| `docs/visual-editor.html` | both | What is editable today (9 sections) + the Puck contract |
+| `docs/security.html` | both | What keeps the site safe + what the build enforces |
+| `docs/accessibility.html` | both | WCAG AA promise + the checklist behind it |
+| `docs/site-architecture.html` | developers | Visual overview: blocks, data flow, commands |
+| `docs/wp-vs-emdash.html` | both | The two builds, side by side — measured: size, LOC, plugins, performance, attack surface |
+| `docs/deploy.html` | both | How to own your deploy: your own Cloudflare account — or your own server |
+
+Repo reference (developers/agents — plain-markdown, not served in the admin):
+
+| Guide | What it covers |
+|---|---|
+| `docs/SITE-ARCHITECTURE.md` | Full technical reference: block model, data flow, ports, gotchas, Puck layer |
+| `docs/THEME-PORT.md` | Design decisions, measured values, intentional differences (do not "fix") |
+| `docs/DESIGN-SYSTEM.md` | Palette contract: presets, token registry, contrast gate |
+| `docs/SEO.md` | What every page emits: og/canonical/JSON-LD, edge-cache/security contract, gaps |
+| `docs/CLOUDFLARE-MIGRATION.md` | Deploy history and live-verification state |
+| `docs/RELEASE-PLAYBOOK.md` | The release pipeline: verify → deploy → verify live → record |
+| `docs/lessons-learned.md` | What broke, what was learned (§1-6) |
+
+## Rules
+
+- **One topic, one doc.** If a fact appears in two places, the other copy is wrong — delete it at the source.
+- **Audience first.** Plain-language content lives in the HTML guides; the .md files are the technical reference.
+- **Don't edit production by hand.** Editing surfaces are the admin (content) and the repo (code). Content changes go through the admin; code changes through git.
+- **Mark what is owner-side** honestly (apex domain, passkey on apex, optional search-index rebuild, secret key).
+
+## Guard
+
+`pnpm docs:check` (also `tests/docs.test.mjs` in `pnpm test:offline`) fails if: a `docs/*.html` is missing from
+the plugin route map or admin sidebar (or vice versa), a doc is missing an accessibility baseline (lang,
+description, single h1, main, sticky nav, focus-visible, reduced-motion), a nav anchor has no target, or a
+retired doc name is still referenced anywhere in the repo. If it fails, fix the docs tree — do not delete the check.
+
+## Adding a doc
+
+1. Write `docs/<topic>.html` following the pattern (see `.agents/skills/in-admin-docs/SKILL.md`).
+2. Register it in `src/plugins/docs.mjs` (route) and `src/plugins/docs-admin.tsx` (DOCS list, audience badge).
+3. Run `pnpm docs:check` — it must pass.
+
+Reuse this tree in future EmDash projects: the skill at `.agents/skills/in-admin-docs/SKILL.md` covers the
+portable parts (route map, audience picker, iframe serving, the guard), and only the theme vars are client-specific.

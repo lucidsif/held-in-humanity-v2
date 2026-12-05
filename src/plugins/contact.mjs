@@ -15,7 +15,7 @@
  * This file is only the route plumbing — the EmDash boundary — plus the
  * shared admin validation/persistence shape. No new rules are invented here.
  *
- * Verification note (Phase 0 of docs/VISUAL-EDITOR.md): the route is verified
+ * Verification note (Phase 0 of docs/visual-editor.html): the route is verified
  * at build time (the bundle compiles and the route is registered in the admin
  * plugin list) and by curl against the running site — the authenticated
  * admin/UI registration is not part of the public contract.

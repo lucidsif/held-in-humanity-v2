@@ -71,7 +71,7 @@ export default defineConfig({
 					replyTo: "contact@heldinhumanity.com",
 				}),
 				// Visual-editor plugin: registers the site's custom blocks as
-				// flat-geometry admin blocks (Phase 1 of docs/VISUAL-EDITOR.md).
+				// flat-geometry admin blocks (Phase 1 of docs/visual-editor.html).
 				// Admin affordances only — no hooks, routes, or componentsEntry.
 				visualEditor(),
 				// Contact-form plugin: the public submission endpoint as a native

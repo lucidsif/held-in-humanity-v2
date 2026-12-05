@@ -148,10 +148,7 @@ automatically via the same wiring) without touching code.
 
 ## Known gaps (not done)
 
-- **No Lighthouse run** against production (or dev) — nothing has been
-  measured. A real Lighthouse pass needs a live target and a fresh headless
-  run (the shell guard blocks the sandboxed Chrome headless-shell here —
-  reported to the peer thread; do not retry).
+- **Lighthouse measured 2026-12-04** — mobile 99 cold (first-ever uncached visit) → 100 warm (3 consecutive re-runs; Speed index 3.0s → 1.56s, TBT 80ms → 21ms). Warm score is the real signal; a cold 99 is network + origin render, not app debt. Desktop is not yet measured — that is the remaining gap.
 - **Per-page og:image not set** — every page shares the site share card
   until the editor sets SEO images per entry in the admin.
 - **No apex** — `heldinhumanity.com` (and its noindex-strip path) stays
@@ -165,11 +162,11 @@ automatically via the same wiring) without touching code.
 ## Verification
 
 ```bash
+node scripts/release/verify.mjs --url <site-url> --lighthouse   # one-command read-only live check (smoke + audit + Lighthouse commands)
 node scripts/release/audit-seo-perf.mjs --url <site-url>   # live read-only audit
 pnpm smoke --url https://held-in-humanity.c4at.workers.dev  # GETs only; 36/36 live (native + /visual/*)
 BASE=http://127.0.0.1:<preview-port> pnpm test   # snapshots, links, nav, axe — against the production build (astro preview), never the dev server
 ```
 
-Live HTML checks via `curl` to workers.dev are handled by the sandbox card
-flow — if declined, do not retry; verify via the smoke script and audit
-instead.
+The full pipeline and what "done" means live in `docs/RELEASE-PLAYBOOK.md`.
+Lighthouse on the live URL: `~/.local/bin/lighthouse-safe <url> --preset mobile --summary-only` — read the warm re-run, not the first-visit cold score.

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="What Held in Humanity guarantees for accessibility — the WCAG AA promise, how it is checked, and what the site owner can do.">
+<title>Accessibility — Held in Humanity</title>
+<style>
+  :root {
+    --navy: #00193e; --cream: #f9f6ef; --white: #ffffff; --teal: #247277; --teal-mint: #dcf0ee;
+    --ink: #00193e; --muted: #3c4858; --line: #e3e0d4; --amber: #ffd66b; --focus: #ffc42e; --ok: #1d7443;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; line-height: 1.65; }
+  .wrap { max-width: 880px; margin-inline: auto; padding: 0 20px; }
+  a { color: var(--teal); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+  .site-head { background: var(--navy); color: var(--cream); padding: 24px 0 20px; }
+  .site-head .wrap { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .site-head .brand { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .site-head .tag { font-size: 14px; color: #c9ced6; }
+  nav.stick { position: sticky; top: 0; z-index: 12; background: color-mix(in srgb, var(--cream) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 0; }
+  nav.stick .wrap { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+  nav.stick a { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; padding: 4px 2px; }
+  nav.stick a:hover, nav.stick a:focus-visible { color: var(--navy); border-bottom-color: var(--teal); }
+  main { padding: 40px 0 70px; }
+  section { scroll-margin-top: 86px; }
+  section + section { margin-top: 48px; }
+  h1 { font-size: clamp(27px, 5vw, 42px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 14px; }
+  h2 { font-size: clamp(21px, 3.4vw, 28px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 12px; border-bottom: 3px solid var(--teal-mint); padding-bottom: 10px; }
+  h3 { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 20px 0 6px; color: var(--navy); }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 46em; }
+  .audience-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; }
+  .audience-tag.plain { background: var(--teal-mint); color: #07575a; border: 1px solid #a9d9d5; }
+  .audience-tag.dev { background: #eef2f7; color: #2b3a4a; border: 1px solid #d6dee8; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff; border: 1px solid var(--line); margin: 0 6px 8px 0; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+  .callout { background: var(--teal-mint); border-left: 5px solid var(--teal); border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .callout p { margin: 0 0 10px; }
+  .callout p:last-child { margin: 0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .tbl th, .tbl td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  .tbl th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .scroll-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  @media (max-width: 720px) { .tbl { min-width: 500px; } }
+  .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+  footer .brand { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+  footer p { color: #c9ced6; font-size: 13.5px; margin: 0 0 6px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="brand">Held in Humanity</span>
+    <span class="tag">Accessibility — plain + technical</span>
+  </div>
+</header>
+
+<nav class="stick" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#plain">For you</a>
+    <a href="#check">How it is checked</a>
+    <a href="#dev">For developers</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <p class="eyebrow" style="text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 800; color: var(--teal); margin: 0 0 4px;">Held in Humanity · accessibility</p>
+  <h1>Accessibility — what the site guarantees</h1>
+  <p class="lede">WCAG 2.x AA is the target. This page is split in two: the plain-language promise and how to check it for yourself; the technical contract behind it.</p>
+
+  <div style="margin: 14px 0 6px;">
+    <span class="chip"><span class="dot" aria-hidden="true"></span>axe A/AA clean</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>Keyboard operable</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>One H1 per page</span>
+  </div>
+
+  <section id="plain" aria-labelledby="plain-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="plain-h">What you get</h2>
+    <p>If you use a keyboard, a screen reader, or a colour-contrast-sensitive setup, the site is built for that. It was not an afterthought — the client's own WordPress site had their own accessibility layer, and that layer was kept and improved, not thrown away.</p>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th>Promise</th><th>What it means for you</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Keyboard friendly</strong></td><td>Every interactive element is reachable by Tab and operable by keyboard. A "Skip to content" link is first — it jumps you straight into the page.</td></tr>
+          <tr><td><strong>Screen-reader friendly</strong></td><td>One H1 per page, real landmarks (header / nav / main / footer), lists announced as lists.</td></tr>
+          <tr><td><strong>Readable contrast</strong></td><td>Navy on cream and cream on navy both pass WCAG 4.5:1. Headlines and links stay clearly legible on every background.</td></tr>
+          <tr><td><strong>Respects motion</strong></td><td>If your system asks for "reduce motion", animations are turned off.</td></tr>
+          <tr><td><strong>Forms that explain</strong></td><td>Every label sits next to its field; required fields are marked; errors and confirmations are shown in plain text — not just by colour.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="check" aria-labelledby="check-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="check-h">Checking it yourself</h2>
+    <ul>
+      <li><strong>Skip link</strong> — press <kbd>Tab</kbd> when the page loads; the first focusable thing is "Skip to content".</li>
+      <li><strong>Menu</strong> — hold <kbd>Tab</kbd>, press <kbd>Enter</kbd>/<kbd>Space</kbd> to open a sub-menu; <kbd>Escape</kbd> closes it.</li>
+      <li><strong>Mobile</strong> — the menu collapses to a hamburger; the same contract applies.</li>
+      <li><strong>Forms</strong> — every field has a label next to it; the error message appears in plain text.</li>
+      <li><strong>Contrast</strong> — dark text on cream, light text on navy. If anything looks washed out, that's a bug to report.</li>
+    </ul>
+    <div class="callout">
+      <p><strong>If you find anything broken</strong> (focus lost, unreadable contrast, a button you can't reach): that's the bug report. Tell the person who owns the build — they check it with the test suite below.</p>
+    </div>
+  </section>
+
+  <section id="dev" aria-labelledby="dev-h">
+    <span class="audience-tag dev">For developers</span>
+    <h2 id="dev-h">Technical contract</h2>
+    <h3>Enforced by the build</h3>
+    <ul>
+      <li><strong>Structure</strong> — one H1 per page (<code>PageContent.astro</code> promotes the first heading), real landmark elements, <code>role="list"</code> + <code>role="listitem"</code> on lists (Safari + VoiceOver).</li>
+      <li><strong>Navigation</strong> — the primary menu is a real disclosure pattern (<code>&lt;button aria-expanded&gt;</code>); vanilla script handles Escape, arrow keys and focus return; both desktop and mobile (hamburger) — desktop handlers are gated to <code>isDesktop()</code>.</li>
+      <li><strong>Focus visibility</strong> — one standard double ring (2px / 8px total) on links, buttons, inputs, disclosure toggles; tuned per background; <code>@supports not :focus-visible</code> fallback.</li>
+      <li><strong>Contrast</strong> — tokens in <code>src/styles/theme.css</code>; teal <code>#247277</code> (5.19:1) and green-soft <code>#437a38</code> (4.77:1) strengthened 2026-12 to clear AA on cream. <code>tests/contrast.test.mjs</code> gates this.</li>
+      <li><strong>Motion</strong> — <code>@media (prefers-reduced-motion: reduce)</code> disables transitions.</li>
+      <li><strong>Forms</strong> — real <code>&lt;label&gt;</code> per field, required markers, plain-text error region, input boundaries ≥ WCAG 1.4.11 (<code>rgba(0,0,0,0.45)</code> borders, ~4.8:1).</li>
+    </ul>
+    <h3>Verification — run before handoff</h3>
+    <ul>
+      <li><code>pnpm test</code> — HTML snapshots + link resolution + nav behavior (desktop + mobile 390×844) + axe-core A/AA on every route.</li>
+      <li>Keyboard + screen-reader pass (not fully automated yet): skip link → nav disclosure → focus return → form → footer; VoiceOver or NVDA on the home page + one content page.</li>
+      <li><strong>Contrast gate</strong> — <code>tests/design-system.test.mjs</code> checks every palette's 4.5:1 body and 3:1 large/UI tokens; part of <code>pnpm test</code>.</li>
+    </ul>
+    <div class="note">Before adding or changing a block, read the checks above — this page is the contract. The repo reference lives in <code>AGENTS.md</code> → Accessibility.</div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="brand">Held in Humanity</p>
+      <p>Accessibility · maintained inside this repo</p>
+    </div>
+    <div>
+      <p>Index: documentation index</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

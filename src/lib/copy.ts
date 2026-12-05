@@ -1,6 +1,6 @@
 // Editable page copy: reads each page's `main` entry from EmDash.
 // The v1 scoped pattern: one typed collection per page (copy_home, ...), single-locale (en).
-// Design rules: docs/VISUAL-EDITOR.md.
+// Design rules: docs/visual-editor.html.
 // Never silently renders stale text: a missing or invalid entry makes the page throw.
 import { getEmDashEntry } from "emdash";
 import seed from "../../seed/seed.json" with { type: "json" };

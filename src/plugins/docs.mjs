@@ -1,13 +1,15 @@
 /**
  * Docs plugin — serves this site's HTML documentation inside the admin.
  *
- * The docs are the static HTML files in docs/ (visual-editor, site-architecture,
- * wp-vs-emdash). They are authored as standalone documents once and rendered
+ * The docs are the static HTML files in docs/ (index, handoff, emdash-cms, visual-editor,
+ * security, accessibility, site-architecture, wp-vs-emdash, deploy). They are authored as standalone documents once and rendered
  * verbatim inside a sandboxed iframe on the admin's "Docs" page — so the
  * docs are only reachable by signed-in admins and never leak into the public
  * site or the navigation.
  *
  * Audience split (enforced in docs-admin.tsx):
+ * - "both" — guides with distinct parts for each audience (index, CMS, visual editor,
+ *   security, accessibility, wp-vs-emdash, deploy).
  * - "editors" — plain-language guides a non-technical editor can use.
  * - "developers" — architecture/tradeoff docs for the builder/owner.
  *
@@ -29,11 +31,41 @@ import { fileURLToPath } from "node:url";
 import { definePlugin, definePluginRoute, PluginRouteError } from "emdash";
 
 const DOCS = {
-	"visual-editor": {
-		title: "Visual editor — what you can change",
+	"index": {
+		title: "Documentation index",
+		audience: "both",
+		description:
+			"Master map of every guide — who owns what, where to go, and the official external resources.",
+	},
+	"handoff": {
+		title: "Handoff & keep-going guide",
 		audience: "editors",
 		description:
-			"Plain-language guide: what you can change today, what stays developer-side, how the editor is designed.",
+			"Plain-language handoff: what was done, why, what is live, how to keep the site strong.",
+	},
+	"emdash-cms": {
+		title: "The CMS behind your site",
+		audience: "both",
+		description:
+			"What EmDash is — the plain-language version for you, plus the technical contract for builders.",
+	},
+	"visual-editor": {
+		title: "Visual editor — what you can change",
+		audience: "both",
+		description:
+			"Plain-language editor guide plus the technical Puck contract — what is editable today.",
+	},
+	"security": {
+		title: "Security",
+		audience: "both",
+		description:
+			"What keeps the site safe — what you should do, and what the build enforces.",
+	},
+	"accessibility": {
+		title: "Accessibility",
+		audience: "both",
+		description:
+			"The WCAG AA promise, how it is checked, and what the editor can do.",
 	},
 	"site-architecture": {
 		title: "Site architecture",
@@ -42,9 +74,15 @@ const DOCS = {
 	},
 	"wp-vs-emdash": {
 		title: "WordPress vs EmDash",
-		audience: "developers",
+		audience: "both",
 		description:
 			"Honest tradeoffs for accessibility-first sites — security, a11y, performance, cost, the port decision.",
+	},
+	"deploy": {
+		title: "Deploy your site yourself",
+		audience: "both",
+		description:
+			"How to put the site online on your own Cloudflare account — or your own server.",
 	},
 };
 
@@ -55,18 +93,30 @@ const htmlRoute = definePluginRoute({
 	methods: ["GET"],
 	async handler(ctx) {
 		const url = new URL(ctx.request.url);
-		const page = url.searchParams.get("page") ?? "visual-editor";
+		const page = url.searchParams.get("page") ?? "index";
 		const doc = DOCS[page];
 		if (!doc) {
 			throw new PluginRouteError("NOT_FOUND", "Unknown doc.", 404);
 		}
 		// Static imports so Vite can bundle each raw HTML file.
 		const html =
-			page === "visual-editor"
-				? (await import("../../docs/visual-editor.html?raw")).default
-				: page === "site-architecture"
-					? (await import("../../docs/site-architecture.html?raw")).default
-					: (await import("../../docs/wp-vs-emdash.html?raw")).default;
+			page === "index"
+				? (await import("../../docs/index.html?raw")).default
+				: page === "handoff"
+					? (await import("../../docs/handoff.html?raw")).default
+					: page === "emdash-cms"
+						? (await import("../../docs/emdash-cms.html?raw")).default
+						: page === "visual-editor"
+							? (await import("../../docs/visual-editor.html?raw")).default
+							: page === "security"
+								? (await import("../../docs/security.html?raw")).default
+								: page === "accessibility"
+									? (await import("../../docs/accessibility.html?raw")).default
+									: page === "site-architecture"
+										? (await import("../../docs/site-architecture.html?raw")).default
+										: page === "wp-vs-emdash"
+											? (await import("../../docs/wp-vs-emdash.html?raw")).default
+											: (await import("../../docs/deploy.html?raw")).default;
 		return { ...doc, html };
 	},
 });
@@ -77,7 +127,7 @@ function buildDefinition(options) {
 		version: "1.0.0",
 		displayName: "Docs",
 		description:
-			"In-admin documentation (visual editor, site architecture, WordPress vs EmDash) — plain-language guide for editors, architecture reference for developers.",
+			"In-admin documentation — the documentation index, plain-language editor guides, plain+technical reference, and the site architecture.",
 		capabilities: [],
 		admin: {
 			entry: options.adminEntry,

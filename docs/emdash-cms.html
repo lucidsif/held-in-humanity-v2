@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="What EmDash is, in plain words, and what sits under the hood — collections, entries, the admin, the database and the plugins, for editors and developers.">
+<title>The CMS behind your site — Held in Humanity</title>
+<style>
+  :root {
+    --navy: #00193e; --cream: #f9f6ef; --white: #ffffff; --teal: #247277; --teal-mint: #dcf0ee;
+    --ink: #00193e; --muted: #3c4858; --line: #e3e0d4; --amber: #ffd66b; --focus: #ffc42e; --ok: #1d7443;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; line-height: 1.65; }
+  .wrap { max-width: 880px; margin-inline: auto; padding: 0 20px; }
+  a { color: var(--teal); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+  .site-head { background: var(--navy); color: var(--cream); padding: 24px 0 20px; }
+  .site-head .wrap { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .site-head .brand { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .site-head .tag { font-size: 14px; color: #c9ced6; }
+  nav.stick { position: sticky; top: 0; z-index: 12; background: color-mix(in srgb, var(--cream) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 0; }
+  nav.stick .wrap { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+  nav.stick a { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; padding: 4px 2px; }
+  nav.stick a:hover, nav.stick a:focus-visible { color: var(--navy); border-bottom-color: var(--teal); }
+  main { padding: 40px 0 70px; }
+  section { scroll-margin-top: 86px; }
+  section + section { margin-top: 48px; }
+  h1 { font-size: clamp(27px, 5vw, 42px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 14px; }
+  h2 { font-size: clamp(21px, 3.4vw, 28px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 12px; border-bottom: 3px solid var(--teal-mint); padding-bottom: 10px; }
+  h3 { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 20px 0 6px; color: var(--navy); }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 46em; }
+  .audience-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; }
+  .audience-tag.plain { background: var(--teal-mint); color: #07575a; border: 1px solid #a9d9d5; }
+  .audience-tag.dev { background: #eef2f7; color: #2b3a4a; border: 1px solid #d6dee8; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff; border: 1px solid var(--line); margin: 0 6px 8px 0; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+  .callout { background: var(--teal-mint); border-left: 5px solid var(--teal); border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .callout p { margin: 0 0 10px; }
+  .callout p:last-child { margin: 0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .tbl th, .tbl td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  .tbl th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .scroll-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  @media (max-width: 720px) { .tbl { min-width: 500px; } }
+  .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+  footer .brand { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+  footer p { color: #c9ced6; font-size: 13.5px; margin: 0 0 6px; }
+  footer a { color: var(--amber); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="brand">Held in Humanity</span>
+    <span class="tag">The CMS behind your site</span>
+  </div>
+</header>
+
+<nav class="stick" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#plain">For you — plain</a>
+    <a href="#concepts">Concepts</a>
+    <a href="#admin">The admin</a>
+    <a href="#files">Where things live</a>
+    <a href="#dev">For developers</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <p class="eyebrow" style="text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 800; color: var(--teal); margin: 0 0 4px;">Held in Humanity · CMS</p>
+  <h1>The CMS behind your site</h1>
+  <p class="lede">EmDash is the software that runs your website and the admin behind it. This page is split in two: the plain-language part explains what EmDash is and how it works for you; the technical part tells developers what to know before touching the build.</p>
+
+  <div style="margin: 14px 0 6px;">
+    <span class="chip"><span class="dot" aria-hidden="true"></span>Live, verified</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>WCAG AA</span>
+  </div>
+
+  <section id="plain" aria-labelledby="plain-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="plain-h">What EmDash is, in plain words</h2>
+    <p>Think of EmDash as the <strong>two-door house</strong> your website lives in:</p>
+    <ul>
+      <li><strong>The front door</strong> — your public website. Visitors arrive here. It is fast, accessible, and looks exactly like the old WordPress site, rebuilt to today's standards.</li>
+      <li><strong>The back door</strong> — the admin (<code>/_emdash/admin</code>). This is where <em>you</em> edit: page text, photos, buttons, the menu, the contact messages.</li>
+    </ul>
+    <p>Everything on the public site — every sentence and every photo — comes from the admin. Nothing lives in a file you would need to touch. You never edit HTML, CSS or code to change a word on your site.</p>
+
+    <h3>What the admin can do today</h3>
+    <ul>
+      <li><strong>Edit pages</strong> — every published page is edited in the visual canvas (the Puck editor), not in a textarea.</li>
+      <li><strong>Edit the menu</strong> — nav items are managed in the admin, not hard-coded.</li>
+      <li><strong>Read contact messages</strong> — the one form on your site (<code>/contact</code>) lands its messages in the admin under <em>Contact messages</em>.</li>
+      <li><strong>Preview as you edit</strong> — the changes show on the public page after you save.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>What the admin does not do — yet:</strong> rearrange <em>layout</em> (which comes in two parts — the sections that can be edited, and the sections that are code-only), add new sections, or restyle anything. Those are developer choices, by design.</p>
+    </div>
+  </section>
+
+  <section id="concepts" aria-labelledby="concepts-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="concepts-h">Concepts, once, in plain words</h2>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th>Concept</th><th>In plain words</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Collection</strong></td><td>A "type of content" — one database table. This site uses four: <code>pages</code> and <code>visual_pages</code> (the site's two kinds of pages), <code>contact_messages</code> (the form), and a settings collection.</td></tr>
+          <tr><td><strong>Entry</strong></td><td>One item of a collection — one page, one contact message, one menu.</td></tr>
+          <tr><td><strong>Field</strong></td><td>One named piece of an entry — a title, a block, an image.</td></tr>
+          <tr><td><strong>Taxonomy</strong></td><td>A shared label, like a "category" or "tag" — used to group and filter content.</td></tr>
+          <tr><td><strong>Menu</strong></td><td>The navigation bar's links, managed in the admin.</td></tr>
+          <tr><td><strong>Plugin</strong></td><td>An add-on installed inside EmDash — this site uses three: the docs plugin (this sidebar), the contact-form plugin (the one form), and the visual-editor plugin (the editor's lock).</td></tr>
+          <tr><td><strong>Slug</strong></td><td>The stable address of an entry — the part of the URL after <code>/</code> (e.g. <code>/bio</code>). The public URL is set by it, never by the title.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="admin" aria-labelledby="admin-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="admin-h">The admin, in a minute</h2>
+    <p>The admin is a separate desk in the same website. Left to right:</p>
+    <ul>
+      <li><strong>Pages</strong> — the site's content. Each page is edited in its canvas (or, in the rollback path, the form).</li>
+      <li><strong>Menus</strong> — the navigation items.</li>
+      <li><strong>Contact messages</strong> — what the public contact form sends.</li>
+      <li><strong>Docs</strong> — this sidebar (the guide you're reading).</li>
+    </ul>
+    <p>Unsaved edits are never published silently — you save or publish, and the public site shows the saved state. Drafts are dev-side; every published page lives in the canvas.</p>
+    <div class="callout">
+      <p><strong>Not in the admin, on purpose:</strong> layout geometry, colour, spacing, custom sections and navigation. Those are code, checked like any other code — by design, so the site stays contrast-safe and accessible.</p>
+    </div>
+  </section>
+
+  <section id="files" aria-labelledby="files-h">
+    <span class="audience-tag dev">For developers</span>
+    <h2 id="files-h">Where things live</h2>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th>Concern</th><th>Location</th></tr></thead>
+        <tbody>
+          <tr><td>Schema &amp; seed</td><td><code>seed/seed.json</code> — collections, fields, menus, settings. <em>Schema changes are dev-side; never edit the live DB by hand.</em></td></tr>
+          <tr><td>Pages</td><td><code>visual_pages</code> (Puck JSON in the DB) — the live content · <code>pages</code> — the native rollback fallback.</td></tr>
+          <tr><td>Puck components</td><td><code>src/puck/config.tsx</code> (canvas) · <code>src/components/PuckRenderer.astro</code> (public SSR) · <code>src/puck/patterns.mjs</code>.</td></tr>
+          <tr><td>Admin</td><td><code>src/plugins/</code> — docs.mjs, contact.mjs, visual-editor.mjs, docs-admin.tsx.</td></tr>
+          <tr><td>Public render</td><td><code>src/pages/[slug].astro</code> + <code>src/pages/index.astro</code> (Puck render), <code>PageContent.astro</code> / <code>FlatPageContent.astro</code> (fallback path).</td></tr>
+          <tr><td>Storage</td><td>Dev: <code>data.db</code> (SQLite) · Production: the remote Cloudflare D1 — <strong>the admin, not files, is the editing surface</strong>.</td></tr>
+          <tr><td>Official docs</td><td><a href="https://docs.emdashcms.com/">docs.emdashcms.com</a> — collections, fields, plugins, MCP.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="dev" aria-labelledby="dev-h">
+    <span class="audience-tag dev">For developers</span>
+    <h2 id="dev-h">Technical contract — what not to break</h2>
+    <ul>
+      <li><strong>Every published page is Puck-managed.</strong> <code>pages</code> is rollback-only. New pages roll out through <code>scripts/visual-pages/contact.mjs</code>-style <code>ensure-schema</code> steps, never by editing the fallback.</li>
+      <li><strong>The admin is the editing surface.</strong> Per-row geometry, layout, palette and styling stay code-side (<code>theme.css</code>, <code>PuckRenderer.astro</code>).</li>
+      <li><strong>Schema is seed-side.</strong> No live schema mutation; changes land via the seed + a checked migration.</li>
+      <li><strong>Plugins are the extension point</strong> — the docs plugin (this sidebar), the contact-form plugin (the public form), the visual-editor plugin (the lock rules). Each has its own route map + list — keep them in sync.</li>
+      <li><strong>Production content is in the remote D1.</strong> Never edit prod by hand — deploys and data changes are code-managed; schema or content changes go through the admin + a verified import script.</li>
+    </ul>
+    <div class="note">Full reference: <code>docs/SITE-ARCHITECTURE.md</code> (deep) · <code>docs/DESIGN-SYSTEM.md</code> (palette) · official EmDash docs (collection/field/plugin API) are the authoritative source when this page is wrong.</div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="brand">Held in Humanity</p>
+      <p>CMS guide · maintained inside this repo</p>
+    </div>
+    <div>
+      <p>Index: documentation index · Puck: visual editor</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

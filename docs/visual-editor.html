@@ -169,6 +169,7 @@
     <a href="#how">How it works</a>
     <a href="#design">Design system</a>
     <a href="#use">Using it</a>
+    <a href="#dev">For developers</a>
     <a href="#where">Where things live</a>
   </div>
 </nav>
@@ -270,9 +271,32 @@
       <li>Swap photos via the media library; always give every image an alt text in plain words — screen readers read it aloud.</li>
       <li>Click <strong>Publish</strong> (or save). The public page shows the result immediately. <code>/visual/&lt;slug&gt;</code> is a public preview route that renders the same Puck layout without the chrome.</li>
     </ol>
+    <h3>SEO fields, per page</h3>
+    <ul>
+      <li>Every page has SEO settings in the admin: the meta <strong>title</strong> and <strong>description</strong>, the <strong>share image</strong> (og:image — the photo shown when a link is shared), a canonical override, and a <strong>no-index</strong> toggle.</li>
+      <li>If the share image is left empty, the site falls back to the shared share card (<code>/og-card.png</code>), so every page still has one — set one per page for a more specific one.</li>
+      <li>Drafts and no-indexed pages are excluded from the search index. The staging noindex on the workers.dev URL is a system rule, not a per-page setting — don't fight it.</li>
+      <li>The page's H1 lives in the <strong>hero</strong> component. Body sections render their titles as H2 — that outline is deliberate; do not promote body headings to H1.</li>
+    </ul>
     <div class="callout">
       <p><strong>When something looks wrong:</strong> screenshot it with the URL visible and ask a developer which page and which section. Nothing else should be changed without that step.</p>
     </div>
+  </section>
+
+  <section id="dev" aria-labelledby="dev-h" style="border-top: 3px solid var(--teal-mint); padding-top: 28px;">
+    <span class="audience-tag" style="display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: #eef2f7; color: #2b3a4a; border: 1px solid #d6dee8; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px;">For developers</span>
+    <h2 id="dev-h">Technical contract — what not to break</h2>
+    <ul>
+      <li><strong>Puck is the only live page model.</strong> Every published page renders from a <code>visual_pages</code> entry (<code>src/pages/[slug].astro</code>, <code>src/pages/index.astro</code>). The native <code>pages</code> collection remains the rollback fallback — never edit it by hand for live pages.</li>
+      <li><strong>Two renderers, mirrored by hand.</strong> The canvas (<code>src/puck/config.tsx</code>) and the public SSR renderer (<code>src/components/PuckRenderer.astro</code>) carry the same nine locked components; the same component id and fields must exist in both. <code>src/puck/patterns.mjs</code> holds the shared field constants.</li>
+      <li><strong><code>pnpm puck:check</code> is the gate</strong> — no freeform styling, one H1 hero, unique ids, seed/config parity. It runs as <code>tests/puck.test.mjs</code> inside <code>pnpm test</code>.</li>
+      <li><strong>The producer tool</strong> — <code>scripts/data/ensure-visual-pages-schema.mjs</code> (<code>pnpm content:ensure-visual-pages-schema</code>) / <code>scripts/data/sync-local-to-prod.mjs</code> (<code>pnpm content:sync-prod</code> — local → production D1). Full contract: <code>docs/SITE-ARCHITECTURE.md</code> → Puck layer.</li>
+    </ul>
+    <div class="callout">
+      <p><strong>Rollout recipe for a new page:</strong> add the slug via <code>ensure-visual-pages-schema.mjs</code> → verify <code>pnpm puck:check</code> → sync with <code>sync-local-to-prod.mjs</code> → spot-check on the public page and in the admin.</p>
+    </div>
+    <h3>Symptom → cause</h3>
+    <p>If the admin shows a <strong>raw JSON text box</strong> instead of the Puck canvas (no sections, no add/remove/reorder), the page's <code>visual_pages</code> entry is missing or under-specified (no title field / no <code>puck:canvas</code> widget binding) — developer-side. The fix is <code>pnpm run content:ensure-visual-pages-schema</code> (idempotent, never deletes). Do not paste or hand-edit JSON; screenshot it and ask a developer.</p>
   </section>
 
   <section id="where" aria-labelledby="where-h">
@@ -280,10 +304,9 @@
     <table class="rows card">
       <thead><tr><th>What</th><th>Where</th></tr></thead>
       <tbody>
-        <tr><td>How the Puck layer works</td><td><code>docs/SITE-ARCHITECTURE.md</code> → Puck layer</td></tr>
+        <tr><td>How the Puck layer works</td><td>This page (editor part) · <code>docs/SITE-ARCHITECTURE.md</code> → Puck layer (developer reference)</td></tr>
         <tr><td>Design system (the palette contract)</td><td><code>docs/DESIGN-SYSTEM.md</code></td></tr>
-        <tr><td>Legacy editor plan (superseded by Puck)</td><td><code>docs/VISUAL-EDITOR.md</code></td></tr>
-        <tr><td>Architecture + block model</td><td><code>docs/SITE-ARCHITECTURE.md</code></td></tr>
+          <tr><td>Architecture + block model</td><td><code>docs/SITE-ARCHITECTURE.md</code></td></tr>
         <tr><td>Design decisions (do not “fix”)</td><td><code>docs/THEME-PORT.md</code></td></tr>
         <tr><td>Content backups</td><td><code>.scratch/site-backup.emdash</code> · <code>.scratch/data.db.pre-visual-editor.bak</code></td></tr>
       </tbody>

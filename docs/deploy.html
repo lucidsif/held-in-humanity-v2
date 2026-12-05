@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="How to put Held in Humanity online yourself — on your own Cloudflare account or on your own server. What you need, step by step.">
+<title>Deploy your site yourself — Held in Humanity</title>
+<style>
+  :root {
+    --navy: #00193e; --cream: #f9f6ef; --white: #ffffff; --teal: #247277; --teal-mint: #dcf0ee;
+    --ink: #00193e; --muted: #3c4858; --line: #e3e0d4; --amber: #ffd66b; --focus: #ffc42e;
+    --ok: #1d7443; --warn: #836000;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; line-height: 1.65; }
+  .wrap { max-width: 920px; margin-inline: auto; padding: 0 20px; }
+  a { color: var(--teal); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+  .site-head { background: var(--navy); color: var(--cream); padding: 24px 0 20px; }
+  .site-head .wrap { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .site-head .brand { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .site-head .tag { font-size: 14px; color: #c9ced6; }
+  nav.stick { position: sticky; top: 0; z-index: 12; background: color-mix(in srgb, var(--cream) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 0; }
+  nav.stick .wrap { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+  nav.stick a { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; padding: 4px 2px; }
+  nav.stick a:hover, nav.stick a:focus-visible { color: var(--navy); border-bottom-color: var(--teal); }
+  main { padding: 36px 0 70px; }
+  section { scroll-margin-top: 86px; }
+  section + section { margin-top: 48px; }
+  h1 { font-size: clamp(27px, 5vw, 40px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 12px; }
+  h2 { font-size: clamp(21px, 3.4vw, 27px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 12px; border-bottom: 3px solid var(--teal-mint); padding-bottom: 10px; }
+  h3 { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 20px 0 6px; color: var(--navy); }
+  .lede { font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 46em; }
+  .audience-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; }
+  .audience-tag.plain { background: var(--teal-mint); color: #07575a; border: 1px solid #a9d9d5; }
+  .audience-tag.dev { background: #eef2f7; color: #2b3a4a; border: 1px solid #d6dee8; }
+  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); margin: 0 0 4px; }
+  ul, ol { padding-left: 22px; }
+  li { margin-bottom: 7px; }
+  code { font-size: 0.88em; background: #efece3; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  .steps { counter-reset: step; display: grid; gap: 14px; margin: 18px 0; }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+  .step::before { counter-increment: step; content: counter(step); width: 44px; height: 44px; border: 2px solid var(--teal); color: var(--teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex: none; }
+  .step h3 { margin: 0 0 3px; font-size: 16.5px; }
+  .step p { margin: 0; font-size: 15.5px; color: var(--muted); }
+  .callout { background: var(--teal-mint); border-left: 5px solid var(--teal); border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .callout p { margin: 0 0 10px; }
+  .callout p:last-child { margin: 0; }
+  .callout strong { color: var(--navy); }
+  .warn { background: #fdf3e0; border-left: 5px solid var(--amber); }
+  .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .note strong { color: var(--navy); }
+  footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+  footer .brand { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+  footer p { color: #c9ced6; font-size: 13.5px; margin: 0 0 6px; }
+  footer code { font-size: 13px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #e8e2e6; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="brand">Held in Humanity</span>
+    <span class="tag">Deploy your site yourself</span>
+  </div>
+</header>
+
+<nav class="stick" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#plain">For you</a>
+    <a href="#cloudflare">Own Cloudflare</a>
+    <a href="#server">Own server</a>
+    <a href="#secrets">Secrets</a>
+    <a href="#owner">Who deploys</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <p class="eyebrow">Held in Humanity · deployment</p>
+  <h1>Deploy your site yourself</h1>
+  <p class="lede">The site is live in Cloudflare today. These are the steps to put it online on <strong>your own Cloudflare account</strong>, or on <strong>your own server</strong> — for you to repeat whenever something changes.</p>
+
+  <section id="plain" aria-labelledby="plain-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="plain-h">What you need</h2>
+    <ul>
+      <li><strong>Your own <a href="https://dash.cloudflare.com/">Cloudflare</a> account</strong> — free tier is enough. You don't need a paid plan to run the site.</li>
+      <li><strong>A computer with the repo</strong> — the code lives in the project folder, not somewhere outside it.</li>
+      <li><strong>A terminal</strong> — a one-line command to install tools and one to deploy. It's safe to copy-paste.</li>
+      <li><strong>Or, if you prefer your own server:</strong> a VPS from any provider, Node.js installed, and a reverse proxy with HTTPS. Slightly more DIY.</li>
+    </ul>
+    <div class="callout">
+      <p><strong>The short version:</strong> clone the repo, log in once, create three small resources, point the site at them, deploy. Roughly ten minutes the first time.</p>
+    </div>
+  </section>
+
+  <section id="cloudflare" aria-labelledby="cloudflare-h">
+    <span class="audience-tag dev">For builders — Cloudflare path (tested)</span>
+    <h2 id="cloudflare-h">Deploy on your own Cloudflare account</h2>
+
+    <div class="steps">
+      <div class="step"><h3>Install the tools</h3><p><code>pnpm install</code> in the project folder. You need Node 20+ and pnpm (the repo pins pnpm 11).</p></div>
+      <div class="step"><h3>Log in once</h3><p><code>pnpm wrangler login</code> — opens a browser, you approve. Credentials stay in <code>~/.wrangler</code> on your computer, never in the repo.</p></div>
+      <div class="step"><h3>Create the resources</h3><p><code>pnpm cf:create-d1</code> and <code>pnpm cf:create-kv</code>, then <code>pnpm cf:create-r2</code>. Wrangler prints an id for each — copy them into <code>wrangler.jsonc</code> under <code>env.production</code>.</p></div>
+      <div class="step"><h3>Set the public URL</h3><p>Set <code>EMDASH_SITE_URL</code> (and optionally <code>CONTACT_SENDER_EMAIL</code> / <code>CONTACT_RECIPIENT_EMAIL</code>) in <code>env.production.vars</code> — the site builds links and passkeys from this value.</p></div>
+      <div class="step"><h3>Build and deploy</h3><p><code>pnpm run deploy</code> — builds with <code>CLOUDFLARE_ENV=production</code> and deploys. Takes a minute.</p></div>
+      <div class="step"><h3>Verify</h3><p>Open the site, the admin, and one public page — then run <code>pnpm release:verify</code> to check status, headers, titles and noindex in one shot.</p></div>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>Check before you deploy:</strong> the deploy is owner-only — it touches the live site. The repo's rule is that an assistant never runs it; you run it in your own terminal, where <code>wrangler</code> has your credentials. <code>pnpm run deploy</code> overwrites <code>dist/</code> — re-run <code>pnpm build</code> after an assistant session if you want to keep your local build clean.</p>
+    </div>
+  </section>
+
+  <section id="server" aria-labelledby="server-h">
+    <span class="audience-tag dev">For builders — own-server path (not yet exercised here)</span>
+    <h2 id="server-h">Deploy on your own server</h2>
+    <p>The same build runs on a Node.js server with a different adapter. This path is documented from EmDash's own deployment guides; <strong>it has not been exercised by this site</strong> — treat it as a recipe to verify on your server, not a shipped configuration.</p>
+    <ul>
+      <li><strong>Adapter:</strong> swap <code>@astrojs/cloudflare</code> for <code>@astrojs/node</code> (<code>node({ mode: "standalone" })</code>).</li>
+      <li><strong>Database:</strong> SQLite via <code>emdash/db</code> — <code>sqlite({ url: "file:./data/emdash.db" })</code>. One writable persistent volume; back it up separately. Search works (FTS5).</li>
+      <li><strong>Media:</strong> local storage via <code>local({ directory: "./data/uploads", baseUrl: "/_emdash/api/media/file" })</code>. Back up the uploads directory alongside the database.</li>
+      <li><strong>HTTPS:</strong> a reverse proxy in front of the process (Caddy or nginx) terminates TLS. Set <code>EMDASH_SITE_URL</code> to the public origin — the admin, links and passkeys build from it.</li>
+      <li><strong>Process management:</strong> run <code>node ./dist/server/entry.mjs</code> under a process manager (pm2, systemd) and restart it per release.</li>
+      <li><strong>Minimum:</strong> Node.js v22.23.4+ (check <code>node --version</code>), a static build you can redeploy by re-running the same command.</li>
+    </ul>
+    <div class="callout">
+      <p><strong>Which to choose:</strong> Cloudflare is the zero-maintenance, tested path — pick it unless you already own a server you want to use. The own-server path gives you a database and file system you control directly.</p>
+    </div>
+  </section>
+
+  <section id="secrets" aria-labelledby="secrets-h">
+    <span class="audience-tag dev">For builders — secrets and keys</span>
+    <h2 id="secrets-h">Secrets live in the database, never in the repo</h2>
+    <ul>
+      <li><strong>Encryption key</strong> — protects plugin secrets in the database. Generate once (<code>npx emdash secrets generate --write .env</code>), back it up, and keep <code>.env</code> out of git.</li>
+      <li><strong>Runtime secrets</strong> — <code>EMDASH_SITE_URL</code>, <code>CONTACT_SENDER_EMAIL</code>, <code>CONTACT_RECIPIENT_EMAIL</code>, and any provider credentials — enter those in the hosting platform's secret manager (or <code>wrangler secret put</code>), never in <code>astro.config.mjs</code> or <code>wrangler.jsonc</code>.</li>
+      <li><strong>Contact form</strong> — sends notification email to the owner; without a sender configured the email is best-effort (never blocks the form).</li>
+    </ul>
+  </section>
+
+  <section id="owner" aria-labelledby="owner-h">
+    <span class="audience-tag plain">For you — who deploys</span>
+    <h2 id="owner-h">Who performs the deploy</h2>
+    <ul>
+      <li><strong>The site owner runs the deploy</strong> — in your own terminal or your own admin, with your own account. The repo is deliberately set up so the agent never holds the deploy credentials.</li>
+      <li><strong>An assistant can verify</strong> — build, offline tests, the puck check, and read-only live checks are all run from the assistant. Only the deploy itself is owner-only.</li>
+      <li><strong>Re-check after every release:</strong> <code>pnpm test:offline</code> → <code>pnpm build</code> → owner deploys → <code>pnpm release:verify --url &lt;live-url&gt;</code>.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="brand">Held in Humanity</p>
+      <p>Deploy your site yourself — in this repo or in the admin Docs page</p>
+    </div>
+    <div>
+      <p><strong>Sources:</strong> <code>docs/CLOUDFLARE-MIGRATION.md</code> · <code>docs/RELEASE-PLAYBOOK.md</code> · EmDash deployment guides (Cloudflare + Node.js)</p>
+      <p>Companion docs: <strong>Handoff &amp; keep-going</strong> · <strong>Security</strong> · <strong>WordPress vs EmDash</strong></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

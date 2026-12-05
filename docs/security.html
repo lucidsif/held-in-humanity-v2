@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="What keeps Held in Humanity's site safe — what the site protects against, what the editor should do, and what the build enforces.">
+<title>Security — Held in Humanity</title>
+<style>
+  :root {
+    --navy: #00193e; --cream: #f9f6ef; --white: #ffffff; --teal: #247277; --teal-mint: #dcf0ee;
+    --ink: #00193e; --muted: #3c4858; --line: #e3e0d4; --amber: #ffd66b; --focus: #ffc42e; --ok: #1d7443; --warn: #836000;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; line-height: 1.65; }
+  .wrap { max-width: 880px; margin-inline: auto; padding: 0 20px; }
+  a { color: var(--teal); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+  .site-head { background: var(--navy); color: var(--cream); padding: 24px 0 20px; }
+  .site-head .wrap { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .site-head .brand { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .site-head .tag { font-size: 14px; color: #c9ced6; }
+  nav.stick { position: sticky; top: 0; z-index: 12; background: color-mix(in srgb, var(--cream) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 0; }
+  nav.stick .wrap { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+  nav.stick a { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; padding: 4px 2px; }
+  nav.stick a:hover, nav.stick a:focus-visible { color: var(--navy); border-bottom-color: var(--teal); }
+  main { padding: 40px 0 70px; }
+  section { scroll-margin-top: 86px; }
+  section + section { margin-top: 48px; }
+  h1 { font-size: clamp(27px, 5vw, 42px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 14px; }
+  h2 { font-size: clamp(21px, 3.4vw, 28px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 12px; border-bottom: 3px solid var(--teal-mint); padding-bottom: 10px; }
+  h3 { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 20px 0 6px; color: var(--navy); }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 46em; }
+  .audience-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; }
+  .audience-tag.plain { background: var(--teal-mint); color: #07575a; border: 1px solid #a9d9d5; }
+  .audience-tag.dev { background: #eef2f7; color: #2b3a4a; border: 1px solid #d6dee8; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff; border: 1px solid var(--line); margin: 0 6px 8px 0; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+  .callout { background: var(--teal-mint); border-left: 5px solid var(--teal); border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .callout p { margin: 0 0 10px; }
+  .callout p:last-child { margin: 0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .tbl th, .tbl td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  .tbl th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .scroll-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  @media (max-width: 720px) { .tbl { min-width: 500px; } }
+  .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+  footer .brand { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+  footer p { color: #c9ced6; font-size: 13.5px; margin: 0 0 6px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="brand">Held in Humanity</span>
+    <span class="tag">Security — plain + technical</span>
+  </div>
+</header>
+
+<nav class="stick" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#plain">For you</a>
+    <a href="#do">What you should do</a>
+    <a href="#dev">For developers</a>
+    <a href="#backup">Backups</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <p class="eyebrow" style="text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 800; color: var(--teal); margin: 0 0 4px;">Held in Humanity · security</p>
+  <h1>Security — what keeps your site safe</h1>
+  <p class="lede">A small, plain-language guide plus the technical contract. Everything here is enforced by the build, not by luck.</p>
+
+  <div style="margin: 14px 0 6px;">
+    <span class="chip"><span class="dot" aria-hidden="true"></span>HSTS on HTTPS</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>Public CSP enforced</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>No credential leakage</span>
+  </div>
+
+  <section id="plain" aria-labelledby="plain-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="plain-h">What the site protects</h2>
+    <p>Your public website is protected in a few simple ways:</p>
+    <ul>
+      <li><strong>HTTPS, full stop.</strong> Visitors only ever reach the site over encrypted connections.</li>
+      <li><strong>Strict content rules.</strong> The browser is told exactly which sources may run on each page — the public site can't load unknown scripts, fonts or forms.</li>
+      <li><strong>The admin is separate.</strong> The editor desk (<code>/_emdash/admin</code>) is a private area, not reachable by the public.</li>
+      <li><strong>No personal data in the public page.</strong> Pages don't collect anything about visitors.</li>
+      <li><strong>Contact messages are private.</strong> They land in the admin for the site owner only — never on the public site.</li>
+    </ul>
+  </section>
+
+  <section id="do" aria-labelledby="do-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="do-h">What you should do</h2>
+    <ul>
+      <li><strong>Keep the admin link private</strong> — <code>/_emdash/admin</code> plus your login are the keys to your site. Never share them, never post a link to the admin in a group chat or email.</li>
+      <li><strong>Don't send anything private through the contact form</strong> — it's for general questions, not documents, passwords or medical details.</li>
+      <li><strong>Report anything weird</strong> — a page that looks wrong, an unexpected message in "Contact messages", or a link you didn't make: tell the person who owns the build.</li>
+      <li><strong>Don't click a link in a message</strong> that asks you to log into the admin — the admin only appears at its own URL, not from messages or emails.</li>
+    </ul>
+  </section>
+
+  <section id="dev" aria-labelledby="dev-h">
+    <span class="audience-tag dev">For developers</span>
+    <h2 id="dev-h">What the build enforces</h2>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th>Concern</th><th>Enforcement</th></tr></thead>
+        <tbody>
+          <tr><td>Transport</td><td><code>Strict-Transport-Security</code> (1-year, subdomains) set on HTTPS responses (<code>src/worker.ts</code>).</td></tr>
+          <tr><td>Public CSP</td><td>Public routes serve a <code>Content-Security-Policy</code> (<code>default-src 'self'</code>, <code>object-src 'none'</code>, <code>frame-ancestors 'self'</code>); HTTPS adds <code>upgrade-insecure-requests</code>.</td></tr>
+          <tr><td>Public caching</td><td>Anonymous GETs of public HTML are edge-cached with a private, safe allowlist; any cookie, Set-Cookie, admin path, preview flag or explicit no-store directive bypasses it.</td></tr>
+          <tr><td>Staging noindex</td><td>Non-production (tailnet) hosts inject <code>noindex, nofollow</code> into pages that would otherwise be indexable.</td></tr>
+          <tr><td>Contact form</td><td>Same-origin POST check + honeypot + per-IP/global rate limit (<code>CONTACT_RL_IP</code> / <code>CONTACT_RL_GLOBAL</code> bindings) + strict parsing. Fail-closed: a failed collection write returns an error — no silent fallback.</td></tr>
+          <tr><td>Admin isolation</td><td>Admin paths are excluded from CSP/cache headers and never edge-cached; each docs iframe ships <code>srcDoc</code> (no public URL), sandboxed without admin cookies.</td></tr>
+          <tr><td>Auth</td><td>Passkey — the admin is behind the passkey flow; no email/password form.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="backup" aria-labelledby="backup-h">
+    <span class="audience-tag dev">For developers</span>
+    <h2 id="backup-h">Backups &amp; recovery</h2>
+    <ul>
+      <li><strong>Code</strong> — git. Every change is committed and pushed; <code>git log</code> + <code>git reset --hard</code> are the rollback path.</li>
+      <li><strong>Content</strong> — <code>emdash site export</code> (owner-run) produces the full-site package used for the production data import; it excludes users and secrets by design.</li>
+      <li><strong>Media</strong> — static files under <code>public/media/</code>, git-tracked. No media records live in the database.</li>
+      <li><strong>Local</strong> — <code>data.db</code> is disposable dev state; pre-visual-editor backups were kept during the port.</li>
+    </ul>
+    <div class="callout">
+      <p><strong>Nothing else to check.</strong> This page is the registry. There is no second source of truth — if a guide here and a guide elsewhere disagree, this page wins and the other one is wrong.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="brand">Held in Humanity</p>
+      <p>Security · maintained inside this repo</p>
+    </div>
+    <div>
+      <p>Index: documentation index · CMS: the CMS behind your site</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

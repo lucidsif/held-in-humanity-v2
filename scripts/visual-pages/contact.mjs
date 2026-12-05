@@ -7,7 +7,7 @@
 // The native page renders a two-column split (form on the left, the Email/Schedule
 // rail on the right). The Puck kit has no two-column layout component, so the page
 // is stacked: form, then the email plate, then the appointment CTA. This is a
-// deliberate visual change, documented in docs/VISUAL-EDITOR.md.
+// deliberate visual change, documented in docs/visual-editor.html.
 // The contact_form marker is a fixed, code-locked block (the site's only form) —
 // it is not editable. The native `pages` entry remains the fallback authority.
 import { fetchLocalEntry } from "../lib-visual-page.mjs";

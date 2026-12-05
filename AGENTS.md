@@ -32,7 +32,7 @@ Agent skills are in `.agents/skills/`. Load them when working on specific tasks:
 
 The EmDash docs are available as an MCP server at `https://docs.emdashcms.com/mcp`. When you need to verify an API, hook, config option, field type, or pattern, call `search_docs` against the live documentation rather than relying on training-data recall. The docs reflect current behaviour; assumptions may not.
 
-This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json` so Claude Code, Cursor, and VS Code auto-discover the docs server. Other tools (OpenCode, Windsurf, etc.) need a manual one-time setup -- see [docs.emdashcms.com/docs-mcp](https://docs.emdashcms.com/docs-mcp).
+This project ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json` so Claude Code, Cursor, and VS Code auto-discover the docs server. Other tools (OpenCode, Windsurf, etc.) need a manual one-time setup -- see [docs.emdashcms.com/docs-mcp](https://docs.emdashcms.com/docs-mcp).
 
 ## Rules
 
@@ -42,22 +42,22 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 - When Astro's cache is enabled, pass content-query hints to `Astro.cache.set(cacheHint)`. Use the `WithCacheHint` variants for site settings, menus, taxonomies, and widget areas rendered by cached routes.
 - Taxonomy names in queries must match the seed's `"name"` field exactly (e.g., `"category"` not `"categories"`).
 
-## This Template
-
-A general-purpose starting point with posts, pages, categories, and tags. Less opinionated than the themed templates -- a base for sites that want to define their own design.
-
 ## Held in Humanity port (this checkout)
 
 This is the client project: the Hestia + hestia-child WordPress site ported to EmDash/Astro. Before styling or content work here, read:
 
 | Doc | For |
 |---|---|
-| `docs/THEME-PORT.md` | Design decisions, measured reference values, intentional differences (don't "fix" those), task list |
 | `docs/SITE-ARCHITECTURE.md` | How the app works: block model, data flow, commands, ports, gotchas |
+| `docs/THEME-PORT.md` | Design decisions, measured reference values, intentional differences (don't "fix" those), task list |
 | `docs/DESIGN-SYSTEM.md` | Palette contract: presets, token registry, contrast gate, wiring (Puck canvas + public pages) |
-| `docs/CONTENT-EDITING.md` | Non-technical editing guide (admin, blocks, photos, forms) |
-| `docs/ACCESSIBILITY.md` | WCAG AA state: what's ported from the client's hestia-child layer, what to check, verification |
 | `docs/SEO.md` | SEO/perf reference: what every page emits, the edge-cache/security/eager-hero contract, known gaps |
+| `docs/RELEASE-PLAYBOOK.md` | Release pipeline: verify → deploy → verify live → record, owner-only |
+| `docs/CLOUDFLARE-MIGRATION.md` | Deploy history and live-verification state |
+| `docs/lessons-learned.md` | §1-6: what broke, what was learned |
+| `docs/README.md` | Master docs index (repo + admin) |
+
+In-admin docs (served by the `docs` plugin — HTML, audience-tagged, readable inside the admin): `docs/index.html` (master), `docs/handoff.html` (editors), `docs/emdash-cms.html`, `docs/visual-editor.html`, `docs/security.html`, `docs/accessibility.html`, `docs/site-architecture.html` (developers), `docs/wp-vs-emdash.html` (both), `docs/deploy.html` (both — how to deploy on your own Cloudflare account or your own server). Keep the route map (`docs.mjs`) and the DOCS list (`docs-admin.tsx`) in sync — `pnpm docs:check` fails the build otherwise. Reuse pattern for future projects: `.agents/skills/in-admin-docs/SKILL.md`. `docs/README.md` is the repo-side master index.
 
 Key facts (verified -- don't re-investigate):
 
@@ -69,55 +69,7 @@ Key facts (verified -- don't re-investigate):
 - Content lives in `data.db` (`ec_pages.content`, JSON block arrays) locally; **in production (workers.dev, 2026-11-30) content lives in the remote D1** (16 pages, main menu, taxonomy imported via host-terminal SQL). The admin UI, not files, is the editing surface. Per-row geometry (`mediaWidth`/`mediaSide`) is content, not CSS.
 - **Every published page is Puck-managed.** Each published page renders from a `visual_pages` entry (Puck JSON under `puck_data`); `src/pages/[slug].astro`/`index.astro` serve the Puck render, `/visual/<slug>` is the public preview route, and `pages` is only the rollback fallback. Editing a Puck page = the admin canvas (Puck); the native fallback path stays code-side. See `docs/SITE-ARCHITECTURE.md` → "Puck layer" and `docs/lessons-learned.md` §5.
 - Contact form styles live in `src/styles/theme.css`, not `ContactForm.astro` — the PuckRenderer shares the form with every Puck page and component-scoped `<style>` would hoist into every page; the renderer loads the markup/script dynamically so the script stays conditional.
-- **In-admin docs.** `docs/visual-editor.html`, `docs/site-architecture.html`, and `docs/wp-vs-emdash.html` are served inside the admin by the `docs` plugin (`src/plugins/docs.mjs`, admin page at `/_emdash/admin/plugins/docs/`, grouped "For editors" / "For developers" by audience). Keep the route map (`docs.mjs`) and the DOCS list (`docs-admin.tsx`) in sync.
+- **In-admin docs.** `docs/*.html` are served inside the admin by the `docs` plugin (`src/plugins/docs.mjs`, admin page at `/_emdash/admin/plugins/docs/`, grouped "Everyone" / "For editors" / "For developers" by audience). One topic, one HTML file; the repo keeps the technical `.md` reference in `docs/` (see `docs/README.md`). The in-admin HTML is the audience-readable version of the same truth — cross-reference by name, not path. Guard: `pnpm docs:check` (CI runs it via `tests/docs.test.mjs`).
 - Screenshot/compare workflow: `.agents/skills/reference-fidelity-port/` (build → headless Chrome on throwaway profile → band scan → side-by-side).
 - Dev server: official `pnpm dev` on 127.0.0.1:3000; approval commands need `PATH=.../nvm/.../bin:$PATH` or pnpm is missing.
 
-There is intentionally no `theme.css`, no custom font configuration, no styled layouts beyond browser defaults. The home, posts index, post detail, page, category, and tag pages all render with minimal styling. Start here if you want full control over the visual language; start with `blog`, `portfolio`, or `marketing` if you want a designed template to customise.
-
-## Pages
-
-| Page        | Path               | What it shows                                  |
-| ----------- | ------------------ | ---------------------------------------------- |
-| Home        | `/`                | Site title + tagline, links into Posts / About |
-| All posts   | `/posts`           | Post list                                      |
-| Post detail | `/posts/[slug]`    | Post content                                   |
-| Page        | `/[slug]`          | Static page content (e.g. `/about`)            |
-| Category    | `/category/[slug]` | Posts filtered by category                     |
-| Tag         | `/tag/[slug]`      | Posts filtered by tag                          |
-
-## Schema
-
-- `posts` collection: `title`, `featured_image`, `content` (Portable Text), `excerpt` (text).
-- `pages` collection: `title`, `content` (Portable Text).
-- Taxonomies: `category`, `tag`.
-- Single `primary` menu.
-
-Site settings have `title` and `tagline`.
-
-## Visual character
-
-None imposed. Define your own.
-
-This template ships without:
-
-- `src/styles/theme.css` -- create one and import it from `Base.astro` if you want CSS-variable theming.
-- Fonts in `astro.config.mjs` -- the `fonts:` array is empty. Add Google Fonts entries with `cssVariable` bindings if you want web fonts.
-- A `components/` directory with styled cards / tag lists / etc. -- build them as needed.
-
-## What to do here
-
-If you're customising this template, the work is to add design, not to subtract it. Reasonable first moves:
-
-1. Decide on one display + one body typeface, add them to `astro.config.mjs`, bind them to `--font-display` and `--font-body` CSS variables.
-2. Create `src/styles/theme.css` with your colour palette, type scale, and spacing tokens.
-3. Import it from `Base.astro`, then add any page-specific styles in the relevant Astro page.
-4. Build page-specific styles in each Astro page's `<style>` block, referencing the CSS variables.
-
-If you want a designed template instead, switch to `blog`, `portfolio`, or `marketing` -- each ships with a full visual system you can re-skin via `theme.css`.
-
-## What not to do
-
-- Don't treat this as a finished design. The unstyled output is intentional; shipping it as-is looks unfinished because it is.
-- Don't add component libraries (Tailwind UI, shadcn, etc.) without considering what they bring with them. The template is small on purpose.
-- Don't recreate the blog template's three-column reading view here. If that's what you want, start from `blog`.

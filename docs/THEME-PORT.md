@@ -174,7 +174,7 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
       Deviates from the reference mobile capture deliberately.
 - [ ] Keyboard pass: disclosure open/close/focus return, skip link,
       double ring on navy + cream bands, reduced motion (documented in
-      `docs/ACCESSIBILITY.md`; do a live pass before client handoff)
+      `docs/accessibility.html`; do a live pass before client handoff)
 - [ ] (optional, later) reserve image aspect ratios to kill CLS — measure
       `public/media/*`, add width/height
 - [ ] (optional, later) apply the same reference-fidelity process to the
@@ -256,7 +256,7 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
       `src/scripts/disclosure-nav.ts` rewritten as modern typed TS with the
       same hooks/keys/focus moves; `scripts/nav-behavior.mjs` (CDP, desktop +
       mobile) pins the keyboard contract, including the intentional
-      desktop-only ArrowLeft/Right/Escape semantics. See `docs/ACCESSIBILITY.md`.
+      desktop-only ArrowLeft/Right/Escape semantics. See `docs/accessibility.html`.
 - [x] **Footer "strip" removed** — the 37px bottom strip ported from
       `home-1280.png` turned out to be a capture artefact (intentional
       difference 8). Dropped `.site-footer__bottom` and `--footer-strip`
@@ -265,7 +265,7 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
       both the mobile handler (expand) and the desktop handler (which read
       `aria-expanded="true"` and closed it). Gated the desktop click/keydown
       handlers to `isDesktop()` (`src/scripts/disclosure-nav.ts`). See
-      `docs/ACCESSIBILITY.md`.
+      `docs/accessibility.html`.
 - [x] **Contact form inline** — the `/contact` form was hard-appended at the
       bottom by `[slug].astro`, detached from the copy. It's now a
       `contact_form` block in the page content, placed right after "Send a

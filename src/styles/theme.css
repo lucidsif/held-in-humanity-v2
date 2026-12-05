@@ -797,7 +797,7 @@ a:hover {
 /* ---- Focus: double-ring indicator (child-theme, WCAG 2.4.7 / 1.4.11) ---- */
 /*
  * Amber inner + black outer double ring (Piccalili pattern), ported from
- * hestia-child/style.css (docs/ACCESSIBILITY.md #2). Thickness is the single
+ * hestia-child/style.css (docs/accessibility.html #2). Thickness is the single
  * --focus-ring-width token (2px = 8px total, the standard double-ring
  * thickness). Rendered with box-shadow so it layers over any background; the
  * transparent gaps between the rings let the page through, keeping the two

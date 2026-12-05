@@ -50,7 +50,7 @@ Target: Cloudflare Workers (`@astrojs/cloudflare` + `@emdash-cms/cloudflare` + E
 
 ## Phase 4 — Docs & skills (mostly done)
 
-- [ ] HTML guide pairs (architecture / performance / accessibility / security) — not ported; see docs/SITE-ARCHITECTURE.md and docs/ACCESSIBILITY.md
+- [ ] HTML guide pairs (architecture / performance / accessibility / security) — not ported; see docs/SITE-ARCHITECTURE.md and docs/accessibility.html
 - [x] `docs/lessons-learned.md` (adapted to this project)
 - [ ] Skills port (emdash-cloudflare-deploy, emdash-release) — not ported; see docs/lessons-learned.md for the essentials
 - [ ] `scripts/docs/build-guides.mjs` (not ported — no visual HTML to build)
@@ -129,4 +129,11 @@ Production state after the workers.dev claim + import (2026-11-30): schema seede
 - [x] Real image dimensions — media-webp downsizes to 920px (about double the actual 460px display width, the tightest audit target) instead of 1120px; media-dimensions.json regenerated; Puck renders real intrinsic width/height (PuckRenderer, src/puck/config.tsx) instead of the stale 960x640 hardcode; baselines re-baselined.
 - [x] Focus-ring standard — one site-wide double ring via --focus-ring-width (2px, 8px total, WCAG 2.4.11); navy bands override --focus-ring-inner/--focus-ring-outer (mint) via custom properties instead of per-component outlines; focus-visible on summary; tests/design-system.test.mjs gates the 3:1 contrast contract (inner on navy, outer on cream/white, mint on each preset navy).
 - [x] Visual-pages schema tooling — scripts/data/ensure-visual-pages-schema.mjs (idempotent create/top-off, dry-run default) + scripts/migrate-visual-page-descriptions.mjs (seed description refresh, local-only) now tracked; pnpm run content:ensure-visual-pages-schema npm script added.
-- [x] Verified before deploy: pnpm test:offline 51/51 green, pnpm build clean, axe 0 violations across every route (native + /visual/*). Live verification (smoke + audit against the live URL) is still owner-terminal work, the sandbox cannot reach workers.dev URLs.
+- [x] Verified before deploy: pnpm test:offline 51/51 green, pnpm build clean, axe 0 violations across every route (native + /visual/*).
+
+### Release verification + tooling (2026-12-04)
+
+- [x] `scripts/release/verify.mjs` (+ `pnpm run release:verify`) — one read-only command that runs smoke + audit against the live URL and prints Lighthouse commands; exits 1 on any failure. Run it as `node scripts/release/verify.mjs --url https://held-in-humanity.c4at.workers.dev --lighthouse`.
+- [x] Live verification (2026-12-04): smoke PASS, audit "PASS: 0 SEO/Performance issues found". Mobile Lighthouse: 99 on the first-ever (cold/uncached) visit, 100 on warm-cache runs (3 consecutive re-runs, Speed index 3.0s → 1.56s, TBT 80ms → 21ms) — warm score is the real signal; the cold 99 is network + origin render, not app debt. Edge cache confirmed live (MISS → HIT on anonymous GET).
+- [x] `docs/RELEASE-PLAYBOOK.md` — the repeatable pipeline (pre-flight → owner deploy → verify → close the loop); `docs/handoff.html` — non-technical owner handoff guide, served in the admin Docs sidebar first under "For editors"; `.agents/skills/release-verify/SKILL.md` — the agent-facing version. See also the architecture doc's command table.
+- Note (2026-12-04): the earlier "the sandbox cannot reach workers.dev" caveat is stale/contradicted — the 2026-12-04 session reached the live URL from here and ran smoke/audit/Lighthouse end to end. If a future sandbox cannot reach it, the same two checks run from the host terminal (no auth, no writes needed) — see RELEASE-PLAYBOOK step 3.

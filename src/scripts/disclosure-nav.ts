@@ -45,7 +45,7 @@
        without moving focus (reference focusin-collapse, the TalkBack leave
        path; 2026-10-17: close paths never yank the cursor).
    NOT ported (WP-layout-specific iOS workarounds, logged in
-   docs/ACCESSIBILITY.md): swipe/tap-to-collapse gestures, tap-focus
+   docs/accessibility.html): swipe/tap-to-collapse gestures, tap-focus
    anchoring (WebKit landmark parking), scroll pinning.
 
    Keyboard-nav focus contract (#1/#3): a keyboard activation of a nav LINK

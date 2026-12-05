@@ -1,8 +1,10 @@
 # Site architecture — Held in Humanity (EmDash/Astro port)
 
-For developers. Non-technical content editing: `docs/CONTENT-EDITING.md`.
+For developers. Non-technical content editing: `docs/visual-editor.html` (admin Docs sidebar).
 Design decisions + reference values: `docs/THEME-PORT.md`.
-A plain-language comparison of the two platforms for accessibility-first work: `docs/wp-vs-emdash.html`.
+The two builds, side by side — measured differences (folder size, LOC, plugins, performance, attack surface): `docs/wp-vs-emdash.html`.
+The owner's handoff guide — what was done, why, how to keep the site going: `docs/handoff.html`.
+The release pipeline: `docs/RELEASE-PLAYBOOK.md`.
 
 ## What this is
 
@@ -148,16 +150,18 @@ the alt text as a sibling `alt` field — the renderer expects
 `image_alt` sibling, and flat `cta_label`/`cta_href`/`cta_style` fields — the
 renderer expects nested `image: { src, alt }` and `cta: { label, href, style }`.
 Existing content already uses the nested shapes and passes through unchanged.
-See `docs/VISUAL-EDITOR.md` for the full plan and the Phase 0 owner checklist.
+See `docs/visual-editor.html` for the full plan and the Phase 0 owner checklist.
 
 ## Docs plugin (in-admin documentation)
 
 `src/plugins/docs.mjs` is a native EmDash plugin. It serves the site's HTML
-documentation (`docs/visual-editor.html`, `docs/site-architecture.html`,
-`docs/wp-vs-emdash.html`) inside the admin at `/_emdash/admin/plugins/docs/`
+documentation (`docs/index.html`, `docs/handoff.html`, `docs/emdash-cms.html`,
+`docs/visual-editor.html`, `docs/security.html`, `docs/accessibility.html`,
+`docs/site-architecture.html`, `docs/wp-vs-emdash.html`) inside the admin at `/_emdash/admin/plugins/docs/`
 under a "Docs" sidebar entry (icon: book-open). The React admin page
-(`src/plugins/docs-admin.tsx`) groups the docs by audience — "For editors"
-(plain language) and "For developers" (architecture/tradeoff reference) —
+(`src/plugins/docs-admin.tsx`) groups the docs by audience — "Everyone"
+(guides with distinct plain/technical parts), "For editors" (plain language)
+and "For developers" —
 and renders the selected doc in a sandboxed `<iframe srcDoc={…}>` (sandbox
 `allow-scripts` only), so the docs never leak into the public site or the
 navigation. HTML is fetched on demand from the plugin's private route
@@ -165,8 +169,9 @@ navigation. HTML is fetched on demand from the plugin's private route
 `emdash/plugin-utils` adds the CSRF header) — the raw docs stay out of the
 admin bundle, and the route is session-gated (401 for unauthenticated
 requests). Keep `docs.mjs`'s route map and `docs-admin.tsx`'s DOCS list in
-sync. Cross-doc links inside the HTML files were plain references, not URLs —
-the sidebar is the in-admin navigation.
+sync — the admin serves `docs/index.html` first (master map). Cross-doc links
+inside the HTML files were plain references, not URLs — the sidebar is the
+in-admin navigation.
 
 ## Live editor — hybrid split (flat vs nested)
 
@@ -265,6 +270,8 @@ The published page is served by `[slug].astro` / `index.astro` from the
 | Serve the build | `npx astro preview` (port 3002+ recommended — 3000 is the dev server). Serves the exact production bundle (Cloudflare adapter, including the `src/worker.ts` edge-cache worker) — the right target for web-vitals/axe/snapshot runs. Also: `node dist/server/entry.mjs` with `HOST`/`PORT` env vars. **Not** `pnpm start` — that script does not exist. |
 | Types | `npx emdash types` (needs a running site) |
 | Regression tests | `pnpm test` — `node scripts/test.mjs` (playwright; needs a running server, `BASE=` to override) |
+| Pre-release pre-flight | `pnpm test:offline && pnpm typecheck && pnpm build` (all green before anything ships) |
+| Live release verification | `node scripts/release/verify.mjs --url <live-url>` (or `pnpm run release:verify --url <live-url>`) — read-only: smoke + SEO/perf audit, exits non-zero on failure. Full pipeline: `docs/RELEASE-PLAYBOOK.md` |
 
 Dev-server gotcha: non-login shells (approval commands, some sandboxes)
 don't have the nvm bin dir on PATH — `pnpm: No such file`. Prefix with
@@ -372,10 +379,10 @@ data.db (the WP-imported rollback artifact) is NOT the runtime and is
 not kept in parity with .webp — runtime state is `.wrangler/state` (local)
 and the remote D1 (production).
 
-## Production state (workers.dev, 2026-12-03)
+## Production state (workers.dev, 2026-12-04)
 
 - Live URL: **https://held-in-humanity.c4at.workers.dev** (workers.dev-only; apex `heldinhumanity.com` stays owner-deferred).
-- Latest deploy: **version `d60ced56-a640-4d10-9978-aa861f0fd917`** (2026-12-03, SEO/perf pass). Live smoke: native routes and all 12 `/visual/*` routes pass (36/36).
+- Latest deploy: **version `0edb5060-0d1e-4e0c-9634-2bca5fa73e63`** (2026-12-04, media dims + focus-ring standard). Live verification 2026-12-04: smoke 36/36 PASS, audit 0 issues, mobile Lighthouse 100 warm / 99 cold — see `docs/CLOUDFLARE-MIGRATION.md`. One-command live check: `node scripts/release/verify.mjs --url <live-url>` — the full pipeline: `docs/RELEASE-PLAYBOOK.md`.
 - `visual_pages` registered in production 2026-12-03 via `pnpm run content:ensure-visual-pages-schema --apply` (title required + maxLength 60, description maxLength 160, puck_data widget `puck:canvas`, titleField `title`, supports [drafts, revisions, no-scheduling]) — see the Puck layer section above.
 - Production content lives in the remote D1 (`held-in-humanity-db`, env `production`). The 16 real pages, the `main` menu (14 items) and the `category` taxonomy were imported 2026-11-30 from `data.db` (host-terminal SQL: `wrangler d1 execute --remote --env production --file .scratch-import-prod.sql`) — content-only, explicit column allowlist; no users, no auth state, no settings, no PII. The 12 Puck content entries (real sections, WebP media refs) came via the owner-run sync 2026-12-03 (`pnpm run content:sync-prod --apply`, dry-run by default, owner terminal, production EMDASH_TOKEN).
 - The claimed admin exists in production (1 user, passkey registered on the workers.dev hostname — see the migration doc for the apex caveat). The admin shows the Puck canvas (verified in browser 2026-12-03).

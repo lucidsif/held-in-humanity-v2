@@ -1,6 +1,6 @@
 /**
  * Visual Editor plugin — registers the site's custom blocks as flat, geometry-only
- * Portable Text blocks in the admin slash menu (Phase 1 of docs/VISUAL-EDITOR.md).
+ * Portable Text blocks in the admin slash menu (Phase 1 of docs/visual-editor.html).
  *
  * Admin affordances only: no hooks, routes, storage, or `componentsEntry`.
  * The site's renderer (src/components/PageContent.astro + the component files)
@@ -12,7 +12,7 @@
  *   (a small normalization runs in PageContent.astro for media/alt strings).
  * - `band`, `row`, `cols` — container blocks with geometry fields only. Nested
  *   Portable Text children are NOT editable through the plugin (no documented
- *   nested-PT field type) and must be edited in code — see docs/VISUAL-EDITOR.md.
+ *   nested-PT field type) and must be edited in code — see docs/visual-editor.html.
  *
  * Deliberately NOT registered:
  * - `contact_form` — a fixed marker the renderer places in exactly one spot;
