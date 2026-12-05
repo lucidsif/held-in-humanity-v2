@@ -43,9 +43,23 @@ export default plugin;
 
 Import authoring types from `emdash/plugin` with `import type`. Value imports are limited to lightweight helpers such as `pluginRoute()` and `pluginResponse()`, which the CLI bundles. Sandboxed runtime code can use Web APIs but not Node.js built-ins.
 
+## Local-only sandboxed plugin (in-repo, no registry)
+
+Registry distribution is not the only path. A local-only plugin is wired in by hand, which is how this site isolates its public contact form (plugins/contact-form/ in held-in-humanity-emdash):
+
+1. descriptor.mjs is the identity source: plain export default with format: standard, entrypoint: ./<dir>/plugin.mjs, capabilities, hooks: [], storage: {}, allowedHosts: [], routes: [...], settingsSchema: {...}. No emdash-plugin.jsonc — that manifest is for the registry CLI, which needs a publisher DID/handle nobody has for a local-only plugin.
+2. plugin.mjs holds the route/hook logic, Web APIs only, no Node built-ins. Export the pure rules (parse/validate/honeypot/same-origin/email) as named exports so offline tests can pin them against the trusted native rules — do not let two copies of the rules drift.
+3. astro.config.mjs: sandboxed: [descriptor] plus sandboxRunner: sandbox() inside emdash({...}), importing the descriptor default export. A native-format descriptor in sandboxed: [] is rejected by EmDash — format: standard is required.
+4. wrangler.jsonc: a worker_loaders block with binding: LOADER top-level (local dev) and again inside env.production (bindings are not inherited). Worker Loader requires the Workers Paid plan — on the free plan the route is silently absent, not a build error.
+5. src/worker.ts: export { PluginBridge } — the only named export besides the default handler.
+6. Tests: pin the pure rules against the trusted native implementation and drive the route handler against a fake ctx (content, kv, settings, email).
+7. Activation state: document honestly in a README — Workers Paid plan required, admin settings the sandbox cannot read (Worker env vars, Rate Limiter bindings) become Block Kit settings / KV counters, and the rollback path (retired native plugin stays in place, unregistered).
+
+The sandbox sees ctx.content, ctx.settings, ctx.kv, ctx.email, ctx.log, routeCtx — no filesystem, no process.env, no Worker bindings, no raw fetch, 30 s wall / 50 ms CPU / 30 subrequests. A bug in the plugin fails the request, not the site.
+
 ## Declare access
 
-Declare every host API in `emdash-plugin.jsonc`. Adding authority, exposing a route publicly, or adding MCP tools requires renewed administrator approval.
+Declare every host API in `emdash-plugin.jsonc` — or in the descriptor for a local-only plugin (see above). Adding authority, exposing a route publicly, or adding MCP tools requires renewed administrator approval.
 
 | Capability                       | Grants                                                                     |
 | -------------------------------- | -------------------------------------------------------------------------- |

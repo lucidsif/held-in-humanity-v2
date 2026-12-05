@@ -16,11 +16,11 @@ Last updated: 2026-12-03. Concise, zero-fluff reference adapted from the Perenni
 - **`structuredClone` silently drops symbol-keyed properties.** EmDash attaches the live-editor edit metadata as a non-enumerable `Symbol.for("__emdash")` property on the content value; `normalizeContent` must carry that descriptor across the clone (it does — see `src/utils/content-normalize.ts`) or the flat pages hand an edit-free array to `<PortableText>` and the in-place live editor never mounts. Test: `tests/content-normalize.test.mjs`.
 - **`Astro.cache.set(hint)` overrides an earlier `Astro.cache.set(false)`.** Every `cache.set(...)` must skip `POST` and edit mode (`!isEditing && method === "GET"`), and every POST response must set `Cache-Control: no-store`. Use `setCacheHint(Astro, hint, editing)`.
 - **`site:staging=true` emits `noindex` on every host.** `src/worker.ts` strips it via HTMLRewriter only on `heldinhumanity.com`.
-- **The contact form's `CONTACT_RL_IP` / `CONTACT_RL_GLOBAL` and `EMAIL` bindings are production-only.** Without them local dev still works: the form allows sends and logs once. `send_email` and `ratelimits` do not inherit across `env.production` — repeat them there (done).
+- **The contact form's `CONTACT_RL_IP` / `CONTACT_RL_GLOBAL` and `EMAIL` bindings are production-only — and now inert for the sandboxed form.** The contact form is a sandboxed plugin (Cloudflare sandbox; see `plugins/contact-form/README.md`) — it sees no Worker bindings or env vars, so the native rate-limit bindings and `CONTACT_SENDER_EMAIL` / `CONTACT_RECIPIENT_EMAIL` vars no longer apply; the sandboxed route uses a KV counter (not atomic) and a Block Kit `recipient_email` setting (set in the admin). The old bindings remain declared in `wrangler.jsonc` for the retired native fallback (`src/plugins/contact.mjs`). `send_email` and `ratelimits` do not inherit across `env.production` — repeat them there (done).
 
 ### Astro 7 & `@astrojs/cloudflare`
 - **Read Worker bindings via `import { env } from "cloudflare:workers"`.** Astro 7 has no `Astro.locals.runtime.env`.
-- **`config.localDevMail` is not a thing.** The `cloudflareEmail` plugin in `astro.config.mjs` handles admin email; contact notifications go through the same `EMAIL` binding via `src/lib/contact-server.ts`.
+- **`config.localDevMail` is not a thing.** The `cloudflareEmail` plugin in `astro.config.mjs` handles admin email; the sandboxed contact form sends its best-effort notification through the same `EMAIL` binding via the plugin's `email:send` capability (recipient from the Block Kit `recipient_email` setting). The retired native path (`src/lib/contact-server.ts`) used `CONTACT_RECIPIENT_EMAIL` / `CONTACT_SENDER_EMAIL` vars.
 - **`pnpm run deploy` overwrites `dist/` with the production build.** Run `pnpm run build` afterward before starting local previews.
 
 ### Privacy & Content Safety
@@ -56,7 +56,7 @@ Last updated: 2026-12-03. Concise, zero-fluff reference adapted from the Perenni
 ### Do
 - **Chain deterministic checks before every commit:** `pnpm run test:offline && pnpm run typecheck && pnpm run build`.
 - **Test pure modules in plain node** (`node --test tests/*.test.mjs`) — no EmDash, no Cloudflare, no server.
-- **Keep the contact rules pure (`src/lib/contact.ts`)** and the server side thin (`src/lib/contact-server.ts`) so the rules are offline-testable.
+- **Keep the contact rules pure** — `src/lib/contact.ts` (the retired native path) and the sandboxed plugin's own copy in `plugins/contact-form/plugin.mjs` — and keep them pinned together by `tests/sandbox-contact-form.test.mjs`. Both must stay offline-testable; do not edit one without the other.
 
 ### Don't
 - **Don't rewrite a page to expect a Puck entry without a native fallback.** The 2026-12-03 production home 404 was this: `index.astro` was made to render only the `visual_pages` Puck entry, and production had no Puck home (it still only had the WP `homepage-2` page) — every visitor saw "page not found". The fix: `index.astro` falls back to `copy_home` → the `pages` entry `homepage-2` (native render) → honest 404, and the native path is `await import()`-lazy so its styles never reach Puck-rendered homes.

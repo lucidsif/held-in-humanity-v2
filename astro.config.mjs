@@ -1,10 +1,10 @@
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
-import { d1, r2 } from "@emdash-cms/cloudflare";
+import { d1, r2, sandbox } from "@emdash-cms/cloudflare";
 import { cloudflareEmail } from "@emdash-cms/cloudflare/plugins";
 import { visualEditor } from "./src/plugins/visual-editor.mjs";
-import { contactForm } from "./src/plugins/contact.mjs";
 import { docs } from "./src/plugins/docs.mjs";
+import contactForm from "./plugins/contact-form/descriptor.mjs";
 import { defineConfig } from "astro/config";
 import emdash from "emdash/astro";
 import puck from "emdash-plugin-puck";
@@ -74,9 +74,6 @@ export default defineConfig({
 				// flat-geometry admin blocks (Phase 1 of docs/visual-editor.html).
 				// Admin affordances only — no hooks, routes, or componentsEntry.
 				visualEditor(),
-				// Contact-form plugin: the public submission endpoint as a native
-				// EmDash plugin route (replaces the old site-owned /api/contact route).
-				contactForm(),
 				// Puck visual editor: WCAG-locked sections in the admin (visual_pages
 				// collection, served at /visual/<slug>/). Admin-only — public visitors
 				// get 0 KB client React from the SSR renderer.
@@ -92,6 +89,14 @@ export default defineConfig({
 					adminEntry: new URL("./src/plugins/docs-admin.tsx", import.meta.url).href,
 				}),
 			],
+			// Contact form: the public submission endpoint, sandboxed (Cloudflare
+			// Sandbox). See plugins/contact-form/README.md for the activation state.
+			// In the sandbox it sees no Worker env, no bindings, no filesystem —
+			// the persistence model is unchanged (same contact_messages collection),
+			// the rate limit is a KV counter (not atomic), and the notification
+			// recipient is a Block Kit setting instead of CONTACT_RECIPIENT_EMAIL.
+			sandboxed: [contactForm],
+			sandboxRunner: sandbox(),
 		}),
 	],
 	devToolbar: { enabled: false },

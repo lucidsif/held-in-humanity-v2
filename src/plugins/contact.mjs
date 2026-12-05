@@ -1,4 +1,15 @@
 /**
+ * RETIRED NATIVE FALLBACK — NOT REGISTERED.
+ *
+ * The contact form is registered as a sandboxed plugin (astro.config.mjs:
+ * `sandboxed: [contactForm]`, `sandboxRunner: sandbox()`), see
+ * plugins/contact-form/README.md for activation state. Do not register this
+ * file and the sandboxed plugin at the same time — both claim the same route
+ * (POST /_emdash/api/plugins/contact-form/submit). To roll back: remove the
+ * sandboxed entry + sandboxRunner from astro.config.mjs, re-add
+ * `contactForm()` to `plugins:`, and remove the top-level + production
+ * `worker_loaders` blocks from wrangler.jsonc.
+ *
  * Contact Form plugin — the site's public contact-form submission endpoint,
  * migrated into EmDash as a native plugin route (docs/SITE-ARCHITECTURE.md).
  *

@@ -198,19 +198,27 @@ stays code-side.
 
 ## Contact form plugin (public route)
 
-`src/plugins/contact.mjs` is a native EmDash plugin (same pattern as
-`cloudflareEmail` and `visual-editor`). It registers exactly one route —
+The contact form is a **sandboxed** EmDash plugin — registered in
+`astro.config.mjs` as `sandboxed: [contactForm]` with
+`sandboxRunner: sandbox()`, with the `worker_loaders` LOADER binding in both
+the top-level and `env.production` blocks of `wrangler.jsonc`. The sandboxed
+plugin is `plugins/contact-form/plugin.mjs` (descriptor
+`plugins/contact-form/descriptor.mjs`) — it registers exactly one route —
 `POST /_emdash/api/plugins/contact-form/submit` — and serves the public
-contact-form endpoint the `/contact` form posts to. It is deliberately NOT
-a slash-menu block (the form is a fixed marker the renderer places in one
-spot, not an editor-insertable block). The pure rules live in
-`src/lib/contact.ts` (offline-testable in `tests/contact.test.mjs`); the
-Worker side in `src/lib/contact-server.ts` (`cloudflare:workers` imports —
-request-time only, since the plugin module is loaded by the config loader).
-The route: same-origin check → honeypot → validate → rate limit (`CONTACT_RL_*`
-bindings, production only) → persist to `contact_messages` via
-`handleContentCreate` → best-effort notification email. The collection write
-failure fails the request honestly (500) — workers have no writable
+contact-form endpoint the `/contact` form posts to. It runs inside a
+Cloudflare isolate with no filesystem, no `process.env` and no direct
+bindings. The retired native plugin (`src/plugins/contact.mjs`) is kept for
+the rollback path and is NOT registered.
+
+It is deliberately NOT a slash-menu block (the form is a fixed marker the
+renderer places in one spot, not an editor-insertable block). The pure rules
+live in `plugins/contact-form/plugin.mjs` (offline-testable in
+`tests/sandbox-contact-form.test.mjs`, which pins them against the native
+rules in `src/lib/contact.ts`). The route: same-origin check → honeypot →
+validate → KV rate limit (per-IP and global, not atomic) → persist to
+`contact_messages` via the plugin `content.create` (published) → best-effort
+notification email to the Block-Kit-configured recipient. The collection
+write failure fails the request honestly (500) — workers have no writable
 filesystem, so there is no JSONL fallback.
 The form's JS reads the plugin envelope (`{ success, data }` /
 `{ success: false, error: { code, message } }`) and posts FormData.
@@ -237,24 +245,25 @@ The published page is served by `[slug].astro` / `index.astro` from the
   python + `UPDATE ec_pages SET content=...` (verify round-trip).
 - `emdash-env.d.ts` regenerates from a running dev server (`npx emdash types`).
 - Contact form: `POST /_emdash/api/plugins/contact-form/submit`
-  (`src/plugins/contact.mjs`, the `contact-form` native plugin — registered
-  in `astro.config.mjs`, same pattern as `cloudflareEmail`) validates and
-  writes submissions to the `contact_messages` EmDash collection via
-  `handleContentCreate(db, …)` — `db` from `getDb()` (`emdash/runtime`, the
-  same accessor the content loader uses). Submissions are browsable in the
-  admin UI (“Contact Messages”); slugs are `msg-<uuid>`, status `published`.
+  (the `contact-form` **sandboxed** plugin — registered in `astro.config.mjs`
+  as `sandboxed: [contactForm]`, see `plugins/contact-form/README.md`) validates
+  and writes submissions to the `contact_messages` EmDash collection via
+  the plugin `content.create` + `publish` (the same collection, published).
+  Submissions are browsable in the admin UI (“Contact Messages”);
+  slugs are unset (the sandboxed plugin cannot set a slug), status `published`.
   A failed collection write throws 500 (no fallback — Workers have no writable
-  filesystem). The plugin then sends a best-effort notification email to the owner
-  (`CONTACT_RECIPIENT_EMAIL` via the `EMAIL` binding, from
-  `CONTACT_SENDER_EMAIL`; production only — without the binding it logs and
-  continues, by design). The response is `{ success: true, data: { id } }`
+  filesystem). The plugin then sends a best-effort notification email to the
+  owner (recipient from the Block Kit `recipient_email` setting, sender from
+  the host `cloudflareEmail` plugin config; production only — without the
+  EMAIL binding it logs and continues, by design). The response is
+  `{ success: true, data: { id } }`
   either way. Content: the pure rules (parse/validate/honeypot/same-origin/
-  email) live in `src/lib/contact.ts`; the Worker bindings (send, rate limit,
-  recipient/sender vars) live in `src/lib/contact-server.ts`; the plugin file
-  itself is only the EmDash boundary (registration, route plumbing, the
-  shared collection write (no JSONL fallback — a failed write throws). Heavy imports (cloudflare:workers,
-  emdash/runtime) are dynamic — the plugin module is loaded by the config
-  loader, where those do not resolve. The WP form (WPForms Pro 1.9.5.2)
+  email) live in `plugins/contact-form/plugin.mjs`, pinned offline by
+  `tests/sandbox-contact-form.test.mjs` against the native rules in
+  `src/lib/contact.ts`. The retired native plugin in `src/plugins/contact.mjs`
+  (kept for the rollback path) is not registered — it reads Worker bindings,
+  which the sandbox does not see.
+  The WP form (WPForms Pro 1.9.5.2)
   almost certainly emailed staff on submission; its Notifications-tab
   config (recipient/from/subject) is unrecoverable (see
   docs/CLOUDFLARE-MIGRATION.md) — the current plugin is best-effort with

@@ -67,6 +67,7 @@
     <a href="#plain">For you</a>
     <a href="#do">What you should do</a>
     <a href="#dev">For developers</a>
+    <a href="#plugins">Plugins</a>
     <a href="#backup">Backups</a>
   </div>
 </nav>
@@ -118,11 +119,69 @@
           <tr><td>Public CSP</td><td>Public routes serve a <code>Content-Security-Policy</code> (<code>default-src 'self'</code>, <code>object-src 'none'</code>, <code>frame-ancestors 'self'</code>); HTTPS adds <code>upgrade-insecure-requests</code>.</td></tr>
           <tr><td>Public caching</td><td>Anonymous GETs of public HTML are edge-cached with a private, safe allowlist; any cookie, Set-Cookie, admin path, preview flag or explicit no-store directive bypasses it.</td></tr>
           <tr><td>Staging noindex</td><td>Non-production (tailnet) hosts inject <code>noindex, nofollow</code> into pages that would otherwise be indexable.</td></tr>
-          <tr><td>Contact form</td><td>Same-origin POST check + honeypot + per-IP/global rate limit (<code>CONTACT_RL_IP</code> / <code>CONTACT_RL_GLOBAL</code> bindings) + strict parsing. Fail-closed: a failed collection write returns an error — no silent fallback.</td></tr>
+          <tr><td>Contact form</td><td>Same-origin POST check + honeypot + per-IP/global rate limit (a KV counter — <em>not atomic</em>; the old atomic <code>CONTACT_RL_IP</code> / <code>CONTACT_RL_GLOBAL</code> bindings are inert now that the form is sandboxed) + strict parsing. Fail-closed: a failed collection write returns an error — no silent fallback. The route runs in the Cloudflare sandbox isolate; the owner-side notification recipient is a Block Kit setting, not a Worker var.</td></tr>
           <tr><td>Admin isolation</td><td>Admin paths are excluded from CSP/cache headers and never edge-cached; each docs iframe ships <code>srcDoc</code> (no public URL), sandboxed without admin cookies.</td></tr>
           <tr><td>Auth</td><td>Passkey — the admin is behind the passkey flow; no email/password form.</td></tr>
         </tbody>
       </table>
+    </div>
+  </section>
+
+  <section id="plugins" aria-labelledby="plugins-h">
+    <span class="audience-tag dev">For developers</span>
+    <h2 id="plugins-h">The plugins — what runs, what it can reach, and whether it could be sandboxed</h2>
+    <p>Five plugins run in this site. Four are registered natively in <code>astro.config.mjs</code>; one — the public contact form — is registered as a <strong>sandboxed</strong> plugin (<code>sandboxed: [contactForm]</code> with <code>sandboxRunner: sandbox()</code>), so the only publicly reachable endpoint runs inside a Cloudflare sandbox isolate instead of the Worker process. Every plugin is either this repository's own code or an official EmDash package, with one exception: the Puck visual editor. That is a deliberate posture, not an oversight — a plugin that runs in-process has no containment boundary, and an isolated runner cannot host React admin pages or read the site's files, so most of this repo cannot be sandboxed today.</p>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th>Plugin</th><th>Who</th><th>Surface</th><th>Exposure &amp; why it is safe today</th><th>Sandboxable?</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>cloudflareEmail</code></td>
+            <td>Official — <code>@emdash-cms/cloudflare</code></td>
+            <td>Email delivery hook (<code>email:deliver</code>), bound once at request time</td>
+            <td>Sends through the <code>EMAIL</code> binding only. Recipients are validation-checked on the contact-form route, never from raw submitter input. Cannot read content, media or settings.</td>
+            <td>No — it imports the Worker env at request time and is official EmDash. Native by design.</td>
+          </tr>
+          <tr>
+            <td><code>visualEditor</code></td>
+            <td>This repo — <code>src/plugins/visual-editor.mjs</code></td>
+            <td>Admin slash-menu affordances (block registration)</td>
+            <td>No runtime surface at all: no hooks, routes, storage or componentsEntry. Admin-only UI metadata — no network, no data.</td>
+            <td>Not needed — nothing to isolate.</td>
+          </tr>
+          <tr>
+            <td><code>contactForm</code></td>
+            <td>This repo — <code>plugins/contact-form/</code> (sandboxed); native fallback <code>src/plugins/contact.mjs</code> (retired)</td>
+            <td>Public route <code>POST /_emdash/api/plugins/contact-form/submit</code></td>
+            <td>The one publicly reachable endpoint. Same-origin POST check + honeypot + rate limit + strict parsing, persistence scoped to the private <code>contact_messages</code> collection, fail-closed on write error. Runs in the Cloudflare sandbox (isolate, no env, no bindings, 50 ms CPU / 30 s wall) — a bug in our own plugin dies as a failed request instead of a partial write. The KV rate limiter is not atomic and the notification recipient is a Block Kit setting (the sandbox sees no <code>EMAIL</code> binding or Worker var) — see the README for the honest trade-offs. The runtime contract (inputs, meta, KV, settings, content, publish, email) is pinned by <code>tests/sandbox-contact-form.test.mjs</code>.</td>
+            <td><strong>Yes — wired in (2026-12-04).</strong> Same endpoint, same rules, same collection, same envelope, but sandboxed. Activation still depends on the Workers Paid plan (Worker Loader) — on the free plan the route is silently absent. Rollback: the retired native plugin in <code>src/plugins/contact.mjs</code> stays in place, see <code>plugins/contact-form/README.md</code>.</td>
+          </tr>
+          <tr>
+            <td><code>puck</code></td>
+            <td>Third-party — Marko Stankovic (<code>emdash-plugin-puck</code> 0.3.0, MIT, github.com/markoinla/emdash-plugin-puck)</td>
+            <td>Admin React canvas (<code>adminEntry</code>) + block/field rendering (<code>src/puck/</code>)</td>
+            <td>Highest-risk plugin — third-party code inside the admin, with session access to Contact Messages and the media library. Note the public site does NOT render through it: public pages render through the first-party <code>PuckRenderer.astro</code> and a strict sanitizer (<code>src/lib/puck-sanitize.ts</code>), so the public exposure is none. <strong>Do not install the optional Puck AI route</strong> (<code>@puckeditor/plugin-ai</code> / <code>cloud-client</code> — absent from the lockfile as optional peers): it opens a third-party AI network feature. Pinned at 0.3.0; audited: no <code>eval</code>/<code>new Function</code>/localStorage or third-party network — the only fetch is a same-origin, CSRF-carrying media-library picker, inside the admin.</td>
+            <td>No — the sandbox cannot host its React admin canvas (React admin pages are a native-only feature). This is the honest answer, not an oversight. The honest mitigations: pinning, keeping the AI route uninstalled, passkey-gated admin, and the fact that the public render path bypasses it entirely. Revisit if the maintainer ships a sandbox-compatible entry or the admin canvas moves off React.</td>
+          </tr>
+          <tr>
+            <td><code>docs</code></td>
+            <td>This repo — <code>src/plugins/docs.mjs</code></td>
+            <td>Admin-only private route serving the docs HTML, rendered in a sandboxed iframe</td>
+            <td>Admin-only; HTML is fetched on demand with the CSRF header and never ships in the public bundle or navigation.</td>
+            <td>Not today — the sandbox provides no filesystem access of any kind (<code>media:bytes:read</code> reads the media library, not the repo). The docs HTML is bundled at build time and served from the admin route, so the plugin is first-party, static and low-risk; a Block Kit rewrite would duplicate the content for no boundary.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><strong>So should the native plugins be sandboxed?</strong> Not for the first-party plugins — the sandbox exists to contain untrusted code, and this repo's own plugins are trusted, tested and deliberately minimal; wrapping them in an isolated process buys no boundary and costs a runtime per plugin. The one exception — the contact form — was worth isolating because it is the only publicly reachable endpoint, and it now runs sandboxed (see the callout below). The one genuinely third-party plugin is puck, and it cannot be sandboxed today because it ships a React admin canvas — the honest mitigations are pinning, keeping its AI route uninstalled, passkey-protected admin, and the fact that the public render path bypasses it entirely.</p>
+      <p><strong>The one plugin worth isolating: <code>contactForm</code> — done (2026-12-04).</strong> It was the only plugin with a public endpoint and untrusted input — a bug in this repo's own code (parse, validate, persist, send) was the one place a failure could reach a live, untrusted route without containment. The sandbox now contains it: an isolated isolate with no filesystem, no environment variables and no direct binding access (Cloudflare sandbox: 50 ms CPU, 30 subrequests, 30 s wall time) turns a bug in our own plugin into a failed request instead of a partial write or an email with a broken payload. The honest costs so far:</p>
+      <ul>
+        <li>The Cloudflare sandbox requires the Workers Paid plan, a <code>worker_loaders</code> binding named <code>LOADER</code> (both the top-level and <code>env.production</code> blocks in <code>wrangler.jsonc</code> now carry it), and <code>PluginBridge</code> exported from the Worker entry (already done — <code>src/worker.ts</code> exports it). On the free plan the route is silently absent — the deploy fails or the form 404s, which is the expected honest failure mode.</li>
+        <li>Sandboxed plugins see no Worker bindings or env vars. The sandboxed route therefore replaces the atomic <code>CONTACT_RL_IP</code>/<code>CONTACT_RL_GLOBAL</code> rate limits with a per-IP/global KV counter (<em>not atomic</em> — it can race under concurrent load) and the <code>CONTACT_RECIPIENT_EMAIL</code> var with a Block Kit <code>recipient_email</code> setting (set in the admin). The persistence model is unchanged: it still writes the shared <code>contact_messages</code> collection. Rollback path: the retired native plugin in <code>src/plugins/contact.mjs</code> — see <code>plugins/contact-form/README.md</code>.</li>
+        <li>Public exposure stays none in the meantime: the route already enforces same-origin POSTs, honeypot, rate limits and strict parsing, and fails closed. The sandbox is defense-in-depth, not a quick win.</li>
+      </ul>
+      <p>Beyond contactForm: puck (third-party, admin-only — not sandbox-able), docs (admin-only — not sandbox-able), visualEditor (no runtime surface), cloudflareEmail (official, native), and the public render path (first-party renderer + sanitizer, not a plugin) all have no sandbox case. The trigger to configure a <code>sandboxRunner</code> was the contact form — done; a future marketplace/third-party plugin would be the next one.</p>
     </div>
   </section>
 

@@ -106,7 +106,7 @@
       <div class="step"><h3>Install the tools</h3><p><code>pnpm install</code> in the project folder. You need Node 20+ and pnpm (the repo pins pnpm 11).</p></div>
       <div class="step"><h3>Log in once</h3><p><code>pnpm wrangler login</code> — opens a browser, you approve. Credentials stay in <code>~/.wrangler</code> on your computer, never in the repo.</p></div>
       <div class="step"><h3>Create the resources</h3><p><code>pnpm cf:create-d1</code> and <code>pnpm cf:create-kv</code>, then <code>pnpm cf:create-r2</code>. Wrangler prints an id for each — copy them into <code>wrangler.jsonc</code> under <code>env.production</code>.</p></div>
-      <div class="step"><h3>Set the public URL</h3><p>Set <code>EMDASH_SITE_URL</code> (and optionally <code>CONTACT_SENDER_EMAIL</code> / <code>CONTACT_RECIPIENT_EMAIL</code>) in <code>env.production.vars</code> — the site builds links and passkeys from this value.</p></div>
+      <div class="step"><h3>Set the public URL</h3><p>Set <code>EMDASH_SITE_URL</code> in <code>env.production.vars</code> — the site builds links and passkeys from this value. The old <code>CONTACT_SENDER_EMAIL</code> / <code>CONTACT_RECIPIENT_EMAIL</code> vars are now inert: the contact form is a sandboxed plugin — the recipient lives in the Block Kit <code>recipient_email</code> setting (admin, not a Worker var), and the sender comes from the <code>cloudflareEmail</code> plugin config.</p></div>
       <div class="step"><h3>Build and deploy</h3><p><code>pnpm run deploy</code> — builds with <code>CLOUDFLARE_ENV=production</code> and deploys. Takes a minute.</p></div>
       <div class="step"><h3>Verify</h3><p>Open the site, the admin, and one public page — then run <code>pnpm release:verify</code> to check status, headers, titles and noindex in one shot.</p></div>
     </div>
@@ -138,7 +138,7 @@
     <h2 id="secrets-h">Secrets live in the database, never in the repo</h2>
     <ul>
       <li><strong>Encryption key</strong> — protects plugin secrets in the database. Generate once (<code>npx emdash secrets generate --write .env</code>), back it up, and keep <code>.env</code> out of git.</li>
-      <li><strong>Runtime secrets</strong> — <code>EMDASH_SITE_URL</code>, <code>CONTACT_SENDER_EMAIL</code>, <code>CONTACT_RECIPIENT_EMAIL</code>, and any provider credentials — enter those in the hosting platform's secret manager (or <code>wrangler secret put</code>), never in <code>astro.config.mjs</code> or <code>wrangler.jsonc</code>.</li>
+      <li><strong>Runtime secrets</strong> — <code>EMDASH_SITE_URL</code> and any provider credentials — enter those in the hosting platform's secret manager (or <code>wrangler secret put</code>), never in <code>astro.config.mjs</code> or <code>wrangler.jsonc</code>. (The legacy <code>CONTACT_SENDER_EMAIL</code> / <code>CONTACT_RECIPIENT_EMAIL</code> vars are inert since the sandboxed contact form replaced the native plugin — the recipient is now a Block Kit <code>recipient_email</code> setting set in the admin.)</li>
       <li><strong>Contact form</strong> — sends notification email to the owner; without a sender configured the email is best-effort (never blocks the form).</li>
     </ul>
   </section>

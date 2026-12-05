@@ -38,7 +38,7 @@ Target: Cloudflare Workers (`@astrojs/cloudflare` + `@emdash-cms/cloudflare` + E
 
 - [x] API route: same-origin check, honeypot, no-store, IP+global rate limits
 - [x] ContactForm.astro: honeypot input
-- [x] Notification: best-effort email to owner, never fails the request (owner fills CONTACT_SENDER_EMAIL and CONTACT_RECIPIENT_EMAIL in prod)
+- [x] Notification: best-effort email to owner, never fails the request (owner fills the Block Kit `recipient_email` setting in the admin; sender comes from the cloudflareEmail plugin config)
 
 ## Phase 3 — Tooling & tests (mostly done)
 
@@ -94,7 +94,7 @@ Production state after the workers.dev claim + import (2026-11-30): schema seede
 - wrangler types — pending (sandbox EPERM on the local listener; queued for the morning profile step)
 - ~~Local D1 holds imported content; nothing production yet — import is local-dev only~~ — 2026-11-30: production now holds the same content (16 pages, main menu, taxonomy) via the host-terminal SQL import (see Phase 5)
 - HTML guide pairs and skills port deferred (Phase 4)
-- Contact notification email is best-effort and unverified in dev: `EMAIL` binding only exists in prod; owner fills `CONTACT_SENDER_EMAIL` / `CONTACT_RECIPIENT_EMAIL`
+- Contact notification email is best-effort and unverified in dev: `EMAIL` binding only exists in prod; owner sets the Block Kit `recipient_email` setting in the admin (the native CONTACT_SENDER_EMAIL / CONTACT_RECIPIENT_EMAIL vars are inert since the sandboxed contact form replaced the native plugin)
 
 
 ## Phase 7 — Owner deploy (workers.dev: deploy + claim + content import landed 2026-11-30)

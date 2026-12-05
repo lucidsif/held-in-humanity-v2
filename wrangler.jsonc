@@ -26,6 +26,16 @@
 			"id": "placeholder-replace-on-first-deploy",
 		},
 	],
+	// Sandboxed plugins (Cloudflare Sandbox, workerd isolate per plugin).
+	// Local dev only: the same binding in env.production below is what makes
+	// the sandbox load at all. Worker Loader requires the Workers Paid plan —
+	// on the free plan the build disables sandboxed plugins with a warning and
+	// the contact-form route is absent. See docs/security.html.
+	"worker_loaders": [
+		{
+			"binding": "LOADER",
+		},
+	],
 	// General maintenance cron trigger (hourly).
 	"triggers": {
 		"crons": [
@@ -60,6 +70,15 @@
 					"id": "7f23da241b2745d9b2a80ef3069db560",
 				},
 			],
+			// Same sandbox binding as the top level, repeated here because
+			// bindings are not inherited across named environments. Requires
+			// the Workers Paid plan; without the binding sandboxed plugins are
+			// silently disabled and the contact form 404s (see docs/security.html).
+			"worker_loaders": [
+				{
+					"binding": "LOADER",
+				},
+			],
 			"triggers": {
 				"crons": [
 					"0 * * * *"
@@ -76,7 +95,9 @@
 					]
 				},
 			],
-			// Contact form rate limits (Workers Rate Limiting bindings, wrangler 4.36+).
+			// INERT — kept for the retired native fallback (src/plugins/contact.mjs).
+			// The live contact form is a sandboxed plugin (Workers Paid plan) which
+			// sees NO Worker bindings: it uses a KV counter (not atomic) instead.
 			// CONTACT_RL_IP: one visitor, keyed on CF-Connecting-IP, 3 sends a minute.
 			// CONTACT_RL_GLOBAL: every visitor together, 20 a minute.
 			// Availability on Workers Free is unstated: the first deploy shows it.
@@ -99,8 +120,10 @@
 				},
 			],
 			// EmDash reads EMDASH_SITE_URL at request time and pins the passkey
-			// rpId and origin to the apex. The contact form's notification comes
-			// from CONTACT_SENDER_EMAIL (a verified sender) to CONTACT_RECIPIENT_EMAIL.
+			// rpId and origin to the apex. CONTACT_SENDER_EMAIL / CONTACT_RECIPIENT_EMAIL
+			// are INERT since the sandboxed contact form replaced the native plugin
+			// (recipient is a Block Kit `recipient_email` setting; sender comes from
+			// the cloudflareEmail plugin config) — kept for the native rollback path.
 			"vars": {
 				"EMDASH_SITE_URL": "https://held-in-humanity.c4at.workers.dev", // TEMP: workers.dev-only deploy; restore to the apex for the real prod deploy
 				"CONTACT_RECIPIENT_EMAIL": "tawsif@perenniala11y.com",

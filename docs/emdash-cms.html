@@ -119,7 +119,7 @@
           <tr><td><strong>Field</strong></td><td>One named piece of an entry — a title, a block, an image.</td></tr>
           <tr><td><strong>Taxonomy</strong></td><td>A shared label, like a "category" or "tag" — used to group and filter content.</td></tr>
           <tr><td><strong>Menu</strong></td><td>The navigation bar's links, managed in the admin.</td></tr>
-          <tr><td><strong>Plugin</strong></td><td>An add-on installed inside EmDash — this site uses three: the docs plugin (this sidebar), the contact-form plugin (the one form), and the visual-editor plugin (the editor's lock).</td></tr>
+          <tr><td><strong>Plugin</strong></td><td>An add-on installed inside EmDash — this site uses five: the docs plugin (this sidebar), the contact-form plugin (the one form — sandboxed), the visual-editor plugin (the editor's lock), the Puck visual editor (the in-admin canvas), and the email plugin (admin email).</td></tr>
           <tr><td><strong>Slug</strong></td><td>The stable address of an entry — the part of the URL after <code>/</code> (e.g. <code>/bio</code>). The public URL is set by it, never by the title.</td></tr>
         </tbody>
       </table>
@@ -152,7 +152,7 @@
           <tr><td>Schema &amp; seed</td><td><code>seed/seed.json</code> — collections, fields, menus, settings. <em>Schema changes are dev-side; never edit the live DB by hand.</em></td></tr>
           <tr><td>Pages</td><td><code>visual_pages</code> (Puck JSON in the DB) — the live content · <code>pages</code> — the native rollback fallback.</td></tr>
           <tr><td>Puck components</td><td><code>src/puck/config.tsx</code> (canvas) · <code>src/components/PuckRenderer.astro</code> (public SSR) · <code>src/puck/patterns.mjs</code>.</td></tr>
-          <tr><td>Admin</td><td><code>src/plugins/</code> — docs.mjs, contact.mjs, visual-editor.mjs, docs-admin.tsx.</td></tr>
+          <tr><td>Admin</td><td><code>src/plugins/</code> — docs.mjs, visual-editor.mjs, docs-admin.tsx (the contact form is a sandboxed <code>plugins/contact-form/</code>, not a native plugin).</td></tr>
           <tr><td>Public render</td><td><code>src/pages/[slug].astro</code> + <code>src/pages/index.astro</code> (Puck render), <code>PageContent.astro</code> / <code>FlatPageContent.astro</code> (fallback path).</td></tr>
           <tr><td>Storage</td><td>Dev: <code>data.db</code> (SQLite) · Production: the remote Cloudflare D1 — <strong>the admin, not files, is the editing surface</strong>.</td></tr>
           <tr><td>Official docs</td><td><a href="https://docs.emdashcms.com/">docs.emdashcms.com</a> — collections, fields, plugins, MCP.</td></tr>
@@ -168,7 +168,7 @@
       <li><strong>Every published page is Puck-managed.</strong> <code>pages</code> is rollback-only. New pages roll out through <code>scripts/visual-pages/contact.mjs</code>-style <code>ensure-schema</code> steps, never by editing the fallback.</li>
       <li><strong>The admin is the editing surface.</strong> Per-row geometry, layout, palette and styling stay code-side (<code>theme.css</code>, <code>PuckRenderer.astro</code>).</li>
       <li><strong>Schema is seed-side.</strong> No live schema mutation; changes land via the seed + a checked migration.</li>
-      <li><strong>Plugins are the extension point</strong> — the docs plugin (this sidebar), the contact-form plugin (the public form), the visual-editor plugin (the lock rules). Each has its own route map + list — keep them in sync.</li>
+      <li><strong>Plugins are the extension point</strong> — the docs plugin (this sidebar), the contact-form plugin (the public form — sandboxed), the visual-editor plugin (the lock rules), the Puck visual editor (the in-admin canvas), the email plugin (admin email). Each has its own route map + list — keep them in sync.</li>
       <li><strong>Production content is in the remote D1.</strong> Never edit prod by hand — deploys and data changes are code-managed; schema or content changes go through the admin + a verified import script.</li>
     </ul>
     <div class="note">Full reference: <code>docs/SITE-ARCHITECTURE.md</code> (deep) · <code>docs/DESIGN-SYSTEM.md</code> (palette) · official EmDash docs (collection/field/plugin API) are the authoritative source when this page is wrong.</div>

@@ -111,7 +111,7 @@
     <h2 id="plain-h">What changed and why, in plain words</h2>
 
     <p>The old WordPress site was <strong>a big, plugin-heavy machine</strong>: a core CMS, a theme you never wrote, <strong>15 plugins</strong> (of which roughly 5–6 did real visible work), <strong>6 themes</strong> (4 of them stock defaults), a child theme that carried the whole accessibility layer, and a 385 MB media folder. Every feature — the forms, the layout, the navigation, the accessibility work — depended on one of those pieces, and each one had to be tracked, updated and re-checked by hand.</p>
-    <p>This site is <strong>a small, owned codebase</strong>: roughly <strong>18,500 lines of hand-written code</strong> across about 130 files, 5 native plugins, <strong>0 client React</strong> on public pages, and everything in one git repository. You don't export it — you clone it. You don't track 15 plugins — you install a lockfile. You don't re-verify after an update — you run one command.</p>
+    <p>This site is <strong>a small, owned codebase</strong>: roughly <strong>18,500 lines of hand-written code</strong> across about 130 files, 4 native plugins + 1 sandboxed plugin, <strong>0 client React</strong> on public pages, and everything in one git repository. You don't export it — you clone it. You don't track 15 plugins — you install a lockfile. You don't re-verify after an update — you run one command.</p>
 
     <ul>
       <li><strong>Easier to understand.</strong> Every page is a JSON block array rendered by one small renderer. A new person can hold the whole site in their head.</li>
@@ -129,7 +129,7 @@
     <span class="audience-tag dev">For developers — measured</span>
     <h2 id="numbers-h">The numbers, verified</h2>
 
-    <p><strong>WordPress</strong> = the exact Local Sites clone at <code>localhost:10016</code> (<code>/Users/lucid_ego/Local Sites/heldinhumanityforever</code>) — same themes, plugins, DB and media as the live site. <strong>EmDash</strong> = this repo. Every figure below is measured, not estimated.</p>
+    <p><strong>WordPress</strong> = the exact Local Sites clone at <code>localhost:10016</code> (<code>/Users/lucid_ego/Local Sites/heldinhumanityforever</code>) — same themes, plugins, DB and media as the live site; the Lighthouse home-page comparison below is instead measured live on <code>heldinhumanity.com</code> (see honest gaps). <strong>EmDash</strong> = this repo. Every figure below is measured, not estimated.</p>
 
     <div class="bars">
       <div class="bar-row">
@@ -162,7 +162,7 @@
           <tr><td>Core (WordPress engine)</td><td><span class="num">~1.8M</span> lines — wp-includes (2,729 files, 1,556,177) + wp-admin (593 files, 248,876) + 16 root files</td><td><span class="num">0</span> — no CMS core; Astro + EmDash are the engine (~130 deps, lockfile-pinned)</td></tr>
           <tr><td>Theme (parent)</td><td><span class="num">112,169</span> lines across 427 files (45,719 PHP · 56,192 CSS · 10,258 JS), incl. 11,799 vendored PHP; lockfile 726 packages (3 prod / 723 dev)</td><td><span class="num">—</span> theme is code in <code>src/</code> (~7,900 lines)</td></tr>
           <tr><td>Custom code</td><td><span class="num">~5,100</span> — hestia-child (21 files, 4,852 lines) + 2 mu-plugins (270)</td><td><span class="num">~18,500</span> — the whole repo is owned code</td></tr>
-          <tr><td>Plugins</td><td><span class="num">15</span> installed (5 carry visible features: wpforms-lite, siteorigin-panels, so-widgets-bundle, wp-accessibility, hover-effects), <span class="num">975,057</span> lines across 5,217 files</td><td><span class="num">5</span> native plugins (contact, docs, visual-editor, email, puck)</td></tr>
+          <tr><td>Plugins</td><td><span class="num">15</span> installed (5 carry visible features: wpforms-lite, siteorigin-panels, so-widgets-bundle, wp-accessibility, hover-effects), <span class="num">975,057</span> lines across 5,217 files</td><td><span class="num">5</span> plugins — 4 native (docs, visual-editor, email, puck) + 1 sandboxed (contact)</td></tr>
           <tr><td>Themes installed</td><td><span class="num">6</span> (hestia, hestia-child, twentytwentyfive/four/three/two) — 4 are stock defaults, unused</td><td><span class="num">1</span> (this repo's <code>src/</code>)</td></tr>
           <tr><td>Media</td><td><span class="num">385 MB</span> — 1,373 uploaded files in <code>wp-content/uploads</code></td><td><span class="num">14 MB</span> — 36 committed files in <code>public/media</code></td></tr>
           <tr><td>Home page weight</td><td><span class="num">~100 KB</span> HTML (25 script tags incl. jQuery 3.7.1 + jquery-migrate 3.4.1 + jQuery UI 1.14.2 + hestia + child-theme scripts)</td><td><span class="num">~60 KB</span> HTML (1 module script + 2 link tags + font preloads)</td></tr>
@@ -178,22 +178,25 @@
     </div>
 
     <h3 id="perf-h">Lighthouse — the same home page, two builds</h3>
-    <p><strong>WordPress</strong> measured on the exact Local Sites clone at <code>localhost:10016</code> (heldinhumanity.com itself is refused by this sandbox's SSRF allowlist — see honest gaps). <strong>EmDash</strong> measured on live production (<code>held-in-humanity.c4at.workers.dev</code>), 2026-12-05.</p>
+    <p><strong>Both columns are live production, same day, same wrapper</strong> (<code>/usr/local/bin/lighthouse-safe</code>): <strong>WordPress</strong> on <code>heldinhumanity.com</code>, <strong>EmDash</strong> on <code>held-in-humanity.c4at.workers.dev</code>, 2026-12-05. This is the apples-to-apples read.</p>
     <div class="scroll-table">
       <table class="tbl">
-        <thead><tr><th scope="col">Metric</th><th scope="col">WordPress — localhost</th><th scope="col">EmDash — live prod</th></tr></thead>
+        <thead><tr><th scope="col">Metric</th><th scope="col">WordPress — live prod</th><th scope="col">EmDash — live prod</th></tr></thead>
         <tbody>
-          <tr><td>Performance — mobile</td><td><span class="num">54</span></td><td><span class="num">100</span></td></tr>
-          <tr><td>Performance — desktop</td><td><span class="num">74</span></td><td><span class="num">99</span></td></tr>
-          <tr><td>Accessibility — both</td><td><span class="num">99</span></td><td><span class="num">100</span></td></tr>
-          <tr><td>Best practices — both</td><td><span class="num">77</span></td><td><span class="num">100</span></td></tr>
+          <tr><td>Performance — mobile</td><td><span class="num">75</span></td><td><span class="num">100</span></td></tr>
+          <tr><td>Performance — desktop</td><td><span class="num">74</span></td><td><span class="num">100</span></td></tr>
+          <tr><td>Accessibility — both</td><td><span class="num">98</span></td><td><span class="num">100</span></td></tr>
+          <tr><td>Best practices — both</td><td><span class="num">96</span></td><td><span class="num">100</span></td></tr>
           <tr><td>SEO — both</td><td><span class="num">100</span></td><td><span class="num">100</span></td></tr>
-          <tr><td>Mobile FCP / LCP / CLS</td><td>3.2 s / 4.4 s / 1.00</td><td>947 ms / 1.24 s / 0.00</td></tr>
-          <tr><td>Mobile TTFB</td><td>93 ms</td><td>489 ms</td></tr>
+          <tr><td>Mobile FCP / LCP / CLS</td><td>1.70 s / 7.82 s / 0.00</td><td>1.02 s / 1.23 s / 0.00</td></tr>
+          <tr><td>Mobile TBT / SI / TTFB</td><td>0 ms / 1.9 s / ~0.35 s</td><td>12 ms / 1.28 s / 175 ms</td></tr>
+          <tr><td>Desktop FCP / LCP / CLS / TTFB</td><td>0.49 s / 0.88–1.30 s / 0.75 / ~0.4 s</td><td>0.33 s / 0.37 s / 0.00 / 455 ms</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note"><strong>Read directionally, not absolutely.</strong> The WP column is a localhost capture (same content, same DB, same plugins); the EmDash column is live production with a cold worker sometimes. The win is real regardless — the WP column is dragged down by render-blocking CSS, ~2.7 MB of unminified JS, a deliberate 1.00 CLS and a heading-order finding that the child theme works around in code; the EmDash column has none of these.</p>
+    <h3 id="pct-h">Time metrics — percentage improvement (EmDash vs WP)</h3>
+    <p>Every metric that is a time, improved (warm runs, same day): <strong>Mobile FCP −40.0%</strong> (1.70 s → 1.02 s) · <strong>Mobile LCP −84.3%</strong> (7.82 s → 1.23 s) · <strong>Mobile TBT ~0</strong> (baseline ~0, no meaningful gain) · <strong>Mobile SI −32.6%</strong> (1.90 s → 1.28 s) · <strong>Mobile TTFB −50.0%</strong> (~0.35 s → 0.175 s) · <strong>Desktop FCP −32.7%</strong> (0.49 s → 0.33 s) · <strong>Desktop LCP −58.0%</strong> (0.88 s → 0.37 s). Desktop TTFB is honestly <strong>worse</strong> (~0.40 s → 0.455 s, −13.7% — the worker edge's cold-ish time to serve); the mobile/desktop performance scores (75 → 100, 74 → 100) are the headline, not any single time.</p>
+    <p class="note"><strong>Read directionally, not absolutely.</strong> Both columns are a same-day capture of live production; the EmDash worker can still serve a differently-warm edge on any run, and the WP column swings run-to-run (first cold run 79/73; warm 75 mobile, desktop alternating 73/76). The win is real either way — the WP column is dragged down by render-blocking CSS, ~2.7 MB of unminified JS and a heading-order finding; the EmDash column has none of these. The WP desktop CLS (0.75) and the ~7.8 s mobile LCP are real costs of a shared PHP host, not measurement artefacts.</p>
   </section>
 
   <section id="snippets" aria-labelledby="snippets-h">
@@ -246,7 +249,7 @@
   &lt;button type="submit"&gt;Send&lt;/button&gt;
 &lt;/form&gt;</code></pre>
     </div>
-    <p class="snippet-note">The server side — validate, honeypot, rate-limit, same-origin check, first-error-wins, collection write — is <code>src/plugins/contact.mjs</code>: about 95 lines, reviewed as code, and testable in the same test suite as everything else.</p>
+    <p class="snippet-note">The server side — validate, honeypot, rate-limit, same-origin check, first-error-wins, collection write — is <code>plugins/contact-form/plugin.mjs</code> (sandboxed, ~150 lines, reviewable as code) and its pure rules are pinned offline against the native <code>src/lib/contact.ts</code> by <code>tests/sandbox-contact-form.test.mjs</code>.</p>
   </section>
 
   <section id="surface" aria-labelledby="surface-h">
@@ -275,7 +278,7 @@
     </div>
 
     <div class="callout">
-      <p><strong>One honest correction:</strong> this site's own plugins are <strong>native</strong> — they run in the same server process as the app, and there is no sandbox in the public path. EmDash also ships a <strong>sandboxed plugin tier</strong>: plugins from the registry run in dedicated, isolated Dynamic Workers (an isolated isolate per plugin), the same model as a small "function" per plugin, not a shared-process blast radius like WP. This site could use that tier for future third-party functionality; today it is not using it.</p>
+      <p><strong>One honest correction:</strong> most of this site's plugins are <strong>native</strong> — they run in the same server process as the app. The one public-path plugin — the contact form — runs <strong>sandboxed</strong> instead: registered in <code>astro.config.mjs</code> as <code>sandboxed: [contactForm]</code> with <code>sandboxRunner: sandbox()</code>, so the submission route executes in an isolated isolate with no direct filesystem, env or binding access (the trade-offs are spelled out in <code>docs/security.html</code> and <code>plugins/contact-form/README.md</code>). EmDash's sandboxed tier is otherwise for registry plugins; this site uses it for its one untrusted endpoint.</p>
     </div>
 
     <p class="lede"><strong>Honesty:</strong> EmDash is not "more secure by abstraction." It is a narrower surface with controls you own. It is still code, still a framework, still a dependency chain. The win is that every failure mode is visible, reviewable and reversible — which is exactly what accessibility-first work needs.</p>
@@ -300,11 +303,11 @@
     <span class="audience-tag dev">For developers — honest gaps</span>
     <h2 id="caveats-h">What's not verified yet</h2>
     <ul>
-      <li><strong>The live WP numbers are not in this page.</strong> <code>heldinhumanity.com</code> is refused by this sandbox's SSRF allowlist (external host blocked), so the WP column is the exact Local Sites clone at <code>localhost:10016</code> — same content, same plugins, same DB, measured 2026-12-05. To get the true live-WP numbers, run <code>/usr/local/bin/lighthouse-safe https://heldinhumanity.com/ --preset mobile --summary-only</code> from your terminal (the playbook's documented route).</li>
+      <li><strong>Live WP numbers are in this page</strong> (measured 2026-12-05, same day as the EmDash column). The pre-live measurement — the exact Local Sites clone at <code>localhost:10016</code> — remains the best repo-level fidelity check; the live-WP column now carries the real production load.</li>
       <li><strong>EmDash numbers are live</strong> (workers.dev) — but cold first visits can read ~99 in Lighthouse; the warm re-run is the real signal (see <code>docs/lessons-learned.md</code>).</li>
       <li><strong>Search index</strong> — a raw content import leaves FTS tables empty; rebuild from an admin session before relying on search.</li>
       <li><strong>Apex domain</strong> — this site runs on <code>workers.dev</code> today; the custom domain + passkeys remain the owner's pending work.</li>
-      <li><strong>Home LCP (desktop)</strong> is 99/100 — a 1.5 s TTFB shows up on the worker edge. Not regressed; worth tracking.</li>
+      <li><strong>Home LCP (desktop)</strong> is 100/100 — 3/3 warm runs; a ~0.45 s TTFB shows up on the worker edge. Not regressed; worth tracking.</li>
     </ul>
   </section>
 
@@ -329,7 +332,7 @@
       <p>WordPress vs EmDash — measured · in this repo or in the admin Docs page</p>
     </div>
     <div>
-      <p><strong>Sources:</strong> Local Sites clone (localhost:10016) · this repo · live prod (workers.dev) · measured 2026-12-05</p>
+      <p><strong>Sources:</strong> live WP (heldinhumanity.com) · this repo · live EmDash (workers.dev) · measured 2026-12-05</p>
       <p>Companion docs: <strong>Site architecture</strong> · <strong>Visual editor</strong> · <strong>Security</strong> (in the admin Docs page)</p>
     </div>
   </div>
