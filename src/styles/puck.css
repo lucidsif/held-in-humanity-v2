@@ -222,8 +222,8 @@
 	flex-shrink: 0;
 }
 .puck-faq details[open] summary::after { content: "−"; }
-/* No per-component outline — the global double ring renders. */
-.puck-faq summary:focus-visible { border-radius: 0.25rem; }
+/* No per-component outline — the global double ring (theme.css) renders and
+   follows the element's own box shape, with per-band color overrides. */
 .puck-faq .puck-faq-answer { padding: 0 0.25rem 1.1rem; color: var(--ink-soft); }
 .puck-band--navy .puck-faq details { border-color: rgba(249, 246, 239, 0.28); }
 .puck-band--navy .puck-faq summary { color: var(--cream); }
