@@ -154,7 +154,23 @@
 .puck-band--navy .puck-rich a { color: var(--mint); }
 .puck-band--navy .puck-rich a:hover { color: var(--white); }
 
-/* ---- cards ------------------------------------------------------------------ */
+/* ---- navy hero (HeroBand with the navy surface) ─────────────────────────── */
+.puck-hero--navy { background: var(--navy); color: var(--link-on-dark); }
+.puck-hero--navy h1 { color: var(--cream); }
+.puck-hero--navy .puck-lede, .puck-hero--navy .puck-lede p { color: var(--cream); }
+.puck-hero--navy a:not(.puck-btn) { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.puck-hero--navy a:hover { color: var(--white); }
+.puck-hero--navy .puck-btn { background: var(--cream); border-color: var(--cream); color: var(--navy); }
+.puck-hero--navy .puck-btn:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
+.puck-hero--navy .puck-btn:focus-visible,
+.puck-hero--navy a:focus-visible {
+	--focus-ring-inner: var(--mint);
+	--focus-ring-outer: var(--mint);
+}
+.puck-hero--navy .puck-rich a { color: var(--mint); }
+.puck-hero--navy .puck-rich a:hover { color: var(--white); }
+
+/* ---- cards --------------------------------------------------------------------- */
 .puck-cards { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .puck-cards.puck-cols--2 { grid-template-columns: repeat(2, 1fr); }
 .puck-cards.puck-cols--3 { grid-template-columns: repeat(3, 1fr); }
@@ -386,6 +402,40 @@
 /* Public renderer: the form is a plain locked component inside the band — no
    extra chrome. */
 .puck-contact-form .contact-form-wrap { margin-top: 1rem; }
+
+/* ---- text-grid section (ColsSection) ────────────────────────────────────── */
+.puck-cols { display: grid; gap: 1.75rem; grid-template-columns: repeat(2, 1fr); }
+.puck-cols.puck-cols--3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 767px) {
+	.puck-cols, .puck-cols.puck-cols--3 { grid-template-columns: 1fr; }
+}
+.puck-cols-item h2 {
+	color: var(--navy);
+	font-size: 1.15rem;
+	line-height: 1.4;
+	font-weight: 700;
+	letter-spacing: -0.005em;
+	margin: 0 0 0.4rem;
+}
+.puck-cols-item .puck-rich { color: var(--ink-soft); }
+.puck-cols-item .puck-rich p:last-child { margin-bottom: 0; }
+.puck-band--navy .puck-cols-item h2 { color: var(--cream); }
+.puck-band--navy .puck-cols-item .puck-rich { color: var(--cream); }
+
+/* ---- heading / body color presets (audited AA tokens) ─────────────────────
+   Applied as a class on the section wrapper, declared after the surface rules
+   above so a chosen color wins over the surface default. The canvas and the public
+   renderer both enforce the same allowlist before emitting the class (teal/green
+   on light surfaces, mint/mint-soft on navy), so these rules only ever resolve
+   to a pair the design system tested. */
+.puck-heading--teal h1, .puck-heading--teal h2, .puck-heading--teal h3, .puck-heading--teal .puck-cols-item h2 { color: var(--teal); }
+.puck-heading--green h1, .puck-heading--green h2, .puck-heading--green h3, .puck-heading--green .puck-cols-item h2 { color: var(--green-soft); }
+.puck-heading--mint h1, .puck-heading--mint h2, .puck-heading--mint h3, .puck-heading--mint .puck-cols-item h2 { color: var(--mint); }
+.puck-heading--mint-soft h1, .puck-heading--mint-soft h2, .puck-heading--mint-soft h3, .puck-heading--mint-soft .puck-cols-item h2 { color: var(--mint-soft); }
+.puck-body--teal :is(.puck-rich, .puck-rich p, .puck-rich li, .puck-lede, .puck-lede p, .puck-cols-item .puck-rich, .puck-cols-item .puck-rich p, .puck-faq-answer, .puck-faq-answer p, blockquote, figcaption) { color: var(--teal); }
+.puck-body--green :is(.puck-rich, .puck-rich p, .puck-rich li, .puck-lede, .puck-lede p, .puck-cols-item .puck-rich, .puck-cols-item .puck-rich p, .puck-faq-answer, .puck-faq-answer p, blockquote, figcaption) { color: var(--green-soft); }
+.puck-body--mint :is(.puck-rich, .puck-rich p, .puck-rich li, .puck-lede, .puck-lede p, .puck-cols-item .puck-rich, .puck-cols-item .puck-rich p, .puck-faq-answer, .puck-faq-answer p, blockquote, figcaption) { color: var(--mint); }
+.puck-body--mint-soft :is(.puck-rich, .puck-rich p, .puck-rich li, .puck-lede, .puck-lede p, .puck-cols-item .puck-rich, .puck-cols-item .puck-rich p, .puck-faq-answer, .puck-faq-answer p, blockquote, figcaption) { color: var(--mint-soft); }
 
 /* ---- type scale modifiers -- must come LAST ------------------------------- */
 /* Every component rule above sets an explicit font-size at equal-or-higher

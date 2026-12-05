@@ -91,6 +91,33 @@ field by deliberate design (see below); if per-token owner editing is ever
 wanted in the admin, it must be backed by the same check, never a raw
 color picker.
 
+## The text-color tokens (per-section heading/body)
+
+The Puck editor also offers two **audited token selects** on every section —
+`headingColor` and `bodyColor` — that recolor a section's text. They are not a
+palette preset; they are the same idea — fixed values, contrast-checked —
+applied one layer down:
+
+- Light surfaces (cream/white/teal band): `teal` (5.19:1 on cream, 5.60:1 on
+  white, 4.55:1 on the teal band) or `green` (4.77:1 on cream, 5.15:1 on white,
+  4.18:1 on the teal band) for headings. `teal` for body text on any light
+  surface (4.55:1 worst case); `green` for body text on cream/white only —
+  **green body text on the teal band is rejected** (4.18:1 < 4.5:1). Headings
+  are large text and may use `green` on the teal band (4.18:1 ≥ 3:1).
+- Navy surface: `mint` (15.84:1) or `mint-soft` (15.32:1) for headings and
+  body text alike — body cream (16.10:1) stays the default.
+
+The exact allowlist lives in one place: `HEADING_COLOR_OK`/`BODY_COLOR_OK`
+in `scripts/lib-puck-build.mjs` — imported both by `scripts/puck/check.mjs`
+(the offline `pnpm puck:check` gate) and by `validatePuckDoc`, which the
+pack generator uses. `tests/puck.test.mjs` adds regression cases for each
+invalid pairing. The canvas registers the fields and the public renderer
+applies the same tokens via `.puck-heading--*`/`.puck-body--*` classes —
+but only the checker and the validator reject a bad pairing, so a
+hand-edited published entry with an unaudited color would render; do not
+bypass the check. Default (unset) always inherits the surface's native
+color — no visual change from today's look.
+
 ## What is deliberately not editable
 
 - No free color fields in the admin, on purpose. Arbitrary hex values would

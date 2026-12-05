@@ -3,8 +3,9 @@
 // - Inline click-to-edit on canvas (`contentEditable: true`) for headings, copy, and buttons.
 // - Rich text (`type: "richtext"`) with bold, italic, strikethrough, inline code, links, lists, and quotes,
 //   while locking out arbitrary heading levels, underline, and text-align to protect WCAG 2.2 AA.
-// - Audited design-token selects only: surfaces (page default / teal / navy / white card), 3 type scales,
-//   3 spacing steps, 3 reading widths, 3-column cards, left/right media splits. No color, font, or size freeform.
+// - Audited design-token selects only: surfaces (page default / teal / navy / white card), audited text
+//   colors (AA-verified per surface — see TextColorToken), 3 type scales, 3 spacing steps,
+//   3 reading widths, 3-column cards, left/right media splits, 2/3-column text grids. No color, font, or size freeform.
 import type { Config } from "@puckeditor/core";
 import { mediaField } from "emdash-plugin-puck/fields";
 import React from "react";
@@ -14,6 +15,11 @@ export type SurfaceToken = "default" | "teal" | "navy" | "card";
 export type ScaleToken = "compact" | "default" | "large";
 export type SpaceToken = "tight" | "default" | "airy";
 export type WidthToken = "narrow" | "default" | "wide";
+// Audited heading/body text colors — AA-verified per surface (puck.css):
+// light surfaces (default/teal/card): teal #247277 (4.55-5.60:1), green #437a38 (4.77-5.15:1; headings only on the teal band, 4.18:1 vs the 3:1 large bar)
+// navy surface: mint #defce4 (15.84:1), mint-soft #defc9c (15.32:1)
+// The renderer drops a color not valid for the current surface; the checker fails the entry.
+export type TextColorToken = "inherit" | "teal" | "green" | "mint" | "mint-soft";
 export type Editable = React.ReactNode;
 
 export interface HeroBandProps {
@@ -24,6 +30,9 @@ export interface HeroBandProps {
 	secondaryLabel: Editable;
 	secondaryHref: string;
 	align: "left" | "center";
+	surface: SurfaceToken;
+	headingColor: TextColorToken;
+	bodyColor: TextColorToken;
 	textScale: ScaleToken;
 	spacing: SpaceToken;
 	width: WidthToken;
@@ -36,6 +45,8 @@ export interface SplitSectionProps {
 	mediaAlt: string;
 	mediaSide: "left" | "right";
 	surface: SurfaceToken;
+	headingColor: TextColorToken;
+	bodyColor: TextColorToken;
 	textScale: ScaleToken;
 	spacing: SpaceToken;
 	width: WidthToken;
@@ -58,6 +69,8 @@ export interface HomeHeroProps {
 	mediaAlt: string;
 	mediaSide: "left" | "right";
 	surface: SurfaceToken;
+	headingColor: TextColorToken;
+	bodyColor: TextColorToken;
 	textScale: ScaleToken;
 	spacing: SpaceToken;
 	width: WidthToken;
@@ -68,6 +81,8 @@ export interface PlateSectionProps {
 	anchorId: string;
 	body: Editable;
 	surface: SurfaceToken;
+	headingColor: TextColorToken;
+	bodyColor: TextColorToken;
 	align: "left" | "center";
 	textScale: ScaleToken;
 	spacing: SpaceToken;
@@ -80,6 +95,8 @@ export interface CardsSectionProps {
 	heading: Editable;
 	columns: "2" | "3" | "4";
 	cardSurface: "default" | "navy";
+	headingColor: TextColorToken;
+	bodyColor: TextColorToken;
 	textScale: ScaleToken;
 	spacing: SpaceToken;
 	width: WidthToken;
@@ -88,6 +105,8 @@ export interface CardsSectionProps {
 
 export interface FaqSectionProps {
 	heading: Editable;
+	headingColor: TextColorToken;
+	bodyColor: TextColorToken;
 	textScale: ScaleToken;
 	spacing: SpaceToken;
 	width: WidthToken;
@@ -100,6 +119,8 @@ export interface QuoteSectionProps {
 	author: Editable;
 	role: Editable;
 	surface: SurfaceToken;
+	headingColor: TextColorToken;
+	bodyColor: TextColorToken;
 	textScale: ScaleToken;
 	spacing: SpaceToken;
 	width: WidthToken;
@@ -111,6 +132,8 @@ export interface CtaSectionProps {
 	linkLabel: Editable;
 	linkHref: string;
 	surface: SurfaceToken;
+	headingColor: TextColorToken;
+	bodyColor: TextColorToken;
 	textScale: ScaleToken;
 	spacing: SpaceToken;
 	width: WidthToken;
@@ -122,6 +145,29 @@ export interface ContactFormSectionProps {
 	// layout tokens are editable.
 	heading: Editable;
 	surface: SurfaceToken;
+	headingColor: TextColorToken;
+	textScale: ScaleToken;
+	spacing: SpaceToken;
+	width: WidthToken;
+}
+
+// ColsSection — the two-column "value grid" (the values page shape): an optional
+// H2 followed by N side-by-side columns of heading+body pairs, all inside ONE
+// band — a single background, not one band per pair. Pairs flow down each
+// column and never break across columns. The column count is an audited 2/3-column
+// token; each pair carries its own heading + rich body.
+export interface ColsItemProps {
+	heading: string;
+	body: string;
+}
+
+export interface ColsSectionProps {
+	heading: Editable;
+	columns: "2" | "3";
+	items: ColsItemProps[];
+	surface: SurfaceToken;
+	headingColor: TextColorToken;
+	bodyColor: TextColorToken;
 	textScale: ScaleToken;
 	spacing: SpaceToken;
 	width: WidthToken;
@@ -132,6 +178,7 @@ export type PuckProps = {
 	HeroBand: HeroBandProps;
 	SplitSection: SplitSectionProps;
 	PlateSection: PlateSectionProps;
+	ColsSection: ColsSectionProps;
 	CardsSection: CardsSectionProps;
 	FaqSection: FaqSectionProps;
 	QuoteSection: QuoteSectionProps;
@@ -294,6 +341,29 @@ const WIDTH_FIELD = {
 	],
 };
 
+// Audited text-color fields — presets only, AA-verified per surface (see TextColorToken).
+// Light surfaces (default/teal/card): teal (4.55-5.60:1) and green (4.77-5.15:1; body text
+// only on non-teal surfaces — green on the teal band is 4.18:1, headings only there).
+// Navy surface: mint (15.84:1) and mint-soft (15.32:1). The renderer drops a color that
+// is not valid for the current surface — a checked combo is required (see scripts/puck/check.mjs).
+const TEXT_COLOR_OPTIONS = [
+	{ label: "Default (surface style)", value: "inherit" },
+	{ label: "Teal (light surfaces)", value: "teal" },
+	{ label: "Green (light surfaces)", value: "green" },
+	{ label: "Mint (navy surface)", value: "mint" },
+	{ label: "Mint soft (navy surface)", value: "mint-soft" },
+];
+const HEADING_COLOR_FIELD = {
+	type: "radio" as const,
+	label: "Heading color (audited AA tokens)",
+	options: TEXT_COLOR_OPTIONS,
+};
+const BODY_COLOR_FIELD = {
+	type: "radio" as const,
+	label: "Body text color (audited AA tokens)",
+	options: TEXT_COLOR_OPTIONS,
+};
+
 const ALIGN_FIELD = {
 	type: "radio" as const,
 	label: "Alignment",
@@ -349,6 +419,25 @@ function cx(...parts: (string | false | undefined | null)[]): string {
 	return parts.filter(Boolean).join(" ");
 }
 
+// Resolve an audited text color to its CSS class, dropping anything that is not
+// valid for the surface (the renderer is safe by construction; the checker fails
+// the whole entry otherwise). Light surfaces: teal, green (the teal band also allows
+// green for headings only — 4.18:1 vs the 3:1 large bar). Navy surface: mint, mint-soft.
+function headingColorClass(color?: TextColorToken, surface?: SurfaceToken): string {
+	if (!color || color === "inherit") return "";
+	if (surface !== "navy" && (color === "teal" || color === "green")) return `puck-heading--${color}`;
+	if (surface === "navy" && (color === "mint" || color === "mint-soft")) return `puck-heading--${color}`;
+	return "";
+}
+function bodyColorClass(color?: TextColorToken, surface?: SurfaceToken): string {
+	if (!color || color === "inherit") return "";
+	// Green body copy on the teal band (4.18:1) is below AA 4.5:1 for body text.
+	if (surface === "teal" && color === "green") return "";
+	if (surface !== "navy" && (color === "teal" || color === "green")) return `puck-body--${color}`;
+	if (surface === "navy" && (color === "mint" || color === "mint-soft")) return `puck-body--${color}`;
+	return "";
+}
+
 function sectionMods(opts: { textScale?: ScaleToken; spacing?: SpaceToken; width?: WidthToken; align?: "left" | "center" }) {
 	return cx(
 		opts.textScale === "compact" && "puck-scale--compact",
@@ -383,7 +472,7 @@ export const config: Config<PuckProps> = {
 	categories: {
 		sections: {
 			title: "Held in Humanity sections",
-			components: ["HomeHero", "HeroBand", "SplitSection", "PlateSection", "CardsSection", "FaqSection", "QuoteSection", "CtaSection", "ContactFormSection"],
+			components: ["HomeHero", "HeroBand", "SplitSection", "PlateSection", "ColsSection", "CardsSection", "FaqSection", "QuoteSection", "CtaSection", "ContactFormSection"],
 		},
 	},
 	components: {
@@ -399,6 +488,8 @@ export const config: Config<PuckProps> = {
 				mediaAlt: { type: "textarea", label: "Image alt text (leave empty for decorative images)" },
 				mediaSide: MEDIA_SIDE_FIELD,
 				surface: HERO_SURFACE_FIELD(),
+				headingColor: HEADING_COLOR_FIELD,
+				bodyColor: BODY_COLOR_FIELD,
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
 				width: WIDTH_FIELD,
@@ -413,14 +504,16 @@ export const config: Config<PuckProps> = {
 				mediaAlt: "",
 				mediaSide: "right",
 				surface: "default",
+				headingColor: "inherit",
+				bodyColor: "inherit",
 				textScale: "default",
 				spacing: "default",
 				width: "default",
 			},
-			render: ({ heading, lede, ctaLabel, ctaHref, mediaSrc, mediaAlt, mediaSide, eyebrow, surface, textScale, spacing, width }) => {
+			render: ({ heading, lede, ctaLabel, ctaHref, mediaSrc, mediaAlt, mediaSide, eyebrow, surface, headingColor, bodyColor, textScale, spacing, width }) => {
 				const primary = safeHref(ctaHref);
 				return (
-					<div className={cx("puck-home-hero", surface === "navy" && "puck-home-hero--navy", mediaSide === "left" && "puck-home-hero--media-left", sectionMods({ textScale, spacing, width }))}>
+					<div className={cx("puck-home-hero", surface === "navy" && "puck-home-hero--navy", mediaSide === "left" && "puck-home-hero--media-left", headingColorClass(headingColor, surface), bodyColorClass(bodyColor, surface), sectionMods({ textScale, spacing, width }))}>
 						<div className="puck-container">
 							<div className="puck-home-hero-grid">
 								<div className="puck-home-hero-copy">
@@ -457,6 +550,9 @@ export const config: Config<PuckProps> = {
 				secondaryLabel: { type: "text", label: "Secondary link label (optional)", contentEditable: true },
 				secondaryHref: { type: "text", label: "Secondary link URL (optional)" },
 				align: ALIGN_FIELD,
+				surface: HERO_SURFACE_FIELD(),
+				headingColor: HEADING_COLOR_FIELD,
+				bodyColor: BODY_COLOR_FIELD,
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
 				width: WIDTH_FIELD,
@@ -469,15 +565,18 @@ export const config: Config<PuckProps> = {
 				secondaryLabel: "",
 				secondaryHref: "",
 				align: "left",
+				surface: "default",
+				headingColor: "inherit",
+				bodyColor: "inherit",
 				textScale: "default",
 				spacing: "default",
 				width: "default",
 			},
-			render: ({ heading, lede, ctaLabel, ctaHref, secondaryLabel, secondaryHref, align, textScale, spacing, width }) => {
+			render: ({ heading, lede, ctaLabel, ctaHref, secondaryLabel, secondaryHref, align, surface, headingColor, bodyColor, textScale, spacing, width }) => {
 				const primary = safeHref(ctaHref);
 				const secondary = safeHref(secondaryHref);
 				return (
-					<div className={cx("puck-hero", sectionMods({ align, textScale, spacing, width }))}>
+					<div className={cx("puck-hero", surface === "navy" && "puck-hero--navy", headingColorClass(headingColor, surface), bodyColorClass(bodyColor, surface), sectionMods({ align, textScale, spacing, width }))}>
 						<div className="puck-container">
 							<h1>{heading}</h1>
 							<RichValue value={lede} className="puck-lede" />
@@ -510,6 +609,8 @@ export const config: Config<PuckProps> = {
 				mediaAlt: { type: "textarea", label: "Image alt text (leave empty for decorative images)" },
 				mediaSide: MEDIA_SIDE_FIELD,
 				surface: SURFACE_FIELD(),
+				headingColor: HEADING_COLOR_FIELD,
+				bodyColor: BODY_COLOR_FIELD,
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
 				width: WIDTH_FIELD,
@@ -523,16 +624,18 @@ export const config: Config<PuckProps> = {
 				mediaAlt: "",
 				mediaSide: "right",
 				surface: "default",
+				headingColor: "inherit",
+				bodyColor: "inherit",
 				textScale: "default",
 				spacing: "default",
 				width: "default",
 				linkLabel: "",
 				linkHref: "",
 			},
-			render: ({ id, heading, body, mediaSrc, mediaAlt, mediaSide, surface, textScale, spacing, width, linkLabel, linkHref }) => {
+			render: ({ id, heading, body, mediaSrc, mediaAlt, mediaSide, surface, headingColor, bodyColor, textScale, spacing, width, linkLabel, linkHref }) => {
 				const cta = safeHref(linkHref);
 				return (
-				<section className={cx("puck-band", bandClass(surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={`${id}-h`}>
+				<section className={cx("puck-band", bandClass(surface), headingColorClass(headingColor, surface), bodyColorClass(bodyColor, surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={`${id}-h`}>
 					<div className="puck-container">
 						<div className={cx("puck-split", mediaSide === "right" && "puck-split--right", mediaSide === "left" && "puck-split--left")}>
 							<div className="puck-split-copy">
@@ -565,6 +668,8 @@ export const config: Config<PuckProps> = {
 				anchorId: { type: "text", label: "Optional anchor ID (e.g. about)" },
 				body: RICH_FIELD("Body (rich text: bold, italic, links, lists, code)"),
 				surface: SURFACE_FIELD(),
+				headingColor: HEADING_COLOR_FIELD,
+				bodyColor: BODY_COLOR_FIELD,
 				align: ALIGN_FIELD,
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
@@ -577,6 +682,8 @@ export const config: Config<PuckProps> = {
 				anchorId: "",
 				body: "<p>Every section uses semantic landmarks, verified contrast tokens, and <strong>0 KB client JavaScript</strong> for visitors.</p>",
 				surface: "default",
+				headingColor: "inherit",
+				bodyColor: "inherit",
 				align: "left",
 				textScale: "default",
 				spacing: "default",
@@ -584,12 +691,12 @@ export const config: Config<PuckProps> = {
 				linkLabel: "",
 				linkHref: "",
 			},
-			render: ({ id, heading, anchorId, body, surface, align, textScale, spacing, width, linkLabel, linkHref }) => {
+			render: ({ id, heading, anchorId, body, surface, headingColor, bodyColor, align, textScale, spacing, width, linkLabel, linkHref }) => {
 				const href = safeHref(linkHref);
 				const cls = bandClass(surface);
 				return (
 					<section
-						className={cx("puck-band", cls, sectionMods({ align, textScale, spacing, width }))}
+						className={cx("puck-band", cls, headingColorClass(headingColor, surface), bodyColorClass(bodyColor, surface), sectionMods({ align, textScale, spacing, width }))}
 						id={anchorId || undefined}
 						aria-labelledby={`${id}-h`}
 					>
@@ -615,6 +722,8 @@ export const config: Config<PuckProps> = {
 				heading: { type: "text", label: "Section heading (H2)", contentEditable: true },
 				columns: COLUMNS_FIELD,
 				cardSurface: CARD_SURFACE_FIELD,
+				headingColor: HEADING_COLOR_FIELD,
+				bodyColor: BODY_COLOR_FIELD,
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
 				width: WIDTH_FIELD,
@@ -636,6 +745,8 @@ export const config: Config<PuckProps> = {
 				heading: "What we offer",
 				columns: "3",
 				cardSurface: "default",
+				headingColor: "inherit",
+				bodyColor: "inherit",
 				textScale: "default",
 				spacing: "default",
 				width: "default",
@@ -645,8 +756,8 @@ export const config: Config<PuckProps> = {
 					{ title: "Practical skills", body: "Systems, routines, and tools that lower the daily cognitive load.", imageSrc: "", imageAlt: "", linkLabel: "", linkHref: "" },
 				],
 			},
-			render: ({ id, heading, columns, cardSurface, textScale, spacing, width, cards }) => (
-				<section className={cx("puck-band", "puck-band--default", sectionMods({ textScale, spacing, width }))} aria-labelledby={`${id}-h`}>
+			render: ({ id, heading, columns, cardSurface, headingColor, bodyColor, textScale, spacing, width, cards }) => (
+				<section className={cx("puck-band", "puck-band--default", headingColorClass(headingColor, "default"), bodyColorClass(bodyColor, "default"), sectionMods({ textScale, spacing, width }))} aria-labelledby={`${id}-h`}>
 					<div className="puck-container">
 						<h2 id={`${id}-h`}>{heading}</h2>
 						<div className={cx("puck-cards", columns && `puck-cols--${columns}`)}>
@@ -655,7 +766,7 @@ export const config: Config<PuckProps> = {
 								return (
 									<div className={cx("puck-card", cardSurface === "navy" && "puck-card--navy")} key={i}>
 										<h3>{card.title}</h3>
-										<RichValue value={card.body} />
+										<RichValue value={card.body} className="puck-rich" />
 										{card.imageSrc && <img className="puck-card-media" src={card.imageSrc} alt={card.imageAlt || ""} loading="lazy" decoding="async" {...imageDims(card.imageSrc)} />}
 										{cardHref && card.linkLabel && (
 											<a className="puck-btn puck-btn--card" href={cardHref}>
@@ -675,6 +786,8 @@ export const config: Config<PuckProps> = {
 			label: "FAQ (H2 + accordion)",
 			fields: {
 				heading: { type: "text", label: "Section heading (H2)", contentEditable: true },
+				headingColor: HEADING_COLOR_FIELD,
+				bodyColor: BODY_COLOR_FIELD,
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
 				width: WIDTH_FIELD,
@@ -690,6 +803,8 @@ export const config: Config<PuckProps> = {
 			},
 			defaultProps: {
 				heading: "Frequently asked questions",
+				headingColor: "inherit",
+				bodyColor: "inherit",
 				textScale: "default",
 				spacing: "default",
 				width: "default",
@@ -700,8 +815,8 @@ export const config: Config<PuckProps> = {
 					},
 				],
 			},
-			render: ({ id, heading, textScale, spacing, width, items }) => (
-				<section className={cx("puck-band", "puck-band--default", sectionMods({ textScale, spacing, width }))} aria-labelledby={`${id}-h`}>
+			render: ({ id, heading, headingColor, bodyColor, textScale, spacing, width, items }) => (
+				<section className={cx("puck-band", "puck-band--default", headingColorClass(headingColor, "default"), bodyColorClass(bodyColor, "default"), sectionMods({ textScale, spacing, width }))} aria-labelledby={`${id}-h`}>
 					<div className="puck-container">
 						<h2 id={`${id}-h`}>{heading}</h2>
 						<div className="puck-faq">
@@ -727,6 +842,8 @@ export const config: Config<PuckProps> = {
 				author: { type: "text", label: "Author name (optional)", contentEditable: true },
 				role: { type: "text", label: "Role / organization (optional)", contentEditable: true },
 				surface: SURFACE_FIELD(),
+				headingColor: HEADING_COLOR_FIELD,
+				bodyColor: BODY_COLOR_FIELD,
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
 				width: WIDTH_FIELD,
@@ -737,14 +854,16 @@ export const config: Config<PuckProps> = {
 				author: "",
 				role: "",
 				surface: "default",
+				headingColor: "inherit",
+				bodyColor: "inherit",
 				textScale: "default",
 				spacing: "default",
 				width: "narrow",
 			},
-			render: ({ id, heading, quote, author, role, surface, textScale, spacing, width }) => {
+			render: ({ id, heading, quote, author, role, surface, headingColor, bodyColor, textScale, spacing, width }) => {
 				const hasHeading = typeof heading === "string" && heading.trim() !== "";
 				return (
-				<section className={cx("puck-band", bandClass(surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
+				<section className={cx("puck-band", bandClass(surface), headingColorClass(headingColor, surface), bodyColorClass(bodyColor, surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
 					<div className="puck-container">
 						{hasHeading && <h2 id={`${id}-h`}>{heading}</h2>}
 						<figure className="puck-quote">
@@ -772,6 +891,8 @@ export const config: Config<PuckProps> = {
 				linkLabel: { type: "text", label: "Action link label", contentEditable: true },
 				linkHref: { type: "text", label: "Action link URL (e.g. /contact)" },
 				surface: SURFACE_FIELD(),
+				headingColor: HEADING_COLOR_FIELD,
+				bodyColor: BODY_COLOR_FIELD,
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
 				width: WIDTH_FIELD,
@@ -782,16 +903,18 @@ export const config: Config<PuckProps> = {
 				linkLabel: "Get in touch",
 				linkHref: "/contact",
 				surface: "navy",
+				headingColor: "inherit",
+				bodyColor: "inherit",
 				textScale: "default",
 				spacing: "default",
 				width: "default",
 			},
-			render: ({ id, heading, body, linkLabel, linkHref, surface, textScale, spacing, width }) => {
+			render: ({ id, heading, body, linkLabel, linkHref, surface, headingColor, bodyColor, textScale, spacing, width }) => {
 				const href = safeHref(linkHref);
 				const hasHeading = typeof heading === "string" && heading.trim() !== "";
 				const hasBody = typeof body === "string" && body.trim() !== "";
 				return (
-					<section className={cx("puck-band", bandClass(surface), "puck-cta", sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
+					<section className={cx("puck-band", bandClass(surface), headingColorClass(headingColor, surface), bodyColorClass(bodyColor, surface), "puck-cta", sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
 						<div className="puck-container">
 							{hasHeading && <h2 id={`${id}-h`}>{heading}</h2>}
 							{hasBody && <RichValue value={body} />}
@@ -813,6 +936,7 @@ export const config: Config<PuckProps> = {
 			fields: {
 				heading: { type: "text", label: "Section heading (H2, optional)", contentEditable: true },
 				surface: SURFACE_FIELD(),
+				headingColor: HEADING_COLOR_FIELD,
 				textScale: SCALE_FIELD,
 				spacing: SPACE_FIELD,
 				width: WIDTH_FIELD,
@@ -820,6 +944,7 @@ export const config: Config<PuckProps> = {
 			defaultProps: {
 				heading: "Send a Note",
 				surface: "default",
+				headingColor: "inherit",
 				textScale: "default",
 				spacing: "default",
 				width: "default",
@@ -827,15 +952,80 @@ export const config: Config<PuckProps> = {
 			// The canvas shows a shell, not the real form — the live form is locked
 			// markup (src/components/ContactForm.astro) rendered on the published page,
 			// so duplicating it in React would invite drift between the two.
-			render: ({ id, heading, surface, textScale, spacing, width }) => {
+			render: ({ id, heading, surface, headingColor, textScale, spacing, width }) => {
 				const hasHeading = typeof heading === "string" && heading.trim() !== "";
 				return (
-					<section className={cx("puck-band", bandClass(surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
+					<section className={cx("puck-band", bandClass(surface), headingColorClass(headingColor, surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
 						<div className="puck-container">
 							{hasHeading && <h2 id={`${id}-h`}>{heading}</h2>}
 							<div className="puck-form-shell" role="img" aria-label="Contact form — locked; rendered on the published page">
 								<span className="puck-form-shell__label">Contact form (locked)</span>
 								<span className="puck-form-shell__note">Fields are fixed (locked) — the live form renders on the published page.</span>
+							</div>
+						</div>
+					</section>
+				);
+			},
+		},
+
+		ColsSection: {
+			label: "Text grid (2/3 columns of heading+body pairs)",
+			fields: {
+				heading: { type: "text", label: "Section heading (H2, optional)", contentEditable: true },
+				columns: {
+					type: "radio",
+					label: "Columns",
+					options: [
+						{ label: "2", value: "2" },
+						{ label: "3", value: "3" },
+					],
+				},
+				items: {
+					type: "array",
+					label: "Heading+body pairs",
+					getItemSummary: (item) => item.heading?.slice(0, 48) || "Pair",
+					arrayFields: {
+						heading: { type: "text", label: "Pair heading (H2)", contentEditable: true },
+						body: RICH_FIELD("Pair body (rich text)"),
+					},
+				},
+				surface: SURFACE_FIELD(),
+				headingColor: HEADING_COLOR_FIELD,
+				bodyColor: BODY_COLOR_FIELD,
+				textScale: SCALE_FIELD,
+				spacing: SPACE_FIELD,
+				width: WIDTH_FIELD,
+			},
+			defaultProps: {
+				heading: "",
+				columns: "2",
+				items: [
+					{ heading: "Pair heading", body: "<p>First pair body goes here.</p>" },
+					{ heading: "Pair heading", body: "<p>Second pair body goes here.</p>" },
+				],
+				surface: "default",
+				headingColor: "inherit",
+				bodyColor: "inherit",
+				textScale: "default",
+				spacing: "default",
+				width: "default",
+			},
+			render: ({ id, heading, columns, items, surface, headingColor, bodyColor, textScale, spacing, width }) => {
+				const hasHeading = typeof heading === "string" && heading.trim() !== "";
+				const pairs = (Array.isArray(items) ? items : []).filter(
+					(it) => it && typeof it === "object" && String(it.heading ?? "").trim() !== "",
+				);
+				return (
+					<section className={cx("puck-band", bandClass(surface), headingColorClass(headingColor, surface), bodyColorClass(bodyColor, surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
+						<div className="puck-container">
+							{hasHeading && <h2 id={`${id}-h`}>{heading}</h2>}
+							<div className={cx("puck-cols", columns === "3" ? "puck-cols--3" : "puck-cols--2")}>
+								{pairs.map((pair, i) => (
+									<div className="puck-cols-item" key={i}>
+										<h2>{pair.heading}</h2>
+										<RichValue value={pair.body} />
+									</div>
+								))}
 							</div>
 						</div>
 					</section>

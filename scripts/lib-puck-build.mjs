@@ -90,7 +90,32 @@ export function registeredComponents() {
 
 const FREEFORM_PROPS = /textColor|bgColor|backgroundColor|hexColor|customCss|inlineStyle|fontSize|fontFamily/i;
 
-/** Validate a Puck document: registered components, exactly one H1 hero, no unsafe markup, no freeform styling props. */
+// Audited text-color/surface pairings — the same allowlist the canvas
+// (src/puck/config.tsx) and the public renderer (src/components/PuckRenderer.astro)
+// enforce. Mint/mint-soft only exist on navy; teal/green only on light surfaces;
+// green body copy is rejected on the teal band (4.18:1 is under the 4.5:1 body bar).
+// Fail loudly here rather than let the renderer silently drop a color.
+export const LIGHT_SURFACES = new Set(["default", "card", "teal"]);
+export const HEADING_COLOR_OK = {
+	teal: LIGHT_SURFACES,
+	green: LIGHT_SURFACES,
+	mint: new Set(["navy"]),
+	"mint-soft": new Set(["navy"]),
+};
+export const BODY_COLOR_OK = {
+	teal: LIGHT_SURFACES,
+	green: new Set(["default", "card"]),
+	mint: new Set(["navy"]),
+	"mint-soft": new Set(["navy"]),
+};
+
+export function colorAllowed(color, surface, role) {
+	if (!color || color === "inherit") return true;
+	const ok = (role === "heading" ? HEADING_COLOR_OK : BODY_COLOR_OK)[color];
+	return !!ok && ok.has(surface);
+}
+
+/** Validate a Puck document: registered components, exactly one H1 hero, no unsafe markup, no freeform styling props, and only audited text-color/surface pairings. */
 export function validatePuckDoc({ slug, content }) {
 	assert(Array.isArray(content) && content.length > 0, `${slug}: expected a non-empty content array`);
 	const registered = registeredComponents();
@@ -102,6 +127,14 @@ export function validatePuckDoc({ slug, content }) {
 		const serialized = JSON.stringify(item.props ?? {});
 		assert(!/<script\b|javascript:/i.test(serialized), `${slug}: ${item.type} contains unsafe markup`);
 		assert(!FREEFORM_PROPS.test(serialized), `${slug}: ${item.type} contains a freeform styling prop`);
+		const surf = item.props?.surface ?? "default";
+		for (const role of ["headingColor", "bodyColor"]) {
+			const val = item.props?.[role];
+			if (!val || val === "inherit") continue;
+			if (!colorAllowed(val, surf, role === "headingColor" ? "heading" : "body")) {
+				throw new Error(`puck-build: ${slug}: ${item.type} uses "${val}" for ${role} on a "${surf}" surface — only audited pairings are allowed`);
+			}
+		}
 	}
 }
 

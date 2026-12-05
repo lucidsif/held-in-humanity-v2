@@ -193,7 +193,7 @@
           <tr><td>Page text (headings, paragraphs, lists, links, images)</td><td><span class="pill pill--now">Built</span></td><td>Click into any text in the Puck canvas and type — the same markup visitors read.</td></tr>
           <tr><td>Images (media library + alt text)</td><td><span class="pill pill--now">Built</span></td><td>Pick a photo in the canvas; the alt-text field is read aloud — leave it empty for a decorative image.</td></tr>
           <tr><td>Page titles, slugs, publishing</td><td><span class="pill pill--now">Built</span></td><td>Saved and published from the canvas — the public page shows the result immediately.</td></tr>
-          <tr><td>Component layout (add / remove sections, reorder, nest)</td><td><span class="pill pill--now">Built</span></td><td>9 locked components: home hero, hero band, split, narrative band, cards, FAQ, quote, call to action, contact form (locked).</td></tr>
+          <tr><td>Component layout (add / remove sections, reorder, nest)</td><td><span class="pill pill--now">Built</span></td><td>10 locked components: home hero, hero band, split, narrative band, text grid, cards, FAQ, quote, call to action, contact form (locked).</td></tr>
           <tr><td>Theming and accessibility tokens</td><td><span class="pill pill--now">Built</span></td><td>Fixed surface, text-size, spacing, width, alignment and media-side selects — never freeform styling.</td></tr>
           <tr><td>Menus (primary nav)</td><td><span class="pill pill--now">Built</span></td><td>Editable in the admin — the same nav visitors see.</td></tr>
           <tr><td>Site settings (title, tagline)</td><td><span class="pill pill--now">Built</span></td><td>Standard settings screen.</td></tr>
@@ -209,11 +209,11 @@
     <div class="grid2">
       <div class="card">
         <h3>New component types</h3>
-        <p>The nine components are fixed in <code>src/puck/config.tsx</code>. Adding a new one (or changing one’s fields) is a code change — it is reviewed and contrast-checked like any other code.</p>
+        <p>The ten components are fixed in <code>src/puck/config.tsx</code>. Adding a new one (or changing one’s fields) is a code change — it is reviewed and contrast-checked like any other code.</p>
       </div>
       <div class="card">
         <h3>Freeform styling</h3>
-        <p>No raw colour pickers, no font-size sliders, no arbitrary spacing. Editors pick from fixed selects: surface (cream / teal / navy / white), text scale (compact / default / large), spacing (tight / default / airy), width (narrow / default / wide), alignment, media side, columns. New looks need a new preset — see the design system section below.</p>
+        <p>No raw colour pickers, no font-size sliders, no arbitrary spacing. Editors pick from fixed selects: surface (cream / teal / navy / white), text scale (compact / default / large), spacing (tight / default / airy), width (narrow / default / wide), alignment, media side, columns, and — per section — <strong>heading colour</strong> and <strong>body text colour</strong> from the audited token set: `teal` (5.19:1 on cream, 4.55:1 worst case) or `green` (4.77:1 on cream) for headings on light surfaces, `mint` (15.8:1) or `mint-soft` (15.3:1) for headings on navy; body text tokens are `teal` (any light surface) or `green` (cream/white, never the teal band — 4.18:1 there). The same allowlist is enforced by the offline checker and the generator validator, so an invalid pairing can never ship. New looks need a new preset — see the design system section below.</p>
       </div>
       <div class="card">
         <h3>The contact form itself</h3>
@@ -239,7 +239,7 @@
       </div>
       <div class="card">
         <h3>Geometry is a choice, not a freeform</h3>
-        <p>Editors pick a <em>surface</em> (cream / teal / navy / white), a <em>text scale</em>, <em>spacing</em> and <em>width</em>, plus alignment and media side. Layout, contrast and heading outline stay owned by the renderer.</p>
+        <p>Editors pick a <em>surface</em> (cream / teal / navy / white), a <em>text scale</em>, <em>spacing</em> and <em>width</em>, plus alignment, media side and — when they want the headings to stand out from the default navy/cream — a <em>heading colour</em> and <em>body text colour</em>, both drawn from the audited token set (teal / green on light surfaces, mint / mint-soft on navy). Layout, contrast and heading outline stay owned by the renderer.</p>
       </div>
     </div>
     <p><code>pnpm puck:check</code> (offline) enforces the WCAG-locked invariants on every build — no freeform styling, one H1 hero, unique component ids — plus the seed/config parity, so the locked set cannot silently drift.</p>

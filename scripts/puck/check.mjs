@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { colorAllowed } from "../lib-puck-build.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
@@ -115,6 +116,14 @@ export function runPuckChecks(root = ROOT) {
 				const serialized = JSON.stringify(item.props ?? {});
 				if (/<script\b|javascript:/i.test(serialized)) {
 					errors.push(`[security] visual_pages/${slug} (${item.type}) contains disallowed script or javascript: URL.`);
+				}
+				const surf = item?.props?.surface ?? "default";
+				for (const role of ["headingColor", "bodyColor"]) {
+					const val = item?.props?.[role];
+					if (!val || val === "inherit") continue;
+					if (!colorAllowed(val, surf, role === "headingColor" ? "heading" : "body")) {
+						errors.push(`[wcag] visual_pages/${slug} (${item.type}) uses "${val}" for ${role} on a "${surf}" surface — audited tokens only.`);
+					}
 				}
 			}
 			if (heroCount > 1) {

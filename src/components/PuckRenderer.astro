@@ -48,6 +48,26 @@ const bandClass = (surface: unknown): string => {
 	return "puck-band--default";
 };
 
+// Same audited allowlist as the checker (scripts/lib-puck-build.mjs) — the public page
+// applies the color only when it is valid for the current surface, so a bad prop
+// can never leak an invalid combination through the renderer.
+const headingColorClass = (color: unknown, surface: unknown): string => {
+	const c = typeof color === "string" ? color : "";
+	if (!c || c === "inherit") return "";
+	if (surface === "navy" && (c === "mint" || c === "mint-soft")) return `puck-heading--${c}`;
+	if (surface !== "navy" && (c === "teal" || c === "green")) return `puck-heading--${c}`;
+	return "";
+};
+
+const bodyColorClass = (color: unknown, surface: unknown): string => {
+	const c = typeof color === "string" ? color : "";
+	if (!c || c === "inherit") return "";
+	if (surface === "teal" && c === "green") return "";
+	if (surface === "navy" && (c === "mint" || c === "mint-soft")) return `puck-body--${c}`;
+	if (surface !== "navy" && (c === "teal" || c === "green")) return `puck-body--${c}`;
+	return "";
+};
+
 const cx = (...parts: (string | false | undefined | null)[]) => parts.filter(Boolean).join(" ");
 
 const sectionMods = (p: Record<string, unknown>) =>
@@ -109,7 +129,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			const eyebrow = textOf(p.eyebrow);
 			const img = typeof p.mediaSrc === "string" ? p.mediaSrc.trim() : "";
 			return (
-				<div class={cx("puck-home-hero", p.surface === "navy" && "puck-home-hero--navy", mediaSide(p.mediaSide) === "left" && "puck-home-hero--media-left", mods)}>
+				<div class={cx("puck-home-hero", p.surface === "navy" && "puck-home-hero--navy", mediaSide(p.mediaSide) === "left" && "puck-home-hero--media-left", headingColorClass(p.headingColor, p.surface === "navy" ? "navy" : "default"), bodyColorClass(p.bodyColor, p.surface === "navy" ? "navy" : "default"), mods)}>
 					<div class="puck-container">
 						<div class="puck-home-hero-grid">
 							<div class="puck-home-hero-copy">
@@ -142,7 +162,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			const secondaryLabel = textOf(p.secondaryLabel);
 			const secondaryHref = safeHref(p.secondaryHref);
 			return (
-				<div class={cx("puck-hero", mods)}>
+				<div class={cx("puck-hero", p.surface === "navy" && "puck-hero--navy", headingColorClass(p.headingColor, surface(p.surface)), bodyColorClass(p.bodyColor, surface(p.surface)), mods)}>
 					<div class="puck-container">
 						<h1>{textOf(p.heading)}</h1>
 						{ledeHtml && <div class="puck-lede puck-rich" set:html={ledeHtml} />}
@@ -175,7 +195,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			const ctaLabel = textOf(p.linkLabel);
 			const ctaHref = safeHref(p.linkHref);
 			return (
-				<section class={cx("puck-band", bandClass(surf), mods)} aria-labelledby={id}>
+				<section class={cx("puck-band", bandClass(surf), headingColorClass(p.headingColor, surf), bodyColorClass(p.bodyColor, surf), mods)} aria-labelledby={id}>
 					<div class="puck-container">
 						<div class={cx("puck-split", imgSide === "right" && "puck-split--right", imgSide === "left" && "puck-split--left")}>
 							<div class="puck-split-copy">
@@ -209,7 +229,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			const linkLabel = textOf(p.linkLabel);
 			const linkHref = safeHref(p.linkHref);
 			return (
-				<section class={cx("puck-band", bandClass(surf), mods)} id={anchorId} aria-labelledby={id} tabindex={anchorId ? "-1" : undefined}>
+				<section class={cx("puck-band", bandClass(surf), headingColorClass(p.headingColor, surf), bodyColorClass(p.bodyColor, surf), mods)} id={anchorId} aria-labelledby={id} tabindex={anchorId ? "-1" : undefined}>
 					<div class="puck-container">
 						<h2 id={id}>{heading}</h2>
 						{bodyHtml && <div class="puck-rich" set:html={bodyHtml} />}
@@ -232,7 +252,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			const cardSurf = cardSurface(p.cardSurface);
 			const cards = asArray(p.cards);
 			return (
-				<section class={cx("puck-band", "puck-band--default", mods)} aria-labelledby={id}>
+				<section class={cx("puck-band", "puck-band--default", headingColorClass(p.headingColor, "default"), bodyColorClass(p.bodyColor, "default"), mods)} aria-labelledby={id}>
 					<div class="puck-container">
 						<h2 id={id}>{heading}</h2>
 						<div class={cx("puck-cards", `puck-cols--${cols}`)}>
@@ -261,12 +281,36 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			);
 		}
 
+		if (item.type === "ColsSection") {
+			const heading = textOf(p.heading).trim();
+			const hasHeading = heading !== "";
+			const id = headingId(idx, "cols", heading);
+			const surf = surface(p.surface);
+			const cols = p.columns === "3" ? "3" : "2";
+			const pairs = asArray(p.items).filter((it) => String(it.heading ?? "").trim() !== "");
+			return (
+				<section class={cx("puck-band", bandClass(surf), headingColorClass(p.headingColor, surf), bodyColorClass(p.bodyColor, surf), mods)} aria-labelledby={hasHeading ? id : undefined}>
+					<div class="puck-container">
+						{hasHeading && <h2 id={id}>{heading}</h2>}
+						<div class={cx("puck-cols", cols === "3" ? "puck-cols--3" : "puck-cols--2")}>
+							{pairs.map((pair) => (
+								<div class="puck-cols-item">
+									<h2>{textOf(pair.heading)}</h2>
+									<div class="puck-rich" set:html={sanitizePuckHtml(pair.body)} />
+								</div>
+							))}
+						</div>
+					</div>
+				</section>
+			);
+		}
+
 		if (item.type === "FaqSection") {
 			const heading = textOf(p.heading);
 			const id = headingId(idx, "faq", heading);
 			const faqItems = asArray(p.items);
 			return (
-				<section class={cx("puck-band", "puck-band--default", mods)} aria-labelledby={id}>
+				<section class={cx("puck-band", "puck-band--default", headingColorClass(p.headingColor, "default"), bodyColorClass(p.bodyColor, "default"), mods)} aria-labelledby={id}>
 					<div class="puck-container">
 						<h2 id={id}>{heading}</h2>
 						<div class="puck-faq">
@@ -293,7 +337,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			const role = textOf(p.role);
 			const surf = surface(p.surface);
 			return (
-				<section class={cx("puck-band", bandClass(surf), mods)} aria-labelledby={hasHeading ? id : undefined}>
+				<section class={cx("puck-band", bandClass(surf), headingColorClass(p.headingColor, surf), bodyColorClass(p.bodyColor, surf), mods)} aria-labelledby={hasHeading ? id : undefined}>
 					<div class="puck-container">
 						{hasHeading && <h2 id={id}>{heading}</h2>}
 						<figure class="puck-quote">
@@ -319,7 +363,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			const linkHref = safeHref(p.linkHref);
 			const surf = surface(p.surface);
 			return (
-				<section class={cx("puck-band", bandClass(surf), "puck-cta", mods)} aria-labelledby={hasHeading ? id : undefined}>
+				<section class={cx("puck-band", bandClass(surf), "puck-cta", headingColorClass(p.headingColor, surf), bodyColorClass(p.bodyColor, surf), mods)} aria-labelledby={hasHeading ? id : undefined}>
 					<div class="puck-container">
 						{hasHeading && <h2 id={id}>{heading}</h2>}
 						{bodyHtml && <div class="puck-rich" set:html={bodyHtml} />}
@@ -344,7 +388,7 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			const id = headingId(idx, "form", heading);
 			const surf = surface(p.surface);
 			return (
-				<section class={cx("puck-band", bandClass(surf), "puck-contact-form", mods)} aria-labelledby={hasHeading ? id : undefined}>
+				<section class={cx("puck-band", bandClass(surf), "puck-contact-form", headingColorClass(p.headingColor, surf), mods)} aria-labelledby={hasHeading ? id : undefined}>
 					<div class="puck-container">
 						{hasHeading && <h2 id={id}>{heading}</h2>}
 						{ContactForm && <ContactForm />}
