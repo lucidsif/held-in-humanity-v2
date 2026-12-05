@@ -50,13 +50,13 @@ const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
 <footer class="site-footer">
 	<div class="container">
 		<nav aria-label="Footer" class="footer-menu-wrap">
-			<ul class="footer-menu" role="list">
+			<ul class="footer-menu">
 				{
 					pages.map((p) => {
 						const href = hrefFor(p.id);
 						const current = pathname === href.replace(/\/+$/, "");
 						return (
-							<li role="listitem">
+							<li>
 								<a
 									href={href}
 									aria-current={current ? "page" : undefined}
