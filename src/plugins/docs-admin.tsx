@@ -151,6 +151,32 @@ const itemButton = (active: boolean): React.CSSProperties => ({
 
 function DocsPage() {
 	const [key, setKey] = React.useState(DOCS[0].key);
+	const iframeRef = React.useRef<HTMLIFrameElement | null>(null);
+	// Deep link: ?page=<key> selects the doc on load (used by the doc-map
+	// links in index.html, which point at this deployment).
+	React.useEffect(() => {
+		const param = new URLSearchParams(window.location.search).get("page");
+		if (param && DOCS.some((d) => d.key === param)) setKey(param);
+	}, []);
+	// The doc map inside the sandboxed iframe asks the parent to switch the
+	// doc in place (the iframe can't navigate its own URL).
+	React.useEffect(() => {
+		const handler = (event: MessageEvent) => {
+			if (event.source !== iframeRef.current) return;
+			const d = event.data;
+			if (d && d.type === "docs:navigate" && typeof d.key === "string" && DOCS.some((x) => x.key === d.key)) {
+				setKey(d.key);
+			}
+		};
+		window.addEventListener("message", handler);
+		return () => window.removeEventListener("message", handler);
+	}, []);
+	// Keep the URL's ?page= in sync so a sidebar selection is shareable.
+	React.useEffect(() => {
+		const url = new URL(window.location.href);
+		url.searchParams.set("page", key);
+		window.history.replaceState(null, "", url);
+	}, [key]);
 	const [doc, setDoc] = React.useState<{ title: string; html: string } | null>(null);
 	const [error, setError] = React.useState<string | null>(null);
 	const [loading, setLoading] = React.useState(true);
@@ -281,6 +307,7 @@ function DocsPage() {
 					)}
 					{doc && !error && (
 						<iframe
+							ref={iframeRef}
 							title={doc.title}
 							srcDoc={doc.html}
 							sandbox="allow-scripts"

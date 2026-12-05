@@ -106,6 +106,21 @@
   }
   .ext a.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
+  /* Context-aware doc-map links: "Raw file" for the filesystem and
+     "Live admin" for the deployed docs — one link is shown per context. */
+  .open-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .doc-link {
+    display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px;
+    border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em;
+    text-decoration: none; white-space: nowrap; border: 1px solid var(--line);
+  }
+  .doc-link--file { color: #07575a; background: #eef4f3; border-color: #cfe3e1; }
+  .doc-link--file:hover { background: #ddeceb; }
+  .doc-link--live { color: var(--cream); background: var(--navy); border-color: var(--navy); }
+  .doc-link--live:hover { background: #002757; }
+  .doc-link--file:focus-visible, .doc-link--live:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .doc-link[hidden] { display: none; }
+
   .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; }
 
   footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; margin-top: 60px; }
@@ -189,21 +204,22 @@
     <div class="scroll-table">
       <table class="map">
         <thead>
-          <tr><th>Guide</th><th>Audience</th><th>What it covers</th></tr>
+          <tr><th>Guide</th><th>Audience</th><th>What it covers</th><th>Open</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>This index</strong></td><td><span class="pill pill--both">Both</span></td><td>Start here. Who owns what, the whole doc map, external resources.</td></tr>
-          <tr><td><strong>Handoff &amp; keep-going</strong></td><td><span class="pill pill--edit">Editor</span></td><td>What was done, why, what is live, how to keep the site strong.</td></tr>
-          <tr><td><strong>The CMS behind your site</strong></td><td><span class="pill pill--both">Both</span></td><td>What EmDash is — in plain words, and what's under the hood for the technical parts.</td></tr>
-          <tr><td><strong>The visual editor</strong></td><td><span class="pill pill--both">Both</span></td><td>What you can edit in the admin today (9 locked sections) and how the Puck layer works.</td></tr>
-          <tr><td><strong>Security</strong></td><td><span class="pill pill--both">Both</span></td><td>What keeps the site safe, what you should do, and what the build enforces.</td></tr>
-          <tr><td><strong>Accessibility</strong></td><td><span class="pill pill--both">Both</span></td><td>The accessibility promise, how it is checked, and what she can do.</td></tr>
-          <tr><td><strong>Site architecture</strong></td><td><span class="pill pill--dev">Developers</span></td><td>How pages, blocks, data flow, the admin and the deploy fit together.</td></tr>
-          <tr><td><strong>WordPress vs EmDash</strong></td><td><span class="pill pill--both">Both</span></td><td>The two builds, side by side — measured: size, LOC, plugins, performance, attack surface.</td></tr>
-          <tr><td><strong>Deploy your site yourself</strong></td><td><span class="pill pill--both">Both</span></td><td>Put the site online on your own Cloudflare account — or your own server.</td></tr>
+          <tr><td><strong>This index</strong></td><td><span class="pill pill--both">Both</span></td><td>Start here. Who owns what, the whole doc map, external resources.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="index" data-file="index.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="index" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
+          <tr><td><strong>Handoff &amp; keep-going</strong></td><td><span class="pill pill--edit">Editor</span></td><td>What was done, why, what is live, how to keep the site strong.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="handoff" data-file="handoff.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="handoff" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
+          <tr><td><strong>The CMS behind your site</strong></td><td><span class="pill pill--both">Both</span></td><td>What EmDash is — in plain words, and what's under the hood for the technical parts.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="emdash-cms" data-file="emdash-cms.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="emdash-cms" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
+          <tr><td><strong>The visual editor</strong></td><td><span class="pill pill--both">Both</span></td><td>What you can edit in the admin today (9 locked sections) and how the Puck layer works.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="visual-editor" data-file="visual-editor.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="visual-editor" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
+          <tr><td><strong>Security</strong></td><td><span class="pill pill--both">Both</span></td><td>What keeps the site safe, what you should do, and what the build enforces.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="security" data-file="security.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="security" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
+          <tr><td><strong>Accessibility</strong></td><td><span class="pill pill--both">Both</span></td><td>The accessibility promise, how it is checked, and what she can do.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="accessibility" data-file="accessibility.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="accessibility" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
+          <tr><td><strong>Site architecture</strong></td><td><span class="pill pill--dev">Developers</span></td><td>How pages, blocks, data flow, the admin and the deploy fit together.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="site-architecture" data-file="site-architecture.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="site-architecture" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
+          <tr><td><strong>WordPress vs EmDash</strong></td><td><span class="pill pill--both">Both</span></td><td>The two builds, side by side — measured: size, LOC, plugins, performance, attack surface.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="wp-vs-emdash" data-file="wp-vs-emdash.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="wp-vs-emdash" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
+          <tr><td><strong>Deploy your site yourself</strong></td><td><span class="pill pill--both">Both</span></td><td>Put the site online on your own Cloudflare account — or your own server.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="deploy" data-file="deploy.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="deploy" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
         </tbody>
       </table>
     </div>
+    <p class="note">Each guide links to two destinations — the <strong>raw file</strong> (the plain HTML, works when the docs are opened from the filesystem) and the <strong>live admin</strong> (what you see at the deployed site). In the admin, only the live links are shown and they switch the doc in place; from disk, only the file links are shown.</p>
     <p class="note">The repo also holds deeper reference docs for the build: <code>docs/SITE-ARCHITECTURE.md</code>, <code>docs/THEME-PORT.md</code>, <code>docs/DESIGN-SYSTEM.md</code>, <code>docs/SEO.md</code>, <code>docs/CLOUDFLARE-MIGRATION.md</code>, <code>docs/lessons-learned.md</code>, <code>docs/RELEASE-PLAYBOOK.md</code>. Those are for developers and the coding agents working in the repo; they are not admin-served.</p>
   </section>
 
@@ -272,6 +288,39 @@
     </div>
   </div>
 </footer>
+
+<script>
+// Doc-map links adapt to how this page is opened.
+//  - From the filesystem (no server): show "Raw file" links pointing at the
+//    .html file next to this index; hide the "Live admin" links.
+//  - Served (the deployed admin, or a web server): show only "Live admin"
+//    links pointing at the deployed docs page. Inside the sandboxed admin
+//    iframe they switch the doc in place via a message to the parent page.
+(function () {
+  var fileContext = location.protocol === "file:";
+  var inIframe = window.parent !== window;
+  document.querySelectorAll(".doc-link").forEach(function (a) {
+    var key = a.getAttribute("data-key");
+    if (a.classList.contains("doc-link--file")) {
+      if (fileContext) {
+        a.href = a.getAttribute("data-file");
+        a.removeAttribute("hidden");
+      }
+    } else {
+      if (!fileContext) {
+        a.href = "/_emdash/admin/plugins/docs/?page=" + encodeURIComponent(key);
+        a.removeAttribute("hidden");
+        if (inIframe) {
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            window.parent.postMessage({ type: "docs:navigate", key: key }, "*");
+          });
+        }
+      }
+    }
+  });
+})();
+</script>
 
 </body>
 </html>

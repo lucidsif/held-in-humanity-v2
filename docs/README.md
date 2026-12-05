@@ -17,6 +17,8 @@ In-admin (served by the docs plugin, admin → **Docs**):
 | `docs/wp-vs-emdash.html` | both | The two builds, side by side — measured: size, LOC, plugins, performance, attack surface |
 | `docs/deploy.html` | both | How to own your deploy: your own Cloudflare account — or your own server |
 
+`docs/index.html` also renders an **Open** column: every row links the **raw HTML** (filesystem — opens anywhere) and the **live admin** (at `/_emdash/admin/plugins/docs/?page=<key>`). The links adapt to how the page is opened — from the filesystem only the file links show; inside the deployed admin only the live links show, and they switch the doc in place via `postMessage` (the iframe cannot navigate its own URL).
+
 Repo reference (developers/agents — plain-markdown, not served in the admin):
 
 | Guide | What it covers |
@@ -47,7 +49,8 @@ retired doc name is still referenced anywhere in the repo. If it fails, fix the 
 
 1. Write `docs/<topic>.html` following the pattern (see `.agents/skills/in-admin-docs/SKILL.md`).
 2. Register it in `src/plugins/docs.mjs` (route) and `src/plugins/docs-admin.tsx` (DOCS list, audience badge).
-3. Run `pnpm docs:check` — it must pass.
+3. Add the guide to the **Open** column of the doc map in `docs/index.html` (one `doc-link--file` + one `doc-link--live` anchor per row, `data-key` matching the route key).
+4. Run `pnpm docs:check` — it must pass.
 
 Reuse this tree in future EmDash projects: the skill at `.agents/skills/in-admin-docs/SKILL.md` covers the
 portable parts (route map, audience picker, iframe serving, the guard), and only the theme vars are client-specific.
