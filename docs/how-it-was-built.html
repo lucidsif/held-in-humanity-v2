@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="How Held in Humanity was built: the developer and owner behind it, the local AI models used, the guardrails that kept client work private, and how future maintainers can take over." />
+<title>How this site was built — people, AI, guardrails · Held in Humanity</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --navy: #1e293b;
+    --navy-deep: #0f172a;
+    --ink: #334155;
+    --muted: #475569;
+    --line: #e2e8f0;
+    --teal: #0f766e;
+    --teal-bg: #f0fdfa;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --focus: #1d4ed8;
+    --cream: #faf7f2;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); line-height: 1.65; font-size: 16px; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+  a { color: var(--teal); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+  .site-head { background: var(--navy); color: #fff; padding: 14px 0; }
+  .site-head .wrap { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .site-head .brand { font-weight: 700; letter-spacing: .02em; }
+  .site-head .tag { color: #cbd5e1; font-size: 14px; }
+
+  nav.stick { position: sticky; top: 0; z-index: 10; background: var(--cream); border-bottom: 1px solid var(--line); }
+  nav.stick .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
+  nav.stick a { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; border: 1px solid transparent; }
+  nav.stick a:hover { background: #fff; border-color: var(--line); color: var(--navy); }
+
+  h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.2; color: var(--navy); margin: 34px 0 10px; }
+  .lede { font-size: 1.13rem; color: var(--muted); margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; background: var(--teal-bg); color: #115e59; border: 1px solid #99f6e4; border-radius: 999px; padding: 4px 12px; font-size: 13.5px; font-weight: 600; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+
+  section { padding: 34px 0 6px; }
+  h2 { font-size: 1.45rem; color: var(--navy); margin: 0 0 6px; }
+  h3 { font-size: 1.06rem; color: var(--navy); margin: 22px 0 6px; }
+  .kicker { font-size: 12.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); margin: 0 0 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 14px 0; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--cream); color: var(--navy); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+
+  .callout { background: var(--teal-bg); border-left: 4px solid var(--teal); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 16px 0; }
+  .callout.warn { background: var(--amber-bg); border-left-color: var(--amber); }
+  .callout p { margin: 0 0 8px; }
+  .callout p:last-child { margin: 0; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+  @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 8px 0 0; padding-left: 20px; }
+  .card li { margin-bottom: 6px; }
+
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; background: #f1f5f9; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  ul.plain { padding-left: 20px; }
+  ul.plain li { margin-bottom: 8px; }
+
+  footer { background: var(--navy-deep); color: #cbd5e1; padding: 30px 0; margin-top: 50px; font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+  footer a { color: #99f6e4; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="brand">Held in Humanity</span>
+    <span class="tag">How this site was built — people, AI, guardrails</span>
+  </div>
+</header>
+
+<nav class="stick" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#builders">Who built it</a>
+    <a href="#ai">AI — used, and not</a>
+    <a href="#fences">The fences</a>
+    <a href="#straight">A straight word on AI</a>
+    <a href="#maintainers">For maintainers</a>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+
+  <h1>How this site was built</h1>
+  <p class="lede">This page explains how the site actually came to be: who built it, exactly how AI was used, what guarantees exist about privacy, and how the next person to maintain it takes over. It is written for the site owner first. There is one technical section for whoever builds on it next — skip it if that is not you.</p>
+
+  <div class="chips">
+    <span class="chip"><span class="dot" aria-hidden="true"></span>No cloud AI — every model ran locally</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>Owner-only deploys</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>Manual accessibility pass on every page</span>
+  </div>
+
+  <section id="builders" aria-labelledby="builders-h">
+    <p class="kicker">Section 1</p>
+    <h2 id="builders-h">Who built it</h2>
+    <p>Two people, with different jobs.</p>
+    <div class="two-col">
+      <div class="card">
+        <h3>The developer</h3>
+        <p>Eleven-plus years in software engineering, over 25,000 hours across the full stack. He has led engineering teams, standing in for principals and architects, and championed accessibility long before it was standard practice. The products he has shipped reach hundreds of thousands of small-business owners — and through them, hundreds of millions of end users.</p>
+        <p>WordPress and accessibility were the newer terrain on this project — not the engineering. What carried over was the instinct for design, architecture and trade-offs, applied to a field he was still learning at depth.</p>
+        <p>He built this site the way he would want anything of his built: documented, tested, and handable over. The work also runs both ways — this project shaped his own products as much as his work shaped this site.</p>
+      </div>
+      <div class="card">
+        <h3>The owner</h3>
+        <p>Her values set the architecture, not the other way round. Accessibility, and support for disabled and autistic people, sit above every other consideration — that priority drove the stack, the design tokens, the testing bar, and the release gates.</p>
+        <p>Every decision was filtered through the same chain: what benefits her, her business, her clients and customers, and whoever works with her site next.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai" aria-labelledby="ai-h">
+    <p class="kicker">Section 2</p>
+    <h2 id="ai-h">AI — used, and deliberately not used</h2>
+    <p>AI assistance was used heavily on this project. It was also fenced off with one hard rule: <strong>nothing about this project left the developer's own machine.</strong> No client content, code, or business data was ever sent to a cloud AI service.</p>
+
+    <h3>The hardware</h3>
+    <p>The developer invested in a Mac Studio with an M3 Ultra chip, at home. That machine exists to run AI models privately — the reason is privacy and control, not novelty. Environmental impact and sovereignty (owning the tools you work with) were part of the same decision.</p>
+
+    <h3>The models</h3>
+    <table>
+      <thead>
+        <tr><th>Work</th><th>Models used</th><th>Where they came from</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>The original WordPress port</td><td>Ornith 35B · Dirk</td><td>Ornith is a fine-tune of Qwen 3.6 35B; Dirk is based on Qwen 3.8 27B. Both are open-weight models, downloaded and run locally.</td></tr>
+        <tr><td>This EmDash build</td><td>Inkling 2 Mini · Qwen 4 35B</td><td>Inkling 2 Mini is an American open-weight model; Qwen 4 is open-weight. Same rule: local, no cloud.</td></tr>
+        <tr><td>Cloud-hosted coding AI</td><td>None</td><td>Zero. No cloud model wrote, reviewed, or saw any code or content for this project. (One exception in the whole project: a single web search, sent to Google by autopilot, with no project data in it.)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>What that guarantee means — and what it does not</h3>
+    <div class="callout">
+      <p><strong>It means:</strong> no AI company ever hosted this site's code or content; nothing was logged by a third party; nothing was used to train anyone else's model; and the developer could stop, switch, or delete the models at any time without losing access to anything.</p>
+      <p><strong>It does not mean:</strong> the models themselves are innocent. Open-weight models were trained on public internet data before anyone downloaded them. The guarantee here is about <em>data flows</em> — nothing from this project went anywhere — not about the origin of the weights. That distinction is stated plainly because honesty about limits is the only way any guarantee here is worth anything.</p>
+    </div>
+
+    <h3>The human hours behind it</h3>
+    <p>This was not "prompt it and walk away." Thousands of hours of direct work sit behind the site: the infrastructure, optimization, upgrades, security and privacy hardening, reviewing every document and code change, testing by hand, and a manual accessibility pass on every page — not a scanner run once. The AI drafted; a human designed, decided, and verified. Where the AI got things wrong, the review loop is exactly why it got caught (see <a href="#straight">the straight word below</a>).</p>
+  </section>
+
+  <section id="fences" aria-labelledby="fences-h">
+    <p class="kicker">Section 3</p>
+    <h2 id="fences-h">The fences — guardrails that don't depend on trust</h2>
+    <p>The AI work was run inside deliberate constraints, so that privacy and quality never depended on the AI behaving. The fences hold even if the model tries to climb them:</p>
+    <ul class="plain">
+      <li><strong>Sandboxed execution.</strong> AI work happened inside a restricted environment. Attempts to reach out to other AI providers, or to move work off the machine, are blocked by the environment itself — not by the model's manners. When something legitimate is blocked, the answer comes from a human, not from loosening the fence.</li>
+      <li><strong>Secrets never in AI hands.</strong> Passwords, tokens, and keys live in the owner's Cloudflare account and the local machine's secure storage. Documentation points at where secrets live; it never contains them. Deploying to the live site is an owner-only, interactive step — an agent physically cannot ship to production.</li>
+      <li><strong>Quality gates before anything ships.</strong> Every change passes automated checks (accessibility scans on every route, colour-contrast checks, performance budgets, documentation consistency) before release, and releases are recorded in the repository so history is auditable.</li>
+      <li><strong>Everything documented for humans and AI alike.</strong> The repo's <code>AGENTS.md</code> is a short router; the <code>docs/</code> tree explains the system in plain language where it can; a machine-readable knowledge graph and an interactive codebase course exist so a future maintainer — human or AI — can orient without the original developer.</li>
+    </ul>
+  </section>
+
+  <section id="straight" aria-labelledby="straight-h">
+    <p class="kicker">Section 4</p>
+    <h2 id="straight-h">A straight word about AI — for the site owner</h2>
+    <p>You are ethically against AI, and skeptical of it. That skepticism is reasonable, and this page will not argue you out of it. What it can do is state, precisely, what was done here — so that you can weigh the evidence yourself instead of taking anyone's word.</p>
+    <p>Most of what you are skeptical of is real. The mainstream industry mostly does the opposite of what happened on this project: it uploads your data to servers you can't see, trains on it, bills you by the word, and can't explain why it produced an answer. None of that touched this site. The models that worked on it ran on hardware bought at home, partly to reduce dependence on exactly those companies.</p>
+    <p>It would also be dishonest to pretend the AI was flawless. It made mistakes — the review process caught them. A "font problem" turned out to be a screenshot glitch, not the real design. A form was verified against the original site before being "restored" that never existed on the page in question. The point is not that the AI was smart; the point is that a supervised, fenced, documented process caught its errors the way a good workshop catches a bad weld — not by trusting the machine.</p>
+    <div class="callout">
+      <p><strong>Nothing on this page asks you to like AI.</strong> It exists so you know exactly how your site was made, can verify any claim on it, and are not dependent on anyone's promises. The developer's longer project — an AI that is built to serve people rather than to feed corporate machines, the way local producers forked away from industrial dairy — lives at <a href="https://www.mirat.studio/" rel="noopener">mirat.studio</a>. Whether that fork amounts to anything is your call to make from evidence. This site is one small piece of it.</p>
+    </div>
+  </section>
+
+  <section id="maintainers" aria-labelledby="maintainers-h">
+    <p class="kicker">Section 5 · For developers &amp; coding agents</p>
+    <h2 id="maintainers-h">For whoever maintains this next</h2>
+    <p>The build is designed to be handed over. Orientation path, in order:</p>
+    <ul class="plain">
+      <li><code>AGENTS.md</code> — the short router: hard rules and verified facts inline, everything else points at a doc. Read it first; it is deliberately small.</li>
+      <li><code>docs/README.md</code> — the master index of every reference doc, with audiences.</li>
+      <li><code>.understand-anything/knowledge-graph.json</code> — a deterministic, committed map of the codebase (<code>pnpm graph:build</code> regenerates it; a test fails if it drifts).</li>
+      <li><code>docs/course.html</code> — the interactive codebase course: five vertical slices, quiz-gated, offline.</li>
+    </ul>
+    <h3>How the privacy architecture shows up in the code</h3>
+    <ul class="plain">
+      <li>No cloud LLM endpoint exists in the build — inference stayed on the developer's machine, and the running site calls no AI service at all.</li>
+      <li>The contact-form plugin is sandboxed; secrets are bound at the Cloudflare layer, never committed.</li>
+      <li>Release is a recorded, owner-interactive pipeline (<code>docs/RELEASE-PLAYBOOK.md</code>): pre-flight → deploy → live verification → a commit that writes down what shipped. Nothing ships unrecorded.</li>
+    </ul>
+    <div class="callout">
+      <p><strong>If you are an AI working in this repo:</strong> the docs never invent content. The <code>.md</code> files are the technical truth; this HTML tree is their audience-readable twin. Where they disagree, flag it — do not silently pick a side.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p style="margin:0 0 4px; color:#99f6e4; font-weight:700;">Held in Humanity</p>
+      <p style="margin:0;">How this site was built · maintained inside this repo · plain language where it can be</p>
+    </div>
+    <div>
+      <p style="margin:0 0 4px;">Part of the docs tree — see the <a href="index.html">documentation index</a></p>
+      <p style="margin:0;">Live site: <a href="https://held-in-humanity.c4at.workers.dev">held-in-humanity.c4at.workers.dev</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Doc-map style links (sibling .html) work natively; inside the admin's
+// sandboxed iframe, ask the parent to switch the doc in place.
+(function () {
+  if (window.parent === window) return;
+  document.querySelectorAll("a[href]").forEach(function (a) {
+    var m = a.getAttribute("href").match(/^([a-z0-9-]+)\.html$/);
+    if (!m) return;
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.parent.postMessage({ type: "docs:navigate", key: m[1] }, "*");
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

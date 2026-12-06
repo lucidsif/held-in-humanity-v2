@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-06T22:22:57.720Z",
-    "gitCommitHash": "0a9d859"
+    "analyzedAt": "2026-12-06T22:46:10.645Z",
+    "gitCommitHash": "80b6148"
   },
   "nodes": [
     {
@@ -651,7 +651,7 @@
       "name": "docs-admin.tsx",
       "filePath": "src/plugins/docs-admin.tsx",
       "layer": "admin-plugins",
-      "lines": 351,
+      "lines": 358,
       "exports": [
         "pages"
       ],
@@ -668,7 +668,7 @@
       "name": "docs.mjs",
       "filePath": "src/plugins/docs.mjs",
       "layer": "admin-plugins",
-      "lines": 174,
+      "lines": 180,
       "exports": [
         "createPlugin",
         "docs"

@@ -43,6 +43,12 @@ const DOCS = {
 		description:
 			"Plain-language handoff: what was done, why, what is live, how to keep the site strong.",
 	},
+	"how-it-was-built": {
+		title: "How this site was built",
+		audience: "both",
+		description:
+			"The people behind it, the local AI used (no cloud), the guardrails that kept work private, and how to take over.",
+	},
 	"emdash-cms": {
 		title: "The CMS behind your site",
 		audience: "both",

@@ -9,6 +9,7 @@ In-admin (served by the docs plugin, admin → **Docs**):
 |---|---|---|
 | `docs/index.html` | both | Master map: who owns what, external resources, where to ask |
 | `docs/handoff.html` | editors | What was done, why, what is live, keep-healthy checklist |
+| `docs/how-it-was-built.html` | both | How the site was built: the people, the local AI (no cloud), the guardrails, and how to take over |
 | `docs/emdash-cms.html` | both | EmDash in plain words + the technical contract |
 | `docs/visual-editor.html` | both | What is editable today (9 sections) + the Puck contract |
 | `docs/security.html` | both | What keeps the site safe + what the build enforces |
