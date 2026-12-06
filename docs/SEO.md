@@ -142,15 +142,16 @@ automatically via the same wiring) without touching code.
   The worker's noindex strip was **removed 2026-12-06**: on the next deploy the live site carries
   `noindex, nofollow` again, by design — EmDash's staging setting owns the robots decision on every host.
   Making the site crawlable = flip `site:staging` off in the admin (no deploy). Until then Lighthouse's SEO
-  category will flag "page is blocked from indexing"; the 4x100 contract is the **Performance** category
-  and is unaffected.
+  category flags "page is blocked from indexing" (`is-crawlable`): the SEO score reads 69 on a noindex page. The
+  perf gate reads the live indexing mode and gates SEO accordingly — 100 when indexable, 69 when noindex — so the
+  contract holds in both states; Performance/Accessibility/Best-Practices are always 100.
 - Search index is empty in production (the SQL import bypasses the app) —
   rebuild from the admin UI or `POST /_emdash/api/search/rebuild` with the
   admin's session. Public pages are unaffected.
 
 ## Known gaps (not done)
 
-- **Lighthouse measured 2026-12-05** on the live URL — mobile 100 (3/3 warm runs; FCP ~0.94s / LCP ~1.24s / TBT 0 / CLS 0 / SI ~0.94–1.53s), desktop 100 (3/3 warm runs; FCP ~0.6s / SI ~1.1s / TBT 0). **Same-day live WordPress (heldinhumanity.com):** mobile 75 warm (4 runs; first cold run read 79) — FCP ~1.70s / LCP ~7.8s / TBT 0 / CLS 0.00 / SI ~1.9s / TTFB ~0.3–0.45s — desktop 74 (alternating 73/76) — FCP ~0.49s / LCP ~0.88–1.3s / CLS 0.75 / TBT 0 / SI ~0.6–0.7s. Time-metric percentage improvement (EmDash vs WP, warm): mobile FCP −40.0% (1.70→1.02 s) · mobile LCP −84.3% (7.82→1.23 s) · mobile SI −32.6% (1.90→1.28 s) · mobile TTFB −50.0% (~0.35→0.175 s) · desktop FCP −32.7% (0.49→0.33 s) · desktop LCP −58.0% (0.88→0.37 s) · desktop TTFB honestly worse (~0.40→0.455 s, −13.7%). The gap is content- and plugin-load weight, not rendering architecture. The 100s are now a checked contract in both viewports (4x100), not a printout — see Verification below.
+- **Lighthouse measured 2026-12-05** on the live URL — mobile 100 (3/3 warm runs; FCP ~0.94s / LCP ~1.24s / TBT 0 / CLS 0 / SI ~0.94–1.53s), desktop 100 (3/3 warm runs; FCP ~0.6s / SI ~1.1s / TBT 0). **Same-day live WordPress (heldinhumanity.com):** mobile 75 warm (4 runs; first cold run read 79) — FCP ~1.70s / LCP ~7.8s / TBT 0 / CLS 0.00 / SI ~1.9s / TTFB ~0.3–0.45s — desktop 74 (alternating 73/76) — FCP ~0.49s / LCP ~0.88–1.3s / CLS 0.75 / TBT 0 / SI ~0.6–0.7s. Time-metric percentage improvement (EmDash vs WP, warm): mobile FCP −40.0% (1.70→1.02 s) · mobile LCP −84.3% (7.82→1.23 s) · mobile SI −32.6% (1.90→1.28 s) · mobile TTFB −50.0% (~0.35→0.175 s) · desktop FCP −32.7% (0.49→0.33 s) · desktop LCP −58.0% (0.88→0.37 s) · desktop TTFB honestly worse (~0.40→0.455 s, −13.7%). The gap is content- and plugin-load weight, not rendering architecture. The 100s are now a checked contract in both viewports (perf-gate score contract; SEO follows the live indexing mode — 100 indexable, 69 noindex), not a printout — see Verification below.
 - **Per-page og:image not set** — every page shares the site share card
   until the editor sets SEO images per entry in the admin.
 - **No apex** — `heldinhumanity.com` stays
@@ -171,4 +172,4 @@ BASE=http://127.0.0.1:<preview-port> pnpm test   # snapshots, links, nav, axe �
 ```
 
 The full pipeline and what "done" means live in `docs/RELEASE-PLAYBOOK.md`.
-Lighthouse on the live URL (the gate — fails on any run below 100): `pnpm run perf:gate -- --url <site-url>` — two warm runs in each viewport and all four scores (performance, accessibility, best-practices, SEO) must be 100 in both viewports; the healthy envelope on FCP/LCP/TBT/CLS/SI is advisory only (printed and flagged, never gated — owner decision, 2026-12-06). A cold 99 is not a pass, the warm re-run is. `--preset mobile` or `--preset desktop` narrows the check to one viewport.
+Lighthouse on the live URL (the gate — fails on any run below its required score): `pnpm run perf:gate -- --url <site-url>` — two warm runs in each viewport; performance, accessibility and best-practices must be 100 in both viewports, and SEO must be 100 when the site is indexable or 69 when it is noindex (`site:staging` — the gate reads the mode from the live page, fails closed if it cannot, `--seo-required <n>` overrides); the healthy envelope on FCP/LCP/TBT/CLS/SI is advisory only (printed and flagged, never gated — owner decision, 2026-12-06). A cold 99 is not a pass, the warm re-run is. `--preset mobile` or `--preset desktop` narrows the check to one viewport.

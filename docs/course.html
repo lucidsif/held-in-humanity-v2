@@ -704,10 +704,10 @@ export const honeypotFilled = (honeypot) =&gt;
             <div class="opts">
               <label class="opt"><input type="radio" name="m5q2" value="a"><span>4×100 on the mobile viewport only</span></label>
               <label class="opt"><input type="radio" name="m5q2" value="b"><span>A single 100 on the desktop viewport</span></label>
-              <label class="opt"><input type="radio" name="m5q2" value="c"><span>All four scores (performance, accessibility, best-practices, SEO) at 100 in BOTH viewports</span></label>
+              <label class="opt"><input type="radio" name="m5q2" value="c"><span>Performance, accessibility and best-practices at 100 in BOTH viewports; SEO at 100 when the site is indexable, 69 when noindex</span></label>
             </div>
             <button type="button" class="check-q">Check answer</button>
-            <div class="feedback" aria-live="polite" data-ok="Exactly right! The 4x100 contract is measured in both viewports — one is not enough." data-err="Check scripts/release/perf-gate.mjs — it fails if either viewport regresses."></div>
+            <div class="feedback" aria-live="polite" data-ok="Exactly right! The contract is measured in both viewports — and SEO follows the live indexing mode: a noindex site (site:staging) reads 69 by design." data-err="Check scripts/release/perf-gate.mjs — it fails if either viewport regresses, or if SEO doesn't match the live indexing mode."></div>
           </fieldset>
           <fieldset class="q" data-q="m5q3" data-ans="a">
             <legend>3. What does the release verify pipeline do?</legend>

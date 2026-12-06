@@ -39,13 +39,13 @@ node scripts/release/verify.mjs --url <live-url> --lighthouse
 
 Or directly: `pnpm run smoke` (status / title / editor markers / indexing-mode report — informational: EmDash's `site:staging`, flipped only in the admin) and `node scripts/release/audit-seo-perf.mjs --url <live-url>` (canonical, og, JSON-LD, perf hints, media size). Both are plain GETs; neither deploys, writes, or logs visitor data. `verify.mjs` exits 1 on any failure.
 
-### Perf gate — 4x100 in both viewports is a checked contract
+### Perf gate — the score contract in both viewports is checked
 
 ```bash
 pnpm run perf:gate -- --url <live-url>
 ```
 
-The gate runs `/usr/local/bin/lighthouse-safe --summary-only` across warm runs — **two runs in each viewport (mobile and desktop)** — and **fails (exit 1) unless every score is 100 in both viewports** (performance, accessibility, best-practices, SEO) (see `scripts/release/perf-gate.mjs`). Metrics inside the healthy envelope (FCP/LCP/TBT/CLS/SI) are advisory — printed and flagged when outside it, but never gated (owner decision, 2026-12-06). It never deploys, writes, or logs visitor data. If the wrapper refuses the target (e.g. a host blocked by the sandbox allowlist), the gate fails with the refusal — do not treat it as a pass; run the same command from the host terminal instead. Cold first-visit scores can read **99**; the warm re-run is the gate — do not bust the edge cache to chase a cold 99 (the cache is a feature; see `docs/SITE-ARCHITECTURE.md` → Production state).
+The gate runs `/usr/local/bin/lighthouse-safe --summary-only` across warm runs — **two runs in each viewport (mobile and desktop)** — and **fails (exit 1) unless every score meets its required value in both viewports**: performance, accessibility and best-practices must be **100**; SEO must be **100 when the live site is indexable** and **69 when it is noindex** (`site:staging` — EmDash's staging setting; the `is-crawlable` audit cannot pass on a noindex page, and 69 is the deterministic noindex reading). The gate reads the indexing mode from the live page before the runs; if it cannot read it, it fails closed and requires SEO 100. Override with `--seo-required <n>` (see `scripts/release/perf-gate.mjs`). Metrics inside the healthy envelope (FCP/LCP/TBT/CLS/SI) are advisory — printed and flagged when outside it, but never gated (owner decision, 2026-12-06). It never deploys, writes, or logs visitor data. If the wrapper refuses the target (e.g. a host blocked by the sandbox allowlist), the gate fails with the refusal — do not treat it as a pass; run the same command from the host terminal instead. Cold first-visit scores can read **99**; the warm re-run is the gate — do not bust the edge cache to chase a cold 99 (the cache is a feature; see `docs/SITE-ARCHITECTURE.md` → Production state).
 
 The gate runs both viewports by default; `--preset mobile` or `--preset desktop` narrows it to one. A cold first-visit score can read 99 — the warm re-run is the gate.
 

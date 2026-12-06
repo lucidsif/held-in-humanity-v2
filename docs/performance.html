@@ -109,14 +109,14 @@
 
   <section id="gate" aria-labelledby="gate-h">
     <span class="audience-tag dev">For developers</span>
-    <h2 id="gate-h">The 4×100 contract</h2>
+    <h2 id="gate-h">The score contract</h2>
     <p>Run against a live URL:</p>
     <div class="callout">
       <p><code>pnpm run perf:gate -- --url &lt;site-url&gt;</code></p>
-      <p><strong>Verdict rule:</strong> two warm Lighthouse runs in each of two viewports (mobile, desktop) — all four scores (Performance, Accessibility, Best Practices, SEO) must be exactly 100 in all four runs. The pass/fail verdict is the four scores and nothing else.</p>
+      <p><strong>Verdict rule:</strong> two warm Lighthouse runs in each of two viewports (mobile, desktop). Performance, Accessibility and Best Practices must be exactly 100 in all four runs; SEO must be 100 when the site is indexable, or 69 when it is noindex (<code>site:staging</code>) — the gate reads the mode from the live page. The pass/fail verdict is the scores and nothing else.</p>
     </div>
     <ul>
-      <li><strong>Lab metrics are advisory.</strong> FCP, LCP, TBT, CLS and Speed Index are reported with generous envelopes, but they never fail the gate — the 4×100 rule is the contract. (Envelopes exist so a regression can be spotted in reports; they are not the bar.)</li>
+      <li><strong>Lab metrics are advisory.</strong> FCP, LCP, TBT, CLS and Speed Index are reported with generous envelopes, but they never fail the gate — the score contract is the bar. (Envelopes exist so a regression can be spotted in reports; they are not the bar.)</li>
       <li><strong>Two warm runs, not one.</strong> The first run pays for cold caches and JIT warm-up; the gate reads the warm runs.</li>
       <li><strong>Live URL only.</strong> The gate runs against the deployed site — a passing local build proves nothing about the edge cache, D1, or the worker.</li>
       <li><strong>Related gates.</strong> The release pipeline (<code>scripts/release/verify.mjs</code>, see the release-verify skill) runs this alongside the full test suite, the contrast gate, and the SEO/perf live audit (<code>scripts/release/audit-seo-perf.mjs</code>).</li>
