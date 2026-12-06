@@ -61,10 +61,17 @@ function normalize(html, base) {
     // Drop dev-server plumbing scripts the build never emits — the vite
     // client, dev-module .css hooks, and dev ?astro style-module hooks.
     .replace(/<script type="module" src="(?:\/@vite\/client|[^"]*\.css|[^"]*\?astro[^"]*type=style[^"]*)"[^>]*>(?:[\s\S]*?<\/script>)?/g, "")
+    // The contact-form handler is build-INLINED but the dev server emits it
+    // as a dev-module script tag (type=script) — canonicalise the dev tag to
+    // the same inline marker so baselines captured from either server match.
+    .replace(
+      /<script type="module" src="[^"]*\/ContactForm\.astro\?astro&type=script[^"]*"[^>]*><\/script>/g,
+      '<script type="module">__INLINE_MODULE__</script>'
+    )
     // The real module script (Header/nav behavior) has a different URL in dev
     // (relative dev id) vs the build (hashed asset) — mask the src. Inline
-    // module scripts (contact form handler) are build-inlined while the dev
-    // server emits them as dev-module script tags — mask the body too.
+    // module scripts are build-inlined while the dev server emits them as
+    // dev-module script tags — mask the body too.
     .replace(/(<script type="module" src=")[^"]*(")/g, "$1__MODULE__$2")
     .replace(/<script type="module">[\s\S]*?<\/script>/g, "<script type=\"module\">__INLINE_MODULE__</script>");
 }
