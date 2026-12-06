@@ -34,6 +34,7 @@ Repo reference (developers/agents — plain-markdown, not served in the admin):
 | `docs/CLOUDFLARE-MIGRATION.md` | Deploy history and live-verification state |
 | `docs/RELEASE-PLAYBOOK.md` | The release pipeline: verify → deploy → verify live → record |
 | `docs/lessons-learned.md` | What broke, what was learned (§1-6) |
+| `docs/PQC-CBOM.md` | Post-quantum crypto inventory: risk-ranked CBOM, Mosca assessment, targets, milestones (audited 2026-12-06) |
 
 ## Rules
 

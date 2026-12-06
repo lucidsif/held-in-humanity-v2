@@ -1,0 +1,105 @@
+# PQC crypto inventory (CBOM) — held-in-humanity-emdash
+
+Audited 2026-12-06 with the `post-quantum-crypto` skill (four scoped scans: runtime code, dependency tree,
+transport/edge, data at rest). Method: risk-ranked inventory → Mosca assessment per data class → targets from
+finalized NIST standards → milestones. Standards referenced: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA),
+FIPS 205 (SLH-DSA), SP 800-208, NIST IR 8547 (draft), NSA CNSA 2.0.
+
+**Headline: this repo is near-zero app crypto by construction, and its transport is already hybrid-PQC by
+platform.** The only classical crypto left lives inside the EmDash framework's transitive dependencies and in
+Cloudflare's platform-managed stores — both are "track upstream / verify platform" items, not build items. Do not
+add app-level crypto; the agility story is delegation.
+
+## 1. Inventory (risk-ranked)
+
+### R1 — Public site transport (TLS) · Platform-managed · **already hybrid**
+- Asset: `https://held-in-humanity.c4at.workers.dev` (apex `heldinhumanity.com` deferred).
+- Primitive: TLS 1.2/1.3, ciphers and key exchange entirely Cloudflare edge-managed; zero certificate, cipher,
+  or key material in repo code (`src/worker.ts:1-198` adds HSTS + CSP only; `public/_headers` is cache-only).
+- Exposure: harvest-now-decrypt-later against recorded traffic. Data lifetime: contact-form PII, ~years.
+- Mosca: x(~5) + y(<1) > z? — moot for key exchange: Cloudflare already serves **X25519MLKEM768** (hybrid,
+  FIPS 203-derived) by default on its edge; security holds even if the classical leg breaks.
+- Target: `X25519MLKEM768` hybrid · Mode: hybrid · Dependency: Cloudflare platform · Milestone: **verify the
+  hybrid group is actually negotiated** (Cloudflare dashboard → SSL/TLS → TLS 1.3 / "Post-quantum" setting, or
+  `openssl s_client -groups` against the workers.dev hostname). One-time check, no code change.
+
+### R2 — Admin auth & sessions (EmDash transitive crypto) · Classical · Track upstream
+- Asset: admin UI (`/_emdash/admin`), API routes.
+- Primitives (all transitive via `emdash@1.6.0` / `@emdash-cms/*`, no direct imports in `src/` or `plugins/`):
+  - `jose@6.2.15` — JWT/session tokens (classical algos; short-lived sessions in KV `SESSION`).
+  - `iron-webcrypto@1.2.1` (via `h3`) — AES-GCM sealed session cookies (Grover-resistant; keep, 256-bit keys).
+  - `@oslojs/crypto@1.0.1` + `@oslojs/webauthn@1.0.0` — password hashing + passkeys/WebAuthn.
+  - `@atcute/crypto@2.4.4` → `@noble/secp256k1@3.2.0` — ECDSA secp256k1 (AT identity packages).
+- Exposure: signature forgery / token forgery only *after* a CRQC exists; sessions are short-lived and
+  hostname-bound. Passkey assertions (ECDSA/Ed25519) are Shor-broken in principle, but WebAuthn has no PQ
+  standard yet and the ceremony lifetimes are minutes.
+- Mosca: x(short) + y(vendor-bound) > z? — no action possible in this repo; y is EmDash's roadmap.
+- Target: none selectable here · Dependency: EmDash upstream (jose, oslojs, WebAuthn ecosystem) ·
+  Milestone: **re-check at each EmDash major release; watch for ML-DSA/composite signature support**.
+
+### R3 — Email channel (contact notification + magic links) · Platform-managed
+- Asset: Cloudflare Email Sending (`EMAIL` binding, `wrangler.jsonc:127-130`); magic links are short-lived.
+- Exposure: HNDL on recorded mail transport is not app-controllable; magic-link lifetime is minutes.
+- Action: none. Note only.
+
+### R4 — Data at rest: remote D1 (`DB`) + R2 (`MEDIA`) · Cloudflare-managed AES
+- Asset: `contact_messages` PII (names, emails, messages) in production D1; media in R2.
+- Primitive: Cloudflare platform-level encryption at rest (classical AES; opaque, not PQC).
+- Grover: AES-128 still acceptable per NIST; AES-256 preferred for long-lived data — platform choice, not ours.
+- Mosca: x(~5-10, PII) — but no app-level envelope encryption exists to migrate; the store is the platform's.
+- Action: none in-repo. If PQC envelope encryption is ever wanted, it must be an EmDash feature request.
+
+### R5 — Data at rest: local dev/rollback artifacts · Plaintext · Hygiene (not PQC)
+- Asset: `.wrangler/state/v3/d1/*.sqlite` (dev mirror incl. contact messages), `data/data.db`, root `data.db`,
+  10× `data.db.bak-*`, `uploads/` (~194 files, mode 0600). All gitignored; plaintext on disk.
+- Exposure: local-disk access, not quantum. Mosca: not applicable.
+- Action: **owner hygiene** — the `data.db.bak-*` copies may hold historical WP-port PII with no verified
+  deletion policy; delete stale backups. No crypto change.
+
+### R6 — `EMDASH_ENCRYPTION_KEY` unset in production · Hygiene prerequisite
+- Asset: framework-level secret encryption (plugin secrets) — declared binding
+  (`worker-configuration.d.ts:14,30,39`) but never set (`docs/CLOUDFLARE-MIGRATION.md:115`, owner action pending).
+- This is classical (AES-GCM-class) at-rest encryption, not a PQC fix — but it is the prerequisite any future
+  PQC envelope work would build on. Grover impact at 256-bit keys: none material.
+- Action: **owner sets it** via `wrangler secret put EMDASH_ENCRYPTION_KEY` (already a named pending item).
+
+### R7 — Supply chain & deploy transport · Fine
+- Git remote: GitHub over HTTPS (GitHub's edge already serves PQ-hybrid TLS). No GitHub Actions; deploy is
+  owner-run `pnpm run deploy` → `wrangler deploy` over TLS to Cloudflare.
+- Supply-chain guards present: `minimumReleaseAge: 1440`, `blockExoticSubdeps: true`, patched
+  `sanitize-html@2.18.1` (`pnpm-workspace.yaml`). Caveat: `@emdash-cms/*` packages are exempt from the release
+  cooldown — upstream compromise would bypass it (known, accepted; same class as any trusted-framework risk).
+- Action: none.
+
+### Negative findings (verified, worth keeping)
+- Repo code performs **no** hashing/HMAC/AES/KEM/signature operations: the only primitive is
+  `crypto.randomUUID()` for contact-message IDs (`src/plugins/contact.mjs:108`) — an identifier, not a control.
+- No PQC libraries anywhere in the lockfile (no ML-KEM/ML-DSA/HQC deps) — correct, since nothing in-repo needs one.
+- Contact-form rate limiting is a KV counter, not crypto — fine, noted.
+
+## 2. Targets (from finalized standards, only where an action exists)
+
+| Use | Target | Mode | Who delivers it |
+|---|---|---|---|
+| External TLS key exchange | X25519MLKEM768 (FIPS 203) | hybrid | Cloudflare edge — verify on |
+| Symmetric at rest (platform stores) | AES-256 | pure | Cloudflare D1/R2 — platform default class |
+| Session cookies | AES-GCM-256 via iron-webcrypto | pure | keep (Grover-safe) |
+| App-level signatures/KEM | **none — do not add** | — | delegation is the agility story |
+| Future: JWT/passkey PQ algs | ML-DSA / WebAuthn PQ profiles when standardized | hybrid-first | EmDash + browser ecosystem — track |
+
+## 3. Milestones
+
+1. **Now (owner, one-time):** verify X25519MLKEM768 negotiation on the workers.dev hostname (Cloudflare
+   dashboard / `openssl s_client`); set `EMDASH_ENCRYPTION_KEY`; prune stale `data.db.bak-*` files.
+2. **Ongoing:** zero-app-crypto policy — new features delegate crypto to EmDash/Cloudflare, never hand-roll;
+   re-check EmDash release notes for PQC algorithm support (jose/oslojs/WebAuthn).
+3. **2030 horizon (NIST IR 8547 deprecation):** reassess signatures only if this site grows long-lived signing
+   roots (it has none today); WebPKI PQ certificates are not broadly deployed — nothing to adopt yet.
+
+## 4. Completion criteria (skill checklist)
+
+- [x] Inventory covers protocols, libraries, certificates, HSMs/KMS (none used), third parties (Cloudflare, GitHub).
+- [x] Long-lived confidential data prioritized — contact PII: transport already hybrid; at-rest is platform-managed.
+- [x] Algorithms from finalized standards (FIPS 203/204/205 cited; no speculative choices).
+- [x] Hybrid strategy defined (platform-delivered); crypto-agility = delegation + zero hardcoded algorithms.
+- [ ] X25519MLKEM768 verification on the live hostname — **open owner step** (item 1 above).
