@@ -169,4 +169,4 @@ BASE=http://127.0.0.1:<preview-port> pnpm test   # snapshots, links, nav, axe �
 ```
 
 The full pipeline and what "done" means live in `docs/RELEASE-PLAYBOOK.md`.
-Lighthouse on the live URL (the gate — fails on any run below 100): `pnpm run perf:gate -- --url <site-url>` — two warm runs in each viewport and all four scores (performance, accessibility, best-practices, SEO) must be 100 in both viewports, with the healthy envelope on FCP/LCP/TBT/CLS/SI; a cold 99 is not a pass, the warm re-run is. `--preset mobile` or `--preset desktop` narrows the check to one viewport.
+Lighthouse on the live URL (the gate — fails on any run below 100): `pnpm run perf:gate -- --url <site-url>` — two warm runs in each viewport and all four scores (performance, accessibility, best-practices, SEO) must be 100 in both viewports; the healthy envelope on FCP/LCP/TBT/CLS/SI is advisory only (printed and flagged, never gated — owner decision, 2026-12-06). A cold 99 is not a pass, the warm re-run is. `--preset mobile` or `--preset desktop` narrows the check to one viewport.

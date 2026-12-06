@@ -661,8 +661,8 @@ export const honeypotFilled = (honeypot) =&gt;
 // for the live site. Runs lighthouse-safe N times per viewport
 // (warm re-run for determinism), parses the summary JSON,
 // and exits 1 unless every score is 100 in BOTH viewports —
-// performance, accessibility, best-practices and SEO —
-// and every metric stays inside the healthy envelope.</code></pre>
+// performance, accessibility, best-practices and SEO. The envelope is
+// advisory: metrics are flagged when outside it, never gated.</code></pre>
           </div>
           <div>
             <p class="panel-title">Plain English</p>
@@ -704,7 +704,7 @@ export const honeypotFilled = (honeypot) =&gt;
             <div class="opts">
               <label class="opt"><input type="radio" name="m5q2" value="a"><span>4×100 on the mobile viewport only</span></label>
               <label class="opt"><input type="radio" name="m5q2" value="b"><span>A single 100 on the desktop viewport</span></label>
-              <label class="opt"><input type="radio" name="m5q2" value="c"><span>All four scores (performance, accessibility, best-practices, SEO) at 100 in BOTH viewports, metrics inside the envelope</span></label>
+              <label class="opt"><input type="radio" name="m5q2" value="c"><span>All four scores (performance, accessibility, best-practices, SEO) at 100 in BOTH viewports</span></label>
             </div>
             <button type="button" class="check-q">Check answer</button>
             <div class="feedback" aria-live="polite" data-ok="Exactly right! The 4x100 contract is measured in both viewports — one is not enough." data-err="Check scripts/release/perf-gate.mjs — it fails if either viewport regresses."></div>

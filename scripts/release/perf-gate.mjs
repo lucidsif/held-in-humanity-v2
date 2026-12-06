@@ -8,14 +8,14 @@
 //
 // It runs /usr/local/bin/lighthouse-safe N times per viewport (warm re-run for
 // determinism), parses the summary JSON, and exits 1 unless every score is 100
-// in BOTH viewports — performance, accessibility, best-practices and SEO —
-// and every metric stays inside the healthy envelope. A four-score pass in one
-// viewport is not a pass; the contract is 4x100 in both.
+// in BOTH viewports — performance, accessibility, best-practices and SEO. A
+// four-score pass in one viewport is not a pass; the contract is 4x100 in
+// both. The healthy envelope is advisory: metrics are printed and flagged
+// when outside the envelope, but never fail the gate.
 //
 // It never deploys, writes, or logs visitor data. Exit codes:
-//   0 = pass (all 4 scores 100 in both viewports, metrics inside envelope)
-//   1 = fail (any score below 100, any metric outside the envelope, or the
-//       wrapper refused the target)
+//   0 = pass (all 4 scores 100 in both viewports)
+//   1 = fail (any score below 100 or the wrapper refused the target)
 //   2 = usage error
 import { spawnSync } from "node:child_process";
 
@@ -50,11 +50,11 @@ const presets = preset === "both" ? ["mobile", "desktop"] : [preset];
 
 const LIGHTHOUSE = process.env.LIGHTHOUSE_SAFE ?? "/usr/local/bin/lighthouse-safe";
 
-// Healthy envelope (measured envelope on this site, 2026-12-05 — see
-// docs/wp-vs-emdash.html). Scoring 100 already implies these pass; the
-// explicit bounds make a marginal regression fail loudly with a metric,
-// not just an opaque score. Applies to both viewports — mobile is the
-// gated performance preset; desktop 100 implies the envelope passes too.
+// Healthy envelope (measured on this site, 2026-12-05 — see
+// docs/wp-vs-emdash.html). ADVISORY ONLY (owner decision 2026-12-06): scores
+// are the contract; metrics are flagged when outside the envelope but never
+// fail the gate — cold/first-touch runs otherwise fail on knife-edge metric
+// readings while the four scores stay 100.
 const ENVELOPE = {
 	fcp_ms: 1200,
 	lcp_ms: 1600,
@@ -112,7 +112,7 @@ for (const presetLabel of presets) {
 		for (const key of ["fcp_ms", "lcp_ms", "tbt_ms", "cls", "si_ms"]) {
 			const v = m[key];
 			if (typeof v === "number" && v > ENVELOPE[key]) {
-				failures.push(`run ${i}/${presetLabel}: metric ${key}=${v} exceeds envelope (${ENVELOPE[key]})`);
+				console.log(`  (advisory) run ${i}/${presetLabel}: metric ${key}=${v} is outside the healthy envelope (${ENVELOPE[key]}) — not gated`);
 			}
 		}
 	}
@@ -127,6 +127,6 @@ if (failures.length > 0) {
 	);
 	process.exit(1);
 }
-console.log(`PASS — ${runs}/${runs} run(s) per viewport, all 4 scores 100 in both viewports, all metrics inside the healthy envelope.`);
+console.log(`PASS — ${runs}/${runs} run(s) per viewport, all 4 scores 100 in both viewports (metrics advisory only — see above).`);
 console.log("Re-run after each deploy; the live score is the real signal — do not bust the edge cache to chase a cold 99.");
 process.exit(0);

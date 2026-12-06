@@ -29,7 +29,7 @@ node scripts/release/verify.mjs --url <live-url> --lighthouse
 
 This runs `smoke.mjs` (status, title markers, editor markers, noindex-on-staging check) then `audit-seo-perf.mjs` (canonical/og/JSON-LD/perf hints). Exit 1 = a check failed.
 
-- **Lighthouse is a gate, not a printout**: `pnpm run perf:gate -- --url <live-url>` — two warm runs in each viewport and all four scores (performance / accessibility / best-practices / SEO) must be 100 in both viewports, with FCP/LCP/TBT/CLS/SI checked against the healthy envelope. Cold first-visit scores can read 99; the warm re-run is the gate (this site lands 100 warm). Do not chase a cold 99 by busting the edge cache. `--preset mobile` or `--preset desktop` narrows the check to one viewport.
+- **Lighthouse is a gate, not a printout**: `pnpm run perf:gate -- --url <live-url>` — two warm runs in each viewport and all four scores (performance / accessibility / best-practices / SEO) must be 100 in both viewports. Metrics inside the healthy envelope (FCP/LCP/TBT/CLS/SI) are advisory — printed and flagged when outside it, but never gated (owner decision, 2026-12-06). Cold first-visit scores can read 99; the warm re-run is the gate (this site lands 100 warm). Do not chase a cold 99 by busting the edge cache. `--preset mobile` or `--preset desktop` narrows the check to one viewport.
 - **If the live URL is unreachable from the sandbox**, do the two read-only checks from the host terminal — they need no auth, no tokens, and no writes.
 - After a pass: record the version/result in `docs/CLOUDFLARE-MIGRATION.md` and the state in the docs, then commit the docs update.
 
