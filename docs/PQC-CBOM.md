@@ -62,7 +62,12 @@ add app-level crypto; the agility story is delegation.
   (`worker-configuration.d.ts:14,30,39`) but never set (`docs/CLOUDFLARE-MIGRATION.md:115`, owner action pending).
 - This is classical (AES-GCM-class) at-rest encryption, not a PQC fix — but it is the prerequisite any future
   PQC envelope work would build on. Grover impact at 256-bit keys: none material.
-- Action: **owner sets it** via `wrangler secret put EMDASH_ENCRYPTION_KEY` (already a named pending item).
+- Action: **owner sets it** — generate with `pnpm exec emdash secrets generate` and paste that value into
+  `pnpm exec wrangler secret put EMDASH_ENCRYPTION_KEY`. The value must match EmDash's expected format
+  (`emdash_enc_v1_` prefix + 43 base64url chars = 32 bytes) or it is rejected (`INVALID_ENCRYPTION_KEY`);
+  `openssl rand -hex` does NOT produce a valid key. Without the key, saving a secret-type plugin setting
+  throws `PLUGIN_SETTING_ENCRYPTION_KEY_MISSING`; nothing on the site needs it today (no plugin stores a
+  secret setting), so it is low-priority.
 
 ### R7 — Supply chain & deploy transport · Fine
 - Git remote: GitHub over HTTPS (GitHub's edge already serves PQ-hybrid TLS). No GitHub Actions; deploy is
