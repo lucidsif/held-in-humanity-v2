@@ -19,9 +19,10 @@ add app-level crypto; the agility story is delegation.
 - Exposure: harvest-now-decrypt-later against recorded traffic. Data lifetime: contact-form PII, ~years.
 - Mosca: x(~5) + y(<1) > z? — moot for key exchange: Cloudflare already serves **X25519MLKEM768** (hybrid,
   FIPS 203-derived) by default on its edge; security holds even if the classical leg breaks.
-- Target: `X25519MLKEM768` hybrid · Mode: hybrid · Dependency: Cloudflare platform · Milestone: **verify the
-  hybrid group is actually negotiated** (Cloudflare dashboard → SSL/TLS → TLS 1.3 / "Post-quantum" setting, or
-  `openssl s_client -groups` against the workers.dev hostname). One-time check, no code change.
+- Target: `X25519MLKEM768` hybrid · Mode: hybrid · Dependency: Cloudflare platform · Milestone: **DONE (verified
+  2026-12-06, owner host terminal):** `openssl s_client -connect held-in-humanity.c4at.workers.dev:443 -tls1_3
+  -groups X25519MLKEM768` → `Negotiated TLS1.3 group: X25519MLKEM768`, `Verify return code: 0 (ok)`. The edge
+  really serves the FIPS 203 hybrid KEM; no config change needed.
 
 ### R2 — Admin auth & sessions (EmDash transitive crypto) · Classical · Track upstream
 - Asset: admin UI (`/_emdash/admin`), API routes.
@@ -92,8 +93,8 @@ add app-level crypto; the agility story is delegation.
 
 ## 3. Milestones
 
-1. **Now (owner, one-time):** verify X25519MLKEM768 negotiation on the workers.dev hostname (Cloudflare
-   dashboard / `openssl s_client`); set `EMDASH_ENCRYPTION_KEY`; prune stale `data.db.bak-*` files.
+1. **Now (owner, one-time):** ~~verify X25519MLKEM768 negotiation on the workers.dev hostname~~ **done 2026-12-06**;
+   set `EMDASH_ENCRYPTION_KEY` (open); prune stale `data.db.bak-*` files (open, owner deletes).
 2. **Ongoing:** zero-app-crypto policy — new features delegate crypto to EmDash/Cloudflare, never hand-roll;
    re-check EmDash release notes for PQC algorithm support (jose/oslojs/WebAuthn).
 3. **2030 horizon (NIST IR 8547 deprecation):** reassess signatures only if this site grows long-lived signing
@@ -105,4 +106,5 @@ add app-level crypto; the agility story is delegation.
 - [x] Long-lived confidential data prioritized — contact PII: transport already hybrid; at-rest is platform-managed.
 - [x] Algorithms from finalized standards (FIPS 203/204/205 cited; no speculative choices).
 - [x] Hybrid strategy defined (platform-delivered); crypto-agility = delegation + zero hardcoded algorithms.
-- [ ] X25519MLKEM768 verification on the live hostname — **open owner step** (item 1 above).
+- [x] X25519MLKEM768 verification on the live hostname — **verified 2026-12-06** (owner host terminal:
+      negotiated TLS1.3 group X25519MLKEM768, verify return code 0).
