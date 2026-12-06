@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-06T04:37:24.498Z",
-    "gitCommitHash": "c281c1d"
+    "analyzedAt": "2026-12-06T21:34:15.169Z",
+    "gitCommitHash": "42e9808"
   },
   "nodes": [
     {
@@ -651,7 +651,7 @@
       "name": "docs-admin.tsx",
       "filePath": "src/plugins/docs-admin.tsx",
       "layer": "admin-plugins",
-      "lines": 341,
+      "lines": 351,
       "exports": [
         "pages"
       ],
@@ -668,7 +668,7 @@
       "name": "docs.mjs",
       "filePath": "src/plugins/docs.mjs",
       "layer": "admin-plugins",
-      "lines": 184,
+      "lines": 174,
       "exports": [
         "createPlugin",
         "docs"
@@ -858,9 +858,9 @@
       "name": "worker.ts",
       "filePath": "src/worker.ts",
       "layer": "edge-runtime",
-      "lines": 199,
+      "lines": 188,
       "exports": [],
-      "summary": "The Cloudflare Worker entry: wraps EmDash's handler, redirects www and plain http to the https apex, and handles the staging robots rule.  Only handler exports (the default and `PluginBridge`) may be exported from this module: workerd rejec",
+      "summary": "The Cloudflare Worker entry: wraps EmDash's handler, redirects www and plain http to the https apex, and adds the public edge cache + security headers.  Only handler exports (the default and `PluginBridge`) may be exported from this module:",
       "tags": [
         "edge-runtime",
         "ts"
@@ -911,7 +911,7 @@
       "name": "axe.mjs",
       "filePath": "scripts/axe.mjs",
       "layer": "ops-scripts",
-      "lines": 185,
+      "lines": 204,
       "exports": [],
       "summary": "scripts/axe.mjs — axe-core pass over every published route, WCAG 2 A/AA (incl. WCAG 2.1 A/AA) rule sets. Drives chrome-headless-shell over CDP, injects node_modules/axe-core, and reports violations + incomplete per route. Exit 1 on any viol",
       "tags": [
@@ -986,7 +986,7 @@
       "name": "docs-check.mjs",
       "filePath": "scripts/docs-check.mjs",
       "layer": "ops-scripts",
-      "lines": 133,
+      "lines": 143,
       "exports": [
         "runDocsChecks"
       ],
@@ -1081,7 +1081,7 @@
       "name": "cdp.mjs",
       "filePath": "scripts/lib/cdp.mjs",
       "layer": "ops-scripts",
-      "lines": 238,
+      "lines": 254,
       "exports": [
         "launchBrowser"
       ],
@@ -1090,7 +1090,7 @@
         "ops-scripts",
         "mjs"
       ],
-      "complexity": "medium"
+      "complexity": "high"
     },
     {
       "id": "scripts/lib/routes.mjs",
@@ -1305,7 +1305,7 @@
       "name": "nav-behavior.mjs",
       "filePath": "scripts/nav-behavior.mjs",
       "layer": "ops-scripts",
-      "lines": 423,
+      "lines": 479,
       "exports": [],
       "summary": "*",
       "tags": [
@@ -1367,9 +1367,39 @@
       "name": "perf-gate.mjs",
       "filePath": "scripts/release/perf-gate.mjs",
       "layer": "ops-scripts",
-      "lines": 133,
+      "lines": 176,
       "exports": [],
       "summary": "scripts/release/perf-gate.mjs — deterministic perf gate for the live site.  The playbook's Lighthouse step used to be \"run the command, look at the number\" — which left 100 to chance. This gate makes it a checked contract:    node scripts/r",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/release/reindex-search.mjs",
+      "type": "file",
+      "name": "reindex-search.mjs",
+      "filePath": "scripts/release/reindex-search.mjs",
+      "layer": "ops-scripts",
+      "lines": 103,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/release/release.mjs",
+      "type": "file",
+      "name": "release.mjs",
+      "filePath": "scripts/release/release.mjs",
+      "layer": "ops-scripts",
+      "lines": 226,
+      "exports": [],
+      "summary": "scripts/release/release.mjs — the single release entry point.  Runs the whole RELEASE-PLAYBOOK sequence in one terminal:    PRE    test:offline → typecheck → docs:check → build          → serve the production build → full test suite against",
       "tags": [
         "ops-scripts",
         "mjs"
@@ -1382,19 +1412,19 @@
       "name": "smoke.mjs",
       "filePath": "scripts/release/smoke.mjs",
       "layer": "ops-scripts",
-      "lines": 82,
+      "lines": 78,
       "exports": [
         "expectStatus",
         "missingTitle",
         "editorMarkup",
-        "noindexOnLiveHost"
+        "indexingMode"
       ],
       "summary": "scripts/release/smoke.mjs — read-only live check of a deployed (or preview) copy. One pass/fail line per check; exits 1 on any failure. Usage: pnpm run smoke --url <base>   (default http://127.0.0.1:3000)  The check functions are pure (stat",
       "tags": [
         "ops-scripts",
         "mjs"
       ],
-      "complexity": "medium"
+      "complexity": "low"
     },
     {
       "id": "scripts/release/verify.mjs",
@@ -1447,7 +1477,7 @@
       "name": "snapshot.mjs",
       "filePath": "scripts/snapshot.mjs",
       "layer": "ops-scripts",
-      "lines": 170,
+      "lines": 177,
       "exports": [],
       "summary": "scripts/snapshot.mjs — server-rendered HTML snapshot test.  Fetches every published route from a running server and compares the HTML against committed baselines (scripts/baselines/html/). Catches structural regressions: missing blocks, dro",
       "tags": [
@@ -2508,6 +2538,8 @@
         "scripts/puck/check.mjs",
         "scripts/release/audit-seo-perf.mjs",
         "scripts/release/perf-gate.mjs",
+        "scripts/release/reindex-search.mjs",
+        "scripts/release/release.mjs",
         "scripts/release/smoke.mjs",
         "scripts/release/verify.mjs",
         "scripts/repo-map/build-graph.mjs",
