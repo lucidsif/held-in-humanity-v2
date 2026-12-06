@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Handoff for Held in Humanity: what was done to turn the WordPress site into an accessible, fast, findable, secure EmDash site, why it was done, and how Liz can own and keep it working.">
+<meta name="description" content="Handoff for Held in Humanity: what was done to turn the WordPress site into an accessible, fast, findable, secure EmDash site — the accessibility repairs made on WordPress first, then the rebuild that kept them — why it was done, and how Liz can own and keep it working.">
 <title>Held in Humanity — handoff &amp; keep-going guide for Liz</title>
 <style>
   :root {
@@ -172,7 +172,7 @@
   <section id="story" aria-labelledby="story-h">
     <h2 id="story-h">How this all started</h2>
     <p>Held in Humanity exists to help autistic and disabled people access support, connection, and healing. That is why your website had to be accessible — not because it is a fashionable requirement, but because the site <em>is</em> part of the service. A person who cannot use the site cannot use the work.</p>
-    <p>The original site ran on WordPress, built from a theme with accessibility issues: things that worked fine for some people were broken or invisible to others. This project moved the site to <strong>EmDash</strong> (a modern, accessibility-first CMS built into a fast website), rebuilt its design around your words, fixed the accessibility holes, made it load fast on slow phones, made it easier to find in search, and made it simple for you to edit without hiring an expert.</p>
+    <p>The original site ran on WordPress, built from a theme with accessibility issues: things that worked fine for some people were broken or invisible to others. The first round of work fixed what it could <em>on WordPress itself</em> — a dedicated accessibility layer built on top of the theme. Only then did this project move the site to <strong>EmDash</strong> (a modern, accessibility-first CMS built into a fast website), rebuilding every page while deliberately carrying those accessibility repairs over, and making the site load fast on slow phones, easier to find in search, and simple for you to edit without hiring an expert.</p>
 
     <ol class="timeline">
       <li>
@@ -180,12 +180,16 @@
         <p class="what"><b>The old site.</b> Built and maintained on WordPress with a theme that had real accessibility gaps — hard to navigate with a keyboard, awkward for some screen readers, and full of jump-links that did not always land where they should.</p>
       </li>
       <li>
+        <span class="when">Before the rebuild · Repairs on WordPress</span>
+        <p class="what"><b>The accessibility layer on the old site.</b> Before anything was moved, the accessibility fixes were made directly on WordPress: a child-theme layer added skip-to-content links, keyboard-friendly menus, visible focus rings, and screen-reader fixes the base theme never had. This is your own original accessibility work — the port later preserves it, never starts over.</p>
+      </li>
+      <li>
         <span class="when">November 2026 · Port started</span>
-        <p class="what"><b>Rebuilt on EmDash.</b> Every page was rebuilt as plain, readable website content. The look was re-measured and re-built from scratch so the site's design actually followed your words.</p>
+        <p class="what"><b>Rebuilt on EmDash, repairs carried over.</b> Every page was rebuilt as plain, readable website content. The look was re-measured and re-built from scratch so the site's design actually followed your words — and the WordPress accessibility layer was ported into the new build as real, working features, not left behind.</p>
       </li>
       <li>
         <span class="when">November 2026 · Accessibility first</span>
-        <p class="what"><b>The accessibility layer came in.</b> Skip-to-content link, keyboard navigation, visible focus rings, one proper heading per page, correct colour contrast, list semantics for screen readers — all ported from your own original accessibility theme, on purpose.</p>
+        <p class="what"><b>The accessibility layer came in.</b> Skip-to-content link, keyboard navigation, visible focus rings, one proper heading per page, correct colour contrast, list semantics for screen readers — the same fixes you already had on WordPress, re-built properly on the new platform, on purpose.</p>
       </li>
       <li>
         <span class="when">November 2026 · Fast &amp; findable</span>
