@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-06T21:37:24.674Z",
-    "gitCommitHash": "3c47086"
+    "analyzedAt": "2026-12-06T21:45:58.958Z",
+    "gitCommitHash": "75c71a0"
   },
   "nodes": [
     {
@@ -2613,7 +2613,7 @@
         "scripts/release/perf-gate.mjs",
         "scripts/puck/check.mjs"
       ],
-      "summary": "Learn how docs-check, puck-check and the 4x100 perf contract gate every release, plus the read-only verify pipeline."
+      "summary": "Learn how docs-check, puck-check and the release perf gate (performance/accessibility/best-practices required at 100; SEO 100 indexable, 69 noindex — follows the live indexing mode) gate every release, plus the read-only verify pipeline."
     }
   ]
 }
