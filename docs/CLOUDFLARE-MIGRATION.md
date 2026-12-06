@@ -152,3 +152,28 @@ Production state after the workers.dev claim + import (2026-11-30): schema seede
 - [x] Shipped since the 2026-12-04 deploy: adaptive SEO perf contract (SEO requirement 100 indexable / 69 noindex — `42e9808`), `pnpm release` one-command pipeline (`bf9f168`), knowledge-graph auto-rebuild (pre-commit hook + `graph:check` test guard — `75c71a0`), reindex-search script (`cc30557`), Puck rich-text role removal (`bb8abf5`), deterministic test teardown (`29fc77a`, `6458050`), docs/orientation passes.
 - [x] Live verification 2026-12-06: smoke PASS, audit "PASS: 0 SEO/Performance issues found", perf gate PASS — mobile + desktop, 2 warm runs each, performance/accessibility/best-practices 100 everywhere, SEO 69 (noindex/staging contract, read from the live page). Indexing mode: still `site:staging`; launch = flip it off in the admin.
 - [x] publish-broker enrollment: `held-in-humanity-emdash` registered (private, `main` only) with its Cloudflare target (worker `held-in-humanity`, `production` env). Card-gated broker deploys are unblocked — the guard requires the exact 15-key echo (all `_PB_CF_EX` keys present, `branch`/`databaseId` as explicit nulls, no extras).
+
+## History scrub (2026-12-06) — local rewritten, GitHub purge pending
+
+What the scrub removed: `git filter-repo` (commit `34929fc`, "backup-DB filter-repo") rewrote the entire history to strip two WP-port database backup blobs that lived in the old history — `data.db.bak.famfigure` and `data.db.bak.tealtags`, added in old commit `54b6a65` (2026-12-04) and still present at the old remote tip. Each is a ~2.5 MB SQLite 3 dump of a WordPress-port database: client page content, user records, and password hashes. The rewritten lineage never contains them at any commit; the working `data.db` was always gitignored and untracked. Everything else in history is identical apart from remapped commit citations.
+
+State: local `main` is the post-scrub lineage; `origin/main` still points at the pre-scrub tip (`be10ec3`), so the two have diverged (93 old commits vs 97 rewritten twins) and no fast-forward push can reconcile them — publish-broker refuses `non-fast-forward`, by design.
+
+### Sync + purge steps (owner)
+
+1. **Force-push the scrubbed history** (owner terminal; the broker's fast-forward-only guard cannot do this):
+   ```bash
+   git push --force-with-lease origin main
+   ```
+   `--force-with-lease` fails safely if the remote moved since the last fetch.
+2. **A force-push does NOT delete the old objects.** Until GitHub's housekeeping GC runs (timing not guaranteed, historically weeks+), the pre-scrub commits — including the two SQLite backups — remain reachable on GitHub by their old SHA URLs (`github.com/.../commit/54b6a65…`). The repo is private, so exposure is limited to people with access, but the scrub exists precisely so that content should not persist.
+3. **Guaranteed purge — delete and re-push** (recommended for a private repo with no forks/PRs/issues to keep):
+   - GitHub → repo → **Settings → General → Danger Zone → Delete this repository**.
+   - Recreate a private repo with the **same name** under the same owner.
+   - Re-push: `git push -u origin main` (the remote URL is unchanged).
+   - Re-check repo settings that don't survive recreation: branch protection on `main`, topics/description, any webhooks.
+   - Confirm: the old commit URL (`…/commit/54b6a65…`) now 404s.
+4. **Alternative if anything on the remote must be kept** (issues, PR history, stars): keep the repo, force-push as in step 1, then ask GitHub Support to purge unreachable objects — https://support.github.com/contact → *Repository* → *Delete a repository / remove sensitive data*. Not guaranteed and slow; state the SHA `54b6a65` and the file names.
+5. **After the purge**, tick this checkbox and record the date + method (delete-recreate vs support ticket).
+
+Local residue (harmless, no action needed): `.git/filter-repo/` metadata and the old commit-map stay in the local `.git` (never pushed); the `data.db` rollback artifact remains on disk, gitignored.
