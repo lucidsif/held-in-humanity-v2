@@ -218,5 +218,43 @@ const graph = {
 };
 
 fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(outPath, JSON.stringify(graph, null, 2) + "\n", "utf8");
-console.log("Wrote " + rel(outPath) + ": " + nodes.length + " nodes, " + edges.length + " edges, " + layers.length + " layers, " + tour.length + " tour steps (commit " + graph.project.gitCommitHash + ")");
+
+// --check: verify the committed graph matches a fresh build of the working
+// tree (ignoring the volatile analyzedAt / gitCommitHash stamps). Exits 0 when
+// skipped: with a dirty tree under the scanned paths a fresh build reflects
+// uncommitted edits, not the committed state — the pre-commit hook rebuilds
+// then, and tests/graph.test.mjs guards the clean-tree case.
+if (process.argv.includes("--check")) {
+	const scanned = ["src", "plugins", "scripts", "astro.config.mjs", "wrangler.jsonc", "seed/seed.json"];
+	const dirty = execFileSync("git", ["status", "--porcelain", "--", ...scanned], { cwd: root, encoding: "utf8" }).trim();
+	if (dirty) {
+		console.log("graph-check: skipped — working tree dirty under scanned paths; the pre-commit hook rebuilds at commit time");
+		process.exit(0);
+	}
+	const stable = (g) => {
+		const c = structuredClone(g);
+		delete c.project.analyzedAt;
+		delete c.project.gitCommitHash;
+		return JSON.stringify(c, null, 2);
+	};
+	if (!fs.existsSync(outPath)) {
+		console.error("graph-check: FAILED — .understand-anything/knowledge-graph.json is missing. Run: pnpm graph:build");
+		process.exit(1);
+	}
+	let committed;
+	try {
+		committed = JSON.parse(fs.readFileSync(outPath, "utf8"));
+	} catch (err) {
+		console.error("graph-check: FAILED — committed graph is not valid JSON: " + err.message);
+		process.exit(1);
+	}
+	if (stable(committed) === stable(graph)) {
+		console.log("graph-check: PASS — knowledge graph matches the working tree");
+	} else {
+		console.error("graph-check: FAILED — knowledge graph is stale. Run: pnpm graph:build");
+		process.exit(1);
+	}
+} else {
+	fs.writeFileSync(outPath, JSON.stringify(graph, null, 2) + "\n", "utf8");
+	console.log("Wrote " + rel(outPath) + ": " + nodes.length + " nodes, " + edges.length + " edges, " + layers.length + " layers, " + tour.length + " tour steps (commit " + graph.project.gitCommitHash + ")");
+}

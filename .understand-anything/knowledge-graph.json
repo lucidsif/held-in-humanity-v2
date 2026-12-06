@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-06T21:34:15.169Z",
-    "gitCommitHash": "42e9808"
+    "analyzedAt": "2026-12-06T21:37:24.674Z",
+    "gitCommitHash": "3c47086"
   },
   "nodes": [
     {
@@ -1447,14 +1447,14 @@
       "name": "build-graph.mjs",
       "filePath": "scripts/repo-map/build-graph.mjs",
       "layer": "ops-scripts",
-      "lines": 223,
+      "lines": 261,
       "exports": [],
       "summary": "Deterministic knowledge-graph generator for held-in-humanity-emdash. Outputs Understand-Anything-compatible `.understand-anything/knowledge-graph.json` with exact file nodes, exported symbols, real import edges, architectural layers, and a ",
       "tags": [
         "ops-scripts",
         "mjs"
       ],
-      "complexity": "medium"
+      "complexity": "high"
     },
     {
       "id": "scripts/reseed-local-content.mjs",

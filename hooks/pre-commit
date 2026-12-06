@@ -1,0 +1,7 @@
+#!/bin/sh
+# Auto-rebuild the knowledge graph when a commit touches scanned sources.
+# Deterministic, <100ms; stages the result into the commit being created.
+# Freshness is verified by tests/graph.test.mjs (build-graph.mjs --check).
+if git diff --cached --name-only | grep -Eq '^(src|plugins|scripts)/|^astro\.config\.mjs$|^wrangler\.jsonc$|^seed/seed\.json$'; then
+	node scripts/repo-map/build-graph.mjs >/dev/null && git add .understand-anything/knowledge-graph.json
+fi
