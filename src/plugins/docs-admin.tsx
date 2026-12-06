@@ -100,6 +100,13 @@ const DOCS: DocMeta[] = [
 		description:
 			"Interactive course through the codebase — edge worker, SSR content, the Puck layer, the sandboxed form, checks and releases.",
 	},
+	{
+		key: "performance",
+		title: "Performance — measured budgets, the cache, the gates",
+		audience: "both",
+		description:
+			"What the site spends, the numbers it must stay inside (perf:gate + CI budget), how the edge cache keeps it fast, and what has to stay true when adding a page or a dependency.",
+	},
 ];
 
 const AUDIENCE_LABELS: Record<DocMeta["audience"], string> = {
@@ -177,7 +184,10 @@ function DocsPage() {
 	// doc in place (the iframe can't navigate its own URL).
 	React.useEffect(() => {
 		const handler = (event: MessageEvent) => {
-			if (event.source !== iframeRef.current) return;
+			// event.source is the iframe's contentWindow — compare against that,
+			// not the element (the two are never equal, which silently killed
+			// every doc-map navigation inside the admin iframe).
+			if (!iframeRef.current || event.source !== iframeRef.current.contentWindow) return;
 			const d = event.data;
 			if (d && d.type === "docs:navigate" && typeof d.key === "string" && DOCS.some((x) => x.key === d.key)) {
 				setKey(d.key);

@@ -96,6 +96,12 @@ const DOCS = {
 		description:
 			"Interactive course through the codebase — edge worker, SSR content, the Puck layer, the sandboxed form, checks and releases.",
 	},
+	"performance": {
+		title: "Performance — measured budgets, the cache, the gates",
+		audience: "both",
+		description:
+			"What the site spends, the numbers it must stay inside (perf:gate + CI budget), how the edge cache keeps it fast, and what has to stay true when adding a page or a dependency.",
+	},
 };
 
 // Heavy imports (the raw HTML files) are request-time only — the plugin module
@@ -110,29 +116,13 @@ const htmlRoute = definePluginRoute({
 		if (!doc) {
 			throw new PluginRouteError("NOT_FOUND", "Unknown doc.", 404);
 		}
-		// Static imports so Vite can bundle each raw HTML file.
-		const html =
-			page === "index"
-				? (await import("../../docs/index.html?raw")).default
-				: page === "handoff"
-					? (await import("../../docs/handoff.html?raw")).default
-					: page === "emdash-cms"
-						? (await import("../../docs/emdash-cms.html?raw")).default
-						: page === "visual-editor"
-							? (await import("../../docs/visual-editor.html?raw")).default
-							: page === "security"
-								? (await import("../../docs/security.html?raw")).default
-								: page === "accessibility"
-									? (await import("../../docs/accessibility.html?raw")).default
-									: page === "site-architecture"
-										? (await import("../../docs/site-architecture.html?raw")).default
-										: page === "wp-vs-emdash"
-											? (await import("../../docs/wp-vs-emdash.html?raw")).default
-											: page === "fresh-clone"
-							? (await import("../../docs/fresh-clone.html?raw")).default
-							: page === "course"
-								? (await import("../../docs/course.html?raw")).default
-								: (await import("../../docs/deploy.html?raw")).default;
+		// Glob so Vite bundles every docs/*.html without a ternary arm per doc.
+		const modules = import.meta.glob("../../docs/*.html", { query: "?raw", import: "default" });
+		const key = `../../docs/${page}.html`;
+		if (!modules[key]) {
+			throw new PluginRouteError("NOT_FOUND", "Unknown doc.", 404);
+		}
+		const html = await modules[key]();
 		return { ...doc, html };
 	},
 });

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Performance — the 4×100 Lighthouse contract, the measured numbers against WordPress, and what keeps the site fast.">
+<title>Performance — Held in Humanity</title>
+<style>
+  :root {
+    --navy: #00193e; --cream: #f9f6ef; --white: #ffffff; --teal: #247277; --teal-mint: #dcf0ee;
+    --ink: #00193e; --muted: #3c4858; --line: #e3e0d4; --amber: #ffd66b; --focus: #ffc42e; --ok: #1d7443; --warn: #836000;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; line-height: 1.65; }
+  .wrap { max-width: 880px; margin-inline: auto; padding: 0 20px; }
+  a { color: var(--teal); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+  .site-head { background: var(--navy); color: var(--cream); padding: 24px 0 20px; }
+  .site-head .wrap { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .site-head .brand { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .site-head .tag { font-size: 14px; color: #c9ced6; }
+  nav.stick { position: sticky; top: 0; z-index: 12; background: color-mix(in srgb, var(--cream) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 0; }
+  nav.stick .wrap { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+  nav.stick a { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; padding: 4px 2px; }
+  nav.stick a:hover, nav.stick a:focus-visible { color: var(--navy); border-bottom-color: var(--teal); }
+  main { padding: 40px 0 70px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 800; color: var(--teal); margin: 0 0 4px; }
+  section { scroll-margin-top: 86px; }
+  section + section { margin-top: 48px; }
+  h1 { font-size: clamp(27px, 5vw, 42px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 14px; }
+  h2 { font-size: clamp(21px, 3.4vw, 28px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 12px; border-bottom: 3px solid var(--teal-mint); padding-bottom: 10px; }
+  h3 { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 20px 0 6px; color: var(--navy); }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 46em; }
+  .audience-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; }
+  .audience-tag.plain { background: var(--teal-mint); color: #07575a; border: 1px solid #a9d9d5; }
+  .audience-tag.dev { background: #eef2f7; color: #2b3a4a; border: 1px solid #d6dee8; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff; border: 1px solid var(--line); margin: 0 6px 8px 0; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+  .callout { background: var(--teal-mint); border-left: 5px solid var(--teal); border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .callout p { margin: 0 0 10px; }
+  .callout p:last-child { margin: 0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .tbl th, .tbl td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  .tbl th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .scroll-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  @media (max-width: 720px) { .tbl { min-width: 560px; } }
+  .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+  footer .brand { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+  footer p { color: #c9ced6; font-size: 13.5px; margin: 0 0 6px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="brand">Held in Humanity</span>
+    <span class="tag">Performance — plain + technical</span>
+  </div>
+</header>
+
+<nav class="stick" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#plain">For you</a>
+    <a href="#do">What you should do</a>
+    <a href="#gate">The 4×100 contract</a>
+    <a href="#build">How it stays fast</a>
+    <a href="#numbers">Measured numbers</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <p class="eyebrow">Held in Humanity · performance</p>
+  <h1>Performance — fast on purpose</h1>
+  <p class="lede">The site holds itself to one contract: every Lighthouse score at 100, on both screens, from the public URL. Here is what that means, what the numbers are, and what keeps them honest.</p>
+
+  <div style="margin: 14px 0 6px;">
+    <span class="chip"><span class="dot" aria-hidden="true"></span>100 · mobile Lighthouse</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>100 · desktop Lighthouse</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>LCP 6.5× faster than the WordPress build</span>
+  </div>
+
+  <section id="plain" aria-labelledby="plain-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="plain-h">What "fast" means here</h2>
+    <p>The site is measured the same way a visitor experiences it — with Lighthouse, from the public web address, on a phone-sized screen and a desktop screen. The contract is simple:</p>
+    <ul>
+      <li><strong>Four scores, all 100.</strong> Performance, Accessibility, Best Practices, and SEO — on mobile and desktop. Not "usually", not "close". All four, on both screens, every time we check.</li>
+      <li><strong>Fast where it counts.</strong> The main photo and headline appear in about 1.2 seconds on mobile. The same page took about 7.8 seconds on the old WordPress build.</li>
+      <li><strong>Checked automatically.</strong> The build refuses to treat a change as done until these numbers hold on the live site — not just on a laptop.</li>
+    </ul>
+  </section>
+
+  <section id="do" aria-labelledby="do-h">
+    <span class="audience-tag plain">For you — plain language</span>
+    <h2 id="do-h">What you can do to keep it fast</h2>
+    <ul>
+      <li><strong>Resize photos before uploading.</strong> A photo shown at 1200 pixels wide does not need to be 6000 pixels wide. Smaller images load faster — this is the single biggest thing an editor can do.</li>
+      <li><strong>Don't embed things from elsewhere.</strong> Third-party embeds (videos, maps, social posts) bring their own scripts and trackers. The site deliberately has none — please keep it that way.</li>
+      <li><strong>Trust the layout sections.</strong> The visual editor's blocks are pre-tuned (image sizes, loading behaviour). Changing a block's settings can affect speed; if something starts to feel slow, tell whoever owns the build rather than stacking settings.</li>
+      <li><strong>Report slowness.</strong> If a page feels slow on your phone, say so — "the about page was slow on Tuesday" is useful information.</li>
+    </ul>
+  </section>
+
+  <section id="gate" aria-labelledby="gate-h">
+    <span class="audience-tag dev">For developers</span>
+    <h2 id="gate-h">The 4×100 contract</h2>
+    <p>Run against a live URL:</p>
+    <div class="callout">
+      <p><code>pnpm run perf:gate -- --url &lt;site-url&gt;</code></p>
+      <p><strong>Verdict rule:</strong> two warm Lighthouse runs in each of two viewports (mobile, desktop) — all four scores (Performance, Accessibility, Best Practices, SEO) must be exactly 100 in all four runs. The pass/fail verdict is the four scores and nothing else.</p>
+    </div>
+    <ul>
+      <li><strong>Lab metrics are advisory.</strong> FCP, LCP, TBT, CLS and Speed Index are reported with generous envelopes, but they never fail the gate — the 4×100 rule is the contract. (Envelopes exist so a regression can be spotted in reports; they are not the bar.)</li>
+      <li><strong>Two warm runs, not one.</strong> The first run pays for cold caches and JIT warm-up; the gate reads the warm runs.</li>
+      <li><strong>Live URL only.</strong> The gate runs against the deployed site — a passing local build proves nothing about the edge cache, D1, or the worker.</li>
+      <li><strong>Related gates.</strong> The release pipeline (<code>scripts/release/verify.mjs</code>, see the release-verify skill) runs this alongside the full test suite, the contrast gate, and the SEO/perf live audit (<code>scripts/release/audit-seo-perf.mjs</code>).</li>
+    </ul>
+  </section>
+
+  <section id="build" aria-labelledby="build-h">
+    <span class="audience-tag dev">For developers</span>
+    <h2 id="build-h">How it stays fast</h2>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th>Layer</th><th>What's done</th></tr></thead>
+        <tbody>
+          <tr><td>Edge cache</td><td>Anonymous GETs of public HTML are edge-cached (<code>s-maxage=60</code>, <code>stale-while-revalidate=3600</code>) behind a private, safe allowlist in <code>src/worker.ts</code>; any cookie, admin path, preview flag or explicit no-store bypasses it. Dev (localhost) never caches.</td></tr>
+          <tr><td>Zero framework JS</td><td>The public site ships no React, no hydration, no client framework — components are Astro-rendered HTML. The public bundle is styles + a few KB of form script.</td></tr>
+          <tr><td>Inline CSS</td><td>One inlined stylesheet per page (<code>theme.css</code>, ~28 KB raw / ~6 KB Brotli). No render-blocking external CSS requests.</td></tr>
+          <tr><td>Fonts</td><td>Self-hosted Open Sans, two weights, <code>preload</code>d — no font-host round trip, no layout shift.</td></tr>
+          <tr><td>Images</td><td>WebP throughout, served as immutable static assets (<code>_headers</code>); the hero image is the LCP candidate — eager <code>fetchpriority=high</code>, everything below the fold <code>loading="lazy" decoding="async"</code>.</td></tr>
+          <tr><td>Server</td><td>Pages render from parallel D1 fetches through the Puck renderer in ~39 ms; server-rendered HTML, no <code>getStaticPaths</code> staleness window.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Full mechanical reference: <code>docs/SEO.md</code> — the per-page output contract, the edge-cache/security contract, and the known gaps. This page is the human-facing summary; SEO.md is the technical log of record.</p>
+  </section>
+
+  <section id="numbers" aria-labelledby="numbers-h">
+    <span class="audience-tag dev">For developers</span>
+    <h2 id="numbers-h">Measured numbers (2026-12-05)</h2>
+    <p>Same codebase, same hosting approach — the WordPress build vs this build, both audited with Lighthouse:</p>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th>Metric</th><th>WordPress (Hestia)</th><th>EmDash build</th><th>Delta</th></tr></thead>
+        <tbody>
+          <tr><td>Mobile performance score</td><td>75</td><td><strong>100</strong></td><td>+25</td></tr>
+          <tr><td>Desktop performance score</td><td>74</td><td><strong>100</strong></td><td>+26</td></tr>
+          <tr><td>First Contentful Paint (mobile)</td><td>1.70 s</td><td><strong>1.02 s</strong></td><td>−40.0%</td></tr>
+          <tr><td>Largest Contentful Paint (mobile)</td><td>7.82 s</td><td><strong>1.23 s</strong></td><td>−84.3%</td></tr>
+          <tr><td>Server response (desktop TTFB)</td><td>~0.40 s</td><td>~0.46 s</td><td>honest regression (−13.7%)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><strong>The honest caveat.</strong> Desktop time-to-first-byte got marginally worse (~0.40 s → ~0.46 s): the old WP build served a fully-cached page from a single origin, while this one renders through the edge worker and D1. It's logged, not hidden — and it doesn't touch any score. If it ever does, the 4×100 gate catches it before release.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="brand">Held in Humanity</p>
+      <p>Performance · maintained inside this repo</p>
+    </div>
+    <div>
+      <p>Index: documentation index · Numbers: docs/SEO.md · Contract: release-verify skill</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

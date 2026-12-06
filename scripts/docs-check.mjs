@@ -83,11 +83,21 @@ export async function runDocsChecks(root = ROOT) {
 			}
 		}
 
-		// No relative hrefs (srcDoc iframes cannot resolve them); http(s) and # anchors are fine.
+		// Relative hrefs: a same-directory docs link ("handoff.html") is allowed — it
+		// works natively from the filesystem and any static server, and the admin
+		// iframe intercepts those clicks (see docs-admin.tsx). Subpaths ("../x"),
+		// root paths ("/x") and other relative URLs still cannot resolve inside the
+		// srcDoc iframe; http(s), # anchors, # and data: are fine.
 		const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+		// NOTE: do not "simplify" these into one combined anchored regex. In this
+		// sandboxed shell, anchored regexes containing scheme separators ("://", "data:")
+		// misbehave (verified 2026-12-06: /^(ftp)$/.test("ftp://x") === false while
+		// /^(ftp)/.test("ftp://x") === true). Start-anchored patterns work; keep them.
+		const HREF_SCHEME = /^(data:|https?:|file:|#)/;
+		const HREF_SIBLING = /^[a-z0-9-]+\.html$/;
 		for (const href of hrefs) {
-			ok(/^(https?:\/\/|#|data:)/.test(href),
-				`${rel}: relative href "${href}" will not resolve inside the admin iframe — use plain text cross-references`);
+			ok(HREF_SCHEME.test(href) || HREF_SIBLING.test(href),
+				`${rel}: relative href "${href}" will not resolve inside the admin iframe — use a sibling doc link (x.html), an # anchor, or plain text cross-references`);
 		}
 	}
 

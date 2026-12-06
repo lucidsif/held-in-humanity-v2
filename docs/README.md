@@ -16,10 +16,11 @@ In-admin (served by the docs plugin, admin → **Docs**):
 | `docs/site-architecture.html` | developers | Visual overview: blocks, data flow, commands |
 | `docs/wp-vs-emdash.html` | both | The two builds, side by side — measured: size, LOC, plugins, performance, attack surface |
 | `docs/deploy.html` | both | How to own your deploy: your own Cloudflare account — or your own server |
+| `docs/performance.html` | both | What the site spends, the numbers it must stay inside (perf:gate + CI budget), the edge cache, and what to keep true when adding pages or dependencies |
 | `docs/fresh-clone.html` | both | Take it over yourself: the exact fresh-clone steps — the keys you need, where to get each one, and how |
 | `docs/course.html` | developers | Interactive, self-contained course through the codebase — edge worker, SSR content, Puck layer, sandboxed form, checks & releases (zero CDNs, offline, quiz-gated) |
 
-`docs/index.html` also renders an **Open** column: every row links the **raw HTML** (filesystem — opens anywhere) and the **live admin** (at `/_emdash/admin/plugins/docs/?page=<key>`). The links adapt to how the page is opened — from the filesystem only the file links show; inside the deployed admin only the live links show, and they switch the doc in place via `postMessage` (the iframe cannot navigate its own URL).
+`docs/index.html` renders the doc map with **real relative links** (`handoff.html` &c.): they open natively from the filesystem and from any static server with no JavaScript. Inside the deployed admin the docs load in a sandboxed iframe (`srcDoc`), where a relative href cannot resolve — there the link script posts `docs:navigate` to the parent, which switches the doc in place. If the script never runs, links still work everywhere except that one iframe.
 
 Repo reference (developers/agents — plain-markdown, not served in the admin):
 
@@ -54,7 +55,7 @@ retired doc name is still referenced anywhere in the repo. If it fails, fix the 
 
 1. Write `docs/<topic>.html` following the pattern (see `.agents/skills/in-admin-docs/SKILL.md`).
 2. Register it in `src/plugins/docs.mjs` (route) and `src/plugins/docs-admin.tsx` (DOCS list, audience badge).
-3. Add the guide to the **Open** column of the doc map in `docs/index.html` (one `doc-link--file` + one `doc-link--live` anchor per row, `data-key` matching the route key).
+3. Add the guide to the doc map table in `docs/index.html` (one row: `<a class="doc-link" data-key="<key>" href="<topic>.html">Open</a>`).
 4. Run `pnpm docs:check` — it must pass.
 
 Reuse this tree in future EmDash projects: the skill at `.agents/skills/in-admin-docs/SKILL.md` covers the

@@ -106,20 +106,19 @@
   }
   .ext a.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-  /* Context-aware doc-map links: "Raw file" for the filesystem and
-     "Live admin" for the deployed docs — one link is shown per context. */
+  /* Doc-map links: one real relative href per row — it works from the
+     filesystem and from any static server with no JavaScript at all.
+     Inside the admin iframe the small script at the bottom intercepts the
+     click and switches the doc in the parent instead. */
   .open-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   .doc-link {
     display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px;
     border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em;
     text-decoration: none; white-space: nowrap; border: 1px solid var(--line);
+    color: #07575a; background: #eef4f3; border-color: #cfe3e1;
   }
-  .doc-link--file { color: #07575a; background: #eef4f3; border-color: #cfe3e1; }
-  .doc-link--file:hover { background: #ddeceb; }
-  .doc-link--live { color: var(--cream); background: var(--navy); border-color: var(--navy); }
-  .doc-link--live:hover { background: #002757; }
-  .doc-link--file:focus-visible, .doc-link--live:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .doc-link[hidden] { display: none; }
+  .doc-link:hover { background: #ddeceb; }
+  .doc-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
   .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; }
 
@@ -207,17 +206,18 @@
           <tr><th>Guide</th><th>Audience</th><th>What it covers</th><th>Open</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>This index</strong></td><td><span class="pill pill--both">Both</span></td><td>Start here. Who owns what, the whole doc map, external resources.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="index" data-file="index.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="index" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
-          <tr><td><strong>Handoff &amp; keep-going</strong></td><td><span class="pill pill--edit">Editor</span></td><td>What was done, why, what is live, how to keep the site strong.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="handoff" data-file="handoff.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="handoff" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
-          <tr><td><strong>The CMS behind your site</strong></td><td><span class="pill pill--both">Both</span></td><td>What EmDash is — in plain words, and what's under the hood for the technical parts.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="emdash-cms" data-file="emdash-cms.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="emdash-cms" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
-          <tr><td><strong>The visual editor</strong></td><td><span class="pill pill--both">Both</span></td><td>What you can edit in the admin today (10 locked sections) and how the Puck layer works.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="visual-editor" data-file="visual-editor.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="visual-editor" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
-          <tr><td><strong>Security</strong></td><td><span class="pill pill--both">Both</span></td><td>What keeps the site safe, what you should do, and what the build enforces.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="security" data-file="security.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="security" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
-          <tr><td><strong>Accessibility</strong></td><td><span class="pill pill--both">Both</span></td><td>The accessibility promise, how it is checked, and what she can do.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="accessibility" data-file="accessibility.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="accessibility" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
-          <tr><td><strong>Site architecture</strong></td><td><span class="pill pill--dev">Developers</span></td><td>How pages, blocks, data flow, the admin and the deploy fit together.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="site-architecture" data-file="site-architecture.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="site-architecture" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
-          <tr><td><strong>WordPress vs EmDash</strong></td><td><span class="pill pill--both">Both</span></td><td>The two builds, side by side — measured: size, LOC, plugins, performance, attack surface.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="wp-vs-emdash" data-file="wp-vs-emdash.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="wp-vs-emdash" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
-          <tr><td><strong>Deploy your site yourself</strong></td><td><span class="pill pill--both">Both</span></td><td>Put the site online on your own Cloudflare account — or your own server.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="deploy" data-file="deploy.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="deploy" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
-          <tr><td><strong>Fresh clone — take it over yourself</strong></td><td><span class="pill pill--both">Both</span></td><td>The exact steps to clone, build and deploy the site from scratch — the keys you need, where to get each one, and how to use it.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="fresh-clone" data-file="fresh-clone.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="fresh-clone" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
-          <tr><td><strong>Codebase course — five vertical slices</strong></td><td><span class="pill pill--dev">Developers</span></td><td>An interactive, self-contained course through the codebase — edge worker, Astro SSR, the Puck layer, the sandboxed form, checks and releases.</td><td class="open-cell"><a hidden class="doc-link doc-link--file" data-key="course" data-file="course.html" href="#map" title="Open the raw HTML file — works when the docs are viewed from the filesystem">Raw file</a> <a hidden class="doc-link doc-link--live" data-key="course" href="#map" title="Open the live docs in the admin">Live admin</a></td></tr>
+          <tr><td><strong>This index</strong></td><td><span class="pill pill--both">Both</span></td><td>Start here. Who owns what, the whole doc map, external resources.</td><td class="open-cell"><a class="doc-link" data-key="index" href="index.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>Handoff &amp; keep-going</strong></td><td><span class="pill pill--edit">Editor</span></td><td>What was done, why, what is live, how to keep the site strong.</td><td class="open-cell"><a class="doc-link" data-key="handoff" href="handoff.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>The CMS behind your site</strong></td><td><span class="pill pill--both">Both</span></td><td>What EmDash is — in plain words, and what's under the hood for the technical parts.</td><td class="open-cell"><a class="doc-link" data-key="emdash-cms" href="emdash-cms.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>The visual editor</strong></td><td><span class="pill pill--both">Both</span></td><td>What you can edit in the admin today (10 locked sections) and how the Puck layer works.</td><td class="open-cell"><a class="doc-link" data-key="visual-editor" href="visual-editor.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>Security</strong></td><td><span class="pill pill--both">Both</span></td><td>What keeps the site safe, what you should do, and what the build enforces.</td><td class="open-cell"><a class="doc-link" data-key="security" href="security.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>Accessibility</strong></td><td><span class="pill pill--both">Both</span></td><td>The accessibility promise, how it is checked, and what she can do.</td><td class="open-cell"><a class="doc-link" data-key="accessibility" href="accessibility.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>Site architecture</strong></td><td><span class="pill pill--dev">Developers</span></td><td>How pages, blocks, data flow, the admin and the deploy fit together.</td><td class="open-cell"><a class="doc-link" data-key="site-architecture" href="site-architecture.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>WordPress vs EmDash</strong></td><td><span class="pill pill--both">Both</span></td><td>The two builds, side by side — measured: size, LOC, plugins, performance, attack surface.</td><td class="open-cell"><a class="doc-link" data-key="wp-vs-emdash" href="wp-vs-emdash.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>Deploy your site yourself</strong></td><td><span class="pill pill--both">Both</span></td><td>Put the site online on your own Cloudflare account — or your own server.</td><td class="open-cell"><a class="doc-link" data-key="deploy" href="deploy.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>Performance</strong></td><td><span class="pill pill--both">Both</span></td><td>What the site spends, the numbers it must stay inside (the perf gate), how the edge cache keeps it fast, and what to keep true when adding pages.</td><td class="open-cell"><a class="doc-link" data-key="performance" href="performance.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>Fresh clone — take it over yourself</strong></td><td><span class="pill pill--both">Both</span></td><td>The exact steps to clone, build and deploy the site from scratch — the keys you need, where to get each one, and how to use it.</td><td class="open-cell"><a class="doc-link" data-key="fresh-clone" href="fresh-clone.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
+          <tr><td><strong>Codebase course — five vertical slices</strong></td><td><span class="pill pill--dev">Developers</span></td><td>An interactive, self-contained course through the codebase — edge worker, Astro SSR, the Puck layer, the sandboxed form, checks and releases.</td><td class="open-cell"><a class="doc-link" data-key="course" href="course.html" title="Open this doc — works from the filesystem, a static server, and the admin">Open</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -292,34 +292,19 @@
 </footer>
 
 <script>
-// Doc-map links adapt to how this page is opened.
-//  - From the filesystem (no server): show "Raw file" links pointing at the
-//    .html file next to this index; hide the "Live admin" links.
-//  - Served (the deployed admin, or a web server): show only "Live admin"
-//    links pointing at the deployed docs page. Inside the sandboxed admin
-//    iframe they switch the doc in place via a message to the parent page.
+// The doc-map links are real relative hrefs (handoff.html &c.), so they work
+// from the filesystem and from any static server with no JavaScript.
+// The one context where a relative href cannot resolve is the sandboxed admin
+// iframe (the doc is loaded via srcDoc): there, intercept the click and ask
+// the parent page to switch the doc in place. If this script never runs, the
+// links still navigate natively everywhere except that iframe.
 (function () {
-  var fileContext = location.protocol === "file:";
-  var inIframe = window.parent !== window;
-  document.querySelectorAll(".doc-link").forEach(function (a) {
-    var key = a.getAttribute("data-key");
-    if (a.classList.contains("doc-link--file")) {
-      if (fileContext) {
-        a.href = a.getAttribute("data-file");
-        a.removeAttribute("hidden");
-      }
-    } else {
-      if (!fileContext) {
-        a.href = "/_emdash/admin/plugins/docs/?page=" + encodeURIComponent(key);
-        a.removeAttribute("hidden");
-        if (inIframe) {
-          a.addEventListener("click", function (e) {
-            e.preventDefault();
-            window.parent.postMessage({ type: "docs:navigate", key: key }, "*");
-          });
-        }
-      }
-    }
+  if (window.parent === window) return; // not in the admin iframe — nothing to do
+  document.querySelectorAll("a.doc-link[data-key]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.parent.postMessage({ type: "docs:navigate", key: a.getAttribute("data-key") }, "*");
+    });
   });
 })();
 </script>
