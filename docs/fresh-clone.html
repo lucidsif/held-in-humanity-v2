@@ -184,6 +184,7 @@ cd held-in-humanity-v2
 pnpm install
 pnpm dev</code></div>
     <p>Open <code>http://127.0.0.1:3000</code>. On first boot the seed applies (schema + 12 demo Puck pages). The admin is at <code>/_emdash/admin</code> on the same address. You now have the demo — clearly not the real site.</p>
+    <p><code>pnpm install</code> also runs <code>prepare</code>, which points git at the repo's <code>hooks/</code> directory — that turns on the pre-commit hook keeping <code>.understand-anything/knowledge-graph.json</code> fresh automatically. If an install ever skips it, <code>pnpm run prepare</code> is the one-liner that fixes it.</p>
 
     <h3>Step 2 — Get the real content (two routes)</h3>
     <p><b>Route A — you're on the owner's machine</b> (it has <code>data.db</code> and <code>.wrangler/state</code>):</p>
@@ -210,7 +211,9 @@ BASE=http://127.0.0.1:4173 pnpm test</code></div>
 (steps 1–3 in "From a fresh clone to the real site").
 
 - pnpm install, then start the demo with pnpm dev and confirm it boots on
-  127.0.0.1:3000 (the seed applies on first boot).
+  127.0.0.1:3000 (the seed applies on first boot). If pnpm install did not
+  run the prepare script, run pnpm run prepare once — it enables the
+  pre-commit hook that keeps the knowledge graph fresh.
 - Ask me which content route applies to me: Route A (I'm on the owner's
   machine — node scripts/import-local-content.mjs) or Route B (pull from
   production — needs EMDASH_TOKEN from the live admin; dry-run first, show

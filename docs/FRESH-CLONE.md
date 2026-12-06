@@ -43,6 +43,8 @@ pnpm dev          # http://127.0.0.1:3000 (admin at /_emdash/admin)
 
 That is it. No seed step, no import — the seed applies on first boot when the database is empty.
 
+`pnpm install` also runs the `prepare` script, which sets `git config core.hooksPath hooks` — the pre-commit hook that rebuilds `.understand-anything/knowledge-graph.json` whenever a commit touches `src/`, `plugins/`, `scripts/`, the Astro config, or the seed. A no-op install can skip it; `pnpm run prepare` is the one-liner that turns it on (the offline test suite fails on graph drift meanwhile).
+
 ### 2. Get the real client site locally
 
 The real content is not in the repo — it lives in the owner's local D1 (`.wrangler/state`) and, on the owner's machine, in `data.db` (the WP-port rollback artifact). If you have shell access to that machine, the recreation path is:
