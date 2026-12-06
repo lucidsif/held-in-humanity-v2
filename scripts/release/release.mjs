@@ -31,7 +31,7 @@
 //                       (old handoff behaviour)
 //
 // Exit codes: 0 = everything that ran passed, 1 = a step failed, 2 = usage.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
 import { createServer } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -161,6 +161,14 @@ function cleanupPreview() {
 		previewChild.kill("SIGTERM");
 		previewChild = null;
 	}
+	// Best-effort: astro 7's preview daemon can detach from the npx wrapper
+	// (e.g. a slow cold start), survive the kill, and hold the lock for the
+	// next run. `astro preview stop` clears it when called from the context
+	// that started it (the owner's terminal); from a sandbox it gets
+	// permission-denied, which is harmless here.
+	try {
+		spawnSync("npx", ["astro", "preview", "stop"], { cwd: ROOT, stdio: "ignore", timeout: 15_000 });
+	} catch {}
 }
 process.on("exit", cleanupPreview);
 process.on("SIGINT", () => {
