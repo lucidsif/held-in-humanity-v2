@@ -67,8 +67,11 @@ add app-level crypto; the agility story is delegation.
 - Git remote: GitHub over HTTPS (GitHub's edge already serves PQ-hybrid TLS). No GitHub Actions; deploy is
   owner-run `pnpm run deploy` → `wrangler deploy` over TLS to Cloudflare.
 - Supply-chain guards present: `minimumReleaseAge: 1440`, `blockExoticSubdeps: true`, patched
-  `sanitize-html@2.18.1` (`pnpm-workspace.yaml`). Caveat: `@emdash-cms/*` packages are exempt from the release
-  cooldown — upstream compromise would bypass it (known, accepted; same class as any trusted-framework risk).
+  `sanitize-html@2.18.1` (`pnpm-workspace.yaml`). `pnpm audit` (2026-12-06) found 8 transitive vulns
+  (1 critical / 6 high / 1 moderate) in `dompurify`, `ws`, `cross-spawn`, `happy-dom` — all on the prod
+  dependency path via emdash/puck/miniflare; fixed with `overrides` in `pnpm-workspace.yaml`
+  (dompurify 3.5.1, ws 8.23.1, cross-spawn 7.1.2, happy-dom 21.0.4), audit now clean. Caveat: `@emdash-cms/*`
+  packages are exempt from the release cooldown — upstream compromise would bypass it (known, accepted; same class as any trusted-framework risk).
 - Action: none.
 
 ### Negative findings (verified, worth keeping)

@@ -15,8 +15,17 @@ minimumReleaseAgeExclude:
 blockExoticSubdeps: true
 
 # Pin the beta runtime chain out of @astrojs/check; astro2tsx pins 1.11.3.
+# Security bumps from `pnpm audit` (2026-12-06: 1 critical / 6 high / 1 moderate,
+# all transitive through emdash / puck / miniflare on the prod dependency path).
+# Patched releases predate the 24h minimumReleaseAge cooldown, so overrides
+# install cleanly. Re-check after each emdash/puck upgrade — these are overrides,
+# not upstream fixes; drop an override when the parent ships the patched version.
 overrides:
   "@emnapi/runtime": "1.11.3"
+  dompurify: "3.5.1" # @emdash-cms/admin XSS sanitizer — critical+high GHSA-qm7q-q8h9-jg8q et al.
+  ws: "8.23.1" # miniflare / wrangler toolchain
+  cross-spawn: "7.1.2" # @modelcontextprotocol/sdk via emdash (7.0.6 advisories)
+  happy-dom: "21.0.4" # @puckeditor/core / @tiptap/html (<=20.14.6 + <=21.0.3 advisories)
 
 # Patch sanitize-html (dep of emdash): postcss pulls in Node's path module, which is
 # unavailable in Cloudflare Workers. EmDash never enables parseStyleAttributes there,
