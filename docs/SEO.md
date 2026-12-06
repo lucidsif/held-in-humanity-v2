@@ -117,7 +117,7 @@ automatically via the same wiring) without touching code.
 - Live URL: **https://held-in-humanity.c4at.workers.dev** (workers.dev-only;
   apex `heldinhumanity.com` stays owner-deferred).
 - Latest deploy: **version `d60ced56-a640-4d10-9978-aa861f0fd917`**
-  (2026-12-03, commit `b8f2c90` + skill cut `9dd7910`): SEO/perf pass —
+  (2026-12-03, commit `e79606e` + skill cut `6472544`): SEO/perf pass —
   worker `src/worker.ts` strips the staging noindex on the workers.dev
   deploy host, inline CSS (`build.inlineStylesheets: "always"`), font
   preloads, WebP media, immutable `_headers` (incl. favicons),
@@ -135,7 +135,7 @@ automatically via the same wiring) without touching code.
   description maxLength 160, puck_data `puck:canvas` widget, titleField,
   supports) — the CLI path under-specifies the collection; see
   SITE-ARCHITECTURE.md § "Registering `visual_pages`".
-- Previous deploy: version `96281821-19e0-4e69-b1db-9f9d38b7fb2a` (ac351af,
+- Previous deploy: version `96281821-19e0-4e69-b1db-9f9d38b7fb2a` (5ec0515,
   shared share card, width/height, Organization JSON-LD, `/homepage-2`
   redirect, `public/_headers`) — superseded.
 - `site:staging` is `true` and `EMDASH_SITE_URL` is still the workers.dev URL — **both correct for a workers.dev-only deploy**.

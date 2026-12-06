@@ -4,7 +4,7 @@ One page for a new dev (or someone not technical) who needs to bring this site u
 
 **What this is:** the Held in Humanity website — a server-rendered Astro + EmDash site on Cloudflare Workers. All content lives in the CMS database (D1); the site is built from it; a React admin at `/_emdash/admin` edits content, media, pages and contact messages. Everything below is the real pipeline, not a description of an ideal one.
 
-**Status (2026-12-05):** fresh-clone fixes + all 13 top-level paths pushed to `origin/main` (`69189f1`). The owner went with **Path A**: `public/media/*` restored in the repo — do not delete them; they serve the images with zero production-media migration. Architecture doc: `docs/SITE-ARCHITECTURE.md` and the in-admin **Architecture** page in the admin (`/_emdash/admin/plugins/docs/`).
+**Status (2026-12-05):** fresh-clone fixes + all 13 top-level paths pushed to `origin/main` (`38d4a41`). The owner went with **Path A**: `public/media/*` restored in the repo — do not delete them; they serve the images with zero production-media migration. Architecture doc: `docs/SITE-ARCHITECTURE.md` and the in-admin **Architecture** page in the admin (`/_emdash/admin/plugins/docs/`).
 
 ---
 
