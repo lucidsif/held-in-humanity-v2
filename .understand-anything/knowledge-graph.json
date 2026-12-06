@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-06T21:45:58.958Z",
-    "gitCommitHash": "75c71a0"
+    "analyzedAt": "2026-12-06T22:20:58.080Z",
+    "gitCommitHash": "c2f1655"
   },
   "nodes": [
     {
@@ -1397,14 +1397,14 @@
       "name": "release.mjs",
       "filePath": "scripts/release/release.mjs",
       "layer": "ops-scripts",
-      "lines": 226,
+      "lines": 278,
       "exports": [],
       "summary": "scripts/release/release.mjs — the single release entry point.  Runs the whole RELEASE-PLAYBOOK sequence in one terminal:    PRE    test:offline → typecheck → docs:check → build          → serve the production build → full test suite against",
       "tags": [
         "ops-scripts",
         "mjs"
       ],
-      "complexity": "medium"
+      "complexity": "high"
     },
     {
       "id": "scripts/release/smoke.mjs",

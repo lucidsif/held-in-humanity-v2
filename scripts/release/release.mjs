@@ -31,14 +31,34 @@
 //                       (old handoff behaviour)
 //
 // Exit codes: 0 = everything that ran passed, 1 = a step failed, 2 = usage.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { createServer } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
 import { resolve } from "node:path";
+import fs from "node:fs";
 
 const ROOT = resolve(import.meta.dirname, "..", "..");
 const DEFAULT_LIVE_URL = "https://held-in-humanity.c4at.workers.dev";
+
+// ---------- run log ----------
+// Every run is tee'd to .scratch/release-<stamp>.log (ANSI stripped) so the
+// full transcript — especially the wrangler deploy output carrying the new
+// version ID — survives terminal truncation, scrollback loss, and agent
+// output caps. .scratch/ is gitignored.
+const LOG_STAMP = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+const LOG_PATH = resolve(ROOT, ".scratch", `release-${LOG_STAMP}.log`);
+fs.mkdirSync(resolve(ROOT, ".scratch"), { recursive: true });
+const logStream = fs.createWriteStream(LOG_PATH, { flags: "a" });
+const stripAnsi = (s) => String(s).replace(/\x1b\[[0-9;]*m/g, "");
+// Tee this process's own output (console.log/header/fail) into the log.
+for (const stream of [process.stdout, process.stderr]) {
+	const orig = stream.write.bind(stream);
+	stream.write = (chunk, ...rest) => {
+		logStream.write(stripAnsi(typeof chunk === "string" ? chunk : chunk.toString()));
+		return orig(chunk, ...rest);
+	};
+}
 
 const argv = process.argv.slice(2);
 function flag(name) {
@@ -72,19 +92,38 @@ function fail(label, err) {
 	console.error(`\n\x1b[31mRELEASE STOPPED: ${label} failed.\x1b[0m`);
 	console.error(err && err.message ? err.message : String(err));
 	console.error("Fix the cause and re-run from the same point. Do not ship red checks.");
+	console.error(`Full run log: ${LOG_PATH}`);
 	process.exit(1);
 }
+// Streaming run: child output is echoed live to the terminal AND appended to
+// the run log (spawnSync+inherit would bypass the log — the wrangler deploy
+// version ID lives exactly in that child output). Returns a promise.
 function run(cmd, args, opts = {}) {
 	console.log(`\n$ ${cmd} ${args.join(" ")}`);
-	const r = spawnSync(cmd, args, {
-		cwd: ROOT,
-		stdio: "inherit",
-		env: process.env,
-		shell: false,
-		...opts,
+	const env = opts.env ?? process.env;
+	// Children now see a pipe, not a TTY; keep their colors when the owner
+	// runs this interactively.
+	const runEnv = process.stdin.isTTY ? { ...env, FORCE_COLOR: env.FORCE_COLOR ?? "1" } : env;
+	return new Promise((res, rej) => {
+		const child = spawn(cmd, args, {
+			cwd: ROOT,
+			shell: false,
+			stdio: ["inherit", "pipe", "pipe"],
+			...opts,
+			env: runEnv,
+		});
+		const echo = (buf, stream) => {
+			// stream.write is the log-tee from the setup above — don't also
+			// write to logStream here or every line lands twice.
+			stream.write(buf);
+		};
+		if (child.stdout) child.stdout.on("data", (b) => echo(b, process.stdout));
+		if (child.stderr) child.stderr.on("data", (b) => echo(b, process.stderr));
+		child.on("error", (e) => rej(new Error(`${cmd} failed to launch: ${e.message}`)));
+		child.on("close", (status) =>
+			status === 0 ? res() : rej(new Error(`${cmd} exited ${status}`)),
+		);
 	});
-	if (r.error) throw new Error(`${cmd} failed to launch: ${r.error.message}`);
-	if (r.status !== 0) throw new Error(`${cmd} exited ${r.status}`);
 }
 function ask(question) {
 	const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -131,16 +170,16 @@ process.on("SIGINT", () => {
 
 async function preflight() {
 	header("PRE 1/5 — offline tests");
-	run("pnpm", ["test:offline"]);
+	await run("pnpm", ["test:offline"]);
 
 	header("PRE 2/5 — typecheck");
-	run("pnpm", ["typecheck"]);
+	await run("pnpm", ["typecheck"]);
 
 	header("PRE 3/5 — docs guard");
-	run("pnpm", ["docs:check"]);
+	await run("pnpm", ["docs:check"]);
 
 	header("PRE 4/5 — production build");
-	run("pnpm", ["build"]);
+	await run("pnpm", ["build"]);
 
 	if (skipPreview) {
 		header("PRE 5/5 — preview suite: SKIPPED (--skip-preview)");
@@ -157,15 +196,26 @@ async function preflight() {
 		console.log(`Starting astro preview on ${base} ...`);
 		previewChild = spawn("npx", ["astro", "preview", "--port", String(port), "--host", "127.0.0.1"], {
 			cwd: ROOT,
-			stdio: ["ignore", "pipe", "inherit"],
+			stdio: ["ignore", "pipe", "pipe"],
 		});
+		// Drain the child's output into the run log + terminal: an undrained
+		// pipe both hides the real startup error and can wedge the child.
+		for (const [stream, out] of [[previewChild.stdout, process.stdout], [previewChild.stderr, process.stderr]]) {
+			stream.on("data", (b) => {
+				out.write(b);
+			});
+		}
 		if (!(await waitForServer(base))) {
 			cleanupPreview();
-			throw new Error(`preview server never came up on ${base}`);
+			throw new Error(
+				`preview server never came up on ${base} — check the run log above; a stale daemon\n` +
+					`(\`npx astro preview status\`) can block a new server. Workaround: verify\n` +
+					`against a running one with --base <url>.`,
+			);
 		}
 	}
 	try {
-		run("pnpm", ["test"], { env: { ...process.env, BASE: base } });
+		await run("pnpm", ["test"], { env: { ...process.env, BASE: base } });
 	} finally {
 		if (!externalBase) cleanupPreview();
 	}
@@ -174,13 +224,13 @@ async function preflight() {
 // ---------- POST ----------
 async function postDeploy() {
 	header(`POST 1/2 — live verification (smoke + audit) of ${liveUrl}`);
-	run("node", [resolve(ROOT, "scripts/release/verify.mjs"), "--url", liveUrl]);
+	await run("node", [resolve(ROOT, "scripts/release/verify.mjs"), "--url", liveUrl]);
 
 	if (noPerfGate) {
 		header("POST 2/2 — perf gate: SKIPPED (--no-perf-gate)");
 	} else {
 		header(`POST 2/2 — perf gate (lighthouse 4x100, both viewports) on ${liveUrl}`);
-		run("pnpm", ["run", "perf:gate", "--", "--url", liveUrl]);
+		await run("pnpm", ["run", "perf:gate", "--", "--url", liveUrl]);
 	}
 
 	header("Close the loop (manual — assistant or owner)");
@@ -194,6 +244,7 @@ async function postDeploy() {
 // ---------- main ----------
 (async () => {
 	console.log(`held-in-humanity release sequence (mode: ${mode}${interactive ? ", interactive" : ""})`);
+	console.log(`Full run log: ${LOG_PATH}`);
 	try {
 		if (mode !== "post") await preflight();
 		if (mode === "pre") {
@@ -213,12 +264,13 @@ async function postDeploy() {
 					process.exit(0);
 				}
 			}
-			run("pnpm", ["run", "deploy"]);
+			await run("pnpm", ["run", "deploy"]);
 		} else if (mode === "full") {
 			console.log("\nNote: no deploy in this run (non-interactive, or --no-deploy). Verifying the current live site.");
 		}
 		await postDeploy();
 		header("RELEASE COMPLETE");
+		console.log(`Full run log: ${LOG_PATH}`);
 		process.exit(0);
 	} catch (err) {
 		fail(mode === "post" ? "live verification" : "pre-flight", err);

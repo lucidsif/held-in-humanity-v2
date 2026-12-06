@@ -6,6 +6,8 @@ The repeatable path from a green working tree to a verified production deploy. T
 
 `scripts/release/release.mjs` runs the whole sequence below in one terminal: pre-flight → preview suite → **owner-confirmed deploy** (`pnpm run deploy`, run in place after you press Enter) → live verification (smoke + audit + perf gate) → prints the close-the-loop checklist. The deploy is the one owner-only step: it runs only when the owner confirms the prompt (interactive) or passes `--deploy` explicitly — a non-interactive run (the assistant path) never deploys. Phases can also be run alone: `--pre` (preflight only), `--post --url <live>` (verification only), `--base <url>` (use an already-running preview server), `--skip-preview`, `--no-perf-gate`, `--no-deploy` (skip the deploy, verify the current live site). The numbered steps below remain the reference for what each phase does and why.
 
+**Every run is logged** to `.scratch/release-<timestamp>.log` (full transcript, ANSI stripped — including the wrangler deploy output with the new version ID, so the close-the-loop record never depends on terminal scrollback). The path is printed at start, on failure, and at completion. If the pre-flight's preview step times out, check the log: a stale `astro preview` daemon (`npx astro preview status`) blocks a new server; verify against a running one with `--base <url>` instead.
+
 ## 1. Pre-flight (assistant)
 
 ```bash
