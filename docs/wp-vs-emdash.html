@@ -159,12 +159,12 @@
         <thead><tr><th scope="col">Metric</th><th scope="col">WordPress (exact Local Sites clone)</th><th scope="col">EmDash (this site)</th></tr></thead>
         <tbody>
           <tr><td>Whole-repo code</td><td><span class="num">2,916,638</span> lines (1,344,842 PHP · 369,078 CSS · 1,202,718 JS) across 11,112 files</td><td><span class="num">~18,500</span> lines hand-written (src 7,900 · scripts 6,830 · tests 610 · seed 2,780 · configs ~340) across ~130 files; ~17,000 more auto-generated Cloudflare types excluded</td></tr>
-          <tr><td>Core (WordPress engine)</td><td><span class="num">~1.8M</span> lines — wp-includes (2,729 files, 1,556,177) + wp-admin (593 files, 248,876) + 16 root files</td><td><span class="num">0</span> — no CMS core; Astro + EmDash are the engine (~130 deps, lockfile-pinned)</td></tr>
+          <tr><td>Core (WordPress engine)</td><td><span class="num">1,810,113</span> lines — wp-includes (2,729 files, 1,556,177) + wp-admin (593 files, 248,876) + 16 root files (5,060)</td><td><span class="num">0</span> — no CMS core; Astro + EmDash are the engine (~130 deps, lockfile-pinned)</td></tr>
           <tr><td>Theme (parent)</td><td><span class="num">112,169</span> lines across 427 files (45,719 PHP · 56,192 CSS · 10,258 JS), incl. 11,799 vendored PHP; lockfile 726 packages (3 prod / 723 dev)</td><td><span class="num">—</span> theme is code in <code>src/</code> (~7,900 lines)</td></tr>
-          <tr><td>Custom code</td><td><span class="num">~5,100</span> — hestia-child (21 files, 4,852 lines) + 2 mu-plugins (270)</td><td><span class="num">~18,500</span> — the whole repo is owned code</td></tr>
-          <tr><td>Plugins</td><td><span class="num">15</span> installed (5 carry visible features: wpforms-lite, siteorigin-panels, so-widgets-bundle, wp-accessibility, hover-effects), <span class="num">975,057</span> lines across 5,217 files</td><td><span class="num">5</span> plugins — 4 native (docs, visual-editor, email, puck) + 1 sandboxed (contact)</td></tr>
+          <tr><td>Custom code</td><td><span class="num">5,122</span> — hestia-child (21 files, 4,852 lines) + 2 mu-plugins (270 lines; one first-party <code>preload-textdomains</code>, one third-party <code>Flywheel Live Link Helper</code>)</td><td><span class="num">~18,500</span> — the whole repo is owned code</td></tr>
+          <tr><td>Plugins</td><td><span class="num">15</span> installed — <strong>all third-party</strong> (none official, none first-party), <span class="num">975,057</span> lines across 5,217 files; 5 carry visible features (wpforms-lite, siteorigin-panels, so-widgets-bundle, wp-accessibility, hover-effects)</td><td><span class="num">5</span> plugins — <strong>3 first-party</strong> (docs, visual-editor, contact-form — 1,039 lines in-repo) + <strong>1 official</strong> (email, <code>@emdash-cms/cloudflare</code>) + <strong>1 third-party</strong> (puck, 0.3.0)</td></tr>
           <tr><td>Themes installed</td><td><span class="num">6</span> (hestia, hestia-child, twentytwentyfive/four/three/two) — 4 are stock defaults, unused</td><td><span class="num">1</span> (this repo's <code>src/</code>)</td></tr>
-          <tr><td>Media</td><td><span class="num">385 MB</span> — 1,373 uploaded files in <code>wp-content/uploads</code></td><td><span class="num">14 MB</span> — 36 committed files in <code>public/media</code></td></tr>
+          <tr><td>Media</td><td><span class="num">385 MB</span> — 1,373 uploaded files in <code>wp-content/uploads</code></td><td><span class="num">~14 MB</span> — media library (local D1 / remote D1 in production), served via <code>/_emdash/api/media/file/</code>; <strong>0 MB committed</strong> — the repo carries no media files</td></tr>
           <tr><td>Home page weight</td><td><span class="num">~100 KB</span> HTML (25 script tags incl. jQuery 3.7.1 + jquery-migrate 3.4.1 + jQuery UI 1.14.2 + hestia + child-theme scripts)</td><td><span class="num">~60 KB</span> HTML (1 module script + 2 link tags + font preloads)</td></tr>
           <tr><td>Dependencies</td><td>No package.json at the site root; core + theme + plugins pinned by the WP installer; parent theme ships a 726-package lockfile (3 prod)</td><td><span class="num">9</span> runtime + <span class="num">6</span> dev deps, lockfile-pinned</td></tr>
           <tr><td>Client React</td><td>n/a (jQuery, PHP)</td><td><span class="num">0</span> on public pages (React only powers the admin + Puck canvas)</td></tr>
@@ -174,8 +174,51 @@
     </div>
 
     <div class="callout">
-      <p><strong>Why WordPress is so big:</strong> the 2.92M-line repo is ~1.8M lines of WordPress core (wp-includes + wp-admin + root) plus the parent theme's 112k, 4 stock themes' ~13k, and 15 plugins' ~975k. Only ~5k lines — the child theme plus mu-plugins — are anything this site actually wrote. A "big WordPress site" is dominated by borrowed code, not by the site itself.</p>
+      <p><strong>Why WordPress is so big — and the arithmetic:</strong> the whole-repo 2,916,638 lines break down as: WordPress core (wp-includes 1,556,177 + wp-admin 248,876 + 16 root files 5,060) ≈ <span class="num">1.81M</span>; parent theme (hestia) <span class="num">112,169</span>; 4 stock themes <span class="num">12,877</span>; child theme + 2 mu-plugins (what the site actually wrote) <span class="num">5,122</span>; and 15 plugins <span class="num">975,057</span> — core + themes + custom code ≈ <span class="num">1.93M</span> ≈ "like 2M", plus the plugins above it. So the "rest" is the plugins, almost entirely — and they are <em>third-party</em> code with no in-repo changes. Only ~5.1k lines — the child theme plus one first-party mu-plugin — are anything this project wrote. A "big WordPress site" is dominated by borrowed code, not by the site itself.</p>
     </div>
+
+    <h3 id="plugins-h">Plugins — what each side actually ships</h3>
+    <p><strong>The taxonomy used below:</strong> <em>first-party</em> = code this repository wrote (or this project's own theme and mu-plugins); <em>official</em> = shipped and maintained by the platform vendor — here EmDash's own packages (<code>@emdash-cms/cloudflare</code> ships the email plugin); <em>third-party</em> = someone else's project, installed, not modified. A plugin is whatever a CMS loads to add a capability — a permission-gated route, a React admin page, a hook — not a website, not a vendor service.</p>
+
+    <h4>WordPress — 15 plugins, <span class="num">975,057 lines across 5,217 files</span></h4>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th scope="col">Plugin</th><th scope="col">Author</th><th scope="col">LOC</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>wpforms-lite</code></td><td>WPForms</td><td class="num">421,339</td><td>Forms (shortcodes, validation, email) — the one visible form</td></tr>
+          <tr><td><code>coming-soon</code></td><td>SeedProd</td><td class="num">103,566</td><td>Coming-soon / maintenance mode</td></tr>
+          <tr><td><code>so-widgets-bundle</code></td><td>SiteOrigin</td><td class="num">99,253</td><td>Extra widgets (visible work)</td></tr>
+          <tr><td><code>themeisle-companion</code></td><td>Themeisle (Orbit Fox)</td><td class="num">69,345</td><td>Parent-theme companion (behind the hestia theme)</td></tr>
+          <tr><td><code>imunify-security</code></td><td>CloudLinux</td><td class="num">67,112</td><td>Firewall / malware / login hardening (background)</td></tr>
+          <tr><td><code>litespeed-cache</code></td><td>LiteSpeed</td><td class="num">64,620</td><td>Full-page cache (background)</td></tr>
+          <tr><td><code>so-css</code></td><td>SiteOrigin</td><td class="num">48,272</td><td>CSS editor for the panel layout (background)</td></tr>
+          <tr><td><code>siteorigin-panels</code></td><td>SiteOrigin</td><td class="num">36,655</td><td>Page builder — the layout engine (visible work)</td></tr>
+          <tr><td><code>all-in-one-wp-migration</code></td><td>ServMask (AIO)</td><td class="num">26,428</td><td>Backup / migration — the AIO export tool itself</td></tr>
+          <tr><td><code>under-construction-maintenance-mode</code></td><td>WPBrigade</td><td class="num">10,464</td><td>Maintenance-mode overlay (background)</td></tr>
+          <tr><td><code>slim-seo</code></td><td>Slim SEO</td><td class="num">10,421</td><td>Meta-tag SEO (background)</td></tr>
+          <tr><td><code>wp-accessibility</code></td><td>Joe Dolson</td><td class="num">6,722</td><td>Accessibility widgets &amp; fixes (visible work)</td></tr>
+          <tr><td><code>hover-effects</code></td><td>Wow-Company</td><td class="num">5,577</td><td>Hover-effects widget (visible work)</td></tr>
+          <tr><td><code>better-search-replace</code></td><td>WP Engine</td><td class="num">3,621</td><td>Bulk search/replace across the DB (background)</td></tr>
+          <tr><td><code>all-in-one-wp-migration-unlimited-extension</code></td><td>ServMask (AIO)</td><td class="num">1,660</td><td>AIO extension — unlimited file uploads (background)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>None of the 15 is official WordPress</strong> — no plugin maintained by the WordPress core team is installed (Akismet, Hello Dolly or Gutenberg are absent) — and <strong>none is first-party</strong>: the custom code lives in the child theme (21 files, 4,852 lines) plus one first-party mu-plugin (<code>preload-textdomains.php</code>, 270 lines with the Flywheel helper). One plugin (<code>wpforms-lite</code>) is the entire visible form; four others (<code>siteorigin-panels</code>, <code>so-widgets-bundle</code>, <code>wp-accessibility</code>, <code>hover-effects</code>) carry the visible accessibility/layout work; the rest are background infrastructure. That is why the repo is ~2.9M lines and the site is still tiny — 975k of it is borrowed, unreviewed, and unmodified.</p>
+
+    <h4>EmDash — 5 plugins, <span class="num">1,039 lines in-repo</span></h4>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead><tr><th scope="col">Plugin</th><th scope="col">Type</th><th scope="col">LOC</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>docs</code></td><td>First-party (this repo)</td><td class="num">492</td><td>In-admin docs pages (HTML + admin React route)</td></tr>
+          <tr><td><code>visualEditor</code></td><td>First-party (this repo)</td><td class="num">224</td><td>Puck-canvas block registration + slash-menu affordances</td></tr>
+          <tr><td><code>contactForm</code></td><td>First-party (this repo) — sandboxed</td><td class="num">323</td><td>The one public route — validate, honeypot, rate-limit, persist, notify</td></tr>
+          <tr><td><code>email</code></td><td>Official — <code>@emdash-cms/cloudflare</code></td><td class="num">vendor</td><td>Email delivery hook (<code>email:deliver</code>)</td></tr>
+          <tr><td><code>puck</code></td><td>Third-party — Marko Stankovic</td><td class="num">vendor</td><td>Admin React canvas (0.3.0, MIT, github.com/markoinla/emdash-plugin-puck)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The in-repo first-party plugins total <strong>1,039 lines</strong> (docs 492 incl. the docs admin page, visualEditor 224, contactForm 323) — about one third of one WP plugin (<code>wpforms-lite</code>, 421k lines) — and every line is ours, reviewed, and tested. The only third-party plugin is puck, admin-only and not publicly reachable; the only official plugin is email, shipped unmodified by the vendor. The retired native contact fallback (<code>src/plugins/contact.mjs</code>, 194 lines) stays in the repo as the rollback path and is deliberately not registered.</p>
 
     <h3 id="perf-h">Lighthouse — the same home page, two builds</h3>
     <p><strong>Both columns are live production, same day, same wrapper</strong> (<code>/usr/local/bin/lighthouse-safe</code>): <strong>WordPress</strong> on <code>heldinhumanity.com</code>, <strong>EmDash</strong> on <code>held-in-humanity.c4at.workers.dev</code>, 2026-12-05. This is the apples-to-apples read.</p>
@@ -290,8 +333,8 @@
 
     <p><strong>The question:</strong> if someone runs <code>git clone</code>, what do they get?</p>
     <ul>
-      <li><strong>You get:</strong> the full source tree — pages, components, plugins, styles, seed (schema + demo content), the media files committed to <code>public/media</code> (~14 MB) and the docs.</li>
-      <li><strong>You don't get:</strong> the real content (pages in <code>ec_pages</code> + <code>ec_visual_pages</code>), which lives in the D1 database — locally in <code>data.db</code> (gitignored) and in production in the remote D1. Contact-message PII stays in D1 and is never in the repo. Media records don't exist — media is plain committed files.</li>
+      <li><strong>You get:</strong> the full source tree — pages, components, plugins, styles, seed (schema + demo content), the docs — plus a working admin/dev path. <strong>No media files</strong> are committed: the seed ships its demo content with empty image slots, and the media lives in the library (local D1 next to the dev server, remote D1 in production).</li>
+      <li><strong>You don't get:</strong> the real content (pages in <code>ec_pages</code> + <code>ec_visual_pages</code>) or the media records — both live in the D1 database, locally in <code>.wrangler/state/</code> and in production in the remote D1. Contact-message PII stays in D1 and is never in the repo. To restore a fresh clone you import content + media from the D1/admin (see <code>docs/fresh-clone.md</code>) — see the honest gap below and the <strong>fresh-clone guide</strong>.</li>
       <li><strong>The WP equivalent:</strong> there was never a clone at all — you have a <em>file tree</em> (~4.3 GB with uploads, of which 385 MB is the media) plus a <em>MySQL database</em>. Reproducing the live site meant exporting/importing a database and all the uploaded files — the AIO-migration route, not a <code>git clone</code>.</li>
     </ul>
     <div class="callout">

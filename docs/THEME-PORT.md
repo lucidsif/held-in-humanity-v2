@@ -175,8 +175,9 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
 - [ ] Keyboard pass: disclosure open/close/focus return, skip link,
       double ring on navy + cream bands, reduced motion (documented in
       `docs/accessibility.html`; do a live pass before client handoff)
-- [ ] (optional, later) reserve image aspect ratios to kill CLS — measure
-      `public/media/*`, add width/height
+- [x] ~~reserve image aspect ratios~~ — done: the dimensions manifest
+      (`src/data/media-dimensions.json`, regenerated from the media library by
+      `scripts/migrate-media-to-library.mjs`) puts width/height on every img
 - [ ] (optional, later) apply the same reference-fidelity process to the
       other ported pages (about, accessibility, contact, …) — the skill in
       `.agents/skills/reference-fidelity-port/` is written for this
@@ -407,8 +408,9 @@ The `/teen-and-adult-services` page was rebuilt from the WP reference
   are promoted to a single h1 by the content normalizer as elsewhere. The
   heading rules stay GLOBAL in `theme.css` (they render through
   astro-portabletext — scoped styles never reach them). The WP reference
-  photo is not in `public/media`, so the scrim renders over a plain dark
-  background — the light-scrim treatment matches, the photo is the residual.
+  photo is not in the media library (the 2024-09-25 capture predates the media
+  migration), so the scrim renders over a plain dark background — the
+  light-scrim treatment matches, the photo is the residual.
 - **Teal bands** — new `band--teal` variant (#d3edea, the SOW "mint") for
   "Common areas for exploration", "Why peer support?", "Who is this for?" and
   "Identity Consultation vs. Diagnosis"; adjacent teal sections use

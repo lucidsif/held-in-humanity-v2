@@ -154,7 +154,7 @@
           <tr><td>Puck components</td><td><code>src/puck/config.tsx</code> (canvas) · <code>src/components/PuckRenderer.astro</code> (public SSR) · <code>src/puck/patterns.mjs</code>.</td></tr>
           <tr><td>Admin</td><td><code>src/plugins/</code> — docs.mjs, visual-editor.mjs, docs-admin.tsx (the contact form is a sandboxed <code>plugins/contact-form/</code>, not a native plugin).</td></tr>
           <tr><td>Public render</td><td><code>src/pages/[slug].astro</code> + <code>src/pages/index.astro</code> (Puck render), <code>PageContent.astro</code> / <code>FlatPageContent.astro</code> (fallback path).</td></tr>
-          <tr><td>Storage</td><td>Dev: <code>data.db</code> (SQLite) · Production: the remote Cloudflare D1 — <strong>the admin, not files, is the editing surface</strong>.</td></tr>
+          <tr><td>Storage</td><td>Dev: the miniflare D1 under <code>.wrangler/state</code> · Production: the remote Cloudflare D1 — <strong>the admin, not files, is the editing surface</strong>.</td></tr>
           <tr><td>Official docs</td><td><a href="https://docs.emdashcms.com/">docs.emdashcms.com</a> — collections, fields, plugins, MCP.</td></tr>
         </tbody>
       </table>

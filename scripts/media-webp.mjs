@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// scripts/media-webp.mjs — convert a local media file to a display-sized .webp
-// and rewrite Puck/seed refs. Owns the "2x display width" rule so every page
-// ships images that are actually rendered, not full-size photos.
+// scripts/media-webp.mjs — HISTORICAL one-shot WP-port tool. public/media no
+// longer exists; media lives in the EmDash media library. Do not run this against
+// current content — the live path is scripts/migrate-media-to-library.mjs for the
+// library, with new media converted via the admin/media API.
+// Owns the "2x display width" rule for any future re-conversion.
 //
 // Usage:
 //   node scripts/media-webp.mjs <basename>   (e.g. media/B69EE9F6-....jpeg or the bare filename)

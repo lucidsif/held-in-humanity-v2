@@ -9,7 +9,8 @@
 //   - contact_messages (visitor PII — never imported here)
 //   - users, credentials, passkeys, setup state (auth — fresh on first deploy)
 //   - demo seed content (starter "About" page, "Welcome" post, "primary" menu)
-//   - media records (the site serves static /media/* files from public/media)
+//   - media records (the site no longer serves static /media/* files — media lives
+//     in the EmDash media library; see scripts/migrate-media-to-library.mjs)
 //
 // Usage: node scripts/import-local-content.mjs [--dry-run]
 //

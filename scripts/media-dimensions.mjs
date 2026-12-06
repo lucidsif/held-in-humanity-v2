@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// scripts/media-dimensions.mjs — HISTORICAL one-shot (public/media no longer exists).
+// The live manifest generator is scripts/migrate-media-to-library.mjs, which
+// re-reads the media library and emits src/data/media-dimensions.json keyed by storage key.
+// Kept for the WP-port record — do not run it; it will produce an empty manifest.
 // scripts/media-dimensions.mjs — scan public/media/ and emit
 // src/data/media-dimensions.json: { "<basename>": { "w": number, "h": number, "bytes": number } }.
 //

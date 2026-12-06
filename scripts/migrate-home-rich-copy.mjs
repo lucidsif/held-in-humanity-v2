@@ -1,5 +1,6 @@
 // One-shot migration: convert the home page typed collection (copy_home) to rich-text
-// headings and media-backed background images.
+// headings and media-backed background images. HISTORICAL — public/media no longer
+// exists; this ran once during the WP port. Do not re-run against current content.
 //
 // What it does, local only (never prod):
 //   1. Reads the live copy_home "main" entry.

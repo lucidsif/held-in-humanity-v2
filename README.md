@@ -7,9 +7,10 @@ A WordPress → EmDash/Astro port for a non-technical owner and a small team. Th
 ## The site at a glance
 
 - Public site, server-rendered Astro (zero client JS for visitors)
-- Live content in the admin (`pages` / `visual_pages`), not in files — production content lives in the remote Cloudflare D1; local dev uses `data.db`
+- Live content in the admin (`pages` / `visual_pages`), not in files — production content lives in the remote Cloudflare D1; local dev uses the miniflare D1 under `.wrangler/state`
 - The visual editor (Puck) is the editing surface — every published page renders from a `visual_pages` entry
 - One form (`/contact`) — messages land in the admin under Contact Messages
+- Media lives in the EmDash media library (served via `/_emdash/api/media/file/`) — nothing is committed to `public/`
 - Design: measured, contrast-verified tokens (`docs/DESIGN-SYSTEM.md`), self-hosted Open Sans
 - WCAG AA — keyboard, landmarks, one H1 per page, verified by `pnpm test`
 
@@ -36,7 +37,7 @@ In-admin docs (served by the [Docs](src/plugins/docs.mjs) plugin; open the admin
 | WordPress vs EmDash | Everyone (plain + technical) |
 | Deploy your site yourself | Everyone (plain + technical) |
 
-Repo reference docs: `docs/README.md` (master index) · `docs/SITE-ARCHITECTURE.md` · `docs/THEME-PORT.md` · `docs/DESIGN-SYSTEM.md` · `docs/SEO.md` · `docs/CLOUDFLARE-MIGRATION.md` · `docs/RELEASE-PLAYBOOK.md` · `docs/lessons-learned.md`
+Fresh clone: `docs/FRESH-CLONE.md` · Repo reference docs: `docs/README.md` (master index) · `docs/SITE-ARCHITECTURE.md` · `docs/THEME-PORT.md` · `docs/DESIGN-SYSTEM.md` · `docs/SEO.md` · `docs/CLOUDFLARE-MIGRATION.md` · `docs/RELEASE-PLAYBOOK.md` · `docs/lessons-learned.md`
 
 ## Commands
 

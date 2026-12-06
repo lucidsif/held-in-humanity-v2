@@ -10,8 +10,9 @@ The release pipeline: `docs/RELEASE-PLAYBOOK.md`.
 
 An Astro + EmDash CMS site ported from the client's WordPress site
 (Hestia 7.1.4 theme + their own `hestia-child` accessibility layer).
-Every page is server-rendered. Content lives in `data.db` (EmDash); the
-WordPress archive lives in gitignored `reference/`.
+Every page is server-rendered. Content lives in the local miniflare D1
+(`.wrangler/state`) locally and the remote D1 in production; the WordPress
+archive lives in gitignored `reference/`.
 
 ## The WP → EmDash port, in short
 
@@ -20,9 +21,10 @@ WordPress archive lives in gitignored `reference/`.
    (`reference/wp/hestia*`) and resolved CSS.
 2. Elementor/SOW page markup was parsed (`reference/parse_builder.py`,
    `assemble_pt.py`) into **Portable Text** with custom block types
-   (`reference/pt/`) and imported into EmDash's SQLite (`data.db`,
-   `ec_pages.content` — one JSON array of blocks per page). Media was
-   copied to `public/media/` with a URL map (`reference/wp_url_to_media.json`).
+   (`reference/pt/`) and imported into the local D1 (`scripts/import-local-content.mjs` —
+   `ec_pages.content`, one JSON array of blocks per page). Media lives in
+   the EmDash media library (local D1 / remote D1 in production); the seed
+   ships the demo without image files.
 3. Instead of vendoring Hestia's ~200 KB of page-builder CSS, we wrote
    purpose-built token CSS for our own semantic DOM
    (`src/styles/theme.css` + `chrome.css`), value by value, measured from
@@ -228,23 +230,24 @@ The form's JS reads the plugin envelope (`{ success, data }` /
 ## Data flow
 
 ```
-admin (/_emdash/admin) ──edits──▶ data.db (ec_pages.content JSON)   ← rollback fallback
+admin (/_emdash/admin) ──edits──▶ local/remote D1 (ec_pages.content JSON)   ← rollback fallback
                                           │
                                           ▼
-        visual_pages (Puck JSON)  ──edits in the admin canvas──▶  data.db (ec_visual_pages.puck_data JSON)
+        visual_pages (Puck JSON)  ──edits in the admin canvas──▶  local/remote D1 (ec_visual_pages.puck_data JSON)
                                           │
                 npx astro build / pnpm dev│
                                           ▼
         PuckRenderer.astro  ──▶  surface/band DOM  ──▶  theme.css + chrome.css + puck.css (inlined)
-        public/media/*           (images copied from WP)
+        media library       (served via /_emdash/api/media/file/)
 ```
 
 The published page is served by `[slug].astro` / `index.astro` from the
 `visual_pages` entry (Puck JSON). The `pages` entry + `global.css`/`PageContent.astro` path is a rollback fallback only — when a Puck entry is published, it wins; otherwise the native render (the flat/nested PageContent path) is used. `/visual/<slug>` re-renders the same Puck layout for the public preview surface.
 
-- `data.db` is the live source of truth for content (no revisions table is
-  used for `pages` here). Programmatic content edits: update the JSON in
-  python + `UPDATE ec_pages SET content=...` (verify round-trip).
+- The local (`.wrangler/state`) and remote D1 are the live source of truth
+  for content (no revisions table is used for `pages` here). Programmatic
+  content edits: update the JSON in python + `UPDATE ec_pages SET content=...`
+  against the right D1 (verify round-trip).
 - `emdash-env.d.ts` regenerates from a running dev server (`npx emdash types`).
 - Contact form: `POST /_emdash/api/plugins/contact-form/submit`
   (the `contact-form` **sandboxed** plugin — registered in `astro.config.mjs`
@@ -370,11 +373,10 @@ with `fetchpriority="high"`, everything else lazy. Baselines are captured from t
 Photos ship display-sized WebP, never the originals (see `docs/SEO.md` →
 WebP media). The toolchain:
 
-- `scripts/media-webp.mjs` — build-time converter: every raster in
-  `public/media/` not yet re-derived becomes a `.webp` at 2x display width
-  (~560px display → 1120px max, q82), and the manifest
-  `src/data/media-dimensions.json` is re-synced to include the new files.
-  Run after any media change.
+- `scripts/media-webp.mjs` — build-time converter for new media (2x display
+  width, q82). Note the site no longer commits media files: new media means
+  new media for the library — convert and upload via the admin or the media
+  API, not the repo.
 - `scripts/migrate-images-webp.mjs` — rewrites .jpg/.jpeg/.png media refs in
   **published Puck entries** in the local D1 to the sibling .webp version
   (idempotent, dry-run by default).
@@ -399,5 +401,5 @@ and the remote D1 (production).
 - Production content lives in the remote D1 (`held-in-humanity-db`, env `production`). The 16 real pages, the `main` menu (14 items) and the `category` taxonomy were imported 2026-11-30 from `data.db` (host-terminal SQL: `wrangler d1 execute --remote --env production --file .scratch-import-prod.sql`) — content-only, explicit column allowlist; no users, no auth state, no settings, no PII. The 12 Puck content entries (real sections, WebP media refs) came via the owner-run sync 2026-12-03 (`pnpm run content:sync-prod --apply`, dry-run by default, owner terminal, production EMDASH_TOKEN).
 - The claimed admin exists in production (1 user, passkey registered on the workers.dev hostname — see the migration doc for the apex caveat). The admin shows the Puck canvas (verified in browser 2026-12-03).
 - Local dev still renders from `.wrangler/state` (miniflare) seeded via `scripts/import-local-content.mjs`, not from `data.db` directly.
-- Media in production is static (`public/media/*` served by the Worker) — no media records exist in production; content references `.webp` files via the post-sync D1 state.
+- Media lives in the EmDash media library (local D1 next to the dev server; remote D1 in production), served via `/_emdash/api/media/file/`. No files are committed to the repo — the seed ships demo content with empty image slots.
 - Search index is empty in production (the SQL import bypasses the app) — rebuild it from the admin UI or via `POST /_emdash/api/search/rebuild` with the admin's session. Public pages are unaffected.

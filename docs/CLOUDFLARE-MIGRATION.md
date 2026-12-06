@@ -68,7 +68,7 @@ Production state after the workers.dev claim + import (2026-11-30): schema seede
   - The `--file` import is two steps: `POST` to `api.cloudflare.com` (returns 200 + a presigned R2 staging URL) then `PUT` of the file to `*.r2.cloudflarestorage.com` — the latter is not in the pi-t3 sandbox's `allowedDomains`, so the import dies in-sandbox with "A fetch request failed, likely due to a connectivity issue". Run from the host terminal, or widen the profile first
   - Idempotent (deletes then re-inserts) — safe to re-run
 - [x] Decision: contact_messages NOT imported (visitor PII — never leaves the machine)
-- [ ] Media — not imported: site serves static /media/* from public/media; no uploads/ dir exists
+- [x] Media — moved into the EmDash media library (local D1 / remote D1 in production), served via /_emdash/api/media/file/; no files are committed to public/media (the directory no longer exists)
 - [ ] Search index — the raw import bypasses the app, so the FTS tables are empty in production; rebuild via the admin UI (Settings → Search) or `POST /_emdash/api/search/rebuild` with the admin's session. Public pages render from `ec_pages` directly (unaffected)
 
 ## Phase 6 — Local verification

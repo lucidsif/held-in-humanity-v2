@@ -23,6 +23,7 @@ Repo reference (developers/agents — plain-markdown, not served in the admin):
 
 | Guide | What it covers |
 |---|---|
+| `docs/FRESH-CLONE.md` | From `git clone` to a running site — what the demo seed is, what the real content is, and the recreation order (content -> media -> build) |
 | `docs/SITE-ARCHITECTURE.md` | Full technical reference: block model, data flow, ports, gotchas, Puck layer |
 | `docs/THEME-PORT.md` | Design decisions, measured values, intentional differences (do not "fix") |
 | `docs/DESIGN-SYSTEM.md` | Palette contract: presets, token registry, contrast gate |

@@ -131,6 +131,7 @@
     <span class="audience-tag dev">For developers</span>
     <h2 id="plugins-h">The plugins — what runs, what it can reach, and whether it could be sandboxed</h2>
     <p>Five plugins run in this site. Four are registered natively in <code>astro.config.mjs</code>; one — the public contact form — is registered as a <strong>sandboxed</strong> plugin (<code>sandboxed: [contactForm]</code> with <code>sandboxRunner: sandbox()</code>), so the only publicly reachable endpoint runs inside a Cloudflare sandbox isolate instead of the Worker process. Every plugin is either this repository's own code or an official EmDash package, with one exception: the Puck visual editor. That is a deliberate posture, not an oversight — a plugin that runs in-process has no containment boundary, and an isolated runner cannot host React admin pages or read the site's files, so most of this repo cannot be sandboxed today.</p>
+    <p><strong>The taxonomy.</strong> <em>First-party</em> = a plugin this repository wrote — <code>docs</code>, <code>visualEditor</code>, <code>contactForm</code> (this repo, ~1,039 lines, reviewed and tested). <em>Official</em> = a plugin shipped and maintained by the platform vendor — here <code>cloudflareEmail</code> from <code>@emdash-cms/cloudflare</code> (unmodified). <em>Third-party</em> = someone else's project, installed, not modified — here puck (Marko Stankovic, 0.3.0). "Plugin" means whatever the CMS loads to add a capability — a permission-gated route, a React admin page, a hook — not a website, not a vendor service. A first-party plugin you write is a plugin; so is the vendor's email plugin; the distinction is authorship and trust, not mechanism.</p>
     <div class="scroll-table">
       <table class="tbl">
         <thead><tr><th>Plugin</th><th>Who</th><th>Surface</th><th>Exposure &amp; why it is safe today</th><th>Sandboxable?</th></tr></thead>
@@ -191,8 +192,8 @@
     <ul>
       <li><strong>Code</strong> — git. Every change is committed and pushed; <code>git log</code> + <code>git reset --hard</code> are the rollback path.</li>
       <li><strong>Content</strong> — <code>emdash site export</code> (owner-run) produces the full-site package used for the production data import; it excludes users and secrets by design.</li>
-      <li><strong>Media</strong> — static files under <code>public/media/</code>, git-tracked. No media records live in the database.</li>
-      <li><strong>Local</strong> — <code>data.db</code> is disposable dev state; pre-visual-editor backups were kept during the port.</li>
+      <li><strong>Media</strong> — the EmDash media library (local D1 next to the dev server; remote D1 in production), served via <code>/_emdash/api/media/file/</code> and backed by a D1 media table. No media files are committed in the repo — the seed ships with demo content and empty image slots. Exporting media is a D1/admin export, not a git operation.</li>
+      <li><strong>Local</strong> — the miniflare D1 under <code>.wrangler/state</code> and the local media library are disposable dev state; <code>data.db</code> is the pre-visual-editor rollback artifact, not the runtime.</li>
     </ul>
     <div class="callout">
       <p><strong>Nothing else to check.</strong> This page is the registry. There is no second source of truth — if a guide here and a guide elsewhere disagree, this page wins and the other one is wrong.</p>
