@@ -23,7 +23,7 @@ canonical/image/jsonLd through `Base`.
 | twitter:card | `EmDashHead` | `summary_large_image` when og:image is present (always, now), else bare `summary` |
 | twitter:title/description/image | `EmDashHead` | mirror og |
 | JSON-LD | `Base` | **WebSite block** (EmDashHead, every page) + **Organization block** (homepage, `src/pages/index.astro`, via the `jsonLd` prop — name + url + logo) |
-| meta robots | EmDash staging setting | `noindex, nofollow` while `site:staging` is `true` — **removed on the indexable hosts** (the apex `heldinhumanity.com` and the workers.dev deploy); every other host keeps it (see worker) |
+| meta robots | EmDash staging setting | `noindex, nofollow` while `site:staging` is `true` — EmDash owns this on **every** host; the worker's strip was **removed 2026-12-06** (it fought the CMS). Launch = flip the setting in the admin; no code, no deploy |
 | charset + viewport | `Base` | standard |
 
 **`/robots.txt`** — injected by the EmDash integration (no user override):
@@ -138,10 +138,12 @@ automatically via the same wiring) without touching code.
 - Previous deploy: version `96281821-19e0-4e69-b1db-9f9d38b7fb2a` (ac351af,
   shared share card, width/height, Organization JSON-LD, `/homepage-2`
   redirect, `public/_headers`) — superseded.
-- `site:staging` is `true` and `EMDASH_SITE_URL` is still the workers.dev URL —
-  **both correct for a workers.dev-only deploy**; the noindex strip IS
-  active on the workers.dev host (and on the apex), so the live site is
-  crawlable. Both are restored at the apex deploy.
+- `site:staging` is `true` and `EMDASH_SITE_URL` is still the workers.dev URL — **both correct for a workers.dev-only deploy**.
+  The worker's noindex strip was **removed 2026-12-06**: on the next deploy the live site carries
+  `noindex, nofollow` again, by design — EmDash's staging setting owns the robots decision on every host.
+  Making the site crawlable = flip `site:staging` off in the admin (no deploy). Until then Lighthouse's SEO
+  category will flag "page is blocked from indexing"; the 4x100 contract is the **Performance** category
+  and is unaffected.
 - Search index is empty in production (the SQL import bypasses the app) —
   rebuild from the admin UI or `POST /_emdash/api/search/rebuild` with the
   admin's session. Public pages are unaffected.
@@ -151,7 +153,7 @@ automatically via the same wiring) without touching code.
 - **Lighthouse measured 2026-12-05** on the live URL — mobile 100 (3/3 warm runs; FCP ~0.94s / LCP ~1.24s / TBT 0 / CLS 0 / SI ~0.94–1.53s), desktop 100 (3/3 warm runs; FCP ~0.6s / SI ~1.1s / TBT 0). **Same-day live WordPress (heldinhumanity.com):** mobile 75 warm (4 runs; first cold run read 79) — FCP ~1.70s / LCP ~7.8s / TBT 0 / CLS 0.00 / SI ~1.9s / TTFB ~0.3–0.45s — desktop 74 (alternating 73/76) — FCP ~0.49s / LCP ~0.88–1.3s / CLS 0.75 / TBT 0 / SI ~0.6–0.7s. Time-metric percentage improvement (EmDash vs WP, warm): mobile FCP −40.0% (1.70→1.02 s) · mobile LCP −84.3% (7.82→1.23 s) · mobile SI −32.6% (1.90→1.28 s) · mobile TTFB −50.0% (~0.35→0.175 s) · desktop FCP −32.7% (0.49→0.33 s) · desktop LCP −58.0% (0.88→0.37 s) · desktop TTFB honestly worse (~0.40→0.455 s, −13.7%). The gap is content- and plugin-load weight, not rendering architecture. The 100s are now a checked contract in both viewports (4x100), not a printout — see Verification below.
 - **Per-page og:image not set** — every page shares the site share card
   until the editor sets SEO images per entry in the admin.
-- **No apex** — `heldinhumanity.com` (and its noindex-strip path) stays
+- **No apex** — `heldinhumanity.com` stays
   deferred by the owner. Nothing about SEO should be "verified live" here
   until then.
 - **`/homepage-2`** gets a 301 to `/`, but the admin entry is not marked

@@ -51,11 +51,12 @@ add app-level crypto; the agility story is delegation.
 - Action: none in-repo. If PQC envelope encryption is ever wanted, it must be an EmDash feature request.
 
 ### R5 — Data at rest: local dev/rollback artifacts · Plaintext · Hygiene (not PQC)
-- Asset: `.wrangler/state/v3/d1/*.sqlite` (dev mirror incl. contact messages), `data/data.db`, root `data.db`,
-  10× `data.db.bak-*`, `uploads/` (~194 files, mode 0600). All gitignored; plaintext on disk.
+- Asset: `.wrangler/state/v3/d1/*.sqlite` (dev mirror incl. contact messages), root `data.db`,
+  `uploads/` (~194 files, mode 0600). All gitignored; plaintext on disk.
 - Exposure: local-disk access, not quantum. Mosca: not applicable.
-- Action: **owner hygiene** — the `data.db.bak-*` copies may hold historical WP-port PII with no verified
-  deletion policy; delete stale backups. No crypto change.
+- Action: ~~owner hygiene~~ **done 2026-12-06** — the 10× `data.db.bak-*` WP-port copies are deleted
+  (they held historical WP-port PII with no deletion policy). `data.db` stays as the single WP-port
+  rollback artifact; the dev D1 mirror is working state, not a backup. No crypto change.
 
 ### R6 — `EMDASH_ENCRYPTION_KEY` unset in production · Hygiene prerequisite
 - Asset: framework-level secret encryption (plugin secrets) — declared binding
@@ -99,7 +100,8 @@ add app-level crypto; the agility story is delegation.
 ## 3. Milestones
 
 1. **Now (owner, one-time):** ~~verify X25519MLKEM768 negotiation on the workers.dev hostname~~ **done 2026-12-06**;
-   set `EMDASH_ENCRYPTION_KEY` (open); prune stale `data.db.bak-*` files (open, owner deletes).
+   ~~prune stale `data.db.bak-*` files~~ **done 2026-12-06**; set `EMDASH_ENCRYPTION_KEY` (open — the only remaining
+   one-time owner step).
 2. **Ongoing:** zero-app-crypto policy — new features delegate crypto to EmDash/Cloudflare, never hand-roll;
    re-check EmDash release notes for PQC algorithm support (jose/oslojs/WebAuthn).
 3. **2030 horizon (NIST IR 8547 deprecation):** reassess signatures only if this site grows long-lived signing

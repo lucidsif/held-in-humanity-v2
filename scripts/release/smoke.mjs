@@ -21,21 +21,15 @@ export const missingTitle = (body, wanted) =>
 export const editorMarkup = (body) =>
 	EDITOR_MARKERS.filter((m) => body.includes(m)).map((m) => `contains editor marker ${m}`);
 
-export const noindexOnLiveHost = ({ host, body }) => {
-	const live = (host ?? "").toLowerCase();
-	if (live !== "heldinhumanity.com" && live !== "www.heldinhumanity.com") return [];
-	if (!/<meta[^>]+name="robots"[^>]+noindex/i.test(body)) return [];
-	return ["body carries noindex on the live host (staging rule leaked?)"];
-};
+// Indexing mode is owned by EmDash's `site:staging` setting (admin: Settings),
+// not by the worker: the site is intentionally noindex until the owner flips
+// it. Report the detected mode; never fail on either state.
+export const indexingMode = (body) =>
+	/<meta[^>]+name="robots"[^>]+noindex/i.test(body) ? "noindex (staging)" : "indexable";
 
 const args = process.argv.slice(2);
 const urlArg = args.includes("--url") ? args[args.indexOf("--url") + 1] : null;
 const BASE = (urlArg || process.env.BASE || "http://127.0.0.1:3000").replace(/\/$/, "");
-const host = new URL(BASE).hostname;
-
-function getHostname(base) {
-	try { return new URL(base).hostname; } catch { return ""; }
-}
 
 async function fetchRoute(path) {
 	try {
@@ -49,6 +43,7 @@ async function fetchRoute(path) {
 
 const results = [];
 let failures = 0;
+let mode = null;
 
 for (const entry of ROUTES) {
 	const path = typeof entry === "string" ? entry : entry.path;
@@ -59,7 +54,7 @@ for (const entry of ROUTES) {
 	if (want === 200) {
 		problems.push(...missingTitle(got.body, TITLE_MARKERS));
 		problems.push(...editorMarkup(got.body));
-		problems.push(...noindexOnLiveHost({ host: getHostname(BASE), body: got.body }));
+		if (mode === null && !got.error) mode = indexingMode(got.body);
 	}
 	if (problems.length) {
 		failures++;
@@ -78,4 +73,5 @@ if (failures) {
 	console.error(`\n${failures}/${results.length} routes failed.`);
 	process.exit(1);
 }
-console.log(`\nAll ${results.length} routes pass against ${BASE}.`);
+console.log(`\nIndexing mode: ${mode ?? "(unknown)"} — flipped only via EmDash's site:staging setting, not code.`);
+console.log(`All ${results.length} routes pass against ${BASE}.`);

@@ -275,7 +275,7 @@
     <ul>
       <li>Every page has SEO settings in the admin: the meta <strong>title</strong> and <strong>description</strong>, the <strong>share image</strong> (og:image — the photo shown when a link is shared), a canonical override, and a <strong>no-index</strong> toggle.</li>
       <li>If the share image is left empty, the site falls back to the shared share card (<code>/og-card.png</code>), so every page still has one — set one per page for a more specific one.</li>
-      <li>Drafts and no-indexed pages are excluded from the search index. The staging noindex on the workers.dev URL is a system rule, not a per-page setting — don't fight it.</li>
+      <li>Drafts and no-indexed pages are excluded from the search index. The site-wide <code>noindex</code> while staging is EmDash's <code>site:staging</code> setting, not a per-page rule — flip it in the admin (Settings); don't fight it in code.</li>
       <li>The page's H1 lives in the <strong>hero</strong> component. Body sections render their titles as H2 — that outline is deliberate; do not promote body headings to H1.</li>
     </ul>
     <div class="callout">

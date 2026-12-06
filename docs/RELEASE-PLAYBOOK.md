@@ -31,7 +31,7 @@ Never from an assistant session — wrangler login, R2/D1/KV, and DNS are the ow
 node scripts/release/verify.mjs --url <live-url> --lighthouse
 ```
 
-Or directly: `pnpm run smoke` (status / title / editor markers / staging-noindex) and `node scripts/release/audit-seo-perf.mjs --url <live-url>` (canonical, og, JSON-LD, perf hints, media size). Both are plain GETs; neither deploys, writes, or logs visitor data. `verify.mjs` exits 1 on any failure.
+Or directly: `pnpm run smoke` (status / title / editor markers / indexing-mode report — informational: EmDash's `site:staging`, flipped only in the admin) and `node scripts/release/audit-seo-perf.mjs --url <live-url>` (canonical, og, JSON-LD, perf hints, media size). Both are plain GETs; neither deploys, writes, or logs visitor data. `verify.mjs` exits 1 on any failure.
 
 ### Perf gate — 4x100 in both viewports is a checked contract
 

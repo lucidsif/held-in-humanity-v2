@@ -1,5 +1,5 @@
 // The Cloudflare Worker entry: wraps EmDash's handler, redirects www and
-// plain http to the https apex, and handles the staging robots rule.
+// plain http to the https apex, and adds the public edge cache + security headers.
 //
 // Only handler exports (the default and `PluginBridge`) may be exported from
 // this module: workerd rejects any other named export with
@@ -25,24 +25,16 @@ const edgeCache: EdgeCache = (caches as CacheStorage & { default: EdgeCache }).d
 
 const LIVE_HOST = "heldinhumanity.com";
 
-// Hosts that should be crawlable. The workers.dev deploy is the site's live
-// host until the apex deploy lands, so it is indexable too; localhost, the
-// tailnet and other non-public hosts keep noindex.
-const INDEXABLE_HOSTS = new Set([LIVE_HOST, "held-in-humanity.c4at.workers.dev"]);
-
-// EmDash keeps a new site in staging (setting `site:staging`) and emits
-// <meta name="robots" content="noindex, nofollow"> while it is set. The setting
-// is in the database and applies to every host, so the tag is removed here on
-// the indexable hosts. Every other host keeps it.
-const dropNoindex = (response: Response) =>
-	new HTMLRewriter()
-		.on('meta[name="robots"]', {
-			element(el) {
-				if (!/noindex/i.test(el.getAttribute("content") ?? "")) return;
-				el.remove();
-			},
-		})
-		.transform(response);
+// Public production hosts, eligible for the edge HTML cache. The workers.dev
+// deploy is the site's live host until the apex deploy lands; localhost, the
+// tailnet and other non-public hosts are never cached.
+//
+// Deliberately NOT used to touch robots: the crawl/index decision is EmDash's
+// own — the `site:staging` setting (admin: Settings) emits
+// <meta name="robots" content="noindex, nofollow"> on every host while set,
+// and removing the tag here would fight the CMS. The owner flips the setting
+// in the admin to launch; the worker stays out of it (2026-12-06).
+const EDGE_CACHE_HOSTS = new Set([LIVE_HOST, "held-in-humanity.c4at.workers.dev"]);
 
 const EDGE_HTML_CACHE_CONTROL = "public, max-age=0, s-maxage=60, stale-while-revalidate=3600";
 
@@ -58,7 +50,7 @@ const EDGE_HTML_CACHE_CONTROL = "public, max-age=0, s-maxage=60, stale-while-rev
 function canReadEdgeCache(request: Request): boolean {
 	if (request.method !== "GET") return false;
 	const url = new URL(request.url);
-	if (!INDEXABLE_HOSTS.has(url.hostname)) return false;
+	if (!EDGE_CACHE_HOSTS.has(url.hostname)) return false;
 	if (url.pathname.startsWith("/_emdash")) return false;
 	if (url.searchParams.has("_preview") || url.searchParams.has("_edit")) return false;
 	const cookie = request.headers.get("cookie");
@@ -87,7 +79,7 @@ const PUBLIC_CSP = [
  */
 function shouldEdgeCacheHtml(request: Request, response: Response): boolean {
 	if (request.method !== "GET") return false;
-	if (!INDEXABLE_HOSTS.has(new URL(request.url).hostname)) return false;
+	if (!EDGE_CACHE_HOSTS.has(new URL(request.url).hostname)) return false;
 	if (response.status !== 200) return false;
 	const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
 	if (!contentType.startsWith("text/html")) return false;
@@ -176,9 +168,6 @@ export default {
 		}
 
 		let response = await handler.fetch(request, env, ctx);
-		if (INDEXABLE_HOSTS.has(url.hostname) && response.headers.get("content-type")?.includes("text/html")) {
-			response = dropNoindex(response);
-		}
 		response = withEdgeHtmlCache(request, response);
 		response = withSecurityHeaders(request, response);
 

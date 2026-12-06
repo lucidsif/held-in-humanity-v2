@@ -108,7 +108,7 @@
       <div class="step"><h3>Create the resources</h3><p><code>pnpm cf:create-d1</code> and <code>pnpm cf:create-kv</code>, then <code>pnpm cf:create-r2</code>. Wrangler prints an id for each — copy them into <code>wrangler.jsonc</code> under <code>env.production</code>.</p></div>
       <div class="step"><h3>Set the public URL</h3><p>Set <code>EMDASH_SITE_URL</code> in <code>env.production.vars</code> — the site builds links and passkeys from this value. The old <code>CONTACT_SENDER_EMAIL</code> / <code>CONTACT_RECIPIENT_EMAIL</code> vars are now inert: the contact form is a sandboxed plugin — the recipient lives in the Block Kit <code>recipient_email</code> setting (admin, not a Worker var), and the sender comes from the <code>cloudflareEmail</code> plugin config.</p></div>
       <div class="step"><h3>Build and deploy</h3><p><code>pnpm run deploy</code> — builds with <code>CLOUDFLARE_ENV=production</code> and deploys. Takes a minute.</p></div>
-      <div class="step"><h3>Verify</h3><p>Open the site, the admin, and one public page — then run <code>pnpm release:verify</code> to check status, headers, titles and noindex in one shot.</p></div>
+      <div class="step"><h3>Verify</h3><p>Open the site, the admin, and one public page — then run <code>pnpm release:verify</code> to check status, headers, titles and the indexing-mode report in one shot.</p></div>
     </div>
 
     <div class="callout warn">

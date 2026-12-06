@@ -254,12 +254,12 @@
           <li class="pill">astro.config.mjs</li>
         </ul>
 
-        <p>Every request to <code>heldinhumanity.com</code> hits <strong>one</strong> Cloudflare Worker entry point: <code>src/worker.ts</code>. Before Astro or EmDash ever runs, the wrapper redirects <code>www</code> to the apex, checks the edge HTML cache, drops the staging <code>noindex</code> tag on the live hosts, and attaches security headers.</p>
+        <p>Every request to <code>heldinhumanity.com</code> hits <strong>one</strong> Cloudflare Worker entry point: <code>src/worker.ts</code>. Before Astro or EmDash ever runs, the wrapper redirects <code>www</code> to the apex, checks the edge HTML cache, and attaches security headers. The robots decision (<code>noindex</code> while staging) belongs to EmDash's <code>site:staging</code> setting, not the wrapper.</p>
 
         <figure class="diagram">
           <svg role="img" aria-labelledby="svg-m1-title svg-m1-desc" viewBox="0 0 760 175">
             <title id="svg-m1-title">Request lifecycle through src/worker.ts</title>
-            <desc id="svg-m1-desc">Visitor hits src/worker.ts, which checks the www 301, canReadEdgeCache for anonymous GET on indexable hosts, delegates misses to EmDash and Astro SSR using DB, MEDIA, SESSION, EMAIL and LOADER bindings, then attaches security headers and drops noindex.</desc>
+            <desc id="svg-m1-desc">Visitor hits src/worker.ts, which checks the www 301, canReadEdgeCache for anonymous GET on indexable hosts, delegates misses to EmDash and Astro SSR using DB, MEDIA, SESSION, EMAIL and LOADER bindings, then attaches security headers.</desc>
             <rect x="10" y="55" width="120" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
             <text x="70" y="81" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Visitor</text>
             <text x="70" y="100" text-anchor="middle" fill="currentColor" font-size="11">HTML</text>
@@ -269,7 +269,7 @@
             <text x="280" y="55" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">src/worker.ts</text>
             <text x="280" y="75" text-anchor="middle" fill="currentColor" font-size="11">1. www / http → 301 apex</text>
             <text x="280" y="93" text-anchor="middle" fill="currentColor" font-size="11">2. edge cache (anon GET)</text>
-            <text x="280" y="111" text-anchor="middle" fill="currentColor" font-size="11">3. drop noindex (live hosts)</text>
+            <text x="280" y="111" text-anchor="middle" fill="currentColor" font-size="11">3. security headers</text>
             <text x="280" y="129" text-anchor="middle" fill="currentColor" font-size="11">4. HSTS + CSP</text>
             <line x1="375" y1="85" x2="420" y2="85" stroke="currentColor" stroke-width="2"/>
             <polygon points="420,80 430,85 420,90" fill="currentColor"/>
@@ -292,11 +292,11 @@
 
         <div class="split">
           <div>
-            <p class="panel-title">Real Code · src/worker.ts:58-67</p>
+            <p class="panel-title">Real Code · src/worker.ts:50-59</p>
             <pre><code>function canReadEdgeCache(request: Request): boolean {
 	if (request.method !== "GET") return false;
 	const url = new URL(request.url);
-	if (!INDEXABLE_HOSTS.has(url.hostname)) return false;
+	if (!EDGE_CACHE_HOSTS.has(url.hostname)) return false;
 	if (url.pathname.startsWith("/_emdash")) return false;
 	if (url.searchParams.has("_preview") ||
 		url.searchParams.has("_edit")) return false;
@@ -338,15 +338,15 @@
             <button type="button" class="check-q">Check answer</button>
             <div class="feedback" aria-live="polite" data-ok="Correct! The file's own comment warns that any other export turns the Worker into a 1101." data-err="Check src/worker.ts line 1-6: only handler exports may be exported; anything else fails worker startup."></div>
           </fieldset>
-          <fieldset class="q" data-q="m1q3" data-ans="a">
-            <legend>3. What does <code>dropNoindex</code> do?</legend>
+          <fieldset class="q" data-q="m1q3" data-ans="b">
+            <legend>3. The site ships <code>noindex, nofollow</code> while staging. What is the correct way to make it crawlable at launch?</legend>
             <div class="opts">
-              <label class="opt"><input type="radio" name="m1q3" value="a"><span>Removes the <code>noindex</code> meta tag on the indexable hosts so the live site is crawlable</span></label>
-              <label class="opt"><input type="radio" name="m1q3" value="b"><span>Adds an <code>X-Robots-Tag</code> header to every page</span></label>
-              <label class="opt"><input type="radio" name="m1q3" value="c"><span>Disables indexing for local dev only</span></label>
+              <label class="opt"><input type="radio" name="m1q3" value="a"><span>Re-add a Worker step that strips the <code>noindex</code> meta tag on the live host</span></label>
+              <label class="opt"><input type="radio" name="m1q3" value="b"><span>Flip the <code>site:staging</code> setting off in the admin — EmDash owns the robots decision</span></label>
+              <label class="opt"><input type="radio" name="m1q3" value="c"><span>Delete <code>/robots.txt</code> so crawlers stop reading rules</span></label>
             </div>
             <button type="button" class="check-q">Check answer</button>
-            <div class="feedback" aria-live="polite" data-ok="Exactly! EmDash keeps the site staging; the live hosts have the tag removed by dropping it from the HTML via HTMLRewriter." data-err="Check src/worker.ts:37-45: dropNoindex strips the noindex meta on the indexable hosts only."></div>
+            <div class="feedback" aria-live="polite" data-ok="Exactly! site:staging is EmDash's database-backed setting; the 2026-12-03 strip in the Worker fought it and was reverted 2026-12-06. Flip it in the admin — no code, no deploy." data-err="The strip was removed on purpose (reverted 2026-12-06): robots is EmDash's decision, made in the admin via site:staging — not in the Worker, and not by deleting robots.txt."></div>
           </fieldset>
         </div>
 

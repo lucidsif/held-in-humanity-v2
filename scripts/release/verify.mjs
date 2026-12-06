@@ -50,7 +50,7 @@ function run(label, script, argv) {
 }
 
 console.log(`Verifying ${BASE} (read-only; no writes, no deploys).`);
-const smoke = run("Smoke — status / title / editor markers / noindex", "scripts/release/smoke.mjs", ["--url", BASE]);
+const smoke = run("Smoke — status / title / editor markers / indexing mode", "scripts/release/smoke.mjs", ["--url", BASE]);
 const audit = run("Audit — SEO + performance (meta, canonical, og, JSON-LD, perf hints)", "scripts/release/audit-seo-perf.mjs", ["--url", BASE]);
 
 if (PRINT_LH) {
