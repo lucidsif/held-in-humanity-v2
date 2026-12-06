@@ -163,6 +163,10 @@ figcaption { font-size: var(--t-body); color: var(--text-dim); margin-top: var(-
 .ve-stack rect.hot { fill: var(--accent-dim); stroke: var(--accent); }
 .ve-stack text { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
 
+/* zone rects and labels (the full-stack figure): dashed container, caps mono label */
+.ve-zone { fill: color-mix(in srgb, var(--text-dim) 5%, transparent); stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 7 6; }
+.ve-zona { fill: var(--text-dim); font: 600 12px var(--font-mono); letter-spacing: .09em; text-transform: uppercase; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+
 /* numbered callouts and edge numbers (references/diagrams.md): .now fills the current one; .q keeps an edge number quiet until its step */
 .ve-co circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.75; }
 .ve-co text { fill: var(--accent); font: 600 14px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
@@ -316,7 +320,7 @@ section { scroll-margin-top: calc(var(--s-8) + var(--s-4)); }
 .ve-mini .band-c { fill: var(--wp-cream); stroke: var(--border); stroke-width: 1; }
 .ve-mini .band-n { fill: var(--wp-navy); stroke: none; }
 .band-n { fill: var(--wp-navy); stroke: none; }
-/* Fig. 3 (JSON → band): page-scoped classes, no kit node classes, so text stays left-anchored */
+/* Fig. 4 (JSON → band): page-scoped classes, no kit node classes, so text stays left-anchored */
 #model .fig-card { fill: var(--surface); stroke: var(--border-bright); stroke-width: 1.5; }
 #model .fig-code text { fill: var(--text); font: 12px var(--font-mono); }
 #model .fig-code .sub { fill: var(--text-dim); font-weight: 500; }
@@ -368,10 +372,12 @@ pre, .callout p code { overflow-wrap: anywhere; }
 </svg><main>
 
 <nav class="stick" aria-label="Sections">
+  <a href="#stack">Stack</a>
   <a href="#flow">Flow</a>
   <a href="#provenance">Provenance</a>
   <a href="#model">Concepts</a>
   <a href="#blocks">Block model</a>
+  <a href="#two-systems">Two systems</a>
   <a href="#run">Run it</a>
   <a href="#pages">Pages</a>
   <a href="#facts">Verified facts</a>
@@ -391,15 +397,77 @@ pre, .callout p code { overflow-wrap: anywhere; }
   <div class="kpi"><span class="ve-label">Forms on the site</span><span class="val"><span data-count="1">1</span></span><span class="note">/contact only — home has none</span></div>
 </div>
 
+<section id="stack" aria-labelledby="stack-h">
+  <div class="sec-head"><p class="ve-label caps">Architecture</p><h2 id="stack-h">Every component, in one figure</h2></div>
+  <p class="lead" style="margin-bottom: var(--s-5);">One figure for the whole system: the <span class="ve-ref" data-ref="worker" tabindex="0">Cloudflare Worker</span> that serves it, the <span class="ve-ref" data-ref="astro" tabindex="0">Astro SSR pages</span> it renders, the <span class="ve-ref" data-ref="admin" tabindex="0">React admin SPA</span> it hosts, the five plugins it loads, the <span class="ve-ref" data-ref="d1" tabindex="0">data layer</span> behind everything, and the build + deploy path on top — with the local-dev path below it. The admin is the only editor of real content; the Worker is the only runtime.</p>
+  <figure>
+    <div class="frame" style="overflow-x:auto"><svg class="ve-svg ve-flow" style="--min: 900px; --max: 1330px; min-height:auto" viewBox="0 0 1240 780" role="img" aria-label="The full stack. Inside a Cloudflare Worker zone: a browser request passes the Worker entry (edge cache, www to apex redirect, robots noindex strip) into two handlers inside the Worker — Astro SSR serving the public pages (/, /slug, /visual/slug) and the React admin SPA at /_emdash/admin (Puck canvas, docs, contact messages). Inside the Worker, five plugins: docs (first-party HTML docs in the admin), visual-editor plus puck (first-party admin blocks plus the third-party Puck canvas), contact-form (sandboxed public submission route, workerd isolate, no bindings), and email (official Cloudflare email for magic links and contact notify). The data layer: D1 (held-in-humanity-db — pages, Puck JSON, contact messages, menus, taxonomy, settings), R2 (held-in-humanity-media — admin-uploaded media via /_emdash/api/media/file/), KV (admin sessions), the EMAIL binding (outbound, production only), and worker_loaders giving the contact-form isolate its own sandbox plus hourly cron. Below: the owner-side build and deploy (pnpm build, dist, wrangler deploy, env production) and the local-dev path (pnpm dev on :3000, miniflare D1 under .wrangler/state plus static media in public/media — served from the repo, seed applies on first boot).">
+      <defs><marker id="ve-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+
+      <!-- Worker zone -->
+      <rect class="ve-zone" x="20" y="20" width="1200" height="430" rx="12"/>
+      <text class="ve-zona" text-anchor="middle" x="620" y="46">The Cloudflare Worker — held-in-humanity · src/worker.ts</text>
+
+      <!-- Row 1 -->
+      <g class="ve-n" data-ref="browser" transform="translate(40 70)"><rect class="sh" width="170" height="64" rx="6"/><text x="85" y="27">Browser</text><text class="sub" x="85" y="48">visitor or editor</text></g>
+      <g class="ve-n" data-ref="worker" transform="translate(250 70)"><rect class="sh" width="320" height="64" rx="6"/><text x="160" y="27">Edge — src/worker.ts</text><text class="sub" x="160" y="48">edge cache · www→apex · robots strip</text></g>
+      <g class="ve-n" data-ref="astro" transform="translate(610 70)"><rect class="sh" width="250" height="64" rx="6"/><text x="125" y="27">Astro SSR</text><text class="sub" x="125" y="48">/ · /&lt;slug&gt; · /visual/&lt;slug&gt;</text></g>
+      <g class="ve-n" data-ref="admin" transform="translate(890 70)"><rect class="sh" width="310" height="64" rx="6"/><text x="155" y="27">Admin SPA — React</text><text class="sub" x="155" y="48">/_emdash/admin — Puck · docs · inbox</text></g>
+      <g><path class="ve-e" d="M210 102H246"/></g>
+      <g><path class="ve-e" d="M570 102H606"/></g>
+      <g><path class="ve-e" d="M860 102H886"/></g>
+
+      <!-- plugins -->
+      <text class="ve-zona" text-anchor="middle" x="620" y="168">Plugins — 3 first-party (this repo) · 1 official (vendor) · 1 third-party</text>
+      <g class="ve-n" data-ref="docs-plugin" transform="translate(40 182)"><rect class="sh" width="225" height="70" rx="6"/><text x="112" y="26">docs</text><text class="sub" x="112" y="47">HTML docs in the admin</text></g>
+      <g class="ve-n" data-ref="puck-plugin" transform="translate(285 182)"><rect class="sh" width="255" height="70" rx="6"/><text x="127" y="26">visual-editor + puck</text><text class="sub" x="127" y="47">admin canvas — WCAG-locked</text></g>
+      <g class="ve-n" data-ref="contact-plugin" transform="translate(560 182)"><rect class="sh" width="250" height="70" rx="6"/><text x="125" y="26">contact-form</text><text class="sub" x="125" y="47">sandboxed — no bindings</text></g>
+      <g class="ve-n" data-ref="email-plugin" transform="translate(830 182)"><rect class="sh" width="230" height="70" rx="6"/><text x="115" y="26">email</text><text class="sub" x="115" y="47">magic links + notify</text></g>
+
+      <!-- data layer -->
+      <text class="ve-zona" x="20" y="278">Bindings</text>
+      <g class="ve-n is-key" data-ref="d1" transform="translate(40 302)"><rect class="sh" width="225" height="78" rx="6"/><text x="112" y="30">D1 — DB</text><text class="sub" x="112" y="52">pages · puck · messages</text></g>
+      <g class="ve-n" data-ref="r2" transform="translate(285 302)"><rect class="sh" width="220" height="78" rx="6"/><text x="110" y="30">R2 — MEDIA</text><text class="sub" x="110" y="52">admin uploads → R2</text></g>
+      <g class="ve-n" data-ref="kv" transform="translate(525 302)"><rect class="sh" width="150" height="78" rx="6"/><text x="75" y="30">KV — SESSION</text><text class="sub" x="75" y="52">admin sessions</text></g>
+      <g class="ve-n" data-ref="email-binding" transform="translate(695 302)"><rect class="sh" width="150" height="78" rx="6"/><text x="75" y="30">EMAIL binding</text><text class="sub" x="75" y="52">outbound — prod only</text></g>
+      <g class="ve-n" data-ref="loader" transform="translate(865 302)"><rect class="sh" width="240" height="78" rx="6"/><text x="120" y="30">LOADER — worker_loaders</text><text class="sub" x="120" y="52">sandbox isolate</text></g>
+
+      <!-- arrows: plugins -> data -->
+      <g><path class="ve-e is-async" d="M152 252V296"/></g>
+      <g><path class="ve-e is-async" d="M395 252V296"/></g>
+      <g><path class="ve-e is-async" d="M600 252V296"/></g>
+      <g><path class="ve-e is-async" d="M770 252V296"/></g>
+      <g><path class="ve-e is-async" d="M985 252V296"/></g>
+
+      <!-- build/deploy -->
+      <text class="ve-zona" x="20" y="512">Build + deploy — the owner's terminal (never an assistant session)</text>
+      <g class="ve-n" transform="translate(20 528)"><rect class="sh" width="230" height="56" rx="6"/><text x="115" y="22">pnpm build</text><text class="sub" x="115" y="43">astro + emdash — inline CSS</text></g>
+      <g><path class="ve-e" d="M250 556H288"/></g>
+      <g class="ve-n" transform="translate(294 528)"><rect class="sh" width="150" height="56" rx="6"/><text x="75" y="22">dist/</text><text class="sub" x="75" y="43">server bundle</text></g>
+      <g><path class="ve-e" d="M444 556H482"/></g>
+      <g class="ve-n" transform="translate(488 528)"><rect class="sh" width="230" height="56" rx="6"/><text x="115" y="22">wrangler deploy</text><text class="sub" x="115" y="43">env production</text></g>
+      <g><path class="ve-e" d="M603 528V456"/><text class="ve-el" x="613" y="498">ships</text></g>
+
+      <!-- local dev -->
+      <text class="ve-zona" x="20" y="636">Local dev — owner and AI (dev mode, miniflare)</text>
+      <g class="ve-n" transform="translate(20 652)"><rect class="sh" width="180" height="56" rx="6"/><text x="90" y="22">pnpm dev</text><text class="sub" x="90" y="43">astro on :3000</text></g>
+      <g><path class="ve-e" d="M200 680H238"/></g>
+      <g class="ve-n" transform="translate(244 652)"><rect class="sh" width="340" height="56" rx="6"/><text x="170" y="22">miniflare D1 + static media</text><text class="sub" x="170" y="43">.wrangler/state — seeded on first boot</text></g>
+      <g class="ve-n" transform="translate(604 652)"><rect class="sh" width="340" height="56" rx="6"/><text x="170" y="22">seed → demo content</text><text class="sub" x="170" y="43">empty image slots — not real content</text></g>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 1</span>One Cloudflare Worker serves everything. Images are served as static files committed in <code>public/media/</code> (Path A — 2026-12-05); new photos added via the admin go to the media library (R2 in production), not the repo. A browser request passes the Worker entry (edge cache, www→apex redirect, robots strip) into two handlers — Astro SSR (public pages, zero client JS) and the React admin SPA (Puck canvas, docs, inbox). The Worker loads five plugins: docs, visual-editor + puck (admin), contact-form (the one untrusted public endpoint — sandboxed, no bindings), and email (vendor, official). The Worker talks outward through four bindings plus the sandbox loader: D1 (content), R2 (media), KV (admin sessions), EMAIL (outbound, production only); a worker_loaders binding gives the contact-form its own isolate, and an hourly cron handles maintenance. The build and deploy stay in the owner's terminal; local dev is miniflare — the same D1 shape locally, demo seed on first boot.</figcaption>
+  </figure>
+</section>
+
 <figure id="flow">
-  <div class="frame"><svg class="ve-svg ve-flow" style="--min: 827px; --max: 1253px" viewBox="0 0 964 336" role="img" aria-label="The admin UI edits the CMS database. Astro serves the blocks to the page DOM, with images from the media library. The contact form POSTs to the contact-form plugin route, which persists the message to the contact_messages collection and sends a best-effort notification email."><g><path class="ve-e" d="M350 136V80"/><text class="ve-el r" x="358" y="113">notify</text></g><g><path class="ve-e" d="M156 168H280"/><text class="ve-el" x="218" y="159">edits</text></g><g><path class="ve-e" d="M420 168H544"/><text class="ve-el" x="482" y="159">serves</text></g><g><path class="ve-e is-hot" d="M684 168H808"/><text class="ve-el" x="746" y="159">renders</text></g><g><path class="ve-e" d="M878 256V200"/><text class="ve-el r" x="886" y="233">img src</text></g><g><path class="ve-e is-hot" data-ref="form" d="M156 288H280"/><text class="ve-el" data-ref="form" x="218" y="279">POST submit</text></g><g><path class="ve-e" d="M350 256V200"/><text class="ve-el r" x="358" y="233">writes msg</text></g><g><path class="ve-e is-async" d="M420 288H544"/><text class="ve-el" x="482" y="279">fallback</text></g><g class="ve-n" transform="translate(16 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Admin UI</text><text class="sub" x="70" y="46">/_emdash/admin</text></g><g class="ve-n is-key" data-ref="db" transform="translate(280 136)"><path class="sh" d="M0 8V56A70 8 0 0 0 140 56V8"/><ellipse class="sh lid" cx="70" cy="8" rx="70" ry="8"/><text x="70" y="31">CMS database</text><text class="sub" x="70" y="52">Puck JSON + ec_pages</text></g><g class="ve-n" transform="translate(544 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Astro</text><text class="sub" x="70" y="46">Astro + EmDash</text></g><g class="ve-n" data-ref="dom" transform="translate(808 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Puck render</text><text class="sub" x="70" y="46">page DOM</text></g><g class="ve-n" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Email</text><text class="sub" x="70" y="46">best-effort notify</text></g><g class="ve-n" data-ref="form" transform="translate(16 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact form</text><text class="sub" x="70" y="46">ContactForm</text></g><g class="ve-n" transform="translate(280 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact plugin</text><text class="sub" x="70" y="46">sandboxed</text></g><g class="ve-n" transform="translate(544 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact messages</text><text class="sub" x="70" y="46">in the admin</text></g><g class="ve-n" transform="translate(808 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Media</text><text class="sub" x="70" y="46">media library</text></g></svg></div>
-  <figcaption><span class="fig-n">Fig. 1</span>The CMS database is the only source of truth — the admin edits it, the site renders from it, and the contact form writes back into it. Production runs on the remote Cloudflare D1; local dev uses <code>.wrangler/state</code>. The contact plugin also sends the owner a best-effort notification email (production only, via the <code>EMAIL</code> binding); it is best-effort, not a guarantee.</figcaption>
+  <div class="frame"><svg class="ve-svg ve-flow" style="--min: 827px; --max: 1253px" viewBox="0 0 964 336" role="img" aria-label="The admin UI edits the CMS database. Astro serves the blocks to the page DOM, with images served as static files from public/media. The contact form POSTs to the contact-form plugin route, which persists the message to the contact_messages collection and sends a best-effort notification email."><g><path class="ve-e" d="M350 136V80"/><text class="ve-el r" x="358" y="113">notify</text></g><g><path class="ve-e" d="M156 168H280"/><text class="ve-el" x="218" y="159">edits</text></g><g><path class="ve-e" d="M420 168H544"/><text class="ve-el" x="482" y="159">serves</text></g><g><path class="ve-e is-hot" d="M684 168H808"/><text class="ve-el" x="746" y="159">renders</text></g><g><path class="ve-e" d="M878 256V200"/><text class="ve-el r" x="886" y="233">img src</text></g><g><path class="ve-e is-hot" data-ref="form" d="M156 288H280"/><text class="ve-el" data-ref="form" x="218" y="279">POST submit</text></g><g><path class="ve-e" d="M350 256V200"/><text class="ve-el r" x="358" y="233">writes msg</text></g><g><path class="ve-e is-async" d="M420 288H544"/><text class="ve-el" x="482" y="279">fallback</text></g><g class="ve-n" transform="translate(16 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Admin UI</text><text class="sub" x="70" y="46">/_emdash/admin</text></g><g class="ve-n is-key" data-ref="db" transform="translate(280 136)"><path class="sh" d="M0 8V56A70 8 0 0 0 140 56V8"/><ellipse class="sh lid" cx="70" cy="8" rx="70" ry="8"/><text x="70" y="31">CMS database</text><text class="sub" x="70" y="52">Puck JSON + ec_pages</text></g><g class="ve-n" transform="translate(544 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Astro</text><text class="sub" x="70" y="46">Astro + EmDash</text></g><g class="ve-n" data-ref="dom" transform="translate(808 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Puck render</text><text class="sub" x="70" y="46">page DOM</text></g><g class="ve-n" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Email</text><text class="sub" x="70" y="46">best-effort notify</text></g><g class="ve-n" data-ref="form" transform="translate(16 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact form</text><text class="sub" x="70" y="46">ContactForm</text></g><g class="ve-n" transform="translate(280 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact plugin</text><text class="sub" x="70" y="46">sandboxed</text></g><g class="ve-n" transform="translate(544 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Contact messages</text><text class="sub" x="70" y="46">in the admin</text></g><g class="ve-n" transform="translate(808 256)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Media</text><text class="sub" x="70" y="46">static public/media/</text></g></svg></div>
+  <figcaption><span class="fig-n">Fig. 2</span>The CMS database is the only source of truth — the admin edits it, the site renders from it, and the contact form writes back into it. Production runs on the remote Cloudflare D1; local dev uses <code>.wrangler/state</code> — and production images are static files in <code>public/media/</code>, not database rows. The contact plugin also sends the owner a best-effort notification email (production only, via the <code>EMAIL</code> binding); it is best-effort, not a guarantee.</figcaption>
 </figure>
 
 <section id="provenance">
   <div class="sec-head"><p class="ve-label caps">Provenance</p><h2>The port came from a 1:1 archive, not a live scrape</h2></div>
   <figure>
-    <svg class="ve-svg" viewBox="0 0 760 240" role="img" aria-label="The WordPress site was archived: HTML, screenshots at 1280 and 390, and the themes. A parser turned the Elementor markup into Portable Text and imported it into the CMS database. Media was carried to the media library, and the CSS was written by measuring the screenshots.">
+    <svg class="ve-svg" viewBox="0 0 760 240" role="img" aria-label="The WordPress site was archived: HTML, screenshots at 1280 and 390, and the themes. A parser turned the Elementor markup into Portable Text and imported it into the CMS database. Media was carried into the repo as static public/media files, and the CSS was written by measuring the screenshots.">
       <g><path class="ve-e is-hot" d="M160 72H310"/><text class="ve-el" x="235" y="62">parses</text></g>
       <g><path class="ve-e" d="M450 72H600"/><text class="ve-el" x="525" y="62">imports</text></g>
       <g><path class="ve-e" d="M120 104V136H380V168"/><text class="ve-el" x="250" y="128">copies</text></g>
@@ -408,9 +476,9 @@ pre, .callout p code { overflow-wrap: anywhere; }
       <g class="ve-n" transform="translate(310 40)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Portable Text</text><text class="sub" x="70" y="46">parse_builder</text></g>
       <g class="ve-n" transform="translate(600 40)"><path class="sh" d="M0 8V56A70 8 0 0 0 140 56V8"/><ellipse class="sh lid" cx="70" cy="8" rx="70" ry="8"/><text x="70" y="31">CMS database</text><text class="sub" x="70" y="52">block JSON/page</text></g>
       <g class="ve-n" transform="translate(20 168)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Token CSS</text><text class="sub" x="70" y="46">theme.css</text></g>
-      <g class="ve-n" transform="translate(310 168)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Media</text><text class="sub" x="70" y="46">media library</text></g>
+      <g class="ve-n" transform="translate(310 168)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Media</text><text class="sub" x="70" y="46">public/media</text></g>
     </svg>
-    <figcaption><span class="fig-n">Fig. 2</span>Instead of vendoring Hestia's ~200&nbsp;KB of page-builder CSS, the CSS is purpose-built token CSS written <b>value by value</b> against the 1:1 screenshots and the stored customizer CSS.</figcaption>
+    <figcaption><span class="fig-n">Fig. 3</span>Instead of vendoring Hestia's ~200&nbsp;KB of page-builder CSS, the CSS is purpose-built token CSS written <b>value by value</b> against the 1:1 screenshots and the stored customizer CSS.</figcaption>
   </figure>
 </section>
 
@@ -473,7 +541,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
         <text class="ve-el" x="450" y="214">children → text</text>
       </g>
     </svg>
-    <figcaption><span class="fig-n">Fig. 3</span>The real first block of the <code>bio</code> page (truncated). One array element in, one band out: <code>_type</code> picks the renderer in <code>PageContent.astro</code>, <code>variant</code> the band colour, <code>mediaSide</code>/<code>media</code> the photo, and <code>children</code> is standard Portable Text run through <code>&lt;PortableText&gt;</code>.</figcaption>
+    <figcaption><span class="fig-n">Fig. 4</span>The real first block of the <code>bio</code> page (truncated). One array element in, one band out: <code>_type</code> picks the renderer in <code>PageContent.astro</code>, <code>variant</code> the band colour, <code>mediaSide</code>/<code>media</code> the photo, and <code>children</code> is standard Portable Text run through <code>&lt;PortableText&gt;</code>.</figcaption>
   </figure>
   <div class="callout" style="margin-top: var(--s-6);">
     <span class="chip ok">Where each piece lives</span>
@@ -483,7 +551,7 @@ pre, .callout p code { overflow-wrap: anywhere; }
 
 <section id="blocks">
   <div class="sec-head"><p class="ve-label caps">Block model</p><h2>Each page is a stack of colour bands; the blocks are their shapes</h2></div>
-  <p class="lead" style="margin-bottom: var(--s-5);">A page's <code>content</code> is a JSON array of blocks — one element in, one band out (<a href="#model" style="color: var(--accent);">Fig. 3</a> shows a real one). <code>PageContent.astro</code> renders the seven custom types; each block's <code>children</code> is standard Portable Text. Per-page geometry (<code>mediaWidth</code>, <code>mediaSide</code>, …) lives in the content on purpose — <b>layout is an editing decision, not a CSS special case</b>.</p>
+  <p class="lead" style="margin-bottom: var(--s-5);">A page's <code>content</code> is a JSON array of blocks — one element in, one band out (<a href="#model" style="color: var(--accent);">Fig. 4</a> shows a real one). <code>PageContent.astro</code> renders the seven custom types; each block's <code>children</code> is standard Portable Text. Per-page geometry (<code>mediaWidth</code>, <code>mediaSide</code>, …) lives in the content on purpose — <b>layout is an editing decision, not a CSS special case</b>.</p>
   <div class="callout" style="margin-bottom: var(--s-5);">
     <span class="chip info">Live path</span>
     <p><b>Every published page renders from a <code>visual_pages</code> entry (Puck JSON), not this block model.</b> This native path — <code>PageContent.astro</code> + <code>ec_pages.content</code> — is the rollback fallback kept for pages that were never migrated. New content is authored in the Puck canvas.</p>
@@ -581,6 +649,49 @@ pre, .callout p code { overflow-wrap: anywhere; }
   <div class="callout" style="margin-top: var(--s-5);">
     <span class="chip ok">H1 rule</span>
     <p><b>Exactly one H1 per page, in valid order.</b> WP showed each page's top heading as the H1; <code>PageContent.astro</code> promotes the first heading to <code>h1</code> and demotes any other <code>h1</code> to <code>h2</code>. Rows with unset geometry fall back to the CSS default media track <code>minmax(280px, 460px)</code>.</p>
+  </div>
+</section>
+
+<section id="two-systems">
+  <div class="sec-head"><p class="ve-label caps">Two page systems</p><h2>How Puck differs from the Astro block model</h2></div>
+  <p class="lead" style="margin-bottom: var(--s-5);">One site, two ways to describe a page — one live, one rollback. The <b>Astro block model</b> (the original design) stores a page as a JSON array of typed blocks; the <b>Puck layer</b> (the current design) stores it as one JSON blob of locked components. They differ in schema, editing surface, rendering and preview — not in the paint: both end at the same theme.css.</p>
+  <figure>
+    <svg class="ve-svg" viewBox="0 0 1100 420" role="img" aria-label="Two paths into the same paint. Left lane — Puck layer, the live path: visual_pages stores Puck JSON, the admin canvas edits it, PuckRenderer.astro renders the locked components. Right lane — Astro block model, the rollback: the pages collection stores the block array, the typed editor edits it, PageContent.astro renders the seven block types. Both lanes end at the same shared paint layer, plus the public/media photos.">
+      <g class="ve-n" transform="translate(90 20)"><rect class="sh" width="250" height="62" rx="6"/><text x="125" y="26">visual_pages (live)</text><text class="sub" x="125" y="48">Puck JSON · puck_data</text></g>
+      <g class="ve-n" transform="translate(90 112)"><rect class="sh" width="250" height="62" rx="6"/><text x="125" y="26">Admin canvas</text><text class="sub" x="125" y="48">Puck drag-and-drop</text></g>
+      <g class="ve-n" transform="translate(90 204)"><rect class="sh" width="250" height="62" rx="6"/><text x="125" y="26">PuckRenderer.astro</text><text class="sub" x="125" y="48">SSR · same theme.css</text></g>
+      <g class="ve-n" transform="translate(760 20)"><rect class="sh" width="250" height="62" rx="6"/><text x="125" y="26">pages (rollback)</text><text class="sub" x="125" y="48">block array · content</text></g>
+      <g class="ve-n" transform="translate(760 112)"><rect class="sh" width="250" height="62" rx="6"/><text x="125" y="26">Typed editor</text><text class="sub" x="125" y="48">block-by-block editing</text></g>
+      <g class="ve-n" transform="translate(760 204)"><rect class="sh" width="250" height="62" rx="6"/><text x="125" y="26">PageContent.astro</text><text class="sub" x="125" y="48">SSR · same theme.css</text></g>
+      <g>
+        <path class="ve-e is-hot" d="M215 82V112"/><path class="ve-e is-hot" d="M215 174V204"/><path class="ve-e is-hot" d="M215 266V300"/>
+        <path class="ve-e" d="M885 82V112"/><path class="ve-e" d="M885 174V204"/><path class="ve-e" d="M885 266V300"/>
+      </g>
+      <g transform="translate(90 300)">
+        <rect class="band-n" width="920" height="100" rx="6"/>
+        <text x="460" y="40" fill="#fff" font-weight="600">Shared paint</text>
+        <text x="460" y="66" fill="#fff" font-size="13" opacity="0.85">theme.css · chrome.css · puck.css · public/media/ photos</text>
+      </g>
+    </svg>
+    <figcaption><span class="fig-n">Fig. 5</span>Two lanes into one paint layer. The live path (left) wins: every published page renders from a <code>visual_pages</code> entry, and the <code>pages</code> entry only shows when no Puck entry exists for the slug. The two renderers — <code>PuckRenderer.astro</code> and <code>PageContent.astro</code> — are hand-mirrored component-by-component, so a behavior fix in one is half-done until it is made in the other, plus the CSS rule in <code>puck.css</code>.</figcaption>
+  </figure>
+  <div class="tbl" style="margin-top: var(--s-6);">
+    <table>
+      <thead><tr><th></th><th>Puck layer (live)</th><th>Astro block model (rollback)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Collection / field</strong></td><td><code>visual_pages</code> — <code>puck_data</code> (JSON, widget <code>puck:canvas</code>)</td><td><code>pages</code> — <code>content</code> (Portable Text)</td></tr>
+        <tr><td><strong>What the content is</strong></td><td>One JSON blob: an ordered list of locked components (<code>HomeHero</code>, <code>HeroBand</code>, <code>ColsSection</code>, <code>CardsSection</code>, <code>FaqSection</code>, <code>QuoteSection</code>, <code>CtaSection</code>, …), each with a fixed, WCAG-locked prop set</td><td>An array of typed blocks (<code>band</code>/<code>row</code>/<code>cards</code>/<code>cta</code>/<code>figure</code>/<code>cols</code>/<code>contact_form</code>), each with a <code>children</code> Portable Text tree</td></tr>
+        <tr><td><strong>Editing surface</strong></td><td>The Puck canvas in the admin — drag sections, edit content, done</td><td>The typed block editor (no Puck canvas)</td></tr>
+        <tr><td><strong>Renderer</strong></td><td><code>src/components/PuckRenderer.astro</code></td><td><code>src/components/PageContent.astro</code></td></tr>
+        <tr><td><strong>Preview route</strong></td><td><code>/visual/&lt;slug&gt;</code> — same Puck layout, 0 KB client React</td><td>— (the <code>/&lt;slug&gt;</code> route renders the native path directly)</td></tr>
+        <tr><td><strong>Invariants</strong></td><td>WCAG-locked by <code>pnpm puck:check</code> — no freeform styling, one H1 hero, unique <code>props.id</code>, token colors only</td><td>One H1 (first heading promoted, others demoted), geometry from the content</td></tr>
+        <tr><td><strong>Status</strong></td><td><b>Live</b> — every published page renders from this</td><td><code>pages</code> entry is the rollback fallback; drives nothing when a Puck entry is published</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout" style="margin-top: var(--s-5);">
+    <span class="chip info">When in doubt</span>
+    <p><b>New content is the Puck canvas.</b> Do not add blocks to the native model or build new work on the fallback path — the <code>pages</code> render exists so a site that loses its Puck entries still shows something. Both paths share one contact form implementation (code-locked <code>ContactFormSection</code>) and one chrome, so a fix in one renderer must be made in the other.</p>
   </div>
 </section>
 

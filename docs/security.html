@@ -192,8 +192,8 @@
     <ul>
       <li><strong>Code</strong> — git. Every change is committed and pushed; <code>git log</code> + <code>git reset --hard</code> are the rollback path.</li>
       <li><strong>Content</strong> — <code>emdash site export</code> (owner-run) produces the full-site package used for the production data import; it excludes users and secrets by design.</li>
-      <li><strong>Media</strong> — the EmDash media library (local D1 next to the dev server; remote D1 in production), served via <code>/_emdash/api/media/file/</code> and backed by a D1 media table. No media files are committed in the repo — the seed ships with demo content and empty image slots. Exporting media is a D1/admin export, not a git operation.</li>
-      <li><strong>Local</strong> — the miniflare D1 under <code>.wrangler/state</code> and the local media library are disposable dev state; <code>data.db</code> is the pre-visual-editor rollback artifact, not the runtime.</li>
+      <li><strong>Media</strong> — static files in <code>public/media/</code> (Path A, 2026-12-05), committed and shipped with the build, plus the EmDash media library (local D1 / remote D1 in production), served via <code>/_emdash/api/media/file/</code> and backed by a D1 media table, for photos added via the admin. The seed ships demo content with empty image slots. Exporting admin-added media is a D1/admin export, not a git operation.</li>
+      <li><strong>Local</strong> — the miniflare D1 under <code>.wrangler/state</code> and the local media library are disposable dev state (the static `public/media/` files are not disposable — they ship with the build); <code>data.db</code> is the pre-visual-editor rollback artifact, not the runtime.</li>
     </ul>
     <div class="callout">
       <p><strong>Nothing else to check.</strong> This page is the registry. There is no second source of truth — if a guide here and a guide elsewhere disagree, this page wins and the other one is wrong.</p>

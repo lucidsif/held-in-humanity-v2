@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// scripts/media-webp.mjs — HISTORICAL one-shot WP-port tool. public/media no
-// longer exists; media lives in the EmDash media library. Do not run this against
-// current content — the live path is scripts/migrate-media-to-library.mjs for the
-// library, with new media converted via the admin/media API.
+// scripts/media-webp.mjs — HISTORICAL one-shot WP-port tool. public/media/ exists
+// again as the static route (Path A, 2026-12-05). Do not run this against current
+// content; the static route is maintained by scripts/media-dimensions.mjs.
 // Owns the "2x display width" rule for any future re-conversion.
 //
 // Usage:

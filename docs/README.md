@@ -16,6 +16,8 @@ In-admin (served by the docs plugin, admin → **Docs**):
 | `docs/site-architecture.html` | developers | Visual overview: blocks, data flow, commands |
 | `docs/wp-vs-emdash.html` | both | The two builds, side by side — measured: size, LOC, plugins, performance, attack surface |
 | `docs/deploy.html` | both | How to own your deploy: your own Cloudflare account — or your own server |
+| `docs/fresh-clone.html` | both | Take it over yourself: the exact fresh-clone steps — the keys you need, where to get each one, and how |
+| `docs/course.html` | developers | Interactive, self-contained course through the codebase — edge worker, SSR content, Puck layer, sandboxed form, checks & releases (zero CDNs, offline, quiz-gated) |
 
 `docs/index.html` also renders an **Open** column: every row links the **raw HTML** (filesystem — opens anywhere) and the **live admin** (at `/_emdash/admin/plugins/docs/?page=<key>`). The links adapt to how the page is opened — from the filesystem only the file links show; inside the deployed admin only the live links show, and they switch the doc in place via `postMessage` (the iframe cannot navigate its own URL).
 
@@ -23,8 +25,9 @@ Repo reference (developers/agents — plain-markdown, not served in the admin):
 
 | Guide | What it covers |
 |---|---|
-| `docs/FRESH-CLONE.md` | From `git clone` to a running site — what the demo seed is, what the real content is, and the recreation order (content -> media -> build) |
-| `docs/SITE-ARCHITECTURE.md` | Full technical reference: block model, data flow, ports, gotchas, Puck layer |
+| `docs/RUNBOOK.md` | How this site actually runs: who does what (owner vs AI), the full lifecycle (install → dev → pre-deploy checks → owner deploy → verify), the media reality, orientation table |
+| `docs/FRESH-CLONE.md` | From `git clone` to a running site — what the demo seed is, what the real content is, and the recreation order (content -> media -> build). In-admin twin: `docs/fresh-clone.html` |
+| `docs/SITE-ARCHITECTURE.md` | Full technical reference: block model, the Puck-vs-block-model contract, data flow, ports, gotchas, Puck layer |
 | `docs/THEME-PORT.md` | Design decisions, measured values, intentional differences (do not "fix") |
 | `docs/DESIGN-SYSTEM.md` | Palette contract: presets, token registry, contrast gate |
 | `docs/SEO.md` | What every page emits: og/canonical/JSON-LD, edge-cache/security contract, gaps |

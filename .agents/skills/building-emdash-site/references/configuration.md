@@ -138,6 +138,26 @@ emdash({
 }),
 ```
 
+## Media routes (decide per project)
+
+Two ways to deliver images — pick one deliberately per project, and write the
+decision into the site docs (e.g. a SITE-ARCHITECTURE / README note):
+
+- **Static `public/media/`** — photos committed to the repo and shipped with
+  the build; no media library binding required to serve existing pages. New
+  photos are added by dropping the file in `public/media/` and re-running the
+  dimensions manifest generator. Cache headers go in `public/_headers`.
+- **EmDash media library** (`/_emdash/api/media/file/<storageKey>`) — uploads
+  via the admin UI; storage is the first-party library (D1 + R2 in Cloudflare).
+  Prefer this for sites where non-developers add photos regularly. A dimensions
+  manifest keyed by storage key lets every `<img>` render explicit
+  width/height (no CLS) — regenerate after uploads/reorders.
+
+Do not treat `public/media/` as a junkdrawer: if the project serves static
+files, keep every reference, alt text and cache rule coherent. If the project
+uses the media library, do not point pages at committed `/media/*` paths at
+all — the build ships no such files and the refs break silently.
+
 ## live.config.ts
 
 Every EmDash site needs this file at `src/live.config.ts`. It's boilerplate -- the same in every project:

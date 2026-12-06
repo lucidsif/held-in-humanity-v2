@@ -5,7 +5,7 @@ description: Deploy-and-verify pipeline for a release of this EmDash site (held-
 
 # Release verify — how we ship
 
-The deploy is **owner-only** (wrangler login, R2/D1/KV, DNS); an assistant never runs it.
+The deploy is **owner-only** (wrangler login, R2/D1/KV, DNS); an assistant never runs it. The whole lifecycle — who does what (owner vs AI), the pre-deploy gate, the owner deploy, the verify step — is written as a plain-language runbook at `docs/RUNBOOK.md`.
 
 ## Pre-release (assistant)
 

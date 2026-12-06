@@ -146,6 +146,7 @@
   <section id="owner" aria-labelledby="owner-h">
     <span class="audience-tag plain">For you — who deploys</span>
     <h2 id="owner-h">Who performs the deploy</h2>
+    <p>New here? The <strong>runbook</strong> (<code>docs/RUNBOOK.md</code>) walks through the whole lifecycle — who does what (owner vs. AI), the pre-deploy gate, the owner deploy, and the verify step. Start there.</p>
     <ul>
       <li><strong>The site owner runs the deploy</strong> — in your own terminal or your own admin, with your own account. The repo is deliberately set up so the agent never holds the deploy credentials.</li>
       <li><strong>An assistant can verify</strong> — build, offline tests, the puck check, and read-only live checks are all run from the assistant. Only the deploy itself is owner-only.</li>

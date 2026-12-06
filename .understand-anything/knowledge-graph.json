@@ -1,0 +1,2587 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "held-in-humanity-emdash",
+    "description": "Held in Humanity — WCAG 2.2 AA Astro 7 + EmDash 1.6 + Cloudflare Workers site with a WCAG-locked Puck visual editor, sandboxed contact-form plugin, and a docs tree served in the admin.",
+    "languages": [
+      "TypeScript",
+      "Astro",
+      "JavaScript",
+      "CSS",
+      "JSON"
+    ],
+    "frameworks": [
+      "Astro 7",
+      "EmDash 1.6",
+      "Cloudflare Workers",
+      "Puck 0.23"
+    ],
+    "analyzedAt": "2026-12-06T04:07:47.172Z",
+    "gitCommitHash": "69189f1"
+  },
+  "nodes": [
+    {
+      "id": "astro.config.mjs",
+      "type": "config",
+      "name": "astro.config.mjs",
+      "filePath": "astro.config.mjs",
+      "layer": "edge-runtime",
+      "lines": 104,
+      "exports": [],
+      "summary": "config in edge-runtime (104 lines)",
+      "tags": [
+        "edge-runtime",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "wrangler.jsonc",
+      "type": "config",
+      "name": "wrangler.jsonc",
+      "filePath": "wrangler.jsonc",
+      "layer": "edge-runtime",
+      "lines": 144,
+      "exports": [],
+      "summary": "config in edge-runtime (144 lines)",
+      "tags": [
+        "edge-runtime",
+        "jsonc"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "seed/seed.json",
+      "type": "schema",
+      "name": "seed.json",
+      "filePath": "seed/seed.json",
+      "layer": "domain-data",
+      "lines": 2616,
+      "exports": [],
+      "summary": "schema in domain-data (2616 lines)",
+      "tags": [
+        "domain-data",
+        "json"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "src/cloudflare-worker-types.d.ts",
+      "type": "file",
+      "name": "cloudflare-worker-types.d.ts",
+      "filePath": "src/cloudflare-worker-types.d.ts",
+      "layer": "ops-scripts",
+      "lines": 32,
+      "exports": [
+        "env"
+      ],
+      "summary": "*",
+      "tags": [
+        "ops-scripts",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/components/Cards.astro",
+      "type": "file",
+      "name": "Cards.astro",
+      "filePath": "src/components/Cards.astro",
+      "layer": "ui-components",
+      "lines": 64,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/components/ContactForm.astro",
+      "type": "file",
+      "name": "ContactForm.astro",
+      "filePath": "src/components/ContactForm.astro",
+      "layer": "ui-components",
+      "lines": 123,
+      "exports": [],
+      "summary": "Contact form — posts to the EmDash contact-form plugin route at POST /_emdash/api/plugins/contact-form/submit (sandboxed — see plugins/contact-form/README.md; src/plugins/contact.mjs is the retired native fallback). Rendered on the /contact",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/components/Cta.astro",
+      "type": "file",
+      "name": "Cta.astro",
+      "filePath": "src/components/Cta.astro",
+      "layer": "ui-components",
+      "lines": 43,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/components/EditableImage.astro",
+      "type": "file",
+      "name": "EditableImage.astro",
+      "filePath": "src/components/EditableImage.astro",
+      "layer": "ui-components",
+      "lines": 47,
+      "exports": [],
+      "summary": "Renders a typed image field from a copy collection: the annotated wrapper carries EmDash's data-emdash-ref + data-copy-kind=\"image\", so the inline toolbar opens the image popover on click (browse / upload / alt text). Visitors get a plain <",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/components/FlatPageContent.astro",
+      "type": "file",
+      "name": "FlatPageContent.astro",
+      "filePath": "src/components/FlatPageContent.astro",
+      "layer": "ui-components",
+      "lines": 53,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/components/Footer.astro",
+      "type": "file",
+      "name": "Footer.astro",
+      "filePath": "src/components/Footer.astro",
+      "layer": "ui-components",
+      "lines": 82,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/components/Header.astro",
+      "type": "file",
+      "name": "Header.astro",
+      "filePath": "src/components/Header.astro",
+      "layer": "ui-components",
+      "lines": 167,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/components/PageContent.astro",
+      "type": "file",
+      "name": "PageContent.astro",
+      "filePath": "src/components/PageContent.astro",
+      "layer": "ui-components",
+      "lines": 291,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "src/components/PageContentBlock.astro",
+      "type": "file",
+      "name": "PageContentBlock.astro",
+      "filePath": "src/components/PageContentBlock.astro",
+      "layer": "ui-components",
+      "lines": 109,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/components/PageContentListItem.astro",
+      "type": "file",
+      "name": "PageContentListItem.astro",
+      "filePath": "src/components/PageContentListItem.astro",
+      "layer": "ui-components",
+      "lines": 17,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/components/PuckRenderer.astro",
+      "type": "file",
+      "name": "PuckRenderer.astro",
+      "filePath": "src/components/PuckRenderer.astro",
+      "layer": "visual-editor",
+      "lines": 412,
+      "exports": [
+        "PuckItem"
+      ],
+      "summary": "Pure Astro SSR renderer for Puck JSON documents (0 KB client React for visitors). Mirrors the locked semantic components in src/puck/config.tsx — no freeform styling, and every richtext value passes through sanitizePuckHtml.",
+      "tags": [
+        "visual-editor",
+        "astro"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "src/components/RichCopy.astro",
+      "type": "file",
+      "name": "RichCopy.astro",
+      "filePath": "src/components/RichCopy.astro",
+      "layer": "ui-components",
+      "lines": 18,
+      "exports": [],
+      "summary": "Renders a Portable Text copy field: live <PortableText> editor island in edit mode, or sanitized block HTML (<p>, <ul>) with zero client JS for visitors.",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/components/RichInline.astro",
+      "type": "file",
+      "name": "RichInline.astro",
+      "filePath": "src/components/RichInline.astro",
+      "layer": "ui-components",
+      "lines": 27,
+      "exports": [],
+      "summary": "Renders a Portable Text heading or inline label: live <PortableText> rich-text editor island in edit mode, or sanitized inline HTML (strong, em, links, no <p> wrapper) with zero client JS for visitors. See docs/visual-editor.html (typed-cop",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/layouts/Base.astro",
+      "type": "file",
+      "name": "Base.astro",
+      "filePath": "src/layouts/Base.astro",
+      "layer": "ui-components",
+      "lines": 114,
+      "exports": [],
+      "summary": "file in ui-components (114 lines)",
+      "tags": [
+        "ui-components",
+        "astro"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/lib/contact-server.ts",
+      "type": "file",
+      "name": "contact-server.ts",
+      "filePath": "src/lib/contact-server.ts",
+      "layer": "domain-data",
+      "lines": 66,
+      "exports": [
+        "checkRate",
+        "recipient",
+        "sender",
+        "sendContact"
+      ],
+      "summary": "The contact form's server side: the Worker's bindings, the send and the rate limit. Bindings come from `cloudflare:workers` (Astro.locals.runtime.env is removed in the Astro 7 adapter), like EmDash's own email plugin. Pure rules are in ./co",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/lib/contact.ts",
+      "type": "file",
+      "name": "contact.ts",
+      "filePath": "src/lib/contact.ts",
+      "layer": "domain-data",
+      "lines": 175,
+      "exports": [
+        "HONEYPOT_FIELD",
+        "LIMITS",
+        "Values",
+        "ErrorKey",
+        "FieldError",
+        "parseForm",
+        "honeypotFilled",
+        "validate",
+        "isSameOriginPost",
+        "EmailMessage",
+        "buildEmail",
+        "sendErrorCode",
+        "RateLimiter",
+        "RateDecision",
+        "clientIp",
+        "decideRate"
+      ],
+      "summary": "The contact form's pure parts: parsing, validation, the honeypot, the same-origin check, the rate-limit decision and the email. No imports and no Astro or Cloudflare types — src/lib/contact.spec.mjs runs it in plain node. The server side (b",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/lib/copy.ts",
+      "type": "file",
+      "name": "copy.ts",
+      "filePath": "src/lib/copy.ts",
+      "layer": "domain-data",
+      "lines": 291,
+      "exports": [
+        "CopyFieldType",
+        "Copy",
+        "ImageValue",
+        "localMediaUrl",
+        "imageOf",
+        "makeCopy",
+        "loadCopy"
+      ],
+      "summary": "Editable page copy: reads each page's `main` entry from EmDash. The v1 scoped pattern: one typed collection per page (copy_home, ...), single-locale (en). Design rules: docs/visual-editor.html. Never silently renders stale text: a missing o",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "src/lib/cta.ts",
+      "type": "file",
+      "name": "cta.ts",
+      "filePath": "src/lib/cta.ts",
+      "layer": "domain-data",
+      "lines": 29,
+      "exports": [
+        "CtaNode",
+        "ctaNode"
+      ],
+      "summary": "Shared CTA helper for typed-copy pages: builds the Cta.astro node (align + one item) with the label field's edit attributes so the inline toolbar can live-edit the button text. The href stays form-edited as a separate typed field (it is sho",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/lib/design-system.ts",
+      "type": "file",
+      "name": "design-system.ts",
+      "filePath": "src/lib/design-system.ts",
+      "layer": "domain-data",
+      "lines": 180,
+      "exports": [
+        "DesignPaletteTokens",
+        "DesignPalette",
+        "DESIGN_PALETTES",
+        "DEFAULT_PALETTE_ID",
+        "DESIGN_PALETTE_IDS",
+        "normalizePaletteId",
+        "getDesignPalette",
+        "buildDesignCss",
+        "DesignSystem",
+        "loadDesignSystem"
+      ],
+      "summary": "Site-wide design system: the palette the site and the Puck canvas both follow. One `site_theme` entry, one `palette` preset, no free color fields.  Design rules: docs/DESIGN-SYSTEM.md.  Every value in src/styles/theme.css is a default-prese",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/lib/puck-sanitize.ts",
+      "type": "file",
+      "name": "puck-sanitize.ts",
+      "filePath": "src/lib/puck-sanitize.ts",
+      "layer": "visual-editor",
+      "lines": 64,
+      "exports": [
+        "sanitizePuckHtml"
+      ],
+      "summary": "Strict sanitizer for Puck `richtext` HTML rendered server-side in Astro (0 KB visitor JS). Keeps only safe inline/block formatting (p, br, strong, em, s, code, ul, ol, li, blockquote, a[href]) and validates every link href through allowedHr",
+      "tags": [
+        "visual-editor",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/lib/rich.ts",
+      "type": "file",
+      "name": "rich.ts",
+      "filePath": "src/lib/rich.ts",
+      "layer": "domain-data",
+      "lines": 162,
+      "exports": [
+        "RichContext",
+        "CONTACT_EMAIL",
+        "escapeText",
+        "escapeAttr",
+        "isBlankText",
+        "allowedHref",
+        "richText",
+        "renderRich",
+        "renderBlocks"
+      ],
+      "summary": "Turns an editor's Portable Text into inline/block HTML: strong, em and safe links only. Adapted from the sibling perenniala11y-site pattern (src/lib/rich.ts), single-locale.",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/lib/visual-page.ts",
+      "type": "file",
+      "name": "visual-page.ts",
+      "filePath": "src/lib/visual-page.ts",
+      "layer": "domain-data",
+      "lines": 46,
+      "exports": [
+        "VisualPageResult",
+        "loadVisualPage"
+      ],
+      "summary": "Shared loader for optional component-locked Puck visual pages (`visual_pages` collection). Returns `{ entry, puckData, hasContent }` when a published Puck layout exists for the slug, so any page view can render 0 KB SSR Puck markup instead ",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/live.config.ts",
+      "type": "file",
+      "name": "live.config.ts",
+      "filePath": "src/live.config.ts",
+      "layer": "domain-data",
+      "lines": 7,
+      "exports": [
+        "collections"
+      ],
+      "summary": "Exports: collections",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/pages/404.astro",
+      "type": "endpoint",
+      "name": "404.astro",
+      "filePath": "src/pages/404.astro",
+      "layer": "pages-routes",
+      "lines": 23,
+      "exports": [],
+      "summary": "endpoint in pages-routes (23 lines)",
+      "tags": [
+        "pages-routes",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/pages/[slug].astro",
+      "type": "endpoint",
+      "name": "[slug].astro",
+      "filePath": "src/pages/[slug].astro",
+      "layer": "pages-routes",
+      "lines": 95,
+      "exports": [],
+      "summary": "endpoint in pages-routes (95 lines)",
+      "tags": [
+        "pages-routes",
+        "astro"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/pages/canvas-theme.ts",
+      "type": "endpoint",
+      "name": "canvas-theme.ts",
+      "filePath": "src/pages/canvas-theme.ts",
+      "layer": "pages-routes",
+      "lines": 21,
+      "exports": [
+        "GET"
+      ],
+      "summary": "Served to the Puck editor canvas and block-panel preview iframes so the preview follows the live design-system palette. Production pages emit the identical override inline from Base.astro (default preset → nothing).  Intentionally unauthent",
+      "tags": [
+        "pages-routes",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/pages/category/[slug].astro",
+      "type": "endpoint",
+      "name": "[slug].astro",
+      "filePath": "src/pages/category/[slug].astro",
+      "layer": "pages-routes",
+      "lines": 72,
+      "exports": [],
+      "summary": "endpoint in pages-routes (72 lines)",
+      "tags": [
+        "pages-routes",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/pages/index.astro",
+      "type": "endpoint",
+      "name": "index.astro",
+      "filePath": "src/pages/index.astro",
+      "layer": "pages-routes",
+      "lines": 206,
+      "exports": [],
+      "summary": "endpoint in pages-routes (206 lines)",
+      "tags": [
+        "pages-routes",
+        "astro"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/pages/posts/[slug].astro",
+      "type": "endpoint",
+      "name": "[slug].astro",
+      "filePath": "src/pages/posts/[slug].astro",
+      "layer": "pages-routes",
+      "lines": 100,
+      "exports": [],
+      "summary": "endpoint in pages-routes (100 lines)",
+      "tags": [
+        "pages-routes",
+        "astro"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/pages/posts/index.astro",
+      "type": "endpoint",
+      "name": "index.astro",
+      "filePath": "src/pages/posts/index.astro",
+      "layer": "pages-routes",
+      "lines": 73,
+      "exports": [],
+      "summary": "endpoint in pages-routes (73 lines)",
+      "tags": [
+        "pages-routes",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/pages/tag/[slug].astro",
+      "type": "endpoint",
+      "name": "[slug].astro",
+      "filePath": "src/pages/tag/[slug].astro",
+      "layer": "pages-routes",
+      "lines": 74,
+      "exports": [],
+      "summary": "endpoint in pages-routes (74 lines)",
+      "tags": [
+        "pages-routes",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/pages/visual/[slug].astro",
+      "type": "endpoint",
+      "name": "[slug].astro",
+      "filePath": "src/pages/visual/[slug].astro",
+      "layer": "pages-routes",
+      "lines": 33,
+      "exports": [],
+      "summary": "Public SSR route for Puck visual pages (/visual/<slug>/). Renders Puck JSON directly in Astro for 0 KB client React and WCAG 2.2 AA by construction.",
+      "tags": [
+        "pages-routes",
+        "astro"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/plugins/contact.mjs",
+      "type": "file",
+      "name": "contact.mjs",
+      "filePath": "src/plugins/contact.mjs",
+      "layer": "admin-plugins",
+      "lines": 195,
+      "exports": [
+        "createPlugin",
+        "contactForm"
+      ],
+      "summary": "*",
+      "tags": [
+        "admin-plugins",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/plugins/docs-admin.tsx",
+      "type": "file",
+      "name": "docs-admin.tsx",
+      "filePath": "src/plugins/docs-admin.tsx",
+      "layer": "admin-plugins",
+      "lines": 341,
+      "exports": [
+        "pages"
+      ],
+      "summary": "*",
+      "tags": [
+        "admin-plugins",
+        "tsx"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "src/plugins/docs.mjs",
+      "type": "file",
+      "name": "docs.mjs",
+      "filePath": "src/plugins/docs.mjs",
+      "layer": "admin-plugins",
+      "lines": 184,
+      "exports": [
+        "createPlugin",
+        "docs"
+      ],
+      "summary": "*",
+      "tags": [
+        "admin-plugins",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/plugins/visual-editor.mjs",
+      "type": "file",
+      "name": "visual-editor.mjs",
+      "filePath": "src/plugins/visual-editor.mjs",
+      "layer": "admin-plugins",
+      "lines": 225,
+      "exports": [
+        "createPlugin",
+        "visualEditor"
+      ],
+      "summary": "*",
+      "tags": [
+        "admin-plugins",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/puck/admin.tsx",
+      "type": "file",
+      "name": "admin.tsx",
+      "filePath": "src/puck/admin.tsx",
+      "layer": "visual-editor",
+      "lines": 20,
+      "exports": [],
+      "summary": "Admin entry for emdash-plugin-puck: registers the Held in Humanity component kit inside EmDash's admin UI (puck:canvas widget).  The canvas iframe links /canvas-theme, which serves the site's own theme.css + puck.css + the current design-sy",
+      "tags": [
+        "visual-editor",
+        "tsx"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/puck/config.tsx",
+      "type": "file",
+      "name": "config.tsx",
+      "filePath": "src/puck/config.tsx",
+      "layer": "visual-editor",
+      "lines": 1044,
+      "exports": [
+        "SurfaceToken",
+        "ScaleToken",
+        "SpaceToken",
+        "WidthToken",
+        "TextColorToken",
+        "Editable",
+        "HeroBandProps",
+        "SplitSectionProps",
+        "HomeHeroProps",
+        "PlateSectionProps",
+        "CardsSectionProps",
+        "FaqSectionProps",
+        "QuoteSectionProps",
+        "CtaSectionProps",
+        "ContactFormSectionProps",
+        "ColsItemProps"
+      ],
+      "summary": "Held in Humanity — WCAG-locked Puck visual editor configuration (emdash-plugin-puck). Features: - Inline click-to-edit on canvas (`contentEditable: true`) for headings, copy, and buttons. - Rich text (`type: \"richtext\"`) with bold, italic, ",
+      "tags": [
+        "visual-editor",
+        "tsx"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "src/scripts/disclosure-nav.ts",
+      "type": "file",
+      "name": "disclosure-nav.ts",
+      "filePath": "src/scripts/disclosure-nav.ts",
+      "layer": "ui-components",
+      "lines": 475,
+      "exports": [],
+      "summary": "==========================================================================",
+      "tags": [
+        "ui-components",
+        "ts"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "src/utils/content-normalize.ts",
+      "type": "file",
+      "name": "content-normalize.ts",
+      "filePath": "src/utils/content-normalize.ts",
+      "layer": "domain-data",
+      "lines": 153,
+      "exports": [
+        "normalizeLegacyMarks",
+        "normalizePluginShapes",
+        "normalizeContent"
+      ],
+      "summary": "*",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "src/utils/content-shape.ts",
+      "type": "file",
+      "name": "content-shape.ts",
+      "filePath": "src/utils/content-shape.ts",
+      "layer": "domain-data",
+      "lines": 36,
+      "exports": [
+        "isFlatContent"
+      ],
+      "summary": "*",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/utils/editing.ts",
+      "type": "file",
+      "name": "editing.ts",
+      "filePath": "src/utils/editing.ts",
+      "layer": "domain-data",
+      "lines": 24,
+      "exports": [
+        "isEntryEditing",
+        "setCacheHint"
+      ],
+      "summary": "Edit-mode detection and Astro.cache guards.  EmDash attaches a non-enumerable symbol-keyed edit proxy to every entry it returns when the request carries an edit token (Cookie-based edit mode). For visitors the proxy exists but is empty — `!",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/utils/media-dimensions.ts",
+      "type": "file",
+      "name": "media-dimensions.ts",
+      "filePath": "src/utils/media-dimensions.ts",
+      "layer": "domain-data",
+      "lines": 47,
+      "exports": [
+        "Dimensions",
+        "getImageDimensions",
+        "imageDims"
+      ],
+      "summary": "*",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/utils/site-identity.ts",
+      "type": "file",
+      "name": "site-identity.ts",
+      "filePath": "src/utils/site-identity.ts",
+      "layer": "domain-data",
+      "lines": 25,
+      "exports": [
+        "MediaReference",
+        "StarterSiteIdentitySettings",
+        "resolveStarterSiteIdentity"
+      ],
+      "summary": "* Resolved media reference from getSiteSettings() */",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "src/worker.ts",
+      "type": "file",
+      "name": "worker.ts",
+      "filePath": "src/worker.ts",
+      "layer": "edge-runtime",
+      "lines": 199,
+      "exports": [],
+      "summary": "The Cloudflare Worker entry: wraps EmDash's handler, redirects www and plain http to the https apex, and handles the staging robots rule.  Only handler exports (the default and `PluginBridge`) may be exported from this module: workerd rejec",
+      "tags": [
+        "edge-runtime",
+        "ts"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "plugins/contact-form/descriptor.mjs",
+      "type": "file",
+      "name": "descriptor.mjs",
+      "filePath": "plugins/contact-form/descriptor.mjs",
+      "layer": "admin-plugins",
+      "lines": 55,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "admin-plugins",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "plugins/contact-form/plugin.mjs",
+      "type": "file",
+      "name": "plugin.mjs",
+      "filePath": "plugins/contact-form/plugin.mjs",
+      "layer": "admin-plugins",
+      "lines": 270,
+      "exports": [
+        "entriesText",
+        "parseForm",
+        "honeypotFilled",
+        "validate",
+        "isSameOriginPost",
+        "buildEmailText",
+        "firstError"
+      ],
+      "summary": "*",
+      "tags": [
+        "admin-plugins",
+        "mjs"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "scripts/axe.mjs",
+      "type": "file",
+      "name": "axe.mjs",
+      "filePath": "scripts/axe.mjs",
+      "layer": "ops-scripts",
+      "lines": 185,
+      "exports": [],
+      "summary": "scripts/axe.mjs — axe-core pass over every published route, WCAG 2 A/AA (incl. WCAG 2.1 A/AA) rule sets. Drives chrome-headless-shell over CDP, injects node_modules/axe-core, and reports violations + incomplete per route. Exit 1 on any viol",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/check-images.mjs",
+      "type": "file",
+      "name": "check-images.mjs",
+      "filePath": "scripts/check-images.mjs",
+      "layer": "ops-scripts",
+      "lines": 68,
+      "exports": [],
+      "summary": "scripts/check-images.mjs — every <img> on every 200 route must resolve.  The page screenshots can hide broken/missing images (lazy-loaded images never enter the viewport in a full-page capture). This check fetches each page, extracts <img s",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "scripts/check-routes-in-sync.mjs",
+      "type": "file",
+      "name": "check-routes-in-sync.mjs",
+      "filePath": "scripts/check-routes-in-sync.mjs",
+      "layer": "ops-scripts",
+      "lines": 86,
+      "exports": [],
+      "summary": "scripts/check-routes-in-sync.mjs — every database entry is covered by the shared route list (scripts/lib/routes.mjs), or is an intended redirect.  Catches the two drift directions the harnesses can't see:   - a published page with no route ",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/data/ensure-visual-pages-schema.mjs",
+      "type": "file",
+      "name": "ensure-visual-pages-schema.mjs",
+      "filePath": "scripts/data/ensure-visual-pages-schema.mjs",
+      "layer": "ops-scripts",
+      "lines": 241,
+      "exports": [],
+      "summary": "Owner-run: registers the visual_pages collection in an ALREADY-SEEDED EmDash instance.  The seed (seed/seed.json) only applies on first boot — it never re-applies to an initialized database, and the CLI's `schema create` / `add-field` under",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/data/sync-local-to-prod.mjs",
+      "type": "file",
+      "name": "sync-local-to-prod.mjs",
+      "filePath": "scripts/data/sync-local-to-prod.mjs",
+      "layer": "ops-scripts",
+      "lines": 275,
+      "exports": [],
+      "summary": "Owner-run: syncs published local CMS content from http://localhost:3000 to production (https://held-in-humanity.c4at.workers.dev) over the EmDash REST API. Draft pages are NEVER synced. Posts are synced only when published posts exist (curr",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "scripts/docs-check.mjs",
+      "type": "file",
+      "name": "docs-check.mjs",
+      "filePath": "scripts/docs-check.mjs",
+      "layer": "ops-scripts",
+      "lines": 133,
+      "exports": [
+        "runDocsChecks"
+      ],
+      "summary": "*",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/dump-blocks.mjs",
+      "type": "file",
+      "name": "dump-blocks.mjs",
+      "filePath": "scripts/dump-blocks.mjs",
+      "layer": "ops-scripts",
+      "lines": 64,
+      "exports": [],
+      "summary": "Dump a page's block structure (top-level blocks + band/row children) from a local D1. Usage: node scripts/dump-blocks.mjs <slug> [--d1 <path>]",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "scripts/generate-about-puck-page.mjs",
+      "type": "file",
+      "name": "generate-about-puck-page.mjs",
+      "filePath": "scripts/generate-about-puck-page.mjs",
+      "layer": "ops-scripts",
+      "lines": 245,
+      "exports": [],
+      "summary": "One-shot (idempotent) generator: builds the about-and-approach page Puck document from the live `pages` entry in the local D1, then:   1. writes it into seed/seed.json as the `visual_pages` entry with slug      \"about-and-approach\" (so fres",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/generate-home-puck-page.mjs",
+      "type": "file",
+      "name": "generate-home-puck-page.mjs",
+      "filePath": "scripts/generate-home-puck-page.mjs",
+      "layer": "ops-scripts",
+      "lines": 354,
+      "exports": [],
+      "summary": "One-shot (idempotent) generator: builds the home page Puck document from the copy_home typed collection in seed/seed.json, then:   1. writes it into seed/seed.json as the `visual_pages` entry with slug \"home\"      (so fresh installs render ",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "scripts/generate-puck-page.mjs",
+      "type": "file",
+      "name": "generate-puck-page.mjs",
+      "filePath": "scripts/generate-puck-page.mjs",
+      "layer": "ops-scripts",
+      "lines": 62,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Generic Puck visual-page generator — one command, per-page specs.  A spec lives in scripts/visual-pages/<slug>.mjs and exports:   export const slug = \"my-page\";           // optional — defaults to the file name   export const description = ",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "scripts/import-local-content.mjs",
+      "type": "file",
+      "name": "import-local-content.mjs",
+      "filePath": "scripts/import-local-content.mjs",
+      "layer": "ops-scripts",
+      "lines": 133,
+      "exports": [],
+      "summary": "scripts/import-local-content.mjs — content-only local import (Node data.db → Cloudflare local D1).  Imports the real client content into the FRESH local D1 miniflare created by `pnpm dev` (so the site renders the actual site, not the starte",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/lib/cdp.mjs",
+      "type": "file",
+      "name": "cdp.mjs",
+      "filePath": "scripts/lib/cdp.mjs",
+      "layer": "ops-scripts",
+      "lines": 238,
+      "exports": [
+        "launchBrowser"
+      ],
+      "summary": "scripts/lib/cdp.mjs — minimal CDP client over --remote-debugging-pipe for chrome-headless-shell, plus the site test helpers (navigate/evaluate/focus/ mouse click / key press / console-error capture).  Transport pattern: NUL-delimited JSON o",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/lib/routes.mjs",
+      "type": "file",
+      "name": "routes.mjs",
+      "filePath": "scripts/lib/routes.mjs",
+      "layer": "ops-scripts",
+      "lines": 58,
+      "exports": [
+        "ROUTES"
+      ],
+      "summary": "Shared route list for the test harnesses (snapshot.mjs, links.mjs, axe.mjs, probe-routes.mjs). Single source of truth so the four harnesses never drift.  Entries are either a plain path string (expects 200) or   { path, status, location?, n",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "scripts/lib-puck-build.mjs",
+      "type": "file",
+      "name": "lib-puck-build.mjs",
+      "filePath": "scripts/lib-puck-build.mjs",
+      "layer": "ops-scripts",
+      "lines": 196,
+      "exports": [
+        "assert",
+        "ptText",
+        "childrenOf",
+        "isBullet",
+        "isHeading",
+        "findHeading",
+        "ptBodyHtml",
+        "linkRestore",
+        "registeredComponents",
+        "LIGHT_SURFACES",
+        "HEADING_COLOR_OK",
+        "BODY_COLOR_OK",
+        "colorAllowed",
+        "validatePuckDoc",
+        "normalizePuckContent",
+        "puckEntry"
+      ],
+      "summary": "Shared builder mechanics for generating a WCAG-locked Puck visual page from a live `pages` entry (the block-array shape in the pages collection).  The generic CLI is scripts/generate-puck-page.mjs — specs live in scripts/visual-pages/<slug>",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/lib-visual-page.mjs",
+      "type": "file",
+      "name": "lib-visual-page.mjs",
+      "filePath": "scripts/lib-visual-page.mjs",
+      "layer": "ops-scripts",
+      "lines": 95,
+      "exports": [
+        "LOCAL_ORIGIN",
+        "readSeed",
+        "writeSeed",
+        "upsertSeedVisualPage",
+        "mintToken",
+        "pushVisualPageLocal",
+        "fetchLocalEntry"
+      ],
+      "summary": "Shared mechanics for generating a Puck visual page from live content:   - upsert a visual_pages entry in seed/seed.json (fresh-install story)   - optionally upsert/publish it in the local D1 via the dev server API Page-specific generators (",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/links.mjs",
+      "type": "file",
+      "name": "links.mjs",
+      "filePath": "scripts/links.mjs",
+      "layer": "ops-scripts",
+      "lines": 172,
+      "exports": [],
+      "summary": "scripts/links.mjs — internal link + CTA regression harness.  The HTML snapshot baselines prove structure, not navigation: a CTA can point at a route that 404s and the snapshot still passes if the baseline is re-saved over it (2026-11-13: th",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/media-dimensions.mjs",
+      "type": "file",
+      "name": "media-dimensions.mjs",
+      "filePath": "scripts/media-dimensions.mjs",
+      "layer": "ops-scripts",
+      "lines": 121,
+      "exports": [],
+      "summary": "scripts/media-dimensions.mjs — regenerates src/data/media-dimensions.json for the static public/media/ route (Path A, 2026-12-05):   { \"<basename>\": { \"w\": number, \"h\": number, \"bytes\": number } }  The manifest serves BOTH image routes:   -",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/media-webp.mjs",
+      "type": "file",
+      "name": "media-webp.mjs",
+      "filePath": "scripts/media-webp.mjs",
+      "layer": "ops-scripts",
+      "lines": 139,
+      "exports": [],
+      "summary": "scripts/media-webp.mjs — HISTORICAL one-shot WP-port tool. public/media/ exists again as the static route (Path A, 2026-12-05). Do not run this against current content; the static route is maintained by scripts/media-dimensions.mjs. Owns th",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/migrate-copy-images-webp.mjs",
+      "type": "file",
+      "name": "migrate-copy-images-webp.mjs",
+      "filePath": "scripts/migrate-copy-images-webp.mjs",
+      "layer": "ops-scripts",
+      "lines": 38,
+      "exports": [],
+      "summary": "Rewrite copy_home image refs (and any .jpg/.jpeg/.png media refs) to .webp in the local D1, then publish. Dry-run by default.",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "scripts/migrate-home-copy.mjs",
+      "type": "file",
+      "name": "migrate-home-copy.mjs",
+      "filePath": "scripts/migrate-home-copy.mjs",
+      "layer": "ops-scripts",
+      "lines": 292,
+      "exports": [],
+      "summary": "One-shot migration: read the home page (homepage-2) from the LOCAL dev server and write its text into the `copy_home` typed collection (slug \"main\"), both in the local D1 (via the REST API) and in seed/seed.json (as the fallback demo entry)",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "scripts/migrate-home-rich-copy.mjs",
+      "type": "file",
+      "name": "migrate-home-rich-copy.mjs",
+      "filePath": "scripts/migrate-home-rich-copy.mjs",
+      "layer": "ops-scripts",
+      "lines": 403,
+      "exports": [],
+      "summary": "One-shot migration: convert the home page typed collection (copy_home) to rich-text headings and media-backed background images. HISTORICAL — an early WP-port one-shot (2026-11). public/media/ exists again as the static route (Path A). Do n",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "scripts/migrate-images-webp.mjs",
+      "type": "file",
+      "name": "migrate-images-webp.mjs",
+      "filePath": "scripts/migrate-images-webp.mjs",
+      "layer": "ops-scripts",
+      "lines": 48,
+      "exports": [],
+      "summary": "scripts/migrate-images-webp.mjs — rewrite Puck image refs in the local D1 to the display-sized .webp versions (the build-time seed already references .webp after scripts/media-webp.mjs). Idempotent: only entries whose puck_data still refere",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "scripts/migrate-media-to-library.mjs",
+      "type": "file",
+      "name": "migrate-media-to-library.mjs",
+      "filePath": "scripts/migrate-media-to-library.mjs",
+      "layer": "ops-scripts",
+      "lines": 243,
+      "exports": [],
+      "summary": "One-shot migration (the library route — the alternate Path B): every image referenced by seed/seed.json — Puck JSON mediaSrc/imageSrc strings and copy_home $media file refs — is uploaded into the EmDash media library (idempotent — the serve",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/migrate-visual-page-descriptions.mjs",
+      "type": "file",
+      "name": "migrate-visual-page-descriptions.mjs",
+      "filePath": "scripts/migrate-visual-page-descriptions.mjs",
+      "layer": "ops-scripts",
+      "lines": 143,
+      "exports": [],
+      "summary": "One-shot migration: update the live `visual_pages` descriptions for the three pages whose seed copy improved in f0b0ad9 (bio / mutual-aid-fund / accessibility).  The seed is a first-boot bootstrap that never re-applies to an initialized DB,",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/nav-behavior.mjs",
+      "type": "file",
+      "name": "nav-behavior.mjs",
+      "filePath": "scripts/nav-behavior.mjs",
+      "layer": "ops-scripts",
+      "lines": 423,
+      "exports": [],
+      "summary": "*",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "scripts/probe-routes.mjs",
+      "type": "file",
+      "name": "probe-routes.mjs",
+      "filePath": "scripts/probe-routes.mjs",
+      "layer": "ops-scripts",
+      "lines": 41,
+      "exports": [],
+      "summary": "scripts/probe-routes.mjs — probe every route in the shared list against a running server. Reusable mechanism for \"what does the site actually serve?\" — prints status + Location + <title> per route and exits 1 when any route does not match i",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "scripts/puck/check.mjs",
+      "type": "file",
+      "name": "check.mjs",
+      "filePath": "scripts/puck/check.mjs",
+      "layer": "ops-scripts",
+      "lines": 148,
+      "exports": [
+        "runPuckChecks"
+      ],
+      "summary": "Portable deterministic WCAG 2.2 AA & 0 KB visitor-JS guardrail checker for emdash-plugin-puck projects. Usage: node scripts/puck/check.mjs (or `pnpm run puck:check`) Exit 0 when all invariants pass; exit 1 with actionable messages on any vi",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/release/audit-seo-perf.mjs",
+      "type": "file",
+      "name": "audit-seo-perf.mjs",
+      "filePath": "scripts/release/audit-seo-perf.mjs",
+      "layer": "ops-scripts",
+      "lines": 203,
+      "exports": [],
+      "summary": "Portable live read-only SEO + Performance audit for this EmDash site. (Adapted from the perenniala11y-site audit script; same behaviour, no hardcoded default domain — pass --url explicitly.) Usage:   node scripts/release/audit-seo-perf.mjs ",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/release/perf-gate.mjs",
+      "type": "file",
+      "name": "perf-gate.mjs",
+      "filePath": "scripts/release/perf-gate.mjs",
+      "layer": "ops-scripts",
+      "lines": 133,
+      "exports": [],
+      "summary": "scripts/release/perf-gate.mjs — deterministic perf gate for the live site.  The playbook's Lighthouse step used to be \"run the command, look at the number\" — which left 100 to chance. This gate makes it a checked contract:    node scripts/r",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/release/smoke.mjs",
+      "type": "file",
+      "name": "smoke.mjs",
+      "filePath": "scripts/release/smoke.mjs",
+      "layer": "ops-scripts",
+      "lines": 82,
+      "exports": [
+        "expectStatus",
+        "missingTitle",
+        "editorMarkup",
+        "noindexOnLiveHost"
+      ],
+      "summary": "scripts/release/smoke.mjs — read-only live check of a deployed (or preview) copy. One pass/fail line per check; exits 1 on any failure. Usage: pnpm run smoke --url <base>   (default http://127.0.0.1:3000)  The check functions are pure (stat",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/release/verify.mjs",
+      "type": "file",
+      "name": "verify.mjs",
+      "filePath": "scripts/release/verify.mjs",
+      "layer": "ops-scripts",
+      "lines": 78,
+      "exports": [],
+      "summary": "scripts/release/verify.mjs — one-command read-only live release verification.  Runs the two live read-only checks this project uses after every deploy (smoke + audit), prints the manual follow-ups (Lighthouse, owner pass) and exits non-zero",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "scripts/repo-map/build-graph.mjs",
+      "type": "file",
+      "name": "build-graph.mjs",
+      "filePath": "scripts/repo-map/build-graph.mjs",
+      "layer": "ops-scripts",
+      "lines": 223,
+      "exports": [],
+      "summary": "Deterministic knowledge-graph generator for held-in-humanity-emdash. Outputs Understand-Anything-compatible `.understand-anything/knowledge-graph.json` with exact file nodes, exported symbols, real import edges, architectural layers, and a ",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/reseed-local-content.mjs",
+      "type": "file",
+      "name": "reseed-local-content.mjs",
+      "filePath": "scripts/reseed-local-content.mjs",
+      "layer": "ops-scripts",
+      "lines": 191,
+      "exports": [],
+      "summary": "scripts/reseed-local-content.mjs — content-only prod → local import (remote D1 → local miniflare D1).  Re-seeds the local D1 so local dev mirrors production after the owner edits production content. One-way: production → local. Local edits ",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/snapshot.mjs",
+      "type": "file",
+      "name": "snapshot.mjs",
+      "filePath": "scripts/snapshot.mjs",
+      "layer": "ops-scripts",
+      "lines": 170,
+      "exports": [],
+      "summary": "scripts/snapshot.mjs — server-rendered HTML snapshot test.  Fetches every published route from a running server and compares the HTML against committed baselines (scripts/baselines/html/). Catches structural regressions: missing blocks, dro",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/test.mjs",
+      "type": "file",
+      "name": "test.mjs",
+      "filePath": "scripts/test.mjs",
+      "layer": "ops-scripts",
+      "lines": 83,
+      "exports": [],
+      "summary": "scripts/test.mjs — the site's test entry point (`pnpm test`).  Requires a running dev server (`pnpm dev`) — the harnesses are dev-mode by design (see scripts/snapshot.mjs for what that buys and costs).    pnpm test          run: snapshot ch",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/visual-pages/about-and-approach.mjs",
+      "type": "file",
+      "name": "about-and-approach.mjs",
+      "filePath": "scripts/visual-pages/about-and-approach.mjs",
+      "layer": "ops-scripts",
+      "lines": 129,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: about-and-approach → Puck document. Reads the live `pages` entry from the local D1, maps its three top-level blocks to HomeHero (hero) / SplitSection (approach) / PlateSection (language note), restores the two external links the nativ",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/visual-pages/accessibility.mjs",
+      "type": "file",
+      "name": "accessibility.mjs",
+      "filePath": "scripts/visual-pages/accessibility.mjs",
+      "layer": "ops-scripts",
+      "lines": 68,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: accessibility → Puck document. The page content is a single navy band: h1 \"Accessibility\", an intro paragraph, h2 \"Disclaimer\", a disclaimer paragraph. Maps to a HeroBand (heading + lede) and a PlateSection (disclaimer h2 + body). The",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "scripts/visual-pages/bio.mjs",
+      "type": "file",
+      "name": "bio.mjs",
+      "filePath": "scripts/visual-pages/bio.mjs",
+      "layer": "ops-scripts",
+      "lines": 229,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: bio → Puck document. Reads the live `pages` entry from the local D1 and maps its six top-level blocks to HomeHero (hero) / SplitSection (Her Why) / SplitSection (The Journey) / PlateSection (Credentials) / SplitSection (Crosby) / CtaS",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/visual-pages/contact.mjs",
+      "type": "file",
+      "name": "contact.mjs",
+      "filePath": "scripts/visual-pages/contact.mjs",
+      "layer": "ops-scripts",
+      "lines": 142,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: contact → Puck document. Reads the live `pages` entry from the local D1 and maps its two top-level blocks to a HeroBand (h1 \"Contact\" + intro lede), a ContactFormSection (\"Send a Note\" + the locked form), a PlateSection (\"Email Us\" + ",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/visual-pages/family-education-and-advising.mjs",
+      "type": "file",
+      "name": "family-education-and-advising.mjs",
+      "filePath": "scripts/visual-pages/family-education-and-advising.mjs",
+      "layer": "ops-scripts",
+      "lines": 308,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: family-education-and-advising → Puck document. Structure (12 top-level blocks):   1) figure (hero, forest image) + h1 \"Find authentic access\"   2) navy band: h1 \"Family Education and Resource Mapping\" + 2 paragraphs   3) cream band: h",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "scripts/visual-pages/mutual-aid-fund.mjs",
+      "type": "file",
+      "name": "mutual-aid-fund.mjs",
+      "filePath": "scripts/visual-pages/mutual-aid-fund.mjs",
+      "layer": "ops-scripts",
+      "lines": 70,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: mutual-aid-fund → Puck document. The page is a single navy row: left media, h1 \"Mutual Aid Fund\", two paragraphs, and a flat CTA (\"Contribute\" -> https://donorbox.org/mutualaidfund). Maps to a HomeHero (media left, cream/navy surface,",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "low"
+    },
+    {
+      "id": "scripts/visual-pages/privacy-policy.mjs",
+      "type": "file",
+      "name": "privacy-policy.mjs",
+      "filePath": "scripts/visual-pages/privacy-policy.mjs",
+      "layer": "ops-scripts",
+      "lines": 147,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: privacy-policy → Puck document. The page content is one big navy band: h3 \"Privacy Policy\" + \"Last updated\" + intro paragraphs, then 12 h3-headed sections with h4 subsections and bulleted lists. Maps to a HeroBand (h1 \"Privacy Policy\"",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/visual-pages/resources.mjs",
+      "type": "file",
+      "name": "resources.mjs",
+      "filePath": "scripts/visual-pages/resources.mjs",
+      "layer": "ops-scripts",
+      "lines": 113,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: resources → Puck document. The page is an h1 \"Frequently Asked Questions\" band followed by 5 FAQ sections. Two FAQ sections span a heading band and a body band (kept as one PlateSection each). Maps to a HeroBand (h1) plus 5 PlateSecti",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/visual-pages/teen-and-adult-services.mjs",
+      "type": "file",
+      "name": "teen-and-adult-services.mjs",
+      "filePath": "scripts/visual-pages/teen-and-adult-services.mjs",
+      "layer": "ops-scripts",
+      "lines": 324,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: teen-and-adult-services → Puck document. Reads the live `pages` entry from the local D1 and maps its 11 top-level blocks to HomeHero (hero) / PlateSection (Support Sessions intro, Common areas, Why peer support, Who is this for, Ident",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "scripts/visual-pages/therapeutic-art.mjs",
+      "type": "file",
+      "name": "therapeutic-art.mjs",
+      "filePath": "scripts/visual-pages/therapeutic-art.mjs",
+      "layer": "ops-scripts",
+      "lines": 101,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: therapeutic-art → Puck document. Two rows:   1) navy row (media left) — h1 \"Individual Expressive Art Sessions\",      h2 \"For Children, Teens, and Adults\", two paragraphs + 4 bullets, flat CTA      \"Reach out\" → /contact. Maps to a Ho",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/visual-pages/values.mjs",
+      "type": "file",
+      "name": "values.mjs",
+      "filePath": "scripts/visual-pages/values.mjs",
+      "layer": "ops-scripts",
+      "lines": 100,
+      "exports": [
+        "slug",
+        "description"
+      ],
+      "summary": "Spec: values → Puck document. The page is a single navy band with the h1 \"Values\" followed by a 2-column text grid holding 12 heading+paragraph pairs (6 per column). The WP reference uses a medium teal for the h2s; the audited mint stands i",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    }
+  ],
+  "edges": [
+    {
+      "source": "astro.config.mjs",
+      "target": "src/plugins/visual-editor.mjs",
+      "type": "dependency",
+      "description": "imports ./src/plugins/visual-editor.mjs"
+    },
+    {
+      "source": "astro.config.mjs",
+      "target": "src/plugins/docs.mjs",
+      "type": "dependency",
+      "description": "imports ./src/plugins/docs.mjs"
+    },
+    {
+      "source": "astro.config.mjs",
+      "target": "plugins/contact-form/descriptor.mjs",
+      "type": "dependency",
+      "description": "imports ./plugins/contact-form/descriptor.mjs"
+    },
+    {
+      "source": "src/components/Cards.astro",
+      "target": "src/utils/media-dimensions.ts",
+      "type": "dependency",
+      "description": "imports ../utils/media-dimensions"
+    },
+    {
+      "source": "src/components/EditableImage.astro",
+      "target": "src/lib/copy.ts",
+      "type": "dependency",
+      "description": "imports ../lib/copy"
+    },
+    {
+      "source": "src/components/FlatPageContent.astro",
+      "target": "src/components/PageContentBlock.astro",
+      "type": "dependency",
+      "description": "imports ./PageContentBlock.astro"
+    },
+    {
+      "source": "src/components/FlatPageContent.astro",
+      "target": "src/components/PageContentListItem.astro",
+      "type": "dependency",
+      "description": "imports ./PageContentListItem.astro"
+    },
+    {
+      "source": "src/components/FlatPageContent.astro",
+      "target": "src/utils/content-normalize.ts",
+      "type": "dependency",
+      "description": "imports ../utils/content-normalize"
+    },
+    {
+      "source": "src/components/Header.astro",
+      "target": "src/scripts/disclosure-nav.ts",
+      "type": "dependency",
+      "description": "imports ../scripts/disclosure-nav"
+    },
+    {
+      "source": "src/components/PageContent.astro",
+      "target": "src/components/Cta.astro",
+      "type": "dependency",
+      "description": "imports ./Cta.astro"
+    },
+    {
+      "source": "src/components/PageContent.astro",
+      "target": "src/components/Cards.astro",
+      "type": "dependency",
+      "description": "imports ./Cards.astro"
+    },
+    {
+      "source": "src/components/PageContent.astro",
+      "target": "src/components/ContactForm.astro",
+      "type": "dependency",
+      "description": "imports ./ContactForm.astro"
+    },
+    {
+      "source": "src/components/PageContent.astro",
+      "target": "src/components/PageContentBlock.astro",
+      "type": "dependency",
+      "description": "imports ./PageContentBlock.astro"
+    },
+    {
+      "source": "src/components/PageContent.astro",
+      "target": "src/components/PageContentListItem.astro",
+      "type": "dependency",
+      "description": "imports ./PageContentListItem.astro"
+    },
+    {
+      "source": "src/components/PageContent.astro",
+      "target": "src/utils/media-dimensions.ts",
+      "type": "dependency",
+      "description": "imports ../utils/media-dimensions"
+    },
+    {
+      "source": "src/components/PageContent.astro",
+      "target": "src/utils/content-normalize.ts",
+      "type": "dependency",
+      "description": "imports ../utils/content-normalize"
+    },
+    {
+      "source": "src/components/PuckRenderer.astro",
+      "target": "src/lib/rich.ts",
+      "type": "dependency",
+      "description": "imports ../lib/rich"
+    },
+    {
+      "source": "src/components/PuckRenderer.astro",
+      "target": "src/lib/puck-sanitize.ts",
+      "type": "dependency",
+      "description": "imports ../lib/puck-sanitize"
+    },
+    {
+      "source": "src/components/PuckRenderer.astro",
+      "target": "src/utils/media-dimensions.ts",
+      "type": "dependency",
+      "description": "imports ../utils/media-dimensions"
+    },
+    {
+      "source": "src/components/RichCopy.astro",
+      "target": "src/lib/copy.ts",
+      "type": "dependency",
+      "description": "imports ../lib/copy"
+    },
+    {
+      "source": "src/components/RichInline.astro",
+      "target": "src/lib/copy.ts",
+      "type": "dependency",
+      "description": "imports ../lib/copy"
+    },
+    {
+      "source": "src/layouts/Base.astro",
+      "target": "src/lib/design-system.ts",
+      "type": "dependency",
+      "description": "imports ../lib/design-system"
+    },
+    {
+      "source": "src/layouts/Base.astro",
+      "target": "src/components/Header.astro",
+      "type": "dependency",
+      "description": "imports ../components/Header.astro"
+    },
+    {
+      "source": "src/layouts/Base.astro",
+      "target": "src/components/Footer.astro",
+      "type": "dependency",
+      "description": "imports ../components/Footer.astro"
+    },
+    {
+      "source": "src/lib/contact-server.ts",
+      "target": "src/lib/contact.ts",
+      "type": "dependency",
+      "description": "imports ./contact.ts"
+    },
+    {
+      "source": "src/lib/copy.ts",
+      "target": "seed/seed.json",
+      "type": "dependency",
+      "description": "imports ../../seed/seed.json"
+    },
+    {
+      "source": "src/lib/copy.ts",
+      "target": "src/lib/rich.ts",
+      "type": "dependency",
+      "description": "imports ./rich.ts"
+    },
+    {
+      "source": "src/lib/cta.ts",
+      "target": "src/lib/copy.ts",
+      "type": "dependency",
+      "description": "imports ./copy"
+    },
+    {
+      "source": "src/lib/puck-sanitize.ts",
+      "target": "src/lib/rich.ts",
+      "type": "dependency",
+      "description": "imports ./rich.ts"
+    },
+    {
+      "source": "src/pages/404.astro",
+      "target": "src/layouts/Base.astro",
+      "type": "dependency",
+      "description": "imports ../layouts/Base.astro"
+    },
+    {
+      "source": "src/pages/[slug].astro",
+      "target": "src/layouts/Base.astro",
+      "type": "dependency",
+      "description": "imports ../layouts/Base.astro"
+    },
+    {
+      "source": "src/pages/[slug].astro",
+      "target": "src/components/PageContent.astro",
+      "type": "dependency",
+      "description": "imports ../components/PageContent.astro"
+    },
+    {
+      "source": "src/pages/[slug].astro",
+      "target": "src/components/FlatPageContent.astro",
+      "type": "dependency",
+      "description": "imports ../components/FlatPageContent.astro"
+    },
+    {
+      "source": "src/pages/[slug].astro",
+      "target": "src/components/PuckRenderer.astro",
+      "type": "dependency",
+      "description": "imports ../components/PuckRenderer.astro"
+    },
+    {
+      "source": "src/pages/[slug].astro",
+      "target": "src/utils/site-identity.ts",
+      "type": "dependency",
+      "description": "imports ../utils/site-identity"
+    },
+    {
+      "source": "src/pages/[slug].astro",
+      "target": "src/utils/editing.ts",
+      "type": "dependency",
+      "description": "imports ../utils/editing"
+    },
+    {
+      "source": "src/pages/[slug].astro",
+      "target": "src/utils/content-shape.ts",
+      "type": "dependency",
+      "description": "imports ../utils/content-shape"
+    },
+    {
+      "source": "src/pages/[slug].astro",
+      "target": "src/lib/visual-page.ts",
+      "type": "dependency",
+      "description": "imports ../lib/visual-page"
+    },
+    {
+      "source": "src/pages/canvas-theme.ts",
+      "target": "src/lib/design-system.ts",
+      "type": "dependency",
+      "description": "imports ../lib/design-system"
+    },
+    {
+      "source": "src/pages/category/[slug].astro",
+      "target": "src/layouts/Base.astro",
+      "type": "dependency",
+      "description": "imports ../../layouts/Base.astro"
+    },
+    {
+      "source": "src/pages/category/[slug].astro",
+      "target": "src/utils/editing.ts",
+      "type": "dependency",
+      "description": "imports ../../utils/editing"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/layouts/Base.astro",
+      "type": "dependency",
+      "description": "imports ../layouts/Base.astro"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/components/Cta.astro",
+      "type": "dependency",
+      "description": "imports ../components/Cta.astro"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/components/RichCopy.astro",
+      "type": "dependency",
+      "description": "imports ../components/RichCopy.astro"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/components/RichInline.astro",
+      "type": "dependency",
+      "description": "imports ../components/RichInline.astro"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/components/EditableImage.astro",
+      "type": "dependency",
+      "description": "imports ../components/EditableImage.astro"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/utils/site-identity.ts",
+      "type": "dependency",
+      "description": "imports ../utils/site-identity"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/lib/copy.ts",
+      "type": "dependency",
+      "description": "imports ../lib/copy"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/lib/cta.ts",
+      "type": "dependency",
+      "description": "imports ../lib/cta"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/components/PuckRenderer.astro",
+      "type": "dependency",
+      "description": "imports ../components/PuckRenderer.astro"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/lib/visual-page.ts",
+      "type": "dependency",
+      "description": "imports ../lib/visual-page"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/utils/editing.ts",
+      "type": "dependency",
+      "description": "imports ../utils/editing"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/utils/content-shape.ts",
+      "type": "dependency",
+      "description": "imports ../utils/content-shape"
+    },
+    {
+      "source": "src/pages/posts/[slug].astro",
+      "target": "src/layouts/Base.astro",
+      "type": "dependency",
+      "description": "imports ../../layouts/Base.astro"
+    },
+    {
+      "source": "src/pages/posts/[slug].astro",
+      "target": "src/utils/site-identity.ts",
+      "type": "dependency",
+      "description": "imports ../../utils/site-identity"
+    },
+    {
+      "source": "src/pages/posts/[slug].astro",
+      "target": "src/utils/editing.ts",
+      "type": "dependency",
+      "description": "imports ../../utils/editing"
+    },
+    {
+      "source": "src/pages/posts/index.astro",
+      "target": "src/layouts/Base.astro",
+      "type": "dependency",
+      "description": "imports ../../layouts/Base.astro"
+    },
+    {
+      "source": "src/pages/posts/index.astro",
+      "target": "src/utils/editing.ts",
+      "type": "dependency",
+      "description": "imports ../../utils/editing"
+    },
+    {
+      "source": "src/pages/tag/[slug].astro",
+      "target": "src/layouts/Base.astro",
+      "type": "dependency",
+      "description": "imports ../../layouts/Base.astro"
+    },
+    {
+      "source": "src/pages/tag/[slug].astro",
+      "target": "src/utils/editing.ts",
+      "type": "dependency",
+      "description": "imports ../../utils/editing"
+    },
+    {
+      "source": "src/pages/visual/[slug].astro",
+      "target": "src/layouts/Base.astro",
+      "type": "dependency",
+      "description": "imports ../../layouts/Base.astro"
+    },
+    {
+      "source": "src/pages/visual/[slug].astro",
+      "target": "src/components/PuckRenderer.astro",
+      "type": "dependency",
+      "description": "imports ../../components/PuckRenderer.astro"
+    },
+    {
+      "source": "src/pages/visual/[slug].astro",
+      "target": "src/utils/editing.ts",
+      "type": "dependency",
+      "description": "imports ../../utils/editing"
+    },
+    {
+      "source": "src/plugins/contact.mjs",
+      "target": "src/lib/contact.ts",
+      "type": "dependency",
+      "description": "imports ../lib/contact"
+    },
+    {
+      "source": "src/puck/admin.tsx",
+      "target": "src/puck/config.tsx",
+      "type": "dependency",
+      "description": "imports ./config"
+    },
+    {
+      "source": "src/puck/config.tsx",
+      "target": "src/utils/media-dimensions.ts",
+      "type": "dependency",
+      "description": "imports ../utils/media-dimensions"
+    },
+    {
+      "source": "scripts/axe.mjs",
+      "target": "scripts/lib/routes.mjs",
+      "type": "dependency",
+      "description": "imports ./lib/routes.mjs"
+    },
+    {
+      "source": "scripts/check-images.mjs",
+      "target": "scripts/lib/routes.mjs",
+      "type": "dependency",
+      "description": "imports ./lib/routes.mjs"
+    },
+    {
+      "source": "scripts/check-routes-in-sync.mjs",
+      "target": "scripts/lib/routes.mjs",
+      "type": "dependency",
+      "description": "imports ./lib/routes.mjs"
+    },
+    {
+      "source": "scripts/generate-about-puck-page.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ./lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/generate-about-puck-page.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ./lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/generate-home-puck-page.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ./lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/generate-puck-page.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ./lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/generate-puck-page.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ./lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/links.mjs",
+      "target": "scripts/lib/routes.mjs",
+      "type": "dependency",
+      "description": "imports ./lib/routes.mjs"
+    },
+    {
+      "source": "scripts/migrate-copy-images-webp.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ./lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/migrate-images-webp.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ./lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/probe-routes.mjs",
+      "target": "scripts/lib/routes.mjs",
+      "type": "dependency",
+      "description": "imports ./lib/routes.mjs"
+    },
+    {
+      "source": "scripts/puck/check.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/release/smoke.mjs",
+      "target": "scripts/lib/routes.mjs",
+      "type": "dependency",
+      "description": "imports ../lib/routes.mjs"
+    },
+    {
+      "source": "scripts/snapshot.mjs",
+      "target": "scripts/lib/routes.mjs",
+      "type": "dependency",
+      "description": "imports ./lib/routes.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/about-and-approach.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/about-and-approach.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/accessibility.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/accessibility.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/bio.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/bio.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/contact.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/contact.mjs",
+      "target": "src/lib/rich.ts",
+      "type": "dependency",
+      "description": "imports ../../src/lib/rich.ts"
+    },
+    {
+      "source": "scripts/visual-pages/contact.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/family-education-and-advising.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/family-education-and-advising.mjs",
+      "target": "src/lib/rich.ts",
+      "type": "dependency",
+      "description": "imports ../../src/lib/rich.ts"
+    },
+    {
+      "source": "scripts/visual-pages/family-education-and-advising.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/mutual-aid-fund.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/mutual-aid-fund.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/privacy-policy.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/privacy-policy.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/privacy-policy.mjs",
+      "target": "src/lib/rich.ts",
+      "type": "dependency",
+      "description": "imports ../../src/lib/rich.ts"
+    },
+    {
+      "source": "scripts/visual-pages/resources.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/resources.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/teen-and-adult-services.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/teen-and-adult-services.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/therapeutic-art.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/therapeutic-art.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/values.mjs",
+      "target": "scripts/lib-visual-page.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-visual-page.mjs"
+    },
+    {
+      "source": "scripts/visual-pages/values.mjs",
+      "target": "scripts/lib-puck-build.mjs",
+      "type": "dependency",
+      "description": "imports ../lib-puck-build.mjs"
+    },
+    {
+      "source": "wrangler.jsonc",
+      "target": "src/worker.ts",
+      "type": "infrastructure",
+      "description": "Worker entrypoint and Cloudflare bindings (DB, MEDIA, SESSION, EMAIL, LOADER)"
+    },
+    {
+      "source": "astro.config.mjs",
+      "target": "plugins/contact-form/descriptor.mjs",
+      "type": "structure",
+      "description": "Registers sandboxed contact-form plugin via sandboxRunner: sandbox()"
+    },
+    {
+      "source": "plugins/contact-form/descriptor.mjs",
+      "target": "plugins/contact-form/plugin.mjs",
+      "type": "structure",
+      "description": "Sandboxed plugin entrypoint"
+    },
+    {
+      "source": "src/components/ContactForm.astro",
+      "target": "plugins/contact-form/plugin.mjs",
+      "type": "data-flow",
+      "description": "Public form POSTs to /_emdash/api/plugins/contact-form/submit"
+    },
+    {
+      "source": "src/puck/config.tsx",
+      "target": "src/components/PuckRenderer.astro",
+      "type": "structure",
+      "description": "Hand-mirrored component-by-component — a fix in one is half done"
+    },
+    {
+      "source": "scripts/puck/check.mjs",
+      "target": "src/puck/config.tsx",
+      "type": "structure",
+      "description": "Enforces the WCAG-locked invariants (token selects, one H1 hero, unique props.id)"
+    },
+    {
+      "source": "scripts/docs-check.mjs",
+      "target": "src/plugins/docs.mjs",
+      "type": "structure",
+      "description": "Route map keys must match the docs/*.html files"
+    },
+    {
+      "source": "scripts/docs-check.mjs",
+      "target": "src/plugins/docs-admin.tsx",
+      "type": "structure",
+      "description": "Admin DOCS keys must match the docs/*.html files"
+    },
+    {
+      "source": "scripts/release/verify.mjs",
+      "target": "scripts/release/smoke.mjs",
+      "type": "structure",
+      "description": "Runs the read-only smoke check after a release"
+    },
+    {
+      "source": "scripts/release/verify.mjs",
+      "target": "scripts/release/audit-seo-perf.mjs",
+      "type": "structure",
+      "description": "Runs the read-only SEO/perf audit after a release"
+    },
+    {
+      "source": "scripts/lib/routes.mjs",
+      "target": "src/pages/visual/[slug].astro",
+      "type": "structure",
+      "description": "Lists one /visual/<slug> preview route per Puck-managed page"
+    },
+    {
+      "source": "seed/seed.json",
+      "target": "src/lib/visual-page.ts",
+      "type": "data-flow",
+      "description": "visual_pages collection schema (title, description, puck_data) with the demo seed"
+    }
+  ],
+  "layers": [
+    {
+      "id": "edge-runtime",
+      "name": "Edge Runtime & Config",
+      "description": "Cloudflare Worker wrapper, Astro/EmDash adapter setup, bindings, CSP/HSTS, edge cache, sandboxed plugins",
+      "nodes": [
+        "astro.config.mjs",
+        "wrangler.jsonc",
+        "src/worker.ts"
+      ]
+    },
+    {
+      "id": "pages-routes",
+      "name": "Pages & Routes",
+      "description": "Server-rendered Astro routes — home, [slug], visual preview, posts, taxonomy",
+      "nodes": [
+        "src/pages/404.astro",
+        "src/pages/[slug].astro",
+        "src/pages/canvas-theme.ts",
+        "src/pages/category/[slug].astro",
+        "src/pages/index.astro",
+        "src/pages/posts/[slug].astro",
+        "src/pages/posts/index.astro",
+        "src/pages/tag/[slug].astro",
+        "src/pages/visual/[slug].astro"
+      ]
+    },
+    {
+      "id": "ui-components",
+      "name": "UI Components & Layouts",
+      "description": "Base layout, header/footer, Puck renderer, ContactForm, theme and chrome CSS",
+      "nodes": [
+        "src/components/Cards.astro",
+        "src/components/ContactForm.astro",
+        "src/components/Cta.astro",
+        "src/components/EditableImage.astro",
+        "src/components/FlatPageContent.astro",
+        "src/components/Footer.astro",
+        "src/components/Header.astro",
+        "src/components/PageContent.astro",
+        "src/components/PageContentBlock.astro",
+        "src/components/PageContentListItem.astro",
+        "src/components/RichCopy.astro",
+        "src/components/RichInline.astro",
+        "src/layouts/Base.astro",
+        "src/scripts/disclosure-nav.ts"
+      ]
+    },
+    {
+      "id": "visual-editor",
+      "name": "Puck Visual Editor",
+      "description": "Locked WCAG Puck config, pure SSR PuckRenderer, sanitizer, checker",
+      "nodes": [
+        "src/components/PuckRenderer.astro",
+        "src/lib/puck-sanitize.ts",
+        "src/puck/admin.tsx",
+        "src/puck/config.tsx"
+      ]
+    },
+    {
+      "id": "domain-data",
+      "name": "Domain, Loaders & Seed",
+      "description": "EmDash loaders, copy/contact rules, media dimensions, seed schema, identity",
+      "nodes": [
+        "seed/seed.json",
+        "src/lib/contact-server.ts",
+        "src/lib/contact.ts",
+        "src/lib/copy.ts",
+        "src/lib/cta.ts",
+        "src/lib/design-system.ts",
+        "src/lib/rich.ts",
+        "src/lib/visual-page.ts",
+        "src/live.config.ts",
+        "src/utils/content-normalize.ts",
+        "src/utils/content-shape.ts",
+        "src/utils/editing.ts",
+        "src/utils/media-dimensions.ts",
+        "src/utils/site-identity.ts"
+      ]
+    },
+    {
+      "id": "admin-plugins",
+      "name": "Plugins & Admin",
+      "description": "Sandboxed contact-form plugin, native docs + visual-editor admin plugins",
+      "nodes": [
+        "src/plugins/contact.mjs",
+        "src/plugins/docs-admin.tsx",
+        "src/plugins/docs.mjs",
+        "src/plugins/visual-editor.mjs",
+        "plugins/contact-form/descriptor.mjs",
+        "plugins/contact-form/plugin.mjs"
+      ]
+    },
+    {
+      "id": "ops-scripts",
+      "name": "Checks, Builds & Releases",
+      "description": "docs-check, puck-check, perf-gate, smoke, verify, test harnesses, generators",
+      "nodes": [
+        "src/cloudflare-worker-types.d.ts",
+        "scripts/axe.mjs",
+        "scripts/check-images.mjs",
+        "scripts/check-routes-in-sync.mjs",
+        "scripts/data/ensure-visual-pages-schema.mjs",
+        "scripts/data/sync-local-to-prod.mjs",
+        "scripts/docs-check.mjs",
+        "scripts/dump-blocks.mjs",
+        "scripts/generate-about-puck-page.mjs",
+        "scripts/generate-home-puck-page.mjs",
+        "scripts/generate-puck-page.mjs",
+        "scripts/import-local-content.mjs",
+        "scripts/lib/cdp.mjs",
+        "scripts/lib/routes.mjs",
+        "scripts/lib-puck-build.mjs",
+        "scripts/lib-visual-page.mjs",
+        "scripts/links.mjs",
+        "scripts/media-dimensions.mjs",
+        "scripts/media-webp.mjs",
+        "scripts/migrate-copy-images-webp.mjs",
+        "scripts/migrate-home-copy.mjs",
+        "scripts/migrate-home-rich-copy.mjs",
+        "scripts/migrate-images-webp.mjs",
+        "scripts/migrate-media-to-library.mjs",
+        "scripts/migrate-visual-page-descriptions.mjs",
+        "scripts/nav-behavior.mjs",
+        "scripts/probe-routes.mjs",
+        "scripts/puck/check.mjs",
+        "scripts/release/audit-seo-perf.mjs",
+        "scripts/release/perf-gate.mjs",
+        "scripts/release/smoke.mjs",
+        "scripts/release/verify.mjs",
+        "scripts/repo-map/build-graph.mjs",
+        "scripts/reseed-local-content.mjs",
+        "scripts/snapshot.mjs",
+        "scripts/test.mjs",
+        "scripts/visual-pages/about-and-approach.mjs",
+        "scripts/visual-pages/accessibility.mjs",
+        "scripts/visual-pages/bio.mjs",
+        "scripts/visual-pages/contact.mjs",
+        "scripts/visual-pages/family-education-and-advising.mjs",
+        "scripts/visual-pages/mutual-aid-fund.mjs",
+        "scripts/visual-pages/privacy-policy.mjs",
+        "scripts/visual-pages/resources.mjs",
+        "scripts/visual-pages/teen-and-adult-services.mjs",
+        "scripts/visual-pages/therapeutic-art.mjs",
+        "scripts/visual-pages/values.mjs"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "step": 1,
+      "title": "Edge Entry & Bindings",
+      "nodes": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "astro.config.mjs"
+      ],
+      "summary": "Follow how every request hits Cloudflare Workers: www→apex 301, anonymous-GET edge HTML cache, noindex drop, HSTS/CSP, and the LOADER/DB/R2/KV/EMAIL bindings."
+    },
+    {
+      "step": 2,
+      "title": "Astro SSR & Editable Content",
+      "nodes": [
+        "src/pages/index.astro",
+        "src/pages/[slug].astro",
+        "src/lib/visual-page.ts",
+        "seed/seed.json"
+      ],
+      "summary": "See how every page is server-rendered (output: server), how the home page renders from the Puck entry with a native rollback chain, and how the seed creates the demo site."
+    },
+    {
+      "step": 3,
+      "title": "Puck Visual Editor & SSR Renderer",
+      "nodes": [
+        "src/puck/config.tsx",
+        "src/components/PuckRenderer.astro",
+        "scripts/puck/check.mjs",
+        "src/lib/puck-sanitize.ts"
+      ],
+      "summary": "Trace how visual_pages entries are locked to WCAG-safe components in the admin and rendered 0 KB client React by the pure SSR renderer."
+    },
+    {
+      "step": 4,
+      "title": "Sandboxed Contact Form Pipeline",
+      "nodes": [
+        "src/components/ContactForm.astro",
+        "plugins/contact-form/descriptor.mjs",
+        "plugins/contact-form/plugin.mjs",
+        "src/lib/contact.ts"
+      ],
+      "summary": "Trace a contact POST from the zero-JS form → same-origin/honeypot/validation → KV rate limit → contact_messages D1 + owner notification."
+    },
+    {
+      "step": 5,
+      "title": "Checks, Guards & Release",
+      "nodes": [
+        "scripts/docs-check.mjs",
+        "scripts/release/verify.mjs",
+        "scripts/release/perf-gate.mjs",
+        "scripts/puck/check.mjs"
+      ],
+      "summary": "Learn how docs-check, puck-check and the 4x100 perf contract gate every release, plus the read-only verify pipeline."
+    }
+  ]
+}

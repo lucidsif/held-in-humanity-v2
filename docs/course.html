@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Held in Humanity — an interactive, self-contained codebase course. Five vertical slices through the repo (edge worker, SSR + content, Puck editor, sandboxed contact form, checks & releases), with real code, plain-English panels and 15 active-recall questions.">
+  <title>Held in Humanity — Interactive Codebase Course</title>
+  <style>
+    :root {
+      --bg: #f9f6ef;
+      --plate: #ffffff;
+      --plate-alt: #efe8d9;
+      --code-bg: #00193e;
+      --code-fg: #f9f6ef;
+      --text: #00193e;
+      --muted: #39495f;
+      --navy: #00193e;
+      --navy-bg: #00193e;
+      --navy-fg: #f9f6ef;
+      --teal: #247277;
+      --teal-bg: #247277;
+      --teal-fg: #ffffff;
+      --terra: #8f3a20;
+      --ok-bg: #dcefe0;
+      --ok-fg: #134a22;
+      --err-bg: #fae6e1;
+      --err-fg: #7a2410;
+      --line: #c9c0a9;
+      --focus-outer: #fdb338;
+      --focus-inner: #025196;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Iowan Old Style", serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --radius: 10px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0d1420;
+        --plate: #18202e;
+        --plate-alt: #1f2939;
+        --code-bg: #05070d;
+        --code-fg: #e8e6dd;
+        --text: #e8e6dd;
+        --muted: #a9b2c2;
+        --navy: #e8e6dd;
+        --navy-bg: #05070d;
+        --navy-fg: #f9f6ef;
+        --teal: #7fd1d1;
+        --teal-bg: #1f4d4d;
+        --teal-fg: #d8f4f2;
+        --terra: #f0a489;
+        --ok-bg: #16301c;
+        --ok-fg: #b2e2a7;
+        --err-bg: #3b1c15;
+        --err-fg: #f7b8a4;
+        --line: #2c3a4d;
+        --focus-outer: #fdb338;
+        --focus-inner: #025196;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0d1420;
+      --plate: #18202e;
+      --plate-alt: #1f2939;
+      --code-bg: #05070d;
+      --code-fg: #e8e6dd;
+      --text: #e8e6dd;
+      --muted: #a9b2c2;
+      --navy: #e8e6dd;
+      --navy-bg: #05070d;
+      --navy-fg: #f9f6ef;
+      --teal: #7fd1d1;
+      --teal-bg: #1f4d4d;
+      --teal-fg: #d8f4f2;
+      --terra: #f0a489;
+      --ok-bg: #16301c;
+      --ok-fg: #b2e2a7;
+      --err-bg: #3b1c15;
+      --err-fg: #f7b8a4;
+      --line: #2c3a4d;
+      --focus-outer: #fdb338;
+      --focus-inner: #025196;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 1.03rem/1.62 var(--font-sans);
+    }
+    .skip {
+      position: fixed;
+      top: 0.5rem;
+      left: 0.5rem;
+      padding: 0.65rem 1rem;
+      min-height: 44px;
+      background: var(--navy-bg);
+      color: var(--navy-fg);
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 6px;
+      transform: translateY(-220%);
+      z-index: 20;
+    }
+    .skip:focus { transform: translateY(0); }
+    :focus-visible {
+      outline: 3px solid var(--focus-outer);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 2px var(--focus-inner);
+      border-radius: 4px;
+    }
+    main:focus, section:focus { outline: none; box-shadow: none; }
+
+    .wrap { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    header.top { border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .eyebrow { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--teal); margin: 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    h1 { font: 700 clamp(1.7rem, 4vw, 2.4rem)/1.15 var(--font-serif); margin: 0 0 0.5rem; letter-spacing: -0.01em; }
+    h2 { font: 700 clamp(1.28rem, 2.6vw, 1.6rem)/1.25 var(--font-serif); margin: 0 0 0.75rem; letter-spacing: -0.01em; }
+    h3 { font: 700 1.05rem/1.3 var(--font-sans); margin: 1.5rem 0 0.5rem; }
+    p { margin: 0 0 0.85rem; max-width: 74ch; }
+    a { color: var(--teal); text-underline-offset: 0.18em; }
+    a:hover { color: var(--terra); }
+    code { font-family: var(--font-mono); font-size: 0.9em; background: var(--plate-alt); padding: 0.1em 0.35em; border-radius: 4px; }
+    pre { margin: 0; padding: 1rem; background: var(--code-bg); color: var(--code-fg); border-radius: 8px; overflow-x: auto; font: 400 0.85rem/1.55 var(--font-mono); }
+    pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+    button, .btn { font: 600 0.94rem/1.2 var(--font-sans); min-height: 44px; padding: 0.55rem 0.95rem; border-radius: 8px; border: 1px solid var(--line); background: var(--plate); color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+    button:hover, .btn:hover { background: var(--plate-alt); }
+    button.primary, .btn.primary { background: var(--navy-bg); color: var(--navy-fg); border-color: var(--navy-bg); }
+    button.primary:hover, .btn.primary:hover { filter: brightness(1.08); }
+
+    .progress-card { background: var(--plate); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+    .progress-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; }
+    .progress-track { height: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--teal-bg); transition: width 0.25s ease; }
+
+    .mod-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 0.55rem; margin-bottom: 1.75rem; }
+    .mod-btn { text-align: left; flex-direction: column; align-items: flex-start; padding: 0.7rem 0.85rem; min-height: 60px; background: var(--plate); }
+    .mod-btn[aria-current="step"] { background: var(--navy-bg); color: var(--navy-fg); border-color: var(--navy-bg); }
+    .mod-btn .mod-num { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85; }
+    .mod-btn .mod-name { font-size: 0.92rem; font-weight: 700; }
+
+    .module { display: none; }
+    .module.active { display: block; }
+    .meta-strip { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+    .pill { font-size: 0.8rem; font-family: var(--font-mono); background: var(--plate); border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.65rem; }
+
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; align-items: stretch; }
+    .panel { background: var(--plate); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.05rem 1.15rem; }
+    .panel-title { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--teal); margin: 0 0 0.6rem; }
+    .callout { background: var(--plate-alt); border-left: 4px solid var(--teal); border-radius: 0 var(--radius) var(--radius) 0; padding: 0.9rem 1.1rem; margin: 1rem 0 1.25rem; }
+    .callout strong { color: var(--text); }
+
+    figure.diagram { margin: 1.25rem 0 1.5rem; padding: 1rem; background: var(--plate); border: 1px solid var(--line); border-radius: var(--radius); }
+    figure.diagram svg { width: 100%; height: auto; display: block; }
+    figure.diagram figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.65rem; }
+
+    .sim-box { background: var(--plate); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; margin: 1.5rem 0; }
+    .sim-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 1rem; }
+    .sim-tab[aria-pressed="true"] { background: var(--teal-bg); color: var(--teal-fg); border-color: var(--teal-bg); }
+    .sim-steps { margin: 0.5rem 0 0; padding-left: 1.35rem; }
+    .sim-steps li { margin-bottom: 0.5rem; }
+
+    .quiz-block { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 2px solid var(--line); }
+    fieldset.q { border: 1px solid var(--line); border-radius: var(--radius); background: var(--plate); padding: 1rem 1.15rem; margin: 0 0 1rem; }
+    fieldset.q legend { font-weight: 700; padding: 0 0.4rem; font-size: 1rem; }
+    .opts { display: grid; gap: 0.5rem; margin: 0.75rem 0; }
+    .opt { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.6rem 0.75rem; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); cursor: pointer; }
+    .opt:hover { background: var(--plate-alt); }
+    .opt input[type="radio"] { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; flex-shrink: 0; accent-color: var(--teal-bg); }
+    .feedback { margin-top: 0.75rem; padding: 0.7rem 0.9rem; border-radius: 8px; font-size: 0.94rem; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid var(--teal); }
+    .feedback.err { background: var(--err-bg); color: var(--err-fg); border: 1px solid var(--terra); }
+
+    .mod-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+    footer.site-foot { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--muted); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .progress-fill { transition: none; }
+      * { scroll-behavior: auto !important; }
+    }
+    @media (forced-colors: active) {
+      :focus-visible { outline-color: Highlight; box-shadow: none; }
+      .panel, .progress-card, fieldset.q, .sim-box, button { border: 1px solid CanvasText; }
+      .progress-fill { background: Highlight; }
+      .skip { background: Canvas; color: CanvasText; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to course content</a>
+
+  <div class="wrap">
+    <header class="top">
+      <div class="top-bar">
+        <p class="eyebrow">Held in Humanity · Interactive Codebase Course</p>
+        <div class="controls">
+          <a class="btn" id="back-to-docs" href="#">Docs Hub</a>
+          <button type="button" id="theme-toggle" aria-pressed="false">Toggle dark mode</button>
+          <button type="button" id="reset-progress">Reset progress</button>
+        </div>
+      </div>
+      <h1>Understand Your Codebase in 5 Vertical Slices</h1>
+      <p>A hands-on, self-contained course built directly from <code>held-in-humanity-emdash</code> — Astro 7 + EmDash 1.6 + Cloudflare Workers + a WCAG-locked Puck editor + a sandboxed contact-form plugin. Every concept cites exact files and ends with active-recall quizzes.</p>
+    </header>
+
+    <div class="progress-card" role="region" aria-label="Course progress">
+      <div class="progress-row">
+        <strong id="progress-label">Quiz mastery: 0 / 15 answered correctly (0%)</strong>
+        <span id="module-status" aria-live="polite">Module 1 of 5</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-labelledby="progress-label" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <nav class="mod-nav" aria-label="Course modules">
+      <button type="button" class="mod-btn" data-mod="0" aria-current="step">
+        <span class="mod-num">Module 1</span>
+        <span class="mod-name">Edge Worker &amp; Bindings</span>
+      </button>
+      <button type="button" class="mod-btn" data-mod="1">
+        <span class="mod-num">Module 2</span>
+        <span class="mod-name">Astro SSR &amp; Content</span>
+      </button>
+      <button type="button" class="mod-btn" data-mod="2">
+        <span class="mod-num">Module 3</span>
+        <span class="mod-name">Puck Visual Editor</span>
+      </button>
+      <button type="button" class="mod-btn" data-mod="3">
+        <span class="mod-num">Module 4</span>
+        <span class="mod-name">Sandboxed Contact</span>
+      </button>
+      <button type="button" class="mod-btn" data-mod="4">
+        <span class="mod-num">Module 5</span>
+        <span class="mod-name">Checks &amp; Releases</span>
+      </button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <div id="live-announce" class="sr-only" aria-live="polite"></div>
+
+      <!-- ==================== MODULE 1 ==================== -->
+      <section class="module active" id="mod-0" aria-labelledby="mod-0-h" tabindex="-1">
+        <h2 id="mod-0-h">Module 1: One Request, Start to Finish (Cloudflare Worker &amp; Bindings)</h2>
+        <ul class="meta-strip">
+          <li class="pill">wrangler.jsonc</li>
+          <li class="pill">src/worker.ts</li>
+          <li class="pill">astro.config.mjs</li>
+        </ul>
+
+        <p>Every request to <code>heldinhumanity.com</code> hits <strong>one</strong> Cloudflare Worker entry point: <code>src/worker.ts</code>. Before Astro or EmDash ever runs, the wrapper redirects <code>www</code> to the apex, checks the edge HTML cache, drops the staging <code>noindex</code> tag on the live hosts, and attaches security headers.</p>
+
+        <figure class="diagram">
+          <svg role="img" aria-labelledby="svg-m1-title svg-m1-desc" viewBox="0 0 760 175">
+            <title id="svg-m1-title">Request lifecycle through src/worker.ts</title>
+            <desc id="svg-m1-desc">Visitor hits src/worker.ts, which checks the www 301, canReadEdgeCache for anonymous GET on indexable hosts, delegates misses to EmDash and Astro SSR using DB, MEDIA, SESSION, EMAIL and LOADER bindings, then attaches security headers and drops noindex.</desc>
+            <rect x="10" y="55" width="120" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+            <text x="70" y="81" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Visitor</text>
+            <text x="70" y="100" text-anchor="middle" fill="currentColor" font-size="11">HTML</text>
+            <line x1="130" y1="85" x2="175" y2="85" stroke="currentColor" stroke-width="2"/>
+            <polygon points="175,80 185,85 175,90" fill="currentColor"/>
+            <rect x="185" y="30" width="190" height="110" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+            <text x="280" y="55" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">src/worker.ts</text>
+            <text x="280" y="75" text-anchor="middle" fill="currentColor" font-size="11">1. www / http → 301 apex</text>
+            <text x="280" y="93" text-anchor="middle" fill="currentColor" font-size="11">2. edge cache (anon GET)</text>
+            <text x="280" y="111" text-anchor="middle" fill="currentColor" font-size="11">3. drop noindex (live hosts)</text>
+            <text x="280" y="129" text-anchor="middle" fill="currentColor" font-size="11">4. HSTS + CSP</text>
+            <line x1="375" y1="85" x2="420" y2="85" stroke="currentColor" stroke-width="2"/>
+            <polygon points="420,80 430,85 420,90" fill="currentColor"/>
+            <rect x="430" y="40" width="145" height="90" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+            <text x="502" y="70" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Astro 7 + EmDash</text>
+            <text x="502" y="90" text-anchor="middle" fill="currentColor" font-size="11">SSR pages &amp; Admin</text>
+            <text x="502" y="108" text-anchor="middle" fill="currentColor" font-size="11">PluginBridge</text>
+            <line x1="575" y1="85" x2="615" y2="85" stroke="currentColor" stroke-width="2"/>
+            <polygon points="615,80 625,85 615,90" fill="currentColor"/>
+            <rect x="625" y="18" width="125" height="135" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+            <text x="687" y="40" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">CF Bindings</text>
+            <text x="687" y="60" text-anchor="middle" fill="currentColor" font-size="11">DB (D1 SQLite)</text>
+            <text x="687" y="78" text-anchor="middle" fill="currentColor" font-size="11">MEDIA (R2)</text>
+            <text x="687" y="96" text-anchor="middle" fill="currentColor" font-size="11">SESSION (KV)</text>
+            <text x="687" y="114" text-anchor="middle" fill="currentColor" font-size="11">EMAIL (prod)</text>
+            <text x="687" y="132" text-anchor="middle" fill="currentColor" font-size="11">LOADER (sandbox)</text>
+          </svg>
+          <figcaption>Figure 1: Anonymous GETs on the indexable hosts are cached at the edge (<code>s-maxage=60, stale-while-revalidate=3600</code>); logged-in requests, POSTs and non-indexable hosts bypass the cache entirely.</figcaption>
+        </figure>
+
+        <div class="split">
+          <div>
+            <p class="panel-title">Real Code · src/worker.ts:58-67</p>
+            <pre><code>function canReadEdgeCache(request: Request): boolean {
+	if (request.method !== "GET") return false;
+	const url = new URL(request.url);
+	if (!INDEXABLE_HOSTS.has(url.hostname)) return false;
+	if (url.pathname.startsWith("/_emdash")) return false;
+	if (url.searchParams.has("_preview") ||
+		url.searchParams.has("_edit")) return false;
+	const cookie = request.headers.get("cookie");
+	if (cookie &amp;&amp; cookie.trim() !== "") return false;
+	return true;
+}</code></pre>
+          </div>
+          <div>
+            <p class="panel-title">Plain English</p>
+            <p>Anonymous, unflagged GETs on the two indexable hosts are the only requests that can be served from <code>caches.default</code>. Every other request — POST, admin routes, preview/edit flags, any cookie — is rendered fresh per request so editors always see their own work and never a stale page.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Why only two exports?</strong>
+          <p>workerd rejects any named export that is not an <code>ExportedHandler</code>, so <code>src/worker.ts</code> exports only <code>default</code> and <code>PluginBridge</code> — anything else (a helper, a constant) turns the whole Worker into a 1101.</p>
+        </div>
+
+        <div class="quiz-block">
+          <h3>Module 1 Quiz</h3>
+          <fieldset class="q" data-q="m1q1" data-ans="b">
+            <legend>1. Which requests bypass the HTML edge cache?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m1q1" value="a"><span>Anonymous GET on the apex, no cookies</span></label>
+              <label class="opt"><input type="radio" name="m1q1" value="b"><span>Any request carrying a Cookie header</span></label>
+              <label class="opt"><input type="radio" name="m1q1" value="c"><span>A GET to <code>/_emdash/</code> on the workers.dev host</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Exactly right! Any presence of a Cookie header fails canReadEdgeCache(), so logged-in editors always render fresh." data-err="Not quite. Check src/worker.ts:58-67 — any non-empty Cookie header bypasses the cache."></div>
+          </fieldset>
+          <fieldset class="q" data-q="m1q2" data-ans="c">
+            <legend>2. Why can src/worker.ts export only <code>default</code> and <code>PluginBridge</code>?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m1q2" value="a"><span>ES module rules require one default export</span></label>
+              <label class="opt"><input type="radio" name="m1q2" value="b"><span>Astro refuses to build anything else</span></label>
+              <label class="opt"><input type="radio" name="m1q2" value="c"><span>workerd rejects any other named export (not an ExportedHandler), failing the whole Worker</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Correct! The file's own comment warns that any other export turns the Worker into a 1101." data-err="Check src/worker.ts line 1-6: only handler exports may be exported; anything else fails worker startup."></div>
+          </fieldset>
+          <fieldset class="q" data-q="m1q3" data-ans="a">
+            <legend>3. What does <code>dropNoindex</code> do?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m1q3" value="a"><span>Removes the <code>noindex</code> meta tag on the indexable hosts so the live site is crawlable</span></label>
+              <label class="opt"><input type="radio" name="m1q3" value="b"><span>Adds an <code>X-Robots-Tag</code> header to every page</span></label>
+              <label class="opt"><input type="radio" name="m1q3" value="c"><span>Disables indexing for local dev only</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Exactly! EmDash keeps the site staging; the live hosts have the tag removed by dropping it from the HTML via HTMLRewriter." data-err="Check src/worker.ts:37-45: dropNoindex strips the noindex meta on the indexable hosts only."></div>
+          </fieldset>
+        </div>
+
+        <div class="mod-footer">
+          <button type="button" class="next-mod" data-go="1">Module 2 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 2 ==================== -->
+      <section class="module" id="mod-1" aria-labelledby="mod-1-h" tabindex="-1">
+        <h2 id="mod-1-h">Module 2: Astro SSR &amp; Editable Content</h2>
+        <ul class="meta-strip">
+          <li class="pill">astro.config.mjs</li>
+          <li class="pill">src/pages/index.astro</li>
+          <li class="pill">src/lib/visual-page.ts</li>
+          <li class="pill">seed/seed.json</li>
+        </ul>
+
+        <p>Every page — public, preview, admin — is server-rendered. There is no static build: the response is generated on each request against the CMS database, and content lives in the admin's database, never in files.</p>
+
+        <div class="split">
+          <div>
+            <p class="panel-title">Real Code · astro.config.mjs:1-11</p>
+            <pre><code>export default defineConfig({
+	output: "server",
+	build: {
+		// Total compressed CSS is ~7 KiB — too small for a separate
+		// render-blocking stylesheet. Inline it into the HTML head.
+		inlineStylesheets: "always",
+	},</code></pre>
+          </div>
+          <div>
+            <p class="panel-title">Plain English</p>
+            <p><code>output: "server"</code> means every request runs Astro fresh; <code>inlineStylesheets: "always"</code> puts the whole ~7 KiB stylesheet into the HTML so CSS never blocks first paint; <code>fonts: false</code> keeps the self-hosted fonts — EmDash's default Google-Fonts integration would fetch at build time and break offline builds.</p>
+          </div>
+        </div>
+
+        <div class="split">
+          <div>
+            <p class="panel-title">Real Code · src/pages/index.astro:20-57</p>
+            <pre><code>const { entry: visualEntry, puckData, hasContent } =
+	await loadVisualPage(Astro, "home");
+
+// Home fallback chain: copy_home (typed) → homepage-2 (native) → 404
+if (!hasContent) {
+	const copyProbe = await getEmDashEntry(
+		"copy_home", "main").then((r) =&gt; r?.entry ?? null)
+		.catch(() =&gt; null);
+	if (copyProbe) {
+		copy = await loadCopy(Astro, "copy_home");
+	} else {
+		const { entry } = await getEmDashEntry("pages", "homepage-2");
+		if (!entry) return Astro.rewrite("/404");
+	}
+}</code></pre>
+          </div>
+          <div>
+            <p class="panel-title">Plain English</p>
+            <p>The home page is the most fragile page in the site: it renders a Puck entry when one is published; otherwise it falls back to the typed <code>copy_home</code> entry, then the WP-derived <code>homepage-2</code> native entry, and finally an honest 404. <code>loadVisualPage</code> returns <code>{ entry, puckData, hasContent }</code> — <code>hasContent</code> is true only when the Puck JSON actually contains items.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Seed vs real content.</strong>
+          <p><code>seed/seed.json</code> ships the <em>schema + demo</em> — collections, a demo menu, taxonomy and 12 demo Puck pages with empty image slots. The real client content (16 pages, the menu, taxonomy, settings) lives in the production D1 and is never committed. A fresh clone is a demo — by design.</p>
+        </div>
+
+        <div class="quiz-block">
+          <h3>Module 2 Quiz</h3>
+          <fieldset class="q" data-q="m2q1" data-ans="c">
+            <legend>1. Why is inlineStylesheets set to "always"?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m2q1" value="a"><span>Because the site has no CSS at all</span></label>
+              <label class="opt"><input type="radio" name="m2q1" value="b"><span>Because Astro 7 requires it</span></label>
+              <label class="opt"><input type="radio" name="m2q1" value="c"><span>Because total compressed CSS (~7 KiB) is below the 20 KiB threshold at which a separate stylesheet would pay off</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Exactly right! Inline CSS never blocks first paint and the total is too small for a separate file." data-err="Not quite. astro.config.mjs: total compressed CSS is ~7 KiB, below the 20 KiB inline threshold."></div>
+          </fieldset>
+          <fieldset class="q" data-q="m2q2" data-ans="a">
+            <legend>2. Why does the home page 404 instead of rendering a guess?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m2q2" value="a"><span>Because a home page with no Puck entry AND no native fallback (copy_home or homepage-2) would show stale or wrong copy — an honest 404 beats fake content</span></label>
+              <label class="opt"><input type="radio" name="m2q2" value="b"><span>Because the build is static and cannot represent the home route</span></label>
+              <label class="opt"><input type="radio" name="m2q2" value="c"><span>Because the seed file refuses to load at home</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Correct! The chain ends with Astro.rewrite('/404') — no Puck + no native source = an honest 404." data-err="Check src/pages/index.astro:55-57 — no Puck entry and no native source rewrites to /404."></div>
+          </fieldset>
+          <fieldset class="q" data-q="m2q3" data-ans="b">
+            <legend>3. Why is <code>migrations.runtime</code> set to <code>"check"</code> in the production worker?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m2q3" value="a"><span>Because production cannot run migrations at all</span></label>
+              <label class="opt"><input type="radio" name="m2q3" value="b"><span>Because the owner's deploy runs the migrations first, and a Free-plan request would run out of CPU partway through a fresh migration</span></label>
+              <label class="opt"><input type="radio" name="m2q3" value="c"><span>Because the seed applies the migrations on every request</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Right! The deployed worker only checks; `pnpm run emdash migrate` applies them before each deploy." data-err="Check astro.config.mjs: migrations runtime check + dev auto; the deploy script runs migrations first."></div>
+          </fieldset>
+        </div>
+
+        <div class="mod-footer">
+          <button type="button" class="prev-mod" data-go="0">← Module 1</button>
+          <button type="button" class="next-mod" data-go="2">Module 3 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 3 ==================== -->
+      <section class="module" id="mod-2" aria-labelledby="mod-2-h" tabindex="-1">
+        <h2 id="mod-2-h">Module 3: Puck Visual Editor &amp; SSR Renderer</h2>
+        <ul class="meta-strip">
+          <li class="pill">src/puck/config.tsx</li>
+          <li class="pill">src/components/PuckRenderer.astro</li>
+          <li class="pill">scripts/puck/check.mjs</li>
+          <li class="pill">src/pages/visual/[slug].astro</li>
+        </ul>
+
+        <p>The whole live page model is the <strong>Puck layer</strong>: every published page is a <code>visual_pages</code> entry with Puck JSON in <code>puck_data</code>, edited in the admin's Puck canvas. The native block model (<code>pages</code> + <code>PageContent.astro</code>) is a rollback fallback that drives nothing once a Puck entry is published.</p>
+
+        <div class="split">
+          <div>
+            <p class="panel-title">Real Code · src/puck/config.tsx:18-24</p>
+            <pre><code>export type SurfaceToken =
+	"default" | "teal" | "navy" | "card";
+export type ScaleToken =
+	"compact" | "default" | "large";
+export type SpaceToken =
+	"tight" | "default" | "airy";
+export type WidthToken =
+	"narrow" | "default" | "wide";</code></pre>
+          </div>
+          <div>
+            <p class="panel-title">Plain English</p>
+            <p>The editor is deliberately locked down: components (HomeHero, HeroBand, ColsSection, …) accept only audited token selects — surfaces, text scales, spacing, widths, and AA-verified text colors. No freeform colors, fonts or sizes. <code>src/lib-puck-build.mjs</code> is the single source of truth for the token allowlist.</p>
+          </div>
+        </div>
+
+        <div class="split">
+          <div>
+            <p class="panel-title">Real Code · src/components/PuckRenderer.astro:1-13</p>
+            <pre><code>// Pure Astro SSR renderer for Puck JSON documents
+// (0 KB client React for visitors).
+import { allowedHref } from "../lib/rich";
+import { sanitizePuckHtml } from "../lib/puck-sanitize";
+import { imageDims } from "../utils/media-dimensions";
+
+const { data } = Astro.props;
+let parsed: { content?: PuckItem[] } = {};
+if (typeof data === "string") {
+	try { parsed = JSON.parse(data); } catch { parsed = {}; }
+} else if (data &amp;&amp; typeof data === "object") {
+	parsed = data;
+}</code></pre>
+          </div>
+          <div>
+            <p class="panel-title">Plain English</p>
+            <p>The renderer is pure SSR — public visitors get HTML, 0 KB of client React. Rich-text values pass through <code>sanitizePuckHtml</code>, hrefs through <code>allowedHref</code>, and the <code>/visual/&lt;slug&gt;</code> preview route renders the same layout through the same components. The two renderers (<code>PuckRenderer.astro</code> and <code>PageContent.astro</code>) are hand-mirrored — a fix in one is half done until it is made in the other.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>The checker.</strong>
+          <p><code>pnpm puck:check</code> (<code>scripts/puck/check.mjs</code>) enforces the WCAG invariants offline: no freeform styling fields, one H1 hero per page, unique <code>props.id</code> per item, valid seed/config parity.</p>
+        </div>
+
+        <div class="quiz-block">
+          <h3>Module 3 Quiz</h3>
+          <fieldset class="q" data-q="m3q1" data-ans="b">
+            <legend>1. Why does the Puck editor never ship to the public site?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m3q1" value="a"><span>Because the admin canvas runs inside the public site but is hidden</span></label>
+              <label class="opt"><input type="radio" name="m3q1" value="b"><span>Because EmDash's sandbox cannot host React canvases — Puck is admin-only and the public SSR renderer is React-free</span></label>
+              <label class="opt"><input type="radio" name="m3q1" value="c"><span>Because Puck requires a build step that does not run in production</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Right! The canvas is admin-only; visitors get 0 KB client React through the pure SSR renderer." data-err="Check astro.config.mjs (puck({ adminEntry: … })) — Puck is admin-only by construction."></div>
+          </fieldset>
+          <fieldset class="q" data-q="m3q2" data-ans="c">
+            <legend>2. What does <code>pnpm puck:check</code> enforce?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m3q2" value="a"><span>That every section has at least one heading</span></label>
+              <label class="opt"><input type="radio" name="m3q2" value="b"><span>That pages render without errors</span></label>
+              <label class="opt"><input type="radio" name="m3q2" value="c"><span>No freeform styling, one H1 hero, unique props.id, token colors only, and seed/config parity</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Correct! The checker is the offline WCAG guard — it fails the build on any freeform styling or duplicate ids." data-err="Check scripts/puck/check.mjs — it looks for BANNED_FREEFORM_FIELDS, HERO_TYPES and duplicate props.id."></div>
+          </fieldset>
+          <fieldset class="q" data-q="m3q3" data-ans="a">
+            <legend>3. What happens to rich-text values that contain unsafe markup?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m3q3" value="a"><span>They are sanitized by sanitizePuckHtml before rendering</span></label>
+              <label class="opt"><input type="radio" name="m3q3" value="b"><span>They pass straight through to the page</span></label>
+              <label class="opt"><input type="radio" name="m3q3" value="c"><span>The whole page fails to render</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Exactly right! Every richtext value passes through sanitizePuckHtml before it is rendered." data-err="Check src/components/PuckRenderer.astro — sanitizePuckHtml is imported and applied to every value."></div>
+          </fieldset>
+        </div>
+
+        <div class="mod-footer">
+          <button type="button" class="prev-mod" data-go="1">← Module 2</button>
+          <button type="button" class="next-mod" data-go="3">Module 4 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 4 ==================== -->
+      <section class="module" id="mod-3" aria-labelledby="mod-3-h" tabindex="-1">
+        <h2 id="mod-3-h">Module 4: Sandboxed Contact Form Pipeline</h2>
+        <ul class="meta-strip">
+          <li class="pill">plugins/contact-form/plugin.mjs</li>
+          <li class="pill">plugins/contact-form/descriptor.mjs</li>
+          <li class="pill">src/components/ContactForm.astro</li>
+          <li class="pill">tests/sandbox-contact-form.test.mjs</li>
+        </ul>
+
+        <p>The site's only public form posts to <code>POST /_emdash/api/plugins/contact-form/submit</code> — a <strong>sandboxed plugin</strong> running in the Cloudflare Sandbox runtime. It sees no Worker bindings, no filesystem, no network: just declared capabilities.</p>
+
+        <div class="split">
+          <div>
+            <p class="panel-title">Real Code · plugins/contact-form/descriptor.mjs:17-24</p>
+            <pre><code>export default {
+	id: "contact-form",
+	type: "standard",
+	entrypoint: "./plugins/contact-form/plugin.mjs",
+	capabilities: [
+		"content:write",   // contact_messages
+		"content:publish", // published, like the native route
+		"email:send",      // best-effort owner notification
+	],</code></pre>
+          </div>
+          <div>
+            <p class="panel-title">Plain English</p>
+            <p>The descriptor declares exactly what the sandbox may touch: content writes to <code>contact_messages</code>, publish, and one email send. Everything else — bindings, the network, the filesystem — is withheld by the runner.</p>
+          </div>
+        </div>
+
+        <div class="split">
+          <div>
+            <p class="panel-title">Real Code · plugins/contact-form/plugin.mjs:95-99</p>
+            <pre><code>/** A filled honeypot means a bot:
+ *  the caller answers as if it worked and sends nothing. */
+export const honeypotFilled = (honeypot) =&gt;
+	String(honeypot ?? "").trim() !== "";</code></pre>
+          </div>
+          <div>
+            <p class="panel-title">Plain English</p>
+            <p>The same rules as the native plugin: parse, same-origin check, honeypot (bot: silent success, nothing sent, nothing stored — <code>{ id: "ignored" }</code>), validate against <code>LIMITS</code>, rate-limit via KV (<strong>not atomic</strong> — a documented trade-off), persist to <code>contact_messages</code>, then best-effort email. The retired native route (<code>src/plugins/contact.mjs</code>) keeps the same rules pinned by <code>tests/sandbox-contact-form.test.mjs</code>.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Workers Paid plan.</strong>
+          <p>Sandboxed plugins need the Worker Loader — the free plan silently disables the plugin and the contact form 404s. See <code>plugins/contact-form/README.md</code> for the activation state and the honest rollback steps (remove the sandboxed entry, re-add the native plugin).</p>
+        </div>
+
+        <div class="quiz-block">
+          <h3>Module 4 Quiz</h3>
+          <fieldset class="q" data-q="m4q1" data-ans="b">
+            <legend>1. How does the sandboxed plugin rate-limit, given it cannot see Worker bindings?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m4q1" value="a"><span>Through the CF Rate Limiter bindings (<code>CONTACT_RL_IP</code>)</span></label>
+              <label class="opt"><input type="radio" name="m4q1" value="b"><span>Through a KV counter with the same policy (3/minute per IP, 20/minute global)</span></label>
+              <label class="opt"><input type="radio" name="m4q1" value="c"><span>It does not rate-limit</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Correct! The sandbox can't see CONTACT_RL_* bindings, so it keeps a KV counter with the same policy." data-err="Not quite — Worker bindings are withheld from the sandbox; the plugin uses a KV counter (3/min IP, 20/min global)."></div>
+          </fieldset>
+          <fieldset class="q" data-q="m4q2" data-ans="c">
+            <legend>2. What happens when the honeypot field is filled?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m4q2" value="a"><span>The form is rejected with an error</span></label>
+              <label class="opt"><input type="radio" name="m4q2" value="b"><span>The submission is persisted but no email is sent</span></label>
+              <label class="opt"><input type="radio" name="m4q2" value="c"><span>Silent success — nothing sent, nothing stored, the caller gets <code>{ id: "ignored" }</code></span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Exactly! The honeypot is the bot trap — the caller sees success, but nothing is stored and no email is sent." data-err="Check plugins/contact-form/plugin.mjs:210 — honeypotFilled(honeypot) returns { id: 'ignored' }."></div>
+          </fieldset>
+          <fieldset class="q" data-q="m4q3" data-ans="a">
+            <legend>3. Why must native and sandboxed plugins never be registered at the same time?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m4q3" value="a"><span>Both claim the same route — POST /_emdash/api/plugins/contact-form/submit</span></label>
+              <label class="opt"><input type="radio" name="m4q3" value="b"><span>The sandbox would fail to load</span></label>
+              <label class="opt"><input type="radio" name="m4q3" value="c"><span>The native plugin does not exist at all</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Right! src/plugins/contact.mjs says exactly this — both would claim the same route." data-err="Check src/plugins/contact.mjs line 1-5: do not register both — both claim the same route."></div>
+          </fieldset>
+        </div>
+
+        <div class="mod-footer">
+          <button type="button" class="prev-mod" data-go="2">← Module 3</button>
+          <button type="button" class="next-mod" data-go="4">Module 5 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 5 ==================== -->
+      <section class="module" id="mod-4" aria-labelledby="mod-4-h" tabindex="-1">
+        <h2 id="mod-4-h">Module 5: Checks, Guards &amp; Releases</h2>
+        <ul class="meta-strip">
+          <li class="pill">scripts/docs-check.mjs</li>
+          <li class="pill">scripts/release/verify.mjs</li>
+          <li class="pill">scripts/release/perf-gate.mjs</li>
+          <li class="pill">tests/</li>
+        </ul>
+
+        <p>Every release passes through a chain of offline guards (before code leaves your laptop) and read-only live checks (after deploy, read-only — no writes, no deploys).</p>
+
+        <div class="split">
+          <div>
+            <p class="panel-title">Real Code · scripts/release/perf-gate.mjs:1-8</p>
+            <pre><code>// scripts/release/perf-gate.mjs — deterministic perf gate
+// for the live site. Runs lighthouse-safe N times per viewport
+// (warm re-run for determinism), parses the summary JSON,
+// and exits 1 unless every score is 100 in BOTH viewports —
+// performance, accessibility, best-practices and SEO —
+// and every metric stays inside the healthy envelope.</code></pre>
+          </div>
+          <div>
+            <p class="panel-title">Plain English</p>
+            <p>A four-score pass in one viewport is not a pass. The contract is <strong>4×100 in both viewports</strong>. The gate never deploys, writes, or logs visitor data — every check is a plain GET.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>The offline gate</strong>
+          <p>Before pushing: <code>pnpm docs:check</code>, <code>pnpm puck:check</code>, <code>pnpm test:offline</code> (all 8 test files). After deploy: <code>pnpm release:verify --url &lt;live&gt;</code> (read-only smoke + SEO/perf audit), then the owner's Lighthouse/perf gate.</p>
+        </div>
+
+        <div class="sim-box">
+          <h3>Interactive: Which files change if…?</h3>
+          <p>Pick a change. The answer names exactly which files you touch.</p>
+          <div class="sim-tabs" role="group" aria-label="Simulator scenarios">
+            <button type="button" class="sim-tab" data-sim="wording">Edit home wording</button>
+            <button type="button" class="sim-tab" data-sim="field">Add a contact field</button>
+            <button type="button" class="sim-tab" data-sim="route">Add a new page</button>
+            <button type="button" class="sim-tab" data-sim="look">Change a Puck section's look</button>
+          </div>
+          <div id="sim-output" aria-live="polite"></div>
+        </div>
+
+        <div class="quiz-block">
+          <h3>Module 5 Quiz</h3>
+          <fieldset class="q" data-q="m5q1" data-ans="b">
+            <legend>1. What does <code>pnpm docs:check</code> enforce about docs/*.html?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m5q1" value="a"><span>That each doc has a link to the live admin</span></label>
+              <label class="opt"><input type="radio" name="m5q1" value="b"><span>That every file is registered in both docs.mjs and docs-admin.tsx (same keys), plus the accessibility baseline and anchor resolution</span></label>
+              <label class="opt"><input type="radio" name="m5q1" value="c"><span>That each doc is served over HTTPS</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Correct! The guard pins the route map, the admin sidebar, and the accessibility baseline — one key set, no drift." data-err="Not quite. scripts/docs-check.mjs requires the docs/html keys to match both plugin lists."></div>
+          </fieldset>
+          <fieldset class="q" data-q="m5q2" data-ans="c">
+            <legend>2. What does the perf gate require for a pass?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m5q2" value="a"><span>4×100 on the mobile viewport only</span></label>
+              <label class="opt"><input type="radio" name="m5q2" value="b"><span>A single 100 on the desktop viewport</span></label>
+              <label class="opt"><input type="radio" name="m5q2" value="c"><span>All four scores (performance, accessibility, best-practices, SEO) at 100 in BOTH viewports, metrics inside the envelope</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Exactly right! The 4x100 contract is measured in both viewports — one is not enough." data-err="Check scripts/release/perf-gate.mjs — it fails if either viewport regresses."></div>
+          </fieldset>
+          <fieldset class="q" data-q="m5q3" data-ans="a">
+            <legend>3. What does the release verify pipeline do?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="m5q3" value="a"><span>Runs read-only checks (smoke + audit) against the live site — it never deploys, writes, or logs visitor data</span></label>
+              <label class="opt"><input type="radio" name="m5q3" value="b"><span>Deploys the site and runs the smoke check</span></label>
+              <label class="opt"><input type="radio" name="m5q3" value="c"><span>Rebuilds the knowledge graph</span></label>
+            </div>
+            <button type="button" class="check-q">Check answer</button>
+            <div class="feedback" aria-live="polite" data-ok="Correct! verify.mjs runs smoke + audit only — it never deploys or writes." data-err="Check scripts/release/verify.mjs: it runs the two read-only checks and prints the manual follow-ups."></div>
+          </fieldset>
+        </div>
+
+        <div class="mod-footer">
+          <button type="button" class="prev-mod" data-go="3">← Module 4</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <p>Held in Humanity · Interactive Codebase Course · Self-contained, zero external requests · WCAG 2.2 AA · Progress stored locally in your browser only.</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "held-in-humanity-course-v1";
+      const TOTAL_Q = 15;
+      const SIMS = {
+        wording: {
+          title: "Edit wording on the home page — no code deploy needed",
+          steps: [
+            "Sign in at <code>/_emdash/admin</code> and edit the home entry in the <strong>Puck canvas</strong> (<code>visual_pages</code> → <code>home</code>) — or use Edit Mode on the live page.",
+            "Click <strong>Publish</strong>. No git commit, no deploy — the edge cache refreshes within 60s (<code>s-maxage=60, stale-while-revalidate=3600</code>).",
+            "Verify with <code>pnpm release:verify --url &lt;live&gt;</code> if you want the read-only smoke + SEO/perf audit."
+          ]
+        },
+        field: {
+          title: "Add a new contact-form field",
+          steps: [
+            "<code>plugins/contact-form/plugin.mjs</code> — add the field to <code>LIMITS</code>, <code>parseForm()</code>, <code>validate()</code>, <code>buildEmailText()</code> and the <code>ctx.content.create()</code> payload.",
+            "<code>src/lib/contact.ts</code> — mirror the same rules (the native plugin shares them; <code>tests/sandbox-contact-form.test.mjs</code> pins the two together).",
+            "<code>src/components/ContactForm.astro</code> — render the accessible <code>&lt;label&gt;</code>/<code>&lt;input&gt;</code> and the <code>&lt;form&gt;</code> field.",
+            "<code>tests/</code> — add the case to the two test files; run <code>pnpm test:offline</code>.",
+            "<code>seed/seed.json</code> — if the field is a new collection column, add it to the schema and the migration."
+          ]
+        },
+        route: {
+          title: "Add a new public page",
+          steps: [
+            "Admin only for now: create the page in the Puck canvas — <code>visual_pages</code> (title + <code>puck_data</code>), publish it.",
+            "<code>scripts/lib/routes.mjs</code> — add the path + its <code>/visual/&lt;slug&gt;</code> preview route to ROUTES.",
+            "<code>node scripts/snapshot.mjs save [URL]</code> — regenerate the baseline, then <code>pnpm test</code>.",
+            "<code>docs/index.html</code> + <code>docs/README.md</code> — add the doc link if it is a new docs topic; <code>pnpm docs:check</code>."
+          ]
+        },
+        look: {
+          title: "Change a Puck section's look (or add a new section type)",
+          steps: [
+            "<code>src/puck/config.tsx</code> — add or edit the locked component (token selects only — no freeform colors).",
+            "<code>src/components/PuckRenderer.astro</code> — render the new/changed section (hand-mirrored with the admin config).",
+            "<code>src/styles/puck.css</code> — add the CSS rule (this is the only place Puck paint lives).",
+            "<code>src/lib-puck-build.mjs</code> + <code>scripts/puck/check.mjs</code> — register the token/type if the checker enforces it.",
+            "Run <code>pnpm puck:check</code>, then look at the rendered page before publishing."
+          ]
+        }
+      };
+
+      let state = { mod: 0, solved: {}, theme: "" };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state = {
+              mod: Number.isInteger(parsed.mod) ? Math.min(4, Math.max(0, parsed.mod)) : 0,
+              solved: parsed.solved && typeof parsed.solved === "object" ? parsed.solved : {},
+              theme: parsed.theme === "dark" || parsed.theme === "light" ? parsed.theme : ""
+            };
+          }
+        }
+      } catch {}
+
+      const save = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      };
+
+      const announce = (msg) => {
+        const el = document.getElementById("live-announce");
+        if (el) { el.textContent = ""; setTimeout(() => { el.textContent = msg; }, 20); }
+      };
+
+      // Theme toggle
+      const themeBtn = document.getElementById("theme-toggle");
+      function applyTheme() {
+        if (state.theme) {
+          document.documentElement.setAttribute("data-theme", state.theme);
+          themeBtn.setAttribute("aria-pressed", String(state.theme === "dark"));
+          themeBtn.textContent = state.theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          themeBtn.setAttribute("aria-pressed", String(prefersDark));
+          themeBtn.textContent = prefersDark ? "Switch to light mode" : "Switch to dark mode";
+        }
+      }
+      themeBtn.addEventListener("click", () => {
+        const currentDark = document.documentElement.getAttribute("data-theme") === "dark" ||
+          (!document.documentElement.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        state.theme = currentDark ? "light" : "dark";
+        applyTheme();
+        save();
+      });
+      applyTheme();
+
+      // Back to Docs Hub (navigates the admin parent in place; a no-op from disk)
+      const backBtn = document.getElementById("back-to-docs");
+      backBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        try { window.parent.postMessage({ type: "docs:navigate", key: "index" }, "*"); } catch {}
+      });
+
+      // Module switching
+      const modBtns = Array.from(document.querySelectorAll(".mod-btn"));
+      const mods = Array.from(document.querySelectorAll(".module"));
+      function showMod(idx, moveFocus) {
+        state.mod = idx;
+        mods.forEach((m, i) => m.classList.toggle("active", i === idx));
+        modBtns.forEach((b, i) => {
+          if (i === idx) b.setAttribute("aria-current", "step");
+          else b.removeAttribute("aria-current");
+        });
+        document.getElementById("module-status").textContent = `Module ${idx + 1} of ${mods.length}`;
+        save();
+        if (moveFocus && mods[idx]) {
+          mods[idx].focus();
+          mods[idx].scrollIntoView({ behavior: "auto", block: "start" });
+        }
+      }
+      modBtns.forEach((b) => b.addEventListener("click", () => showMod(Number(b.dataset.mod), true)));
+      document.querySelectorAll(".next-mod, .prev-mod").forEach((b) =>
+        b.addEventListener("click", () => showMod(Number(b.dataset.go), true))
+      );
+
+      // Progress bar
+      function updateProgress() {
+        const count = Object.values(state.solved).filter(Boolean).length;
+        const pct = Math.round((count / TOTAL_Q) * 100);
+        document.getElementById("progress-label").textContent =
+          `Quiz mastery: ${count} / ${TOTAL_Q} answered correctly (${pct}%)`;
+        const bar = document.getElementById("progress-bar");
+        bar.setAttribute("aria-valuenow", String(count));
+        document.getElementById("progress-fill").style.width = `${pct}%`;
+      }
+
+      // Quizzes
+      document.querySelectorAll("fieldset.q").forEach((fs) => {
+        const qid = fs.dataset.q;
+        const ans = fs.dataset.ans;
+        const fb = fs.querySelector(".feedback");
+        const btn = fs.querySelector(".check-q");
+
+        if (state.solved[qid]) {
+          const radio = fs.querySelector(`input[value="${ans}"]`);
+          if (radio) radio.checked = true;
+          fb.textContent = fb.dataset.ok;
+          fb.className = "feedback show ok";
+        }
+
+        btn.addEventListener("click", () => {
+          const picked = fs.querySelector('input[type="radio"]:checked');
+          if (!picked) {
+            fb.textContent = "Pick an answer first, then check.";
+            fb.className = "feedback show err";
+            announce("Please select an option before checking.");
+            return;
+          }
+          if (picked.value === ans) {
+            state.solved[qid] = true;
+            fb.textContent = fb.dataset.ok;
+            fb.className = "feedback show ok";
+            announce("Correct! " + fb.dataset.ok);
+          } else {
+            fb.textContent = fb.dataset.err;
+            fb.className = "feedback show err";
+            announce("Not quite. " + fb.dataset.err);
+          }
+          save();
+          updateProgress();
+        });
+      });
+
+      // Reset progress
+      document.getElementById("reset-progress").addEventListener("click", () => {
+        state.solved = {};
+        document.querySelectorAll("fieldset.q").forEach((fs) => {
+          fs.querySelectorAll('input[type="radio"]').forEach((r) => { r.checked = false; });
+          const fb = fs.querySelector(".feedback");
+          fb.textContent = "";
+          fb.className = "feedback";
+        });
+        save();
+        updateProgress();
+        announce("Course quiz progress reset.");
+      });
+
+      // Interactive Change Simulator
+      const simTabs = Array.from(document.querySelectorAll(".sim-tab"));
+      const simOut = document.getElementById("sim-output");
+      function renderSim(key) {
+        const item = SIMS[key] || SIMS.wording;
+        simTabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.sim === key)));
+        simOut.innerHTML = `<p><strong>${item.title}</strong></p><ol class="sim-steps">${item.steps.map((s) => `<li>${s}</li>`).join("")}</ol>`;
+      }
+      simTabs.forEach((t) => t.addEventListener("click", () => renderSim(t.dataset.sim)));
+      renderSim("wording");
+
+      showMod(state.mod, false);
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>

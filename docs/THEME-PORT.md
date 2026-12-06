@@ -176,8 +176,8 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
       double ring on navy + cream bands, reduced motion (documented in
       `docs/accessibility.html`; do a live pass before client handoff)
 - [x] ~~reserve image aspect ratios~~ — done: the dimensions manifest
-      (`src/data/media-dimensions.json`, regenerated from the media library by
-      `scripts/migrate-media-to-library.mjs`) puts width/height on every img
+      (`src/data/media-dimensions.json`, regenerated from the static
+      `public/media/` files by `scripts/media-dimensions.mjs` — the static route, Path A) puts width/height on every img
 - [ ] (optional, later) apply the same reference-fidelity process to the
       other ported pages (about, accessibility, contact, …) — the skill in
       `.agents/skills/reference-fidelity-port/` is written for this

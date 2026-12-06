@@ -15,9 +15,9 @@ A `docs/` tree of one self-contained HTML file per topic, served inside the EmDa
 
 Every doc carries an audience:
 
-- **Both** — guides with distinct parts for each audience (index, CMS, security, accessibility, deploy).
-- **Editors** — non-technical CMS users (content editing, the visual editor, contact form). Plain language, no code.
-- **Developers** — contributors (security, accessibility technical contract, dev runbook, architecture internals).
+- **Both** — guides with distinct parts for each audience (index, CMS, visual editor, security, accessibility, deploy, fresh-clone).
+- **Editors** — non-technical CMS users (the handoff, content editing). Plain language, no code.
+- **Developers** — contributors (architecture internals, the codebase course).
 
 The sidebar groups by audience, so every doc carries an audience tag per section (a `<span class="audience-tag plain|dev">` line above the part it describes the reader as, plus a top-level audience note).
 
@@ -54,6 +54,19 @@ The sidebar groups by audience, so every doc carries an audience tag per section
 - **`srcDoc` iframes ignore relative URLs.** Any `href="./other.html"` silently does nothing. Plain text cross-references are the honest solution.
 - **`?raw` imports in `docs.mjs`** are fine because the route is plain `new Response` text/html and Astro bundles the raw string at build time. Do not import the HTML as a component — that would route through the page's stylesheet pipeline and mangle the `srcDoc` content.
 - **Retired .md cleanup is a one-way door.** Fold content in, update every cross-reference (`rg -n "<file>"` inside the project), then delete. The docs-check guard makes the residue visible.
+
+## Interactive course pattern (optional)
+
+For a doc that teaches by doing (e.g. `docs/course.html`): keep it fully
+self-contained — one HTML file, no external assets, no CDN, no fonts — with
+its own inline CSS and JS, a quiz-gated progress bar, and active-recall
+checks per concept. It must survive the sandboxed iframe: use
+`postMessage({ type: "docs:navigate", key })` to ask the parent to switch
+docs (no `srcDoc` navigation, no relative hrefs), wrap `localStorage`
+access in `try/catch` (the sandbox has a null origin), and prefer
+`window.parent.postMessage` over any same-origin assumption. It is a
+**developers** audience doc: the sidebar, picker and index all handle it like
+any other entry.
 
 ## Reuse checklist (for a future project)
 

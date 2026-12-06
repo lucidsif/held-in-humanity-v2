@@ -10,7 +10,7 @@ A WordPress → EmDash/Astro port for a non-technical owner and a small team. Th
 - Live content in the admin (`pages` / `visual_pages`), not in files — production content lives in the remote Cloudflare D1; local dev uses the miniflare D1 under `.wrangler/state`
 - The visual editor (Puck) is the editing surface — every published page renders from a `visual_pages` entry
 - One form (`/contact`) — messages land in the admin under Contact Messages
-- Media lives in the EmDash media library (served via `/_emdash/api/media/file/`) — nothing is committed to `public/`
+- Media: static `public/media/*` shipped with the build — the live site serves them as static assets (Path A, 2026-12-05). New media added via the admin goes to the EmDash media library (`/_emdash/api/media/file/`), R2 in production
 - Design: measured, contrast-verified tokens (`docs/DESIGN-SYSTEM.md`), self-hosted Open Sans
 - WCAG AA — keyboard, landmarks, one H1 per page, verified by `pnpm test`
 
@@ -37,7 +37,7 @@ In-admin docs (served by the [Docs](src/plugins/docs.mjs) plugin; open the admin
 | WordPress vs EmDash | Everyone (plain + technical) |
 | Deploy your site yourself | Everyone (plain + technical) |
 
-Fresh clone: `docs/FRESH-CLONE.md` · Repo reference docs: `docs/README.md` (master index) · `docs/SITE-ARCHITECTURE.md` · `docs/THEME-PORT.md` · `docs/DESIGN-SYSTEM.md` · `docs/SEO.md` · `docs/CLOUDFLARE-MIGRATION.md` · `docs/RELEASE-PLAYBOOK.md` · `docs/lessons-learned.md`
+Start here: `docs/RUNBOOK.md` (who does what — owner vs AI — and the full lifecycle) · Fresh clone: `docs/FRESH-CLONE.md` · Repo reference docs: `docs/README.md` (master index) · `docs/SITE-ARCHITECTURE.md` · `docs/THEME-PORT.md` · `docs/DESIGN-SYSTEM.md` · `docs/SEO.md` · `docs/CLOUDFLARE-MIGRATION.md` · `docs/RELEASE-PLAYBOOK.md` · `docs/lessons-learned.md`
 
 ## Commands
 
@@ -52,8 +52,8 @@ node scripts/release/verify.mjs --url <live-url>   # read-only live verification
 
 ## Verification
 
-Before handoff: `pnpm test:offline` → `pnpm build` → live verify (`scripts/release/verify.mjs`). See `docs/RELEASE-PLAYBOOK.md`.
+Before handoff: `pnpm test:offline` → `pnpm build` → live verify (`scripts/release/verify.mjs`). See `docs/RELEASE-PLAYBOOK.md` — and the runbook (`docs/RUNBOOK.md`) for the whole pipeline.
 
 ## Docs plugin
 
-HTML docs live in `docs/*.html`. The docs plugin (`src/plugins/docs.mjs` + `docs-admin.tsx`) serves them inside the admin. Keep the route map and the DOCS list in sync — `pnpm docs:check` fails otherwise. Reuse pattern for future projects: `.agents/skills/in-admin-docs/SKILL.md`. Source HTML files do not leak into the public site.
+HTML docs live in `docs/*.html` (including the in-admin master map `index.html`, the fresh-clone guide `fresh-clone.html`, and the codebase course `course.html`). The docs plugin (`src/plugins/docs.mjs` + `docs-admin.tsx`) serves them inside the admin. Keep the route map and the DOCS list in sync — `pnpm docs:check` fails otherwise. Reuse pattern for future projects: `.agents/skills/in-admin-docs/SKILL.md`. Source HTML files do not leak into the public site.

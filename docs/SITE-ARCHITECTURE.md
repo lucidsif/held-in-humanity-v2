@@ -22,9 +22,8 @@ archive lives in gitignored `reference/`.
 2. Elementor/SOW page markup was parsed (`reference/parse_builder.py`,
    `assemble_pt.py`) into **Portable Text** with custom block types
    (`reference/pt/`) and imported into the local D1 (`scripts/import-local-content.mjs` —
-   `ec_pages.content`, one JSON array of blocks per page). Media lives in
-   the EmDash media library (local D1 / remote D1 in production); the seed
-   ships the demo without image files.
+   `ec_pages.content`, one JSON array of blocks per page). Images are static files
+   in `public/media/` (Path A, 2026-12-05) — the site ships them as static assets.
 3. Instead of vendoring Hestia's ~200 KB of page-builder CSS, we wrote
    purpose-built token CSS for our own semantic DOM
    (`src/styles/theme.css` + `chrome.css`), value by value, measured from
@@ -134,6 +133,32 @@ npx emdash schema get visual_pages --json -u https://held-in-humanity.c4at.worke
 4. The sync fails with 404 "collection visual_pages not found" → the collection was never registered — run the ensure script (it is the only way a fresh instance learns about `visual_pages`).
 5. `description` shows empty in the admin → the seed is first-boot-only; the sync carries the descriptions, not the seed (see `scripts/data/sync-local-to-prod.mjs`).
 
+## Puck vs the Astro block model
+
+One site, two ways to describe a page — one live, one rollback.
+
+| | Puck layer (live) | Astro block model (rollback) |
+|---|---|---|
+| **Collection / field** | `visual_pages` — `puck_data` (JSON, widget `puck:canvas`) | `pages` — `content` (Portable Text) |
+| **What the content is** | One JSON blob: an ordered list of locked components (`HomeHero`, `HeroBand`, `ColsSection`, `CardsSection`, `FaqSection`, `QuoteSection`, `CtaSection`, …) with a fixed, WCAG-locked prop set | An array of typed blocks (`band`/`row`/`cards`/`cta`/`figure`/`cols`/`contact_form`), each with a `children` Portable Text tree |
+| **Editing surface** | The Puck canvas in the admin — drag sections, edit content | The typed block editor |
+| **Renderer** | `src/components/PuckRenderer.astro` | `src/components/PageContent.astro` |
+| **Preview route** | `/visual/<slug>` — same Puck layout, 0 KB client React | — (the `/<slug>` route renders the native path directly) |
+| **Invariants** | `pnpm puck:check` — no freeform styling, one H1 hero, unique `props.id`, token colors only | One H1 (first heading promoted, others demoted), geometry from the content |
+| **Status** | **Live** — every published page renders from this | `pages` entry is the rollback fallback; drives nothing when a Puck entry is published |
+
+The two renderers (`PuckRenderer.astro` and `PageContent.astro`) are
+hand-mirrored component-by-component — a behavior fix in one is half done
+until it is made in the other, plus the CSS rule in `src/styles/puck.css`.
+Both paths end at the same paint (`theme.css`/`chrome.css`/`puck.css`) and
+the same `public/media/` photos.
+
+**New content is the Puck canvas.** Do not build new work on the native
+block model — the `pages` path exists so a site without Puck entries still
+shows something. Both paths share one contact form implementation
+(code-locked `ContactFormSection`), so a fix in one renderer must be made
+in the other.
+
 ## Visual editor plugin (admin slash menu) — superseded by Puck
 
 > **Superseded (2026-12-02):** published pages now render through the Puck layer, not this plugin. The plugin is kept registered (it still serves the fallback `pages` path — `src/components/PageContent.astro` — and emits its slash-menu affordances), but it is no longer the live editor. Do not build new work on it; extend the Puck layer instead.
@@ -238,7 +263,7 @@ admin (/_emdash/admin) ──edits──▶ local/remote D1 (ec_pages.content JS
                 npx astro build / pnpm dev│
                                           ▼
         PuckRenderer.astro  ──▶  surface/band DOM  ──▶  theme.css + chrome.css + puck.css (inlined)
-        media library       (served via /_emdash/api/media/file/)
+        public/media/*      (static files shipped with the build; new uploads via the admin go to the library — /_emdash/api/media/file/)
 ```
 
 The published page is served by `[slug].astro` / `index.astro` from the
@@ -374,9 +399,10 @@ Photos ship display-sized WebP, never the originals (see `docs/SEO.md` →
 WebP media). The toolchain:
 
 - `scripts/media-webp.mjs` — build-time converter for new media (2x display
-  width, q82). Note the site no longer commits media files: new media means
-  new media for the library — convert and upload via the admin or the media
-  API, not the repo.
+  width, q82). The site ships static media from `public/media/` (Path A,
+  2026-12-05): new static photos convert in the repo and ship with the
+  build. Photos added via the admin go to the media library instead
+  (`/_emdash/api/media/file/` — R2 in production).
 - `scripts/migrate-images-webp.mjs` — rewrites .jpg/.jpeg/.png media refs in
   **published Puck entries** in the local D1 to the sibling .webp version
   (idempotent, dry-run by default).
@@ -401,5 +427,5 @@ and the remote D1 (production).
 - Production content lives in the remote D1 (`held-in-humanity-db`, env `production`). The 16 real pages, the `main` menu (14 items) and the `category` taxonomy were imported 2026-11-30 from `data.db` (host-terminal SQL: `wrangler d1 execute --remote --env production --file .scratch-import-prod.sql`) — content-only, explicit column allowlist; no users, no auth state, no settings, no PII. The 12 Puck content entries (real sections, WebP media refs) came via the owner-run sync 2026-12-03 (`pnpm run content:sync-prod --apply`, dry-run by default, owner terminal, production EMDASH_TOKEN).
 - The claimed admin exists in production (1 user, passkey registered on the workers.dev hostname — see the migration doc for the apex caveat). The admin shows the Puck canvas (verified in browser 2026-12-03).
 - Local dev still renders from `.wrangler/state` (miniflare) seeded via `scripts/import-local-content.mjs`, not from `data.db` directly.
-- Media lives in the EmDash media library (local D1 next to the dev server; remote D1 in production), served via `/_emdash/api/media/file/`. No files are committed to the repo — the seed ships demo content with empty image slots.
+- Media lives in two places: static files in `public/media/` (Path A — committed and shipped with the build; the live pages render from them), and the EmDash media library for new uploads via the admin (local D1 next to the dev server; remote D1/R2 in production — `/_emdash/api/media/file/`). The seed ships demo content with empty image slots.
 - Search index is empty in production (the SQL import bypasses the app) — rebuild it from the admin UI or via `POST /_emdash/api/search/rebuild` with the admin's session. Public pages are unaffected.

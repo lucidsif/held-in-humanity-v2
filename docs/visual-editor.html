@@ -268,7 +268,7 @@
       <li>Click the page to open it in the Puck canvas. The home page is <code>homepage-2</code>.</li>
       <li>Click any text and edit it — the canvas shows the same markup visitors read.</li>
       <li>Add, remove, or reorder sections with the add menu; pick a component and fill in its fixed fields (surface, text scale, spacing, width, alignment, media side, columns…).</li>
-      <li>Swap photos via the media library; always give every image an alt text in plain words — screen readers read it aloud.</li>
+      <li>Swap photos: live photos live in <code>public/media/</code> (static files — replace the file and regenerate the manifest), new uploads go through the admin media library. Always give every image an alt text in plain words — screen readers read it aloud.</li>
       <li>Click <strong>Publish</strong> (or save). The public page shows the result immediately. <code>/visual/&lt;slug&gt;</code> is a public preview route that renders the same Puck layout without the chrome.</li>
     </ol>
     <h3>SEO fields, per page</h3>
@@ -307,6 +307,7 @@
         <tr><td>How the Puck layer works</td><td>This page (editor part) · <code>docs/SITE-ARCHITECTURE.md</code> → Puck layer (developer reference)</td></tr>
         <tr><td>Design system (the palette contract)</td><td><code>docs/DESIGN-SYSTEM.md</code></td></tr>
           <tr><td>Architecture + block model</td><td><code>docs/SITE-ARCHITECTURE.md</code></td></tr>
+          <tr><td>How Puck differs from the Astro block model</td><td><code>docs/site-architecture.html</code> — the “Two page systems” section</td></tr>
         <tr><td>Design decisions (do not “fix”)</td><td><code>docs/THEME-PORT.md</code></td></tr>
         <tr><td>Content backups</td><td><code>.scratch/site-backup.emdash</code> · <code>.scratch/data.db.pre-visual-editor.bak</code></td></tr>
       </tbody>

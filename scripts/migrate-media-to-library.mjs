@@ -1,18 +1,19 @@
-// One-shot (idempotent) migration: every image referenced by seed/seed.json —
+// One-shot migration (the library route — the alternate Path B): every image
+// referenced by seed/seed.json —
 // Puck JSON mediaSrc/imageSrc strings and copy_home $media file refs — is
 // uploaded into the EmDash media library (idempotent — the server dedupes by
 // content hash). The live local D1 entries are rewritten to point at the
-// stored media route; the seed is rewritten to carry no image files — the
-// fresh-clone demo ships without images (content + media live in the
-// library, imported via the admin or a D1/R2 export — see docs/fresh-clone.md).
+// stored media route.
 //
 // Also rewrites src/data/media-dimensions.json to be keyed by storageKey so
 // the LCP width/height contract keeps working against the media route.
 //
-// One-shot: the public/media files were deleted after this ran clean (git
-// history retains them; the library is the source of truth). This script
-// is committed as a record of the migration — re-running it against a
-// fresh checkout fails because the source files are no longer present.
+// NOTE — the site currently serves static public/media/ files (Path A,
+// 2026-12-05); the media library is used for NEW photos uploaded via the
+// admin. This script is kept as the reference implementation of the library
+// route. Running it against a fresh checkout needs the static files present
+// in public/media/ (they are committed there again — the original 2026-12-02
+// deletion is superseded).
 //
 // Usage:
 //   node scripts/migrate-media-to-library.mjs [--dry-run] [--url <baseUrl>]

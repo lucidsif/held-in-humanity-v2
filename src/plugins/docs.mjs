@@ -2,16 +2,16 @@
  * Docs plugin — serves this site's HTML documentation inside the admin.
  *
  * The docs are the static HTML files in docs/ (index, handoff, emdash-cms, visual-editor,
- * security, accessibility, site-architecture, wp-vs-emdash, deploy). They are authored as standalone documents once and rendered
+ * security, accessibility, site-architecture, wp-vs-emdash, deploy, fresh-clone, course). They are authored as standalone documents once and rendered
  * verbatim inside a sandboxed iframe on the admin's "Docs" page — so the
  * docs are only reachable by signed-in admins and never leak into the public
  * site or the navigation.
  *
  * Audience split (enforced in docs-admin.tsx):
  * - "both" — guides with distinct parts for each audience (index, CMS, visual editor,
- *   security, accessibility, wp-vs-emdash, deploy).
+ *   security, accessibility, wp-vs-emdash, deploy, fresh-clone).
  * - "editors" — plain-language guides a non-technical editor can use.
- * - "developers" — architecture/tradeoff docs for the builder/owner.
+ * - "developers" — architecture/tradeoff docs for the builder/owner; the course.
  *
  * Registration: adminEntry (descriptor, passed from astro.config.mjs like the
  * puck plugin) + admin.entry (runtime) + pages[]; the admin module exports
@@ -84,6 +84,18 @@ const DOCS = {
 		description:
 			"How to put the site online on your own Cloudflare account — or your own server.",
 	},
+	"fresh-clone": {
+		title: "Fresh clone — take it over yourself",
+		audience: "both",
+		description:
+			"Exact steps to clone, build and deploy the site from scratch — the keys you need, where to get each one, and how.",
+	},
+	"course": {
+		title: "Codebase course — five vertical slices",
+		audience: "developers",
+		description:
+			"Interactive course through the codebase — edge worker, SSR content, the Puck layer, the sandboxed form, checks and releases.",
+	},
 };
 
 // Heavy imports (the raw HTML files) are request-time only — the plugin module
@@ -116,7 +128,11 @@ const htmlRoute = definePluginRoute({
 										? (await import("../../docs/site-architecture.html?raw")).default
 										: page === "wp-vs-emdash"
 											? (await import("../../docs/wp-vs-emdash.html?raw")).default
-											: (await import("../../docs/deploy.html?raw")).default;
+											: page === "fresh-clone"
+							? (await import("../../docs/fresh-clone.html?raw")).default
+							: page === "course"
+								? (await import("../../docs/course.html?raw")).default
+								: (await import("../../docs/deploy.html?raw")).default;
 		return { ...doc, html };
 	},
 });

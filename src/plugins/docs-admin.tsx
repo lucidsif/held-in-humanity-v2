@@ -4,7 +4,8 @@
  * Renders the static docs/ HTML files inside a sandboxed iframe. The docs
  * are grouped by audience ("everyone" = guides with distinct parts for each
  * audience, "for editors" = plain-language, "for developers" = build/architecture
- * reference) so a non-technical user lands in the right half of the list. Doc metadata here is kept in sync with the route map in
+ * reference; the codebase course lives here too) so a non-technical user lands
+ * in the right half of the list. Doc metadata here is kept in sync with the route map in
  * docs.mjs (same keys).
  *
  * The iframe uses srcDoc (not a public URL) so the docs never become part of
@@ -84,6 +85,20 @@ const DOCS: DocMeta[] = [
 		audience: "both",
 		description:
 			"How to put the site online on your own Cloudflare account — or your own server.",
+	},
+	{
+		key: "fresh-clone",
+		title: "Fresh clone — take it over yourself",
+		audience: "both",
+		description:
+			"Exact steps to clone, build and deploy the site from scratch — the keys you need, where to get each one, and how.",
+	},
+	{
+		key: "course",
+		title: "Codebase course — five vertical slices",
+		audience: "developers",
+		description:
+			"Interactive course through the codebase — edge worker, SSR content, the Puck layer, the sandboxed form, checks and releases.",
 	},
 ];
 

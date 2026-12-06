@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="What a fresh clone of this site gives you — and the exact steps to get the real site locally. What keys you need, where they come from, and how to get them.">
+<title>Clone this site — the fresh-clone guide · Held in Humanity</title>
+<style>
+  :root {
+    --navy: #00193e; --cream: #f9f6ef; --white: #ffffff; --teal: #247277; --teal-mint: #dcf0ee;
+    --ink: #00193e; --muted: #3c4858; --line: #e3e0d4; --amber: #ffd66b; --focus: #ffc42e; --ok: #1d7443; --warn: #836000;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; line-height: 1.65; }
+  .wrap { max-width: 880px; margin-inline: auto; padding: 0 20px; }
+  a { color: var(--teal); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+  .site-head { background: var(--navy); color: var(--cream); padding: 24px 0 20px; }
+  .site-head .wrap { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .site-head .brand { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .site-head .tag { font-size: 14px; color: #c9ced6; }
+  nav.stick { position: sticky; top: 0; z-index: 12; background: color-mix(in srgb, var(--cream) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 0; }
+  nav.stick .wrap { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+  nav.stick a { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; padding: 4px 2px; }
+  nav.stick a:hover, nav.stick a:focus-visible { color: var(--navy); border-bottom-color: var(--teal); }
+  main { padding: 40px 0 70px; }
+  section { scroll-margin-top: 86px; }
+  section + section { margin-top: 48px; }
+  h1 { font-size: clamp(27px, 5vw, 42px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 14px; }
+  h2 { font-size: clamp(21px, 3.4vw, 28px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 12px; border-bottom: 3px solid var(--teal-mint); padding-bottom: 10px; }
+  h3 { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 20px 0 6px; color: var(--navy); }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 46em; }
+  .audience-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; }
+  .audience-tag.plain { background: var(--teal-mint); color: #07575a; border: 1px solid #a9d9d5; }
+  .audience-tag.dev { background: #eef2f7; color: #2b3a4a; border: 1px solid #d6dee8; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff; border: 1px solid var(--line); margin: 0 6px 8px 0; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+  .chip .dot.warn { background: var(--warn); }
+  .callout { background: var(--teal-mint); border-left: 5px solid var(--teal); border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .callout p { margin: 0 0 10px; }
+  .callout p:last-child { margin: 0; }
+  .callout strong { color: var(--navy); }
+  .warn { background: #fdf3e0; border-left: 5px solid var(--amber); }
+  .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85em; background: #f1eee2; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+  .kbd-line { background: #f6f2e8; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 14px; white-space: pre; margin: 10px 0; }
+  .kbd-line code { white-space: pre; }
+  .steps { counter-reset: step; padding-left: 0; list-style: none; margin: 18px 0; }
+  .steps li { counter-increment: step; position: relative; padding: 0 0 16px 46px; min-height: 40px; }
+  .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: var(--cream); font-weight: 700; font-size: 15px; line-height: 32px; text-align: center; }
+  .steps li b { color: var(--navy); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tbl th, .tbl td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  .tbl th { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .scroll-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  @media (max-width: 720px) { .tbl { min-width: 520px; } }
+
+  /* The anatomy figure: two lanes, what travels with the clone vs. what never is. */
+  .anatomy { margin: 22px 0 8px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .anatomy-lane { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center; padding: 10px 0; }
+  .anatomy-lane + .anatomy-lane { border-top: 1px dashed var(--line); }
+  .anatomy-tag { font-size: 11.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; line-height: 1.4; color: var(--teal); }
+  .anatomy-tag .alt { color: var(--warn); }
+  .flow { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+  .flow .node { flex: 1 1 150px; min-width: 130px; background: var(--cream); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .flow .node strong { display: block; font-size: 14px; color: var(--navy); }
+  .flow .node .n-sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+  .flow .node .n-when { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--teal); margin-top: 8px; }
+  .n-arrow { align-self: center; font-size: 22px; color: var(--muted); flex: none; }
+  @media (max-width: 720px) { .anatomy-lane { grid-template-columns: 1fr; } .n-arrow { transform: rotate(90deg); } }
+  .anatomy figcaption { font-size: 13.5px; color: var(--muted); margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+
+  footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+  footer .brand { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+  footer p { color: #c9ced6; font-size: 13.5px; margin: 0 0 6px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="brand">Held in Humanity</span>
+    <span class="tag">Clone this site — the fresh-clone guide</span>
+  </div>
+</header>
+
+<nav class="stick" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#anatomy">What you get</a>
+    <a href="#for-you">For you</a>
+    <a href="#for-devs">For a developer</a>
+    <a href="#keys">The keys</a>
+    <a href="#whats-not">Not in the clone</a>
+    <a href="#next">Next</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <p class="eyebrow" style="text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 800; color: var(--teal); margin: 0 0 4px;">Held in Humanity · fresh clone</p>
+  <h1>Clone this site</h1>
+  <p class="lede">What a fresh clone of this repository actually gives you — and the exact steps to get the <strong>real</strong> site on your machine. No keys needed to look at the demo; the real content travels one deliberate route, and this page tells you exactly what it needs and where it comes from.</p>
+
+  <div style="margin: 14px 0 6px;">
+    <span class="chip"><span class="dot" aria-hidden="true"></span>Demo runs locally — no keys</span>
+    <span class="chip"><span class="dot" aria-hidden="true"></span>Real content: one deliberate route</span>
+    <span class="chip"><span class="dot warn" aria-hidden="true"></span>Never in the repo, never in git</span>
+  </div>
+
+  <figure class="anatomy" id="anatomy" role="img" aria-label="The anatomy of a fresh clone. Lane 1: the git clone carries the repo — source code, the seed file (schema plus demo content), and 36 photos committed in public/media. pnpm install and pnpm dev turn that into a demo site on localhost that is clearly not the real site. Lane 2: the real site never travels through git — the admin (the editing surface) feeds the production Cloudflare D1, which serves the live site at the workers.dev URL.">
+    <div class="anatomy-lane">
+      <div class="anatomy-tag">Lane 1 — the clone<br><span class="alt">carries</span></div>
+      <div class="flow">
+        <div class="node"><strong>The repo</strong><span class="n-sub">source code · <code>seed</code> (schema + demo content) · 36 photos in <code>public/media/</code></span><span class="n-when">in git</span></div>
+        <div class="n-arrow" aria-hidden="true">→</div>
+        <div class="node"><strong>Your machine</strong><span class="n-sub"><code>pnpm install</code> → <code>pnpm dev</code></span><span class="n-when">gitignored</span></div>
+        <div class="n-arrow" aria-hidden="true">→</div>
+        <div class="node"><strong>The demo site</strong><span class="n-sub">127.0.0.1:3000 — seed content, empty image slots</span><span class="n-when">clearly a demo</span></div>
+      </div>
+    </div>
+    <div class="anatomy-lane">
+      <div class="anatomy-tag">Lane 2 — the real site<br><span class="alt">never travels</span></div>
+      <div class="flow">
+        <div class="node"><strong>The admin</strong><span class="n-sub"><code>/_emdash/admin</code> — the only editing surface</span><span class="n-when">owner-only</span></div>
+        <div class="n-arrow" aria-hidden="true">→</div>
+        <div class="node"><strong>Production D1</strong><span class="n-sub"><code>held-in-humanity-db</code> — content in the database</span><span class="n-when">not in git</span></div>
+        <div class="n-arrow" aria-hidden="true">→</div>
+        <div class="node"><strong>The live site</strong><span class="n-sub">held-in-humanity.c4at.workers.dev</span><span class="n-when">production</span></div>
+      </div>
+    </div>
+    <figcaption><strong>Read it top to bottom, left to right.</strong> The clone in the top lane is everything the repository gives you — the code, the demo seed and the photos, and nothing else. The bottom lane is the real site — it lives in the database and is edited in the admin, and it never travels through git. That asymmetry is deliberate: client content is not a repo artifact.</figcaption>
+  </figure>
+
+  <section id="what-you-get" aria-labelledby="what-you-get-h">
+    <span class="audience-tag plain">What a clone gives</span>
+    <h2 id="what-you-get-h">The three layers</h2>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead>
+          <tr><th scope="col">Layer</th><th scope="col">Where it lives</th><th scope="col">In git?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Source code (Astro, styles, components, plugins)</td><td>This repository</td><td><strong>Yes</strong></td></tr>
+          <tr><td>Schema (collections, fields, menus, taxonomy)</td><td><code>seed/seed.json</code> — applied on first boot</td><td><strong>Yes</strong></td></tr>
+          <tr><td>Real content (16 pages, Puck entries, the <code>main</code> menu, the <code>category</code> taxonomy, settings)</td><td>Production Cloudflare D1 + the owner's local D1 (<code>.wrangler/state</code>)</td><td><strong>No</strong> — gitignored by design</td></tr>
+          <tr><td>Media (photos)</td><td>Static files in <code>public/media/</code> — committed and shipped with the build (Path A). New uploads via the admin go to the media library (R2 in production, <code>/_emdash/api/media/file/</code>)</td><td><code>public/media/</code>: <strong>yes</strong> · new uploads: no</td></tr>
+          <tr><td>Build output (<code>dist/</code>)</td><td>Generated locally</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="for-you" aria-labelledby="for-you-h">
+    <span class="audience-tag plain">For you — no terminal required</span>
+    <h2 id="for-you-h">If you're not a developer</h2>
+    <p>You don't need to clone anything for daily work. The site is live; your job is done in the browser, not in a terminal.</p>
+    <ol class="steps">
+      <li><b>Open the live site</b> — <code>held-in-humanity.c4at.workers.dev</code> — to see what visitors see.</li>
+      <li><b>Edit content in the admin</b> — open <code>/_emdash/admin</code> on the live site (passkey or admin sign-in; no keys). The Puck canvas there is the only editing surface. Everything you change is saved to the production database, then live.</li>
+      <li><b>If you want to see it on your machine at all</b> — ask your developer, or use the admin. A local demo clone shows the starter skeleton, not your real pages — expected, not broken.</li>
+    </ol>
+    <div class="callout">
+      <p><strong>You will never need:</strong> a repo, an API key, an account on Cloudflare, or a terminal — for daily work. Those only enter the picture for the deploy, and the deploy is owner-side on purpose.</p>
+    </div>
+  </section>
+
+  <section id="for-devs" aria-labelledby="for-devs-h">
+    <span class="audience-tag dev">For a developer — exact steps</span>
+    <h2 id="for-devs-h">From a fresh clone to the real site</h2>
+    <p>One terminal session, four steps. The demo is free; the real content has exactly two deliberate routes.</p>
+
+    <h3>Step 1 — Clone and run the demo (no keys)</h3>
+    <div class="kbd-line"><code>git clone https://github.com/lucidsif/held-in-humanity-v2.git
+cd held-in-humanity-v2
+pnpm install
+pnpm dev</code></div>
+    <p>Open <code>http://127.0.0.1:3000</code>. On first boot the seed applies (schema + 12 demo Puck pages). The admin is at <code>/_emdash/admin</code> on the same address. You now have the demo — clearly not the real site.</p>
+
+    <h3>Step 2 — Get the real content (two routes)</h3>
+    <p><b>Route A — you're on the owner's machine</b> (it has <code>data.db</code> and <code>.wrangler/state</code>):</p>
+    <div class="kbd-line"><code>node scripts/import-local-content.mjs</code></div>
+    <p>Content-only import: the pages, the <code>main</code> menu, settings and the taxonomy land in the local D1. It is dry-run-safe and does not move media — static photos ship in <code>public/media/</code> with the build.</p>
+    <p><b>Route B — you're on any machine, and the production site is yours to read:</b> pull the production content into your local D1. Dry-run first, then write:</p>
+    <div class="kbd-line"><code>export EMDASH_TOKEN=ec_pat_...   # from the live admin → Settings → API tokens
+pnpm run content:pull-prod            # dry run — shows what would change
+pnpm run content:pull-prod -- --apply  # writes to the local D1</code></div>
+
+    <h3>Step 3 — Verify the real site locally</h3>
+    <div class="kbd-line"><code>pnpm build
+npx astro preview --host 127.0.0.1 --port 4173
+BASE=http://127.0.0.1:4173 pnpm test</code></div>
+    <p>Snapshots, links, nav and axe run against the production bundle. The dev server is not the gate.</p>
+
+    <h3>Step 4 — Deploy (owner only, step 3 is yours)</h3>
+    <p>The deploy — <code>pnpm run deploy</code> — runs in the owner's terminal, because it touches the live site. It is deliberately never run from an assistant session. See the <strong>Deploy your site yourself</strong> guide for the full picture.</p>
+  </section>
+
+  <section id="keys" aria-labelledby="keys-h">
+    <span class="audience-tag dev">The keys</span>
+    <h2 id="keys-h">What you need, from where, and how to get it</h2>
+    <div class="scroll-table">
+      <table class="tbl">
+        <thead>
+          <tr><th scope="col">Key or access</th><th scope="col">What it unlocks</th><th scope="col">Where it comes from</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Nothing</strong></td><td>Run the demo site locally</td><td>—</td></tr>
+          <tr><td><strong>GitHub repo access</strong></td><td><code>git clone</code> the repository</td><td>The repo is private — ask the repo owner (GitHub → this repo → Settings → Collaborators → add you). No secret to manage.</td></tr>
+          <tr><td><strong>Admin browser login</strong></td><td>Edit the real content (the owner's surface)</td><td>The live site → <code>/_emdash/admin</code> — passkey or admin sign-in. No API token involved.</td></tr>
+          <tr><td><strong><code>EMDASH_TOKEN</code> (<code>ec_pat_…</code>)</strong></td><td><code>content:pull-prod</code>, the sync scripts, the schema scripts</td><td>The live admin → <strong>Settings → API tokens</strong> — mint a new token (owner approves, it's never committed). Set it as an environment variable: <code>export EMDASH_TOKEN=ec_pat_…</code></td></tr>
+          <tr><td><strong><code>wrangler</code> login</strong> (browser OAuth)</td><td>Deploy and host on the Cloudflare account</td><td>First run of <code>pnpm wrangler login</code> — opens a browser; credentials land in <code>~/.wrangler</code>, never in the repo.</td></tr>
+          <tr><td><strong>Cloudflare account</strong></td><td>Hosting, DNS, the D1/R2/KV resources</td><td><code>dash.cloudflare.com</code> — created once by the owner. See the <strong>Deploy your site yourself</strong> guide.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><strong>Local dev needs no token at all</strong> — the dev server mints its own bypass token automatically (<code>/_emdash/api/setup/dev-bypass</code>). Only production operations (pull/push/schema/deploy) use the exported <code>EMDASH_TOKEN</code>.</p>
+    </div>
+  </section>
+
+  <section id="whats-not" aria-labelledby="whats-not-h">
+    <span class="audience-tag plain">What never comes</span>
+    <h2 id="whats-not-h">What never travels with the clone</h2>
+    <ul>
+      <li><strong>Real content</strong> — pages, Puck entries, the menu, the taxonomy, settings. Lives in the database; gitignored on purpose.</li>
+      <li><strong>Contact messages</strong> — visitor PII. Lives in <code>contact_messages</code> in the D1; never exported to the repo.</li>
+      <li><strong>Production media-library uploads</strong> — photos added via the admin in production. They live in R2 / the library; <code>public/media/</code> carries the committed static photos only.</li>
+      <li><strong>Build output</strong> — <code>dist/</code> is generated locally.</li>
+    </ul>
+    <div class="callout warn">
+      <p><strong>Why it's deliberately this way:</strong> the seed ships demo content, not client data. A fresh clone is a safe skeleton — nothing from the real site can leak into a public repository by mistake.</p>
+    </div>
+  </section>
+
+  <section id="next" aria-labelledby="next-h">
+    <span class="audience-tag dev">Where to go</span>
+    <h2 id="next-h">Where to go next</h2>
+    <ul>
+      <li><strong>The runbook</strong> (<code>docs/RUNBOOK.md</code>) — who does what: owner vs AI, the full lifecycle, the media reality.</li>
+      <li><strong>The fresh-clone repo reference</strong> (<code>docs/FRESH-CLONE.md</code>) — the plain-markdown version of this page.</li>
+      <li><strong>Site architecture</strong> (<code>docs/site-architecture.html</code> / <code>docs/SITE-ARCHITECTURE.md</code>) — how the site works, then <strong>how Puck differs from the Astro block model</strong>.</li>
+      <li><strong>Deploy your site yourself</strong> — the owner-side path once you have the real site locally.</li>
+    </ul>
+    <div class="note"><strong>This guide's plain-language version lives in the admin</strong> (Docs → Fresh clone). The repo holds the technical reference (<code>docs/FRESH-CLONE.md</code>); the in-admin page is the audience-readable one — same truth, different voice.</div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="brand">Held in Humanity</p>
+      <p>Fresh clone · plain + technical</p>
+    </div>
+    <div>
+      <p>Site: <a href="https://held-in-humanity.c4at.workers.dev">held-in-humanity.c4at.workers.dev</a></p>
+      <p>Docs: this page · Repo: <code>docs/</code></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
