@@ -328,6 +328,10 @@ the form is the page's second block and renders at 390 in every capture
 build on the reporter's side; the two fixes above are the only mobile
 gaps the sweep found.
 
+### Values page rebuilt into the Puck layer (2026-12-04)
+
+The values page (12 heading+body pairs in 2 columns, navy band, h1) now renders through the Puck layer as a navy `HeroBand` + a new `ColsSection` component (the `ColsItemProps[]` array, canvas-unlocked, chunks column-major so pairs never split across columns — `col 1 = first ceil(N / cols) pairs`). Measured: headings `mint` (15.84:1 on navy), h1 `mint-soft` (15.32:1), 12 h2s render 2 columns side-by-side at 1280px and one stacked column on mobile. The native `cols` block path (below) is unchanged and kept as the rollback fallback; the native content matches the reference column structure (verified 6 pairs per column).
+
 ### Fidelity pass 2026-07-18 (home / MAF / values / contact @1280 + mobile)
 
 Band-scan pass (`.agents/skills/reference-fidelity-port/`) against

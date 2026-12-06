@@ -288,15 +288,24 @@ const asArray = (raw: unknown): Record<string, any>[] => {
 			const surf = surface(p.surface);
 			const cols = p.columns === "3" ? "3" : "2";
 			const pairs = asArray(p.items).filter((it) => String(it.heading ?? "").trim() !== "");
+			// Chunk pairs column-major (the WP reference layout): col 1 holds the first
+			// ceil(N / cols) pairs, col 2 the next, and so on — never interleaved rows.
+			const per = Math.ceil(pairs.length / Number(cols));
+			const colChunks: typeof pairs[] = [];
+			for (let i = 0; i < pairs.length; i += per) colChunks.push(pairs.slice(i, i + per));
 			return (
 				<section class={cx("puck-band", bandClass(surf), headingColorClass(p.headingColor, surf), bodyColorClass(p.bodyColor, surf), mods)} aria-labelledby={hasHeading ? id : undefined}>
 					<div class="puck-container">
 						{hasHeading && <h2 id={id}>{heading}</h2>}
 						<div class={cx("puck-cols", cols === "3" ? "puck-cols--3" : "puck-cols--2")}>
-							{pairs.map((pair) => (
-								<div class="puck-cols-item">
-									<h2>{textOf(pair.heading)}</h2>
-									<div class="puck-rich" set:html={sanitizePuckHtml(pair.body)} />
+							{colChunks.map((chunk) => (
+								<div class="puck-cols-col">
+									{chunk.map((pair) => (
+										<div class="puck-cols-item">
+											<h2>{textOf(pair.heading)}</h2>
+											<div class="puck-rich" set:html={sanitizePuckHtml(pair.body)} />
+										</div>
+									))}
 								</div>
 							))}
 						</div>

@@ -404,11 +404,17 @@
 .puck-contact-form .contact-form-wrap { margin-top: 1rem; }
 
 /* ---- text-grid section (ColsSection) ────────────────────────────────────── */
-.puck-cols { display: grid; gap: 1.75rem; grid-template-columns: repeat(2, 1fr); }
+/* Columns are explicit <div class="puck-cols-col"> wrappers, one per column,
+   holding the heading+body pairs for that column (pairs never split across
+   columns). The renderer chunks pairs column-major so the layout matches the
+   WP reference: col 1 = first ceil(N / cols) pairs, col 2 = the next, and so on. */
+.puck-cols { display: grid; gap: 1.75rem; grid-template-columns: repeat(2, 1fr); align-items: start; }
 .puck-cols.puck-cols--3 { grid-template-columns: repeat(3, 1fr); }
+.puck-cols-col { display: grid; gap: 1.75rem; align-content: start; min-width: 0; }
 @media (max-width: 767px) {
 	.puck-cols, .puck-cols.puck-cols--3 { grid-template-columns: 1fr; }
 }
+.puck-cols-item { min-width: 0; }
 .puck-cols-item h2 {
 	color: var(--navy);
 	font-size: 1.15rem;

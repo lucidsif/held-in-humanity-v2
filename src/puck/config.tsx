@@ -1015,15 +1015,22 @@ export const config: Config<PuckProps> = {
 				const pairs = (Array.isArray(items) ? items : []).filter(
 					(it) => it && typeof it === "object" && String(it.heading ?? "").trim() !== "",
 				);
+				const per = Math.ceil(pairs.length / Number(columns === "3" ? 3 : 2));
+				const colChunks: typeof pairs[] = [];
+				for (let i = 0; i < pairs.length; i += per) colChunks.push(pairs.slice(i, i + per));
 				return (
 					<section className={cx("puck-band", bandClass(surface), headingColorClass(headingColor, surface), bodyColorClass(bodyColor, surface), sectionMods({ textScale, spacing, width }))} aria-labelledby={hasHeading ? `${id}-h` : undefined}>
 						<div className="puck-container">
 							{hasHeading && <h2 id={`${id}-h`}>{heading}</h2>}
 							<div className={cx("puck-cols", columns === "3" ? "puck-cols--3" : "puck-cols--2")}>
-								{pairs.map((pair, i) => (
-									<div className="puck-cols-item" key={i}>
-										<h2>{pair.heading}</h2>
-										<RichValue value={pair.body} />
+								{colChunks.map((chunk, ci) => (
+									<div className="puck-cols-col" key={ci}>
+										{chunk.map((pair, i) => (
+											<div className="puck-cols-item" key={i}>
+												<h2>{pair.heading}</h2>
+												<RichValue value={pair.body} />
+											</div>
+										))}
 									</div>
 								))}
 							</div>

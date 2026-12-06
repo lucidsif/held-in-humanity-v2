@@ -1,8 +1,8 @@
 // Spec: values → Puck document.
-// The page is a navy band with the h1 "Values" followed by a 2-column cols block
-// holding 12 heading+paragraph pairs (6 per column). The kit has no 2-column text
-// grid, so it maps to a HeroBand (h1) plus 12 PlateSections (one per value),
-// keeping heading and body in a single section each.
+// The page is a single navy band with the h1 "Values" followed by a 2-column
+// text grid holding 12 heading+paragraph pairs (6 per column). The WP reference
+// uses a medium teal for the h2s; the audited mint stands in for it (see
+// docs/THEME-PORT.md intentional differences).
 // The native pages entry remains the fallback authority.
 import { fetchLocalEntry } from "../lib-visual-page.mjs";
 import {
@@ -54,6 +54,11 @@ export default async function build() {
 		assert(body.length === 1, `value "${ptText(h, "value heading")}": expected 1 body block, got ${body.length}`);
 	}
 
+	const items = [];
+	for (const [headingBlock, bodyBlocks] of values) {
+		const label = ptText(headingBlock, "value heading");
+		items.push({ heading: label, body: await ptBodyHtml(bodyBlocks, label) });
+	}
 	const content = [
 		{
 			id: "values-hero",
@@ -66,31 +71,28 @@ export default async function build() {
 				secondaryLabel: "",
 				secondaryHref: "",
 				align: "left",
+				surface: "navy",
+				headingColor: "mint-soft",
+				textScale: "default",
+				spacing: "default",
+				width: "default",
+			},
+		},
+		{
+			id: "values-grid",
+			type: "ColsSection",
+			props: {
+				heading: "",
+				columns: "2",
+				items,
+				surface: "navy",
+				headingColor: "mint",
 				textScale: "default",
 				spacing: "default",
 				width: "default",
 			},
 		},
 	];
-	for (const [headingBlock, bodyBlocks] of values) {
-		const label = ptText(headingBlock, "value heading");
-		content.push({
-			id: `values-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`,
-			type: "PlateSection",
-			props: {
-				heading: label,
-				anchorId: "",
-				body: await ptBodyHtml(bodyBlocks, label),
-				surface: "navy",
-				align: "left",
-				textScale: "default",
-				spacing: "default",
-				width: "default",
-				linkLabel: "",
-				linkHref: "",
-			},
-		});
-	}
 
 	validatePuckDoc({ slug, content });
 	return { title: entry.data?.title ?? "Values", description, puckData: { root: {}, content } };
