@@ -293,10 +293,10 @@
     <h3>Backups — already in place</h3>
     <ul>
       <li><b>Code</b>: the whole site is a git repository — every change is a reviewable commit.</li>
-      <li><b>Production content</b>: a full-site export was saved on 2026-11-30. A developer keeps it fresh.</li>
+      <li><b>Production content</b>: a full-site export was saved on 2026-11-30. You can refresh it yourself: <strong>Settings &rarr; Transfer</strong> in the admin — turn off comments if you do not need the comment history, select <strong>Export site</strong>, and download the <code>.emdash</code> package when the progress bar finishes. That is the whole site — pages, menus, settings, media library — and it is included the same way every time.</li>
       <li><b>Rollback</b>: a developer can restore the site from a backup or a git tag if anything goes wrong.</li>
     </ul>
-    <p style="margin-top: 10px;">The full backup contract — code, content, media, local DB — lives in the <strong>Security</strong> guide.</p>
+    <p style="margin-top: 10px;">The full backup contract — code, content, media, local DB — lives in the <strong>Security</strong> guide. The <code>.emdash</code> package holds the site&rsquo;s content and media files; it does <strong>not</strong> contain admin accounts, sign-ins or keys, and it includes author and commenter email addresses — store it like a database backup.</p>
 
     <h3>Who to ask — and what to ask</h3>
     <div class="card">
