@@ -58,9 +58,9 @@ export default defineConfig({
 			fonts: false,
 			database: d1({ binding: "DB", session: "auto", coalesce: true }),
 			storage: r2({ binding: "MEDIA" }),
-			// The deployed Worker only checks; `pnpm run emdash migrate` applies
-			// migrations before each deploy (see docs/DEPLOY.md). A Free-plan request
-			// runs out of CPU partway through a fresh migration.
+			// The deployed Worker only checks; the owner runs `emdash migrate`
+			// from the deploy machine before each deploy (see docs/lessons-learned.md).
+			// A Free-plan request runs out of CPU partway through a fresh migration.
 			migrations: { runtime: "check", dev: "auto" },
 			// Admin email (magic links, invites, recovery) through Cloudflare
 			// Email Sending. No destination restriction. Bare address, no display

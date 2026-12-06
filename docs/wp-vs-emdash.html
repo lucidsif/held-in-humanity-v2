@@ -315,7 +315,7 @@
           <li><strong>Supply chain:</strong> 9 runtime dependencies, lockfile-pinned; no third-party code in the public path.</li>
           <li><strong>One public write route</strong> — the contact form, behind a same-origin check, honeypot, rate limit, no-store and a collection write; everything else is read-only SSR HTML.</li>
           <li><strong>Accessibility is the code:</strong> headings enforced by the renderer, one h1 per page, semantic markup in <code>Base.astro</code>.</li>
-          <li><strong>Headers:</strong> the worker sets public CSP, HSTS, nosniff, frame protection and <code>upgrade-insecure-requests</code>.</li>
+          <li><strong>Headers:</strong> the worker sets public CSP, HSTS, frame protection and <code>upgrade-insecure-requests</code>.</li>
         </ul>
       </div>
     </div>

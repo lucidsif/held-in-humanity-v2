@@ -440,11 +440,11 @@ if (!hasContent) {
             <legend>3. Why is <code>migrations.runtime</code> set to <code>"check"</code> in the production worker?</legend>
             <div class="opts">
               <label class="opt"><input type="radio" name="m2q3" value="a"><span>Because production cannot run migrations at all</span></label>
-              <label class="opt"><input type="radio" name="m2q3" value="b"><span>Because the owner's deploy runs the migrations first, and a Free-plan request would run out of CPU partway through a fresh migration</span></label>
+              <label class="opt"><input type="radio" name="m2q3" value="b"><span>Because the owner runs <code>emdash migrate</code> manually before each deploy, and a Free-plan request would run out of CPU partway through a fresh migration</span></label>
               <label class="opt"><input type="radio" name="m2q3" value="c"><span>Because the seed applies the migrations on every request</span></label>
             </div>
             <button type="button" class="check-q">Check answer</button>
-            <div class="feedback" aria-live="polite" data-ok="Right! The deployed worker only checks; `pnpm run emdash migrate` applies them before each deploy." data-err="Check astro.config.mjs: migrations runtime check + dev auto; the deploy script runs migrations first."></div>
+            <div class="feedback" aria-live="polite" data-ok="Right! The deployed worker only checks; the owner runs `emdash migrate` from the deploy machine before each deploy." data-err="Check astro.config.mjs: migrations runtime check + dev auto. The deploy script does not migrate — `emdash migrate` is a separate owner-run step before deploy."></div>
           </fieldset>
         </div>
 

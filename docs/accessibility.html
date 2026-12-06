@@ -123,7 +123,7 @@
       <li><strong>Structure</strong> — one H1 per page (<code>PageContent.astro</code> promotes the first heading), real landmark elements, <code>role="list"</code> + <code>role="listitem"</code> on lists (Safari + VoiceOver).</li>
       <li><strong>Navigation</strong> — the primary menu is a real disclosure pattern (<code>&lt;button aria-expanded&gt;</code>); vanilla script handles Escape, arrow keys and focus return; both desktop and mobile (hamburger) — desktop handlers are gated to <code>isDesktop()</code>.</li>
       <li><strong>Focus visibility</strong> — one standard double ring (2px / 8px total) on links, buttons, inputs, disclosure toggles; tuned per background; <code>@supports not :focus-visible</code> fallback.</li>
-      <li><strong>Contrast</strong> — tokens in <code>src/styles/theme.css</code>; teal <code>#247277</code> (5.19:1) and green-soft <code>#437a38</code> (4.77:1) strengthened 2026-12 to clear AA on cream. <code>tests/contrast.test.mjs</code> gates this.</li>
+      <li><strong>Contrast</strong> — tokens in <code>src/styles/theme.css</code>; teal <code>#247277</code> (5.19:1) and green-soft <code>#437a38</code> (4.77:1) strengthened 2026-12 to clear AA on cream. <code>tests/design-system.test.mjs</code> gates this.</li>
       <li><strong>Motion</strong> — <code>@media (prefers-reduced-motion: reduce)</code> disables transitions.</li>
       <li><strong>Forms</strong> — real <code>&lt;label&gt;</code> per field, required markers, plain-text error region, input boundaries ≥ WCAG 1.4.11 (<code>rgba(0,0,0,0.45)</code> borders, ~4.8:1).</li>
     </ul>

@@ -179,7 +179,7 @@
   <h1>The visual editor — what you can change today</h1>
   <p class="lede">This page tells you, plainly, what the admin editor is already good at, what it is not good at yet, and how the editor is designed so the site stays accessible. It is a reference for non-technical editing work, not a spec.</p>
 
-  <p class="status-chip"><span class="dot" aria-hidden="true"></span> Status: live — every published page is managed in the Puck canvas (<code>visual_pages</code> entries, 9 registered components). Build-verified and axe-checked — see <code>docs/SITE-ARCHITECTURE.md</code> → Puck layer.</p>
+  <p class="status-chip"><span class="dot" aria-hidden="true"></span> Status: live — every published page is managed in the Puck canvas (<code>visual_pages</code> entries, 10 registered components). Build-verified and axe-checked — see <code>docs/SITE-ARCHITECTURE.md</code> → Puck layer.</p>
 
   <section id="today" aria-labelledby="today-h">
     <h2 id="today-h">What works today</h2>
@@ -288,7 +288,7 @@
     <h2 id="dev-h">Technical contract — what not to break</h2>
     <ul>
       <li><strong>Puck is the only live page model.</strong> Every published page renders from a <code>visual_pages</code> entry (<code>src/pages/[slug].astro</code>, <code>src/pages/index.astro</code>). The native <code>pages</code> collection remains the rollback fallback — never edit it by hand for live pages.</li>
-      <li><strong>Two renderers, mirrored by hand.</strong> The canvas (<code>src/puck/config.tsx</code>) and the public SSR renderer (<code>src/components/PuckRenderer.astro</code>) carry the same nine locked components; the same component id and fields must exist in both. <code>src/puck/patterns.mjs</code> holds the shared field constants.</li>
+      <li><strong>Two renderers, mirrored by hand.</strong> The canvas (<code>src/puck/config.tsx</code>) and the public SSR renderer (<code>src/components/PuckRenderer.astro</code>) carry the same ten locked components; the same component id and fields must exist in both. The shared field constants live in <code>src/puck/config.tsx</code>.</li>
       <li><strong><code>pnpm puck:check</code> is the gate</strong> — no freeform styling, one H1 hero, unique ids, seed/config parity. It runs as <code>tests/puck.test.mjs</code> inside <code>pnpm test</code>.</li>
       <li><strong>The producer tool</strong> — <code>scripts/data/ensure-visual-pages-schema.mjs</code> (<code>pnpm content:ensure-visual-pages-schema</code>) / <code>scripts/data/sync-local-to-prod.mjs</code> (<code>pnpm content:sync-prod</code> — local → production D1). Full contract: <code>docs/SITE-ARCHITECTURE.md</code> → Puck layer.</li>
     </ul>
@@ -309,10 +309,10 @@
           <tr><td>Architecture + block model</td><td><code>docs/SITE-ARCHITECTURE.md</code></td></tr>
           <tr><td>How Puck differs from the Astro block model</td><td><code>docs/site-architecture.html</code> — the “Two page systems” section</td></tr>
         <tr><td>Design decisions (do not “fix”)</td><td><code>docs/THEME-PORT.md</code></td></tr>
-        <tr><td>Content backups</td><td><code>.scratch/site-backup.emdash</code> · <code>.scratch/data.db.pre-visual-editor.bak</code></td></tr>
+        <tr><td>Content backups</td><td>Production content lives in the remote D1 (Cloudflare) — the source of truth. The local <code>.wrangler/state</code> mirror is dev working state, not a backup. (The old <code>.scratch/</code> file backups were removed 2026-12-06.)</td></tr>
       </tbody>
     </table>
-    <p style="margin-top: 16px;"><strong>Backups.</strong> Code: see <code>git log</code> and the Puck layer commits. Content: the untouched export and local DB backups above. If anything in the editor history looks wrong, a developer can take it back.</p>
+    <p style="margin-top: 16px;"><strong>Backups.</strong> Code: see <code>git log</code> and the Puck layer commits. Content: the remote D1 in Cloudflare is the source of truth; the local miniflare mirror is working state. If anything in the editor history looks wrong, a developer can take it back.</p>
   </section>
 
 </main>
