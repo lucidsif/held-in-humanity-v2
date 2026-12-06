@@ -171,14 +171,33 @@ async function main() {
   writeFileSync(path.join(OUT, "axe", "rollup.json"), JSON.stringify(rollup, null, 2));
   console.log(`\ntotal: ${totalViolations} violations, ${totalIncomplete} incomplete`);
   console.log(`rollup -> ${path.join(OUT, "axe", "rollup.json")}`);
-  child.kill("SIGKILL");
-  rmSync(prof, { recursive: true, force: true });
+  await cleanupProfile();
   process.exit(totalViolations > 0 || failures > 0 ? 1 : 0);
 }
 
-main().catch((e) => {
+// kill() is asynchronous — Chrome may still be unlinking profile files (the
+// rmdir race that failed a green nav run on 2026-12-13). Wait for process
+// exit, then retry removal; leftover temp files are a warning, not a failure.
+async function cleanupProfile() {
+  try { child.kill("SIGKILL"); } catch {}
+  await new Promise((res) => {
+    if (child.exitCode !== null || child.signalCode !== null) return res();
+    const t = setTimeout(res, 5000);
+    child.once("exit", () => { clearTimeout(t); res(); });
+  });
+  for (let i = 0; ; i++) {
+    try {
+      rmSync(prof, { recursive: true, force: true });
+      return;
+    } catch (e) {
+      if (i >= 19) { console.error(`warn: could not remove ${prof}: ${e.message}`); return; }
+      await sleep(250);
+    }
+  }
+}
+
+main().catch(async (e) => {
   console.error(e);
-  child.kill("SIGKILL");
-  rmSync(prof, { recursive: true, force: true });
+  await cleanupProfile().catch(() => {});
   process.exit(1);
 });

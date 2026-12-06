@@ -453,8 +453,25 @@ async function main() {
   check("no console/page errors after interaction", errors.length, 0);
 
   console.log(failures ? `\n${failures} FAILURES` : "\nALL CHECKS PASSED");
+
+  // Deterministic cleanup: kill() is asynchronous — Chrome is still unlinking
+  // files in its profile while we try to rmdir it (ENOTEMPTY raced a green run
+  // on 2026-12-13). Wait for the process to exit, then retry the removal;
+  // leftover temp files are a warning, never a test failure.
   proc.kill();
-  await rm(tmp, { recursive: true, force: true });
+  await Promise.race([new Promise((res) => proc.once("exit", res)), sleep(5000)]);
+  for (let i = 0; ; i++) {
+    try {
+      await rm(tmp, { recursive: true, force: true });
+      break;
+    } catch (e) {
+      if (i >= 19) {
+        console.error(`warn: could not remove ${tmp}: ${e.message}`);
+        break;
+      }
+      await sleep(250);
+    }
+  }
   process.exit(failures ? 1 : 0);
 }
 

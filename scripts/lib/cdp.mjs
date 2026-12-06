@@ -114,8 +114,24 @@ export async function launchBrowser() {
   const api = {
     errors,
     async close() {
+      // kill() is asynchronous — Chrome may still be unlinking profile files.
+      // Wait for the process to exit, then retry removal; leftover temp files
+      // are a warning, never a failure.
       try { child.kill("SIGKILL"); } catch {}
-      try { rmSync(prof, { recursive: true, force: true }); } catch {}
+      await new Promise((res) => {
+        if (child.exitCode !== null || child.signalCode !== null) return res();
+        const t = setTimeout(res, 5000);
+        child.once("exit", () => { clearTimeout(t); res(); });
+      });
+      for (let i = 0; ; i++) {
+        try {
+          rmSync(prof, { recursive: true, force: true });
+          break;
+        } catch (e) {
+          if (i >= 19) { console.error(`warn: could not remove ${prof}: ${e.message}`); break; }
+          await sleep(250);
+        }
+      }
     },
     async newPage() {
       await sleep(400); // give the browser a moment
