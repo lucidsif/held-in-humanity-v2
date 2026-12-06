@@ -2,13 +2,17 @@
 
 The repeatable path from a green working tree to a verified production deploy. This is the single reference for "we're ready to release." Owner-run steps are marked **(owner)**; everything else an assistant can run. Full deploy history: `docs/CLOUDFLARE-MIGRATION.md`.
 
+## 0. One command — `pnpm release`
+
+`scripts/release/release.mjs` runs the whole sequence below in order: pre-flight → preview suite → **pause for the owner deploy** → live verification (smoke + audit + perf gate) → prints the close-the-loop checklist. It never deploys — the handoff pause is where the owner runs `pnpm run deploy` in their own terminal. Phases can also be run alone: `--pre` (preflight only), `--post --url <live>` (verification only), `--base <url>` (use an already-running preview server), `--skip-preview`, `--no-perf-gate`. The numbered steps below remain the reference for what each phase does and why.
+
 ## 1. Pre-flight (assistant)
 
 ```bash
 pnpm test:offline && pnpm typecheck && pnpm build
 ```
 
-All three must pass before anything else happens. Then serve the **production build** and run the full suite against it — never the dev server (its HTML/style packaging differs and makes snapshots diff-noise):
+All must pass before anything else happens (`pnpm release` also runs `pnpm docs:check` here, so the docs guard can't be skipped). Then serve the **production build** and run the full suite against it — never the dev server (its HTML/style packaging differs and makes snapshots diff-noise):
 
 ```bash
 npx astro preview --port <P> --host 127.0.0.1   # pick a free port (devserver ports)
