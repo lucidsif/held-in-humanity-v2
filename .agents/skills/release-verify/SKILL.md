@@ -5,9 +5,9 @@ description: Deploy-and-verify pipeline for a release of this EmDash site (held-
 
 # Release verify — how we ship
 
-**One command:** `pnpm release` (`scripts/release/release.mjs`) runs the whole pipeline in order — pre-flight, preview suite, a pause for the owner deploy, then live verification + perf gate — and prints the close-the-loop checklist. `--pre` / `--post --url <live>` run the phases alone. The deploy itself stays manual by design.
+**One command:** `pnpm release` (`scripts/release/release.mjs`) runs the whole pipeline in one terminal — pre-flight, preview suite, the owner-confirmed deploy (it asks, then runs `pnpm run deploy` in place), live verification + perf gate — and prints the close-the-loop checklist. `--pre` / `--post --url <live>` run the phases alone; `--deploy` deploys without asking, `--no-deploy` verifies the current live site without deploying.
 
-The deploy is **owner-only** (wrangler login, R2/D1/KV, DNS); an assistant never runs it. The whole lifecycle — who does what (owner vs AI), the pre-deploy gate, the owner deploy, the verify step — is written as a plain-language runbook at `docs/RUNBOOK.md`.
+The deploy is **owner-only** (wrangler login, R2/D1/KV, DNS): the script deploys only on the owner's interactive confirmation or an explicit `--deploy`; a non-interactive (assistant) run never deploys. Never drive `pnpm release` through a pseudo-TTY to work around this — hand the deploy to the owner. The whole lifecycle — who does what (owner vs AI), the pre-deploy gate, the owner deploy, the verify step — is written as a plain-language runbook at `docs/RUNBOOK.md`.
 
 ## Pre-release (assistant)
 
@@ -19,7 +19,7 @@ The deploy is **owner-only** (wrangler login, R2/D1/KV, DNS); an assistant never
 
 ## Deploy (owner)
 
-`pnpm run deploy` in the owner's terminal (wrangler auth + live D1) — never from an assistant session. `pnpm run deploy` overwrites `dist/`; re-run `pnpm build` afterward in the assistant session.
+The owner runs `pnpm release` (it deploys in place after asking) or `pnpm run deploy` alone — never from an assistant session. `pnpm run deploy` overwrites `dist/`; re-run `pnpm build` afterward in the assistant session.
 
 ## Post-deploy (any role)
 

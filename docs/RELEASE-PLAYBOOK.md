@@ -4,7 +4,7 @@ The repeatable path from a green working tree to a verified production deploy. T
 
 ## 0. One command — `pnpm release`
 
-`scripts/release/release.mjs` runs the whole sequence below in order: pre-flight → preview suite → **pause for the owner deploy** → live verification (smoke + audit + perf gate) → prints the close-the-loop checklist. It never deploys — the handoff pause is where the owner runs `pnpm run deploy` in their own terminal. Phases can also be run alone: `--pre` (preflight only), `--post --url <live>` (verification only), `--base <url>` (use an already-running preview server), `--skip-preview`, `--no-perf-gate`. The numbered steps below remain the reference for what each phase does and why.
+`scripts/release/release.mjs` runs the whole sequence below in one terminal: pre-flight → preview suite → **owner-confirmed deploy** (`pnpm run deploy`, run in place after you press Enter) → live verification (smoke + audit + perf gate) → prints the close-the-loop checklist. The deploy is the one owner-only step: it runs only when the owner confirms the prompt (interactive) or passes `--deploy` explicitly — a non-interactive run (the assistant path) never deploys. Phases can also be run alone: `--pre` (preflight only), `--post --url <live>` (verification only), `--base <url>` (use an already-running preview server), `--skip-preview`, `--no-perf-gate`, `--no-deploy` (skip the deploy, verify the current live site). The numbered steps below remain the reference for what each phase does and why.
 
 ## 1. Pre-flight (assistant)
 
@@ -21,7 +21,9 @@ BASE=http://127.0.0.1:<P> pnpm test              # snapshots / links / nav / axe
 
 Do **not** kill a port held by another session — pick a free one and say so. If the suite fails, stop and fix; do not ship a release with red checks.
 
-## 2. Deploy (owner, in their terminal)
+## 2. Deploy (owner — `pnpm release` deploys in place)
+
+`pnpm release` runs this deploy itself: after the pre-flight it asks once in the terminal you started it from, then runs `pnpm run deploy` in place and continues to live verification. Run `pnpm run deploy` alone only if you want the deploy without the pipeline.
 
 ```bash
 pnpm run deploy    # = CLOUDFLARE_ENV=production astro build && wrangler deploy

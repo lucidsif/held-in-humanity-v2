@@ -43,6 +43,11 @@
   .callout strong { color: var(--navy); }
   .warn { background: #fdf3e0; border-left: 5px solid var(--amber); }
   .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .agent-prompt { background: var(--white); border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .agent-prompt .ap-tag { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); margin: 0 0 6px; }
+  .agent-prompt > p { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
+  .agent-prompt pre { margin: 0; background: #f3f0e8; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; }
+  .agent-prompt code { font-size: 13px; line-height: 1.55; background: none; border: none; padding: 0; white-space: pre; display: block; }
   code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85em; background: #f1eee2; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
   .kbd-line { background: #f6f2e8; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 14px; white-space: pre; margin: 10px 0; }
   .kbd-line code { white-space: pre; }
@@ -196,7 +201,29 @@ BASE=http://127.0.0.1:4173 pnpm test</code></div>
     <p>Snapshots, links, nav and axe run against the production bundle. The dev server is not the gate.</p>
 
     <h3>Step 4 — Deploy (owner only, step 3 is yours)</h3>
-    <p>The deploy — <code>pnpm run deploy</code> — runs in the owner's terminal, because it touches the live site. It is deliberately never run from an assistant session. See the <strong>Deploy your site yourself</strong> guide for the full picture.</p>
+    <p>The deploy — <code>pnpm release</code> (asks once, deploys in place, verifies) or <code>pnpm run deploy</code> — runs in the owner's terminal, because it touches the live site. A non-interactive run never deploys. See the <strong>Deploy your site yourself</strong> guide for the full picture.</p>
+
+    <div class="agent-prompt">
+      <p class="ap-tag">Let an agent do steps 1–3</p>
+      <p>Paste this into Claude, Cursor, pi or any coding agent working in the repo. It runs the setup steps above and stops before the deploy — that step stays with you, by design.</p>
+      <pre><code>Set up this EmDash site from a fresh clone, following docs/fresh-clone.html
+(steps 1–3 in "From a fresh clone to the real site").
+
+- pnpm install, then start the demo with pnpm dev and confirm it boots on
+  127.0.0.1:3000 (the seed applies on first boot).
+- Ask me which content route applies to me: Route A (I'm on the owner's
+  machine — node scripts/import-local-content.mjs) or Route B (pull from
+  production — needs EMDASH_TOKEN from the live admin; dry-run first, show
+  me the diff, then --apply).
+- Then verify: pnpm build, serve the production build with astro preview,
+  and run BASE=&lt;preview-url&gt; pnpm test (snapshots, links, nav, axe).
+- STOP before any deploy. Step 4 is owner-only — never run `pnpm run
+  deploy` or `pnpm release`, and never touch the production D1, R2 or the
+  live site.
+
+Rules: never commit .env, EMDASH_TOKEN or any secret; never overwrite
+wrangler.jsonc or seed values; ask me before anything I didn't list.</code></pre>
+    </div>
   </section>
 
   <section id="keys" aria-labelledby="keys-h">

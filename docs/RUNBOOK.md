@@ -19,7 +19,7 @@ One page for a new dev (or someone not technical) who needs to bring this site u
 | `wrangler` / `wrangler deploy` / `wrangler d1` / `wrangler r2` in production | **✓ must be owner** | ✗ never |
 | Live status checks (read-only), `release:verify` | ✓ | ✓ |
 
-The split is deliberate: the owner holds the Cloudflare credentials. An AI session can build, test, check, and push — but never deploys, never touches production data by hand, and never invents a production-write command. If a deploy is needed, the owner runs it in their own terminal.
+The split is deliberate: the owner holds the Cloudflare credentials. An AI session can build, test, check, and push — but never deploys, never touches production data by hand, and never invents a production-write command. If a deploy is needed, the owner runs it in their own terminal — `pnpm release` does the whole sequence (checks → ask → deploy in place → verify live); `pnpm run deploy` alone is the deploy step.
 
 ---
 

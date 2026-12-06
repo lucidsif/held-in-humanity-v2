@@ -53,6 +53,11 @@
   .callout strong { color: var(--navy); }
   .warn { background: #fdf3e0; border-left: 5px solid var(--amber); }
   .note { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .agent-prompt { background: var(--white); border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .agent-prompt .ap-tag { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); margin: 0 0 6px; }
+  .agent-prompt > p { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
+  .agent-prompt pre { margin: 0; background: #f3f0e8; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; }
+  .agent-prompt code { font-size: 13px; line-height: 1.55; background: none; border: none; padding: 0; white-space: pre; display: block; }
   .note strong { color: var(--navy); }
   footer { background: var(--navy); color: var(--cream); padding: 36px 0 28px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
@@ -114,8 +119,29 @@
       <div class="step"><h3>Verify</h3><p>Open the site, the admin, and one public page — then run <code>pnpm release:verify</code> to check status, headers, titles and the indexing-mode report in one shot.</p></div>
     </div>
 
+    <div class="agent-prompt">
+      <p class="ap-tag">Let an agent do it</p>
+      <p>Paste this into Claude, Cursor, pi or any coding agent working in the repo. It follows the steps above; you still approve the browser login, tell it your public URL, and confirm the deploy. It does not replace doing it by hand — each step above tells you what the prompt is doing.</p>
+      <pre><code>Set up and deploy this EmDash site to my own Cloudflare account, following
+docs/deploy.html (section "Deploy on your own Cloudflare account").
+
+- pnpm install. Then run `pnpm wrangler login` and WAIT for me to approve
+  it in the browser before going on.
+- Create the resources: pnpm cf:create-d1, pnpm cf:create-kv, pnpm cf:create-r2.
+  Put each printed id into wrangler.jsonc under env.production — show me the
+  diff before you write it.
+- Ask me for my public URL, then set EMDASH_SITE_URL in env.production.vars.
+- STOP and ask me to confirm before any deploy. Do not run `pnpm run deploy`
+  or `pnpm release` unless I explicitly say go.
+- After a deploy: pnpm release:verify and report the result.
+
+Rules: never commit .env or any secret; never overwrite real values in
+wrangler.jsonc, seed/seed.json or .env — if a destination already has
+values, ask me; anything that touches production needs my explicit go.</code></pre>
+    </div>
+
     <div class="callout warn">
-      <p><strong>Check before you deploy:</strong> the deploy is owner-only — it touches the live site. The repo's rule is that an assistant never runs it; you run it in your own terminal, where <code>wrangler</code> has your credentials. <code>pnpm run deploy</code> overwrites <code>dist/</code> — re-run <code>pnpm build</code> after an assistant session if you want to keep your local build clean.</p>
+      <p><strong>Check before you deploy:</strong> the deploy is owner-only — it touches the live site. <code>pnpm release</code> now deploys in place, but only after you press Enter at its prompt in your own terminal (where <code>wrangler</code> has your credentials); a non-interactive run — the assistant path — never deploys. <code>pnpm run deploy</code> overwrites <code>dist/</code> — re-run <code>pnpm build</code> after an assistant session if you want to keep your local build clean.</p>
     </div>
   </section>
 
@@ -131,6 +157,26 @@
       <li><strong>Process management:</strong> run <code>node ./dist/server/entry.mjs</code> under a process manager (pm2, systemd) and restart it per release.</li>
       <li><strong>Minimum:</strong> Node.js v22.23.4+ (check <code>node --version</code>), a static build you can redeploy by re-running the same command.</li>
     </ul>
+    <div class="agent-prompt">
+      <p class="ap-tag">Let an agent do it</p>
+      <p>This path is a recipe, not a shipped configuration — the prompt below makes the agent verify it against EmDash's own docs and show you every diff first.</p>
+      <pre><code>Port this EmDash site to my own Node.js server, following docs/deploy.html
+(section "Deploy on your own server").
+
+- Swap @astrojs/cloudflare for @astrojs/node (mode: "standalone") and use
+  the sqlite + local storage adapters shown there — show me every config
+  diff before applying it.
+- Check my Node version against the minimum the EmDash deployment guides
+  require; ask before installing anything.
+- Give me a systemd unit and a Caddy (or nginx) reverse-proxy config with
+  HTTPS, and set EMDASH_SITE_URL to my public origin — ask me for it.
+- This path is not exercised by this repo: verify each step against the
+  EmDash deployment docs and flag anything that differs from the guides.
+
+Rules: never commit .env or any secret; never touch the production deploy;
+show diffs before applying config changes.</code></pre>
+    </div>
+
     <div class="callout">
       <p><strong>Which to choose:</strong> Cloudflare is the zero-maintenance, tested path — pick it unless you already own a server you want to use. The own-server path gives you a database and file system you control directly.</p>
     </div>
@@ -144,6 +190,20 @@
       <li><strong>Runtime secrets</strong> — <code>EMDASH_SITE_URL</code> and any provider credentials — enter those in the hosting platform's secret manager (or <code>wrangler secret put</code>), never in <code>astro.config.mjs</code> or <code>wrangler.jsonc</code>. (The legacy <code>CONTACT_SENDER_EMAIL</code> / <code>CONTACT_RECIPIENT_EMAIL</code> vars are inert since the sandboxed contact form replaced the native plugin — the recipient is now a Block Kit <code>recipient_email</code> setting set in the admin.)</li>
       <li><strong>Contact form</strong> — sends notification email to the owner; without a sender configured the email is best-effort (never blocks the form).</li>
     </ul>
+    <div class="agent-prompt">
+      <p class="ap-tag">Let an agent do it</p>
+      <p>A periodic secrets audit — the agent reports, you decide. It should never print a secret's value.</p>
+      <pre><code>Audit this repo for leaked or misplaced secrets, following the rules in
+docs/deploy.html (section "Secrets").
+
+- Check git history for anything that looks like a key, token or password
+  (git log -p, common patterns) and check the working tree for .env or
+  credential files that git is tracking.
+- Check that EMDASH_SITE_URL and provider credentials are NOT in
+  astro.config.mjs or wrangler.jsonc.
+- Report file paths and what you found — never print a secret's value.
+  Suggest a fix for each finding; do not change anything without my go.</code></pre>
+    </div>
   </section>
 
   <section id="owner" aria-labelledby="owner-h">
@@ -151,9 +211,9 @@
     <h2 id="owner-h">Who performs the deploy</h2>
     <p>New here? The <strong>runbook</strong> (<code>docs/RUNBOOK.md</code>) walks through the whole lifecycle — who does what (owner vs. AI), the pre-deploy gate, the owner deploy, and the verify step. Start there.</p>
     <ul>
-      <li><strong>The site owner runs the deploy</strong> — in your own terminal or your own admin, with your own account. The repo is deliberately set up so the agent never holds the deploy credentials.</li>
-      <li><strong>An assistant can verify</strong> — build, offline tests, the puck check, and read-only live checks are all run from the assistant. Only the deploy itself is owner-only.</li>
-      <li><strong>Re-check after every release:</strong> <code>pnpm test:offline</code> → <code>pnpm build</code> → owner deploys → <code>pnpm release:verify --url &lt;live-url&gt;</code>.</li>
+      <li><strong>The site owner runs the deploy</strong> — one command does the whole sequence: <code>pnpm release</code> runs the pre-flight checks, asks you once, deploys in place with your own wrangler credentials, and verifies the live site. Run it in your own terminal, with your own account.</li>
+      <li><strong>An assistant can verify</strong> — build, offline tests, the puck check, and read-only live checks are all run from the assistant. A non-interactive run never deploys; only the deploy itself is owner-only.</li>
+      <li><strong>Re-check after every release:</strong> <code>pnpm test:offline</code> → <code>pnpm build</code> → owner deploys (<code>pnpm release</code>) → <code>pnpm release:verify --url &lt;live-url&gt;</code>.</li>
     </ul>
   </section>
 

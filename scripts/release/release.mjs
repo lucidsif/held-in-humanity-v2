@@ -1,21 +1,24 @@
 #!/usr/bin/env node
 // scripts/release/release.mjs — the single release entry point.
 //
-// Runs the whole RELEASE-PLAYBOOK sequence in order, stopping only at the
-// one step that is owner-only by policy (the deploy — wrangler auth, D1/R2,
-// DNS are the owner's surface). Everything else is automated:
+// Runs the whole RELEASE-PLAYBOOK sequence in one terminal:
 //
 //   PRE    test:offline → typecheck → docs:check → build
 //          → serve the production build → full test suite against it
-//   HANDOFF  owner runs `pnpm run deploy` in their own terminal; this
-//          script pauses and waits for confirmation
+//   DEPLOY the owner-confirmed deploy (`pnpm run deploy`, wrangler with the
+//          owner's credentials) — see policy below
 //   POST   verify.mjs (smoke + audit) → perf gate (4x100 both viewports)
 //          → prints the close-the-loop checklist (docs recording, commit)
 //
+// Deploy policy (owner-only): the deploy touches production, so the script
+// deploys ONLY when the owner confirms it in an interactive terminal
+// (stdin is a TTY and Enter is pressed), or when `--deploy` is passed
+// explicitly. A non-interactive run — the assistant path — never deploys.
+//
 // Usage:
-//   node scripts/release/release.mjs                     interactive full sequence
-//   node scripts/release/release.mjs --pre               preflight only
-//   node scripts/release/release.mjs --post              live verification only
+//   pnpm release                          full sequence, asks to deploy here
+//   node scripts/release/release.mjs --pre    preflight only
+//   node scripts/release/release.mjs --post   live verification only
 //
 // Options:
 //   --url <base>        live URL to verify (default: the workers.dev site)
@@ -23,6 +26,9 @@
 //                       starting one (assistant path: start it via devserver)
 //   --skip-preview      skip the preview + BASE test step
 //   --no-perf-gate      skip the lighthouse perf gate
+//   --deploy            deploy without asking (explicit opt-in, non-interactive)
+//   --no-deploy         skip the deploy and verify the current live site
+//                       (old handoff behaviour)
 //
 // Exit codes: 0 = everything that ran passed, 1 = a step failed, 2 = usage.
 import { spawn, spawnSync } from "node:child_process";
@@ -49,6 +55,10 @@ const externalBase = value("--base");
 const skipPreview = flag("--skip-preview");
 const noPerfGate = flag("--no-perf-gate");
 const interactive = mode === "full" && process.stdin.isTTY;
+// Deploy decision: explicit --deploy wins; --no-deploy restores the old
+// handoff (no deploy here); otherwise interactive runs ask, and
+// non-interactive (assistant) runs never deploy.
+const deployRequested = mode === "full" && (flag("--deploy") ? true : flag("--no-deploy") ? false : interactive);
 
 // ---------- plumbing ----------
 const steps = [];
@@ -187,23 +197,25 @@ async function postDeploy() {
 	try {
 		if (mode !== "post") await preflight();
 		if (mode === "pre") {
-			header("Pre-flight passed — deploy is owner-only");
-			console.log("Next (owner, in their own terminal):");
-			console.log("  pnpm run deploy");
-			console.log("Then verify with:");
-			console.log(`  node scripts/release/release.mjs --post --url ${liveUrl}`);
+			header("Pre-flight passed");
+			console.log("Deploy now, in this same terminal:");
+			console.log("  pnpm release            (asks before deploying)");
+			console.log(`Verify an existing live deploy with:  pnpm release --post --url ${liveUrl}`);
 			process.exit(0);
 		}
-		if (interactive) {
-			header("HANDOFF — owner deploy");
-			console.log("In YOUR terminal (not this one), run:");
-			console.log(`\n    cd ${ROOT} && pnpm run deploy\n`);
-			console.log("This script never deploys: wrangler auth, D1/R2 and DNS are owner surface.");
-			const ok = await ask("Press Enter once the deploy has finished ...");
-			if (ok.toLowerCase() === "q") {
-				console.log("Aborted before live verification.");
-				process.exit(0);
+		if (deployRequested) {
+			header("DEPLOY — production");
+			if (interactive) {
+				console.log("The deploy runs right here: `pnpm run deploy` (wrangler uses your own credentials).");
+				const ok = await ask("Deploy to production now? Enter = deploy, q = abort ...");
+				if (ok.toLowerCase() === "q") {
+					console.log("Aborted before deploy.");
+					process.exit(0);
+				}
 			}
+			run("pnpm", ["run", "deploy"]);
+		} else if (mode === "full") {
+			console.log("\nNote: no deploy in this run (non-interactive, or --no-deploy). Verifying the current live site.");
 		}
 		await postDeploy();
 		header("RELEASE COMPLETE");
