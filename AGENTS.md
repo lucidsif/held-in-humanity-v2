@@ -1,110 +1,98 @@
-This is an EmDash site -- a CMS built on Astro with a full admin UI.
+# held-in-humanity-emdash
+
+WordPress (Hestia) → EmDash/Astro client port. Server-rendered CMS on Cloudflare.
+This file is the router: hard rules + facts below; details live in `docs/` (index: `docs/README.md`) and skills.
+
+## Hard rules
+
+- **Deploy is owner-only and interactive.** `pnpm release` / `pnpm release --deploy` only. Never run
+  `pnpm run deploy` or `wrangler deploy`; non-interactive runs never deploy.
+- **Never edit production content by hand** — the admin UI (`http://127.0.0.1:3000/_emdash/admin`) is the editing surface.
+- **Never touch secrets** — report paths, never values.
+- Agents may: code, docs, tests, local dev, local verification. That's all.
 
 ## Commands
 
 ```bash
-pnpm dev              # Start the Astro dev server
-npx emdash types      # Regenerate TypeScript types from a running site
-pnpm test             # Full deterministic test suite (nav, axe, docs guard, …)
-pnpm test:offline     # Same, without a running server
-pnpm release          # THE release pipeline — owner's terminal only, deploys in place
-pnpm perf:gate        # Standalone Lighthouse gate against a live URL
-pnpm graph:build      # Regenerate the deterministic knowledge graph (zero LLM, <100ms)
-pnpm graph:check      # Verify the committed graph matches the working tree (test/CI guard)
+pnpm dev              # dev server, 127.0.0.1:3000
+pnpm test:offline     # deterministic suite, no server
+pnpm test             # full suite (BASE=<url> against a server)
+pnpm build            # production build
+pnpm typecheck        # TS check
+pnpm docs:check       # in-admin docs guard (CI runs it)
+pnpm graph:build      # rebuild knowledge graph (pre-commit hook auto-runs it)
+pnpm release          # the release pipeline (see hard rules)
+pnpm perf:gate        # Lighthouse gate against a live URL
+npx emdash types      # regenerate TS types from a running site
 ```
 
-The admin UI is at `http://127.0.0.1:3000/_emdash/admin`.
+Agent shells need nvm's bin on `PATH` or `pnpm` is missing.
 
-**Deploy is owner-only and interactive.** `pnpm release` deploys in place, but only an interactive run (the owner, in a
-terminal) can answer its "Deploy to production now?" prompt; a non-interactive/agent run verifies and stops, never
-deploys. Never run `pnpm run deploy` or `wrangler deploy` yourself.
+## EmDash rules (verified — don't re-investigate)
 
-## Key Files
+- Content pages are server-rendered (`output: "server"`); no `getStaticPaths()` for CMS content.
+- Image fields are objects `{ src, alt }` — render via `<Image image={...} />` from `"emdash/ui"`.
+- `entry.id` = slug (URLs); `entry.data.id` = DB ULID (API calls like `getEntryTerms`).
+- Taxonomy names must match the seed `"name"` exactly (`"category"`, not `"categories"`).
+- Cached routes: pass `Astro.cache.set(cacheHint)`; use `WithCacheHint` query variants.
+- React packages are EmDash admin peer deps — never remove; the public site uses zero React.
+- Verify EmDash APIs against the live docs MCP (`search_docs`, https://docs.emdashcms.com/mcp), not memory.
 
-| File                     | Purpose                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| `astro.config.mjs`       | Astro config with `emdash()` integration, database, and storage                    |
-| `src/live.config.ts`     | EmDash loader registration (boilerplate -- don't modify)                           |
-| `seed/seed.json`         | Schema definition + demo content (collections, fields, taxonomies, menus, widgets) |
-| `emdash-env.d.ts`        | Generated types for collections (auto-regenerated on dev server start)             |
-| `src/layouts/Base.astro` | Base layout with EmDash wiring (menus, search, page contributions)                 |
-| `src/pages/`             | Astro pages -- all server-rendered                                                 |
-| `src/worker.ts`          | Cloudflare edge worker: edge cache, security headers, eager hero, Puck render       |
-| `src/plugins/`           | Native plugins: `contact-form` (sandboxed), `docs` (in-admin docs)                  |
-| `scripts/release/`       | Release pipeline: `verify.mjs`, `release.mjs`, `smoke.mjs`, `perf-gate.mjs`, `reindex-search.mjs` |
-| `.understand-anything/knowledge-graph.json` | Deterministic codebase graph — see "Codebase map" below        |
+## Port facts (verified — don't re-investigate)
+
+- **Every published page is Puck-managed** (`visual_pages` → `puck_data`); the `pages` collection is
+  rollback-only. Editing a Puck page = the admin canvas. Detail: `docs/SITE-ARCHITECTURE.md` → "Puck layer".
+- Reference truth: gitignored `reference/` (WP HTML + 1:1 screenshots). Fidelity bar: **reasonably close,
+  not 99%** — no brittle hacks for pixels; log residuals in `docs/THEME-PORT.md`. Workflow:
+  `reference-fidelity-port` skill.
+- Home has **no contact form** (WP-verified); the only form is `/contact`. It's the sandboxed
+  `plugins/contact-form/` → `contact_messages` collection; its styles live in `src/styles/theme.css`
+  (not the component — PuckRenderer hoists scoped styles). See `plugins/contact-form/README.md`.
+- Fonts: self-hosted Open Sans (`public/fonts/`). The serif look in reference screenshots is a
+  capture-failure artefact, not the design.
+- `public/media/` is committed static assets — never delete or "clean up". New media via admin →
+  media library (R2 in production).
+- Per-row geometry (`mediaWidth`/`mediaSide`) is content, not CSS.
+- Local content: miniflare D1 (`.wrangler/state`). Production content: remote D1. `data.db` is a
+  WP-port rollback artifact, not the runtime.
+- Search index auto-heals; explicit rebuild: `EMDASH_TOKEN=<token> node scripts/release/reindex-search.mjs`.
+- Perf gate SEO adapts to indexing mode: `noindex` (site:staging) → SEO ≥ 69; indexable → 100.
+  Perf/a11y/best-practices are always 100.
+
+## Key files
+
+| File | What |
+|---|---|
+| `seed/seed.json` | schema: collections, fields, taxonomies, menus |
+| `src/worker.ts` | CF edge worker: cache, security headers, Puck render |
+| `src/plugins/` | `contact-form` (sandboxed), `docs` (in-admin docs) |
+| `src/styles/theme.css` | all site + form styles |
+| `scripts/release/` | release pipeline (`release.mjs`, `verify.mjs`, `perf-gate.mjs`, …) |
+| `.understand-anything/knowledge-graph.json` | committed codebase graph |
+
+## Docs router
+
+Master index: `docs/README.md`. Read the one you need; don't preload.
+
+| Task | Read |
+|---|---|
+| Architecture, block model, Puck layer, gotchas | `docs/SITE-ARCHITECTURE.md` |
+| Design tokens, palette, styling decisions | `docs/DESIGN-SYSTEM.md` + `docs/THEME-PORT.md` |
+| Deploy, release, live verification | `docs/RELEASE-PLAYBOOK.md` + `release-verify` skill |
+| Deploy history, live state, history-scrub/purge | `docs/CLOUDFLARE-MIGRATION.md` |
+| SEO/perf contract | `docs/SEO.md` |
+| What broke before | `docs/lessons-learned.md` |
+| Owner vs agent roles, lifecycle | `docs/RUNBOOK.md` |
+| Fresh clone, keys | `docs/FRESH-CLONE.md` |
+| PQC crypto inventory | `docs/PQC-CBOM.md` |
+
+In-admin docs (`docs/*.html`, served by the `docs` plugin): keep `docs.mjs` routes and the
+`docs-admin.tsx` DOCS list in sync — `pnpm docs:check` fails otherwise. Pattern: `in-admin-docs` skill.
 
 ## Skills
 
-Agent skills are in `.agents/skills/`. Load them when working on specific tasks:
+`.agents/skills/`: building-emdash-site (EmDash content/schema start-here), creating-plugins,
+emdash-cli, release-verify, reference-fidelity-port, in-admin-docs. Load the one matching the task.
 
-- **building-emdash-site** -- Querying content, rendering Portable Text, schema design, seed files, site features (menus, widgets, search, SEO, comments, bylines). Start here.
-- **creating-plugins** -- Building EmDash plugins with hooks, storage, admin UI, API routes, and Portable Text block types.
-- **emdash-cli** -- CLI commands for content management, seeding, type generation, and visual editing flow.
-- **release-verify** -- The deploy-and-verify pipeline (pre-release checks, owner deploy, live verification). Load for any "deploy"/"ship"/"verify the deploy" task.
-- **reference-fidelity-port** -- Matching a page to its archived WP reference (screenshots + HTML); use for any visual-drift fix.
-- **in-admin-docs** -- Building/auditing the in-admin `docs/*.html` tree and its `pnpm docs:check` guard.
-
-## Codebase map
-
-`.understand-anything/knowledge-graph.json` is a deterministic, committed knowledge graph of this repo (Understand-
-Anything format: exact file nodes, exported symbols, real import edges, 7 architectural layers, 5 guided tour steps).
-Use it to orient before reading files: query nodes/edges for a component's neighbors and layer, or walk `tour` for the
-5 vertical slices. It is generated by `pnpm graph:build` (`scripts/repo-map/build-graph.mjs`, zero LLM, <100ms) and stays
-fresh automatically: a pre-commit hook (`hooks/pre-commit`, enabled by `pnpm install` via `core.hooksPath`) rebuilds and
-stages it whenever a commit touches scanned sources, and `tests/graph.test.mjs` fails the offline suite when the committed
-graph drifts from a fresh build (dirty trees skip; `pnpm graph:check` verifies by hand). The human-facing equivalent of the
-same tour is `docs/course.html` (interactive, offline, quiz-gated).
-
-## Documentation
-
-The EmDash docs are available as an MCP server at `https://docs.emdashcms.com/mcp`. When you need to verify an API, hook, config option, field type, or pattern, call `search_docs` against the live documentation rather than relying on training-data recall. The docs reflect current behaviour; assumptions may not.
-
-This project ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json` so Claude Code, Cursor, and VS Code auto-discover the docs server. Other tools (OpenCode, Windsurf, etc.) need a manual one-time setup -- see [docs.emdashcms.com/docs-mcp](https://docs.emdashcms.com/docs-mcp).
-
-## Rules
-
-- All content pages must be server-rendered (`output: "server"`). No `getStaticPaths()` for CMS content.
-- Image fields are objects (`{ src, alt }`), not strings. Use `<Image image={...} />` from `"emdash/ui"`.
-- `entry.id` is the slug (for URLs). `entry.data.id` is the database ULID (for API calls like `getEntryTerms`).
-- When Astro's cache is enabled, pass content-query hints to `Astro.cache.set(cacheHint)`. Use the `WithCacheHint` variants for site settings, menus, taxonomies, and widget areas rendered by cached routes.
-- Taxonomy names in queries must match the seed's `"name"` field exactly (e.g., `"category"` not `"categories"`).
-
-## Held in Humanity port (this checkout)
-
-This is the client project: the Hestia + hestia-child WordPress site ported to EmDash/Astro. Before styling or content work here, read:
-
-| Doc | For |
-|---|---|
-| `docs/SITE-ARCHITECTURE.md` | How the app works: block model, data flow, commands, ports, gotchas |
-| `docs/THEME-PORT.md` | Design decisions, measured reference values, intentional differences (don't "fix" those), task list |
-| `docs/DESIGN-SYSTEM.md` | Palette contract: presets, token registry, contrast gate, wiring (Puck canvas + public pages) |
-| `docs/SEO.md` | SEO/perf reference: what every page emits, the edge-cache/security/eager-hero contract, known gaps |
-| `docs/RELEASE-PLAYBOOK.md` | Release pipeline: verify → deploy → verify live → record, owner-only |
-| `docs/CLOUDFLARE-MIGRATION.md` | Deploy history and live-verification state |
-| `docs/FRESH-CLONE.md` | Repo-side fresh-clone reference (in-admin twin: `docs/fresh-clone.html`) |
-| `docs/lessons-learned.md` | §1-6: what broke, what was learned |
-| `docs/RUNBOOK.md` | Who does what (owner vs AI) + the full lifecycle: install → dev → pre-deploy gate → owner deploy → verify |
-| `docs/README.md` | Master docs index (repo + admin) — start here for any doc question |
-| `docs/PQC-CBOM.md` | Post-quantum crypto inventory: risk-ranked CBOM, Mosca assessment, milestones |
-
-In-admin docs (served by the `docs` plugin — HTML, audience-tagged, readable inside the admin): `docs/index.html` (master), `docs/handoff.html` (editors), `docs/emdash-cms.html`, `docs/visual-editor.html`, `docs/security.html`, `docs/accessibility.html`, `docs/site-architecture.html` (developers), `docs/wp-vs-emdash.html` (both), `docs/deploy.html` (both — how to deploy on your own Cloudflare account or your own server), `docs/performance.html` (both — measured budgets, the edge cache, perf:gate + CI budget), `docs/fresh-clone.html` (both — the exact fresh-clone steps, the keys and where to get them), `docs/course.html` (developers — an interactive, zero-CDN codebase course; 5 vertical slices, quiz-gated). Keep the route map (`docs.mjs`) and the DOCS list (`docs-admin.tsx`) in sync — `pnpm docs:check` fails the build otherwise. Reuse pattern for future projects: `.agents/skills/in-admin-docs/SKILL.md`. `docs/README.md` is the repo-side master index.
-
-Key facts (verified -- don't re-investigate):
-
-- Reference truth is the gitignored `reference/` dir (WP HTML + 1:1 screenshots + themes). Fidelity bar: **reasonably close, not 99%** -- no hacky/brittle changes for pixel-perfection; log residuals in `docs/THEME-PORT.md`.
-- Home page has **no contact form** (WP verified: zero form markup); the only form is on `/contact`.
-- Contact form: `POST /_emdash/api/plugins/contact-form/submit` (the `contact-form` **sandboxed** plugin, `plugins/contact-form/`; registered as `sandboxed: [contactForm]` with `sandboxRunner: sandbox()`, LOADER binding in wrangler.jsonc) persists to the `contact_messages` EmDash collection (admin: "Contact Messages", table `ec_contact_messages`) — no JSONL fallback; a failed collection write throws a 500. A best-effort notification email goes to the owner (Block Kit `recipient_email` setting, set in the admin — the retired native plugin used `CONTACT_SENDER_EMAIL` → `CONTACT_RECIPIENT_EMAIL` via the `EMAIL` binding) via the `EMAIL` binding (production only). See `plugins/contact-form/README.md` for activation state and rollback.
-- The React packages are required by EmDash (declared peer dependencies for the admin UI) -- do not remove them; the public site itself uses zero React (`Cta.astro`/`Cards.astro` are Astro).
-- Fonts: self-hosted Open Sans (`public/fonts/`, OFL); the serif look in the reference screenshots is a capture fetch-failure artefact, not the intended design.
-- Content lives in the local miniflare D1 (`.wrangler/state`); **in production (workers.dev, 2026-11-30) content lives in the remote D1** (16 pages, main menu, taxonomy imported via host-terminal SQL). The admin UI, not files, is the editing surface. Per-row geometry (`mediaWidth`/`mediaSide`) is content, not CSS. Images are static files in `public/media/`, committed and shipped with the build (Path A, 2026-12-05) — the live site serves them as static assets; do not delete or "clean up" that directory. New media added via the admin goes to the EmDash media library (R2 in production, `/_emdash/api/media/file/`). `data.db` is the WP-port rollback artifact, not the runtime.
-- **Every published page is Puck-managed.** Each published page renders from a `visual_pages` entry (Puck JSON under `puck_data`); `src/pages/[slug].astro`/`index.astro` serve the Puck render, `/visual/<slug>` is the public preview route, and `pages` is only the rollback fallback. Editing a Puck page = the admin canvas (Puck); the native fallback path stays code-side. See `docs/SITE-ARCHITECTURE.md` → "Puck layer" and `docs/lessons-learned.md` §5.
-- Contact form styles live in `src/styles/theme.css`, not `ContactForm.astro` — the PuckRenderer shares the form with every Puck page and component-scoped `<style>` would hoist into every page; the renderer loads the markup/script dynamically so the script stays conditional.
-- **In-admin docs.** `docs/*.html` are served inside the admin by the `docs` plugin (`src/plugins/docs.mjs`, admin page at `/_emdash/admin/plugins/docs/`, grouped "Everyone" / "For editors" / "For developers" by audience). One topic, one HTML file; the repo keeps the technical `.md` reference in `docs/` (see `docs/README.md`). The in-admin HTML is the audience-readable version of the same truth — cross-reference by name, not path. Guard: `pnpm docs:check` (CI runs it via `tests/docs.test.mjs`).
-- Screenshot/compare workflow: `.agents/skills/reference-fidelity-port/` (build → headless Chrome on throwaway profile → band scan → side-by-side).
-- Dev server: official `pnpm dev` on 127.0.0.1:3000; approval commands need `PATH=.../nvm/.../bin:$PATH` or pnpm is missing.
-- **Release flow (2026-12-06):** `pnpm release` = pre-flight → preview suite → owner confirmation → deploy in place → live verification (smoke + axe + perf gate) → checklist. No second terminal, no hand-off. Non-interactive runs never deploy; `--deploy`/`--no-deploy` are explicit overrides. Docs: `docs/RELEASE-PLAYBOOK.md`.
-- **Perf gate SEO adapts to the live indexing mode:** robots `noindex` (site:staging) requires SEO ≥ 69 (only `is-crawlable` fails, by design); indexable requires 100. Perf/a11y/best-practices are always 100. Fail-closed if the mode can't be read. When `site:staging` flips off, the gate requires 100 again with no code change.
-- **Search index:** auto-heals on demand; explicit rebuild is `EMDASH_TOKEN=<admin token> node scripts/release/reindex-search.mjs` (not a package.json script — call the file directly).
-- **What an agent may do here:** code, docs, tests, local dev, local verification. **What it may not:** deploy (owner-only, interactive), edit production content by hand (the admin UI is the editing surface), touch secrets (the agent prompts in `docs/deploy.html` / `docs/fresh-clone.html` report paths, never values).
-
+The knowledge graph (`.understand-anything/knowledge-graph.json`) is the fast way to orient before
+reading files: query nodes/edges or walk its 5-step tour; the pre-commit hook keeps it fresh.
