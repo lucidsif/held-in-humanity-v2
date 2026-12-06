@@ -173,11 +173,45 @@ async function main() {
       await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
     await sleep(150);
   };
+  // Deterministic load waits. A cold Astro dev server compiles each route on
+  // its first request, which can exceed any fixed timeout — so we never trust
+  // a sleep or a single Page.loadEventFired event (which can also arrive from
+  // a PREVIOUS in-flight navigation and resolve the wrong waiter). Instead we
+  // poll the page itself until it reports its own location and
+  // readyState=complete. Context-destroyed errors during navigation are
+  // expected and retried.
+  const LOAD_TIMEOUT_MS = 90_000;
+  const waitLoad = async (pathname) => {
+    const deadline = Date.now() + LOAD_TIMEOUT_MS;
+    let last = "(no state yet)";
+    while (Date.now() < deadline) {
+      try {
+        const r = JSON.parse(await evalJS(`JSON.stringify({p:location.pathname,rs:document.readyState})`));
+        last = `${r.rs} @ ${r.p}`;
+        if (r.p === pathname && r.rs === "complete") return;
+      } catch {
+        last = "(execution context destroyed — navigation in flight)";
+      }
+      await sleep(150);
+    }
+    throw new Error(`waitLoad: page never reached readyState=complete at ${pathname} within ${LOAD_TIMEOUT_MS}ms (last: ${last})`);
+  };
   const navTo = async (path, w, h, mobile) => {
     await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
-    const navP = send("Page.navigate", { url: BASE + path });
-    await c.waitFor((m) => m.method === "Page.loadEventFired");
-    await navP;
+    const url = BASE + path;
+    // A server that is still booting answers connection-refused; Chrome then
+    // shows an error page whose location still matches `path`, so the pathname
+    // check alone would happily accept it. Page.navigate reports network-level
+    // failures in errorText — retry those until the load timeout instead.
+    const deadline = Date.now() + LOAD_TIMEOUT_MS;
+    for (;;) {
+      const r = await send("Page.navigate", { url });
+      if (!r?.errorText) break;
+      if (Date.now() > deadline) throw new Error(`navTo: navigation to ${url} failed: ${r.errorText}`);
+      console.log(`ok    server not ready (${r.errorText}) — retrying in 1s`);
+      await sleep(1000);
+    }
+    await waitLoad(new URL(url).pathname);
     await sleep(400);
   };
 
@@ -316,7 +350,11 @@ async function main() {
   const target3 = await evalJS(`document.querySelector(${JSON.stringify(t3sel)}).getAttribute("href")`);
   await focusSel(t3sel);
   await press("Enter");
-  await sleep(1000);
+  // Long wait covers cold compile; if navigation genuinely fails the
+  // pathname check below reports FAIL (script continues, exit 1) instead
+  // of aborting the whole step.
+  try { await waitLoad(new URL(target3, BASE).pathname); } catch { /* report via the check */ }
+  await sleep(400); // focus-restore + sessionStorage consumption settle
   const d1 = JSON.parse(await evalJS(`JSON.stringify({path:location.pathname,focus:document.activeElement?.id||document.activeElement?.tagName,flag:sessionStorage.getItem("heldhh-nav-focus")})`));
   check("Enter on submenu link: navigated", d1.path, target3);
   check("destination: focus restored to #main", d1.focus, "main");
@@ -330,7 +368,8 @@ async function main() {
   const target2 = await evalJS(`document.querySelector(${JSON.stringify(t2sel)}).getAttribute("href")`);
   await focusSel(t2sel);
   await press(" ");
-  await sleep(1000);
+  try { await waitLoad(new URL(target2, BASE).pathname); } catch { /* report via the check */ }
+  await sleep(400);
   const d2 = JSON.parse(await evalJS(`JSON.stringify({path:location.pathname,focus:document.activeElement?.id||document.activeElement?.tagName})`));
   check("Space on submenu link: navigated", d2.path, target2);
   check("Space destination: focus #main", d2.focus, "main");
