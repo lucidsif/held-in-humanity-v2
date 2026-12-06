@@ -266,7 +266,7 @@
         <tr><td>Contact form</td><td><span class="pill pill--now">Live</span></td><td>Submissions arrive in the admin under <strong>Contact Messages</strong> — check them regularly.</td></tr>
         <tr><td>Content synced to production</td><td><span class="pill pill--now">Synced</span></td><td>All pages match what is on the live site.</td></tr>
         <tr><td>Apex domain (<code>heldinhumanity.com</code>)</td><td><span class="pill pill--later">Owner-side</span></td><td>The custom domain is not live yet. The site works at the workers.dev URL in the meantime; the apex stays your call.</td></tr>
-        <tr><td>Search index (site search)</td><td><span class="pill pill--later">Owner-side</span></td><td>Search inside the admin is empty until rebuilt — public pages are unaffected.</td></tr>
+        <tr><td>Search index (site search)</td><td><span class="pill pill--later">Owner-side</span></td><td>Search inside the admin starts empty after the database import — public pages are unaffected. It repairs itself the first time anyone searches in the admin; a developer can also rebuild it explicitly (see the notes below).</td></tr>
         <tr><td>Admin sign-in</td><td><span class="pill pill--partial">Works</span></td><td>You have admin access via passkey on the workers.dev URL. It will not work on the apex domain — that caveat is already recorded.</td></tr>
       </tbody>
     </table>
@@ -316,7 +316,7 @@
     <ul>
       <li><b>Apex domain.</b> <code>heldinhumanity.com</code> is not live yet — the site is served from the workers.dev URL. This is your call, not a blocker.</li>
       <li><b>Admin sign-in on the apex.</b> The admin passkey was registered on the workers.dev URL; it will not work on the apex. Re-registering is part of the apex plan, not something to rush.</li>
-      <li><b>Search index in production.</b> The site search table is empty in production (raw imports bypass the app). Public pages are unaffected; rebuild it from the admin (Settings → Search) or via a developer.</li>
+      <li><b>Search index in production.</b> The site search table shipped empty (the database import bypassed the app). Public pages are unaffected. EmDash repairs a missing or empty search index automatically on the first search request — so searching once in the admin fixes it — or a developer can rebuild it explicitly with <code>EMDASH_TOKEN=… node scripts/release/reindex-search.mjs</code> (posts and pages are re-indexed and the row counts are printed before and after).</li>
       <li><b>Secret key.</b> An encryption key for plugin settings was never set. Not a security scandal — a deliberate "owner-side" gap — but it should be put in place by the owner at the apex go-live.</li>
       <li><b>Contact notification email.</b> The best-effort email to you is untested in production; the admin inbox is the source of truth.</li>
       <li><b>Mobile performance cold score.</b> A brand-new visitor's first load can read 99; warm repeat visits read 100. That is normal and expected, not a defect.</li>

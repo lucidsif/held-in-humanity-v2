@@ -348,7 +348,7 @@
     <ul>
       <li><strong>Live WP numbers are in this page</strong> (measured 2026-12-05, same day as the EmDash column). The pre-live measurement — the exact Local Sites clone at <code>localhost:10016</code> — remains the best repo-level fidelity check; the live-WP column now carries the real production load.</li>
       <li><strong>EmDash numbers are live</strong> (workers.dev) — but cold first visits can read ~99 in Lighthouse; the warm re-run is the real signal (see <code>docs/lessons-learned.md</code>).</li>
-      <li><strong>Search index</strong> — a raw content import leaves FTS tables empty; rebuild from an admin session before relying on search.</li>
+      <li><strong>Search index</strong> — a raw content import leaves FTS tables empty; EmDash auto-repairs a missing/empty index on the first search request, or run <code>scripts/release/reindex-search.mjs</code> (admin token) to rebuild it explicitly before relying on search.</li>
       <li><strong>Apex domain</strong> — this site runs on <code>workers.dev</code> today; the custom domain + passkeys remain the owner's pending work.</li>
       <li><strong>Home LCP (desktop)</strong> is 100/100 — 3/3 warm runs; a ~0.45 s TTFB shows up on the worker edge. Not regressed; worth tracking.</li>
     </ul>
