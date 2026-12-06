@@ -177,3 +177,8 @@ State: local `main` is the post-scrub lineage; `origin/main` still points at the
 5. **After the purge**, tick this checkbox and record the date + method (delete-recreate vs support ticket).
 
 Local residue (harmless, no action needed): `.git/filter-repo/` metadata and the old commit-map stay in the local `.git` (never pushed); the `data.db` rollback artifact remains on disk, gitignored.
+
+### 2026-12-06 re-release after the scrub record (DEPLOYED)
+
+- [x] `pnpm release --deploy` re-run once the stale `astro preview` singleton from the earlier session (PID 83075, port 61240) was stopped with `astro preview stop` — it had blocked the release script's own preview spawn on the chosen free port ("Another astro preview server is already running" → pre-flight 5/5 failure). Full pipeline green: pre-flight 5/5, `wrangler deploy` exit 0, live smoke + audit, perf gate PASS (4×100 contract, both viewports, SEO 69 noindex). Shipped content is identical to `3bfa235b` plus docs-only `e942625`; the re-run's wrangler version UUID was not captured (session output truncated past the deploy step).
+- [ ] Force-push + GitHub purge still pending (steps above, owner).
