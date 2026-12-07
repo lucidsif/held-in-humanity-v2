@@ -97,3 +97,11 @@ Last updated: 2026-12-03. Concise, zero-fluff reference adapted from the Perenni
 - **The cold Lighthouse 99 is a network artifact, not app debt.** A first-ever (uncached) visit can score 99 while warm-cache runs score 100 — the warm number is the real signal. Do not bust the edge cache, add preload gymnastics, or "fix" a cold score; verify with `node scripts/release/verify.mjs --url <live> --lighthouse` and read the warm re-run.
 - **Live verification is one command, not a ritual.** `pnpm run release:verify` runs smoke + audit (both plain GETs, no writes, no auth) and prints Lighthouse commands; the playbook lives in `docs/RELEASE-PLAYBOOK.md`. The deploy itself (`pnpm run deploy`) stays owner-only.
 - **The "sandbox cannot reach workers.dev" caveat is stale.** The 2026-12-04 session reached the live URL end to end. If a future sandbox genuinely cannot reach it, the same two checks run from the host terminal (no auth, no writes) — see RELEASE-PLAYBOOK step 3.
+
+---
+
+## 7. Puck content — bulk overwrites are invisible to text checks (2026-12-07)
+
+- **A bulk write silently replaced values' hand-built layout.** At 2026-12-07 06:14 the local values entry went from a 2-column `ColsSection` (WP reference layout) to 12 stacked `PlateSection`s. Every string was preserved byte-for-byte, so smoke tests, link checks, and text diffs all passed — only a screenshot against the WP reference exposed it. **Diff Puck content by block-type histogram, not just text**, after any regeneration or sync; spot-screenshot the 2-column pages (values, contact) against `reference/screens/wp/`.
+- **The generator scripts are the source of truth.** `scripts/visual-pages/<slug>.mjs` produced the correct `ColsSection` build; whatever wrote plates at 06:14 was not one of them. When live content diverges from generator output, restore via the generator (or the last good revision) rather than hand-editing — and publish through the admin API with the revision-token guard so the overwrite is at least visible in the revision history.
+- **Local restores do not fix production.** Content lives in D1 per environment; a local admin-API fix leaves production untouched. The prod sync path is `pnpm run content:sync-prod` (dry-run first, `--only visual_pages --apply` to scope it) — owner-run, since it writes production.
