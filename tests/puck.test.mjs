@@ -18,6 +18,16 @@ describe("src/lib/puck-sanitize.ts", () => {
 		assert.equal(html, '<p>Hi <span>bad</span> <a href="https://heldinhumanity.com">good</a></p>');
 	});
 
+	test("strips a redundant literal bullet glyph that would double against the native <li> marker", () => {
+		// Source content opens each item with "•"; the native ::marker would render a second bullet.
+		const html = sanitizePuckHtml("<ul><li>\u2022<strong>Account</strong> data</li><li>\u2022 Rights</li></ul>");
+		assert.equal(html, "<ul><li><strong>Account</strong> data</li><li>Rights</li></ul>");
+	});
+
+	test("keeps leading dashes and asterisks that are real text, not bullets", () => {
+		assert.equal(sanitizePuckHtml("<ul><li>-30% off</li><li>*free</li></ul>"), "<ul><li>-30% off</li><li>*free</li></ul>");
+	});
+
 	test("wraps plain text paragraphs separated by blank lines", () => {
 		const html = sanitizePuckHtml("first para & more\n\nsecond <para>");
 		assert.equal(html, "<p>first para &amp; more</p><p>second &lt;para&gt;</p>");

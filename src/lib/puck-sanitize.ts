@@ -59,5 +59,14 @@ export function sanitizePuckHtml(raw: unknown): string {
 		return `<${tag}>`;
 	});
 
+	// Drop a redundant literal bullet glyph that opens a list item. The source content
+	// (e.g. "<li>•<strong>Account</strong>") already carries a native ::marker from the
+	// surrounding <ul>/<li>, so the glyph and the marker render together as a doubled
+	// bullet. The native marker is the one we keep: it preserves list/listitem semantics
+	// (no list-style:none, so Safari/VoiceOver still announce the list) and needs no CSS.
+	// Only unambiguous bullet glyphs are stripped — never "-"/"*"/dashes, which can be
+	// legitimate leading text (e.g. "-30% off").
+	cleaned = cleaned.replace(/<li>[\s\u00a0]*(?:&nbsp;[\s\u00a0]*)?[\u2022\u00b7\u2023\u25e6\u2043\u25cf\u25aa\u25cb\u25a0\u25a1\u25b8][\s\u00a0]*/gi, "<li>");
+
 	return cleaned;
 }

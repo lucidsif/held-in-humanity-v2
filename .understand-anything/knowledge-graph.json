@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-07T06:35:20.850Z",
-    "gitCommitHash": "5884bb2"
+    "analyzedAt": "2026-12-07T06:46:19.901Z",
+    "gitCommitHash": "5be7eb2"
   },
   "nodes": [
     {
@@ -419,7 +419,7 @@
       "name": "puck-sanitize.ts",
       "filePath": "src/lib/puck-sanitize.ts",
       "layer": "visual-editor",
-      "lines": 64,
+      "lines": 73,
       "exports": [
         "sanitizePuckHtml"
       ],
