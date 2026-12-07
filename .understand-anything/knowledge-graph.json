@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-07T07:49:44.667Z",
-    "gitCommitHash": "0d96f50"
+    "analyzedAt": "2026-12-07T16:53:37.997Z",
+    "gitCommitHash": "7fb785b"
   },
   "nodes": [
     {
@@ -1382,7 +1382,7 @@
       "name": "perf-gate.mjs",
       "filePath": "scripts/release/perf-gate.mjs",
       "layer": "ops-scripts",
-      "lines": 176,
+      "lines": 199,
       "exports": [],
       "summary": "scripts/release/perf-gate.mjs — deterministic perf gate for the live site.  The playbook's Lighthouse step used to be \"run the command, look at the number\" — which left 100 to chance. This gate makes it a checked contract:    node scripts/r",
       "tags": [
