@@ -43,10 +43,10 @@
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.1",
     "@astrojs/react": "^7.0.0",
-    "@emdash-cms/cloudflare": "^1.6.0",
+    "@emdash-cms/cloudflare": "^1.7.0",
     "@puckeditor/core": "~0.23.0",
     "astro": "^7.3.2",
-    "emdash": "^1.6.0",
+    "emdash": "^1.7.0",
     "emdash-plugin-puck": "^0.3.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
