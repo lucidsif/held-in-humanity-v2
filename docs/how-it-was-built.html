@@ -89,7 +89,6 @@
     <a href="#builders">Who built it</a>
     <a href="#ai">AI — used, and not</a>
     <a href="#fences">The fences</a>
-    <a href="#straight">A straight word on AI</a>
     <a href="#maintainers">For maintainers</a>
   </div>
 </nav>
@@ -108,22 +107,22 @@
   <section id="builders" aria-labelledby="builders-h">
     <p class="kicker">Section 1</p>
     <h2 id="builders-h">Who built it</h2>
-    <p>Three jobs: the owner's values, the accessibility experts' standard, and the developer's build. The AI did the typing, not the thinking.</p>
+    <p>Three jobs: the owner's values, the accessibility experts' standard, and the developer's build.</p>
     <div class="people-grid">
       <div class="card">
         <h3>The owner</h3>
-        <p>Liz's values (which we share) set the architecture, not the other way round. Compassion for disabled and autistic people including herself was the top priority that drove the stack and how I worked.</p>
-        <p>Every decision was filtered through the same chain: what benefits her, her business, her clients and customers, whoever works with her site next, and the sort of humanity I want my son to live in.</p>
+        <p>Liz's values (which we share) set the architecture. Compassion and long term thinking were the top priorities that drove the stack and how I worked. </p>
+        <p>Every decision was filtered through the same chain: what benefits and enables her, her business, her clients and customers, whoever works with her site next, and the sort of humanity I would want my son to live in. Accessibility, security, maintenance, cost, understandability, future-proofing.</p>
       </div>
       <div class="card">
         <h3>The accessibility experts (C4AT)</h3>
-        <p>The true accessibility expertise on this project came from C4AT: audits, reviews, and guidance at every step. Julia led and gave direction, J audited the work, and Marco ran the expert testing. Without them, this site would not have met the accessibility bar it meets.</p>
+        <p>The true accessibility expertise on this project came from C4AT: audits, reviews, and guidance at every step. Julia led and gave direction, J audited the work, and Marco ran the expert testing and provided accessibility engineering guidance. Without them, this site would not have met the accessibility bar it meets.</p>
       </div>
       <div class="card">
         <h3>The developer (PerennialA11y)</h3>
-        <p>Eleven-plus years in software engineering, leading eng teams and standing in for principals and architects.</p>
-        <p>WordPress, accessibility, and local AI were the newer terrain on this project, not the engineering.</p>
-        <p>I built this site the way I would want anything of mine built: documented, tested, and handable over. The work also runs both ways; this project shaped my own products as much as my work shaped this site.</p>
+        <p>I, Tawsif, have 11+ years in software engineering in various roles, teams, projects across the stack shipping real stuff in the chaos and unknown to hundreds of thousands of SMBs and millions of users. I have left generous amounts of money on the table by either leaving a startup I was "performing" in, potential investors that my competitor wanted to introduce to me in my own startup, or other people who wanted to buy me out. Even in the world of tech, I always took a path that didn't really make sense to others. </p>
+        <p>WordPress, accessibility, and local AI were the newer domains on this project, but not the engineering and entropy converting intuition  i built after tens of thousands of hours of doing this in the messy, real world.</p>
+        <p>I built this site the way I want my own site and software to be built and run. In fact, after I converted my site to emdash I thought why not Liz's. </p>
       </div>
     </div>
   </section>
@@ -131,10 +130,10 @@
   <section id="ai" aria-labelledby="ai-h">
     <p class="kicker">Section 2</p>
     <h2 id="ai-h">AI — used, and deliberately not used</h2>
-    <p>AI assistance was used heavily on this project. It was also fenced off with one hard rule: <strong>nothing about this project left the developer's own machine.</strong> No client code or business data was ever sent to a cloud AI service.</p>
+    <p>AI assistance was used heavily on this project. It was also fenced off with one hard rule: <strong>none of the development work should leave my own machine.</strong> None of the development work was done by cloud AI service like OpenAI, Anthropic, Google Gemini, etc.</p>
 
     <h3>The hardware</h3>
-    <p>The developer invested in a Mac Studio with an M3 Ultra chip, at home. That machine exists to run AI models privately — the reason is privacy and control, not novelty. Environmental impact, sovereignty (owning the tools you work with), and supporting more ethical and responsible AI companies were part of the same decision.</p>
+    <p>I invested in a Mac Studio with an M3 Ultra chip, at home. That machine exists to run AI models privately — the reason is privacy and control, not novelty. Environmental impact, sovereignty (owning the tools you work with), and supporting more ethical and responsible AI companies were part of the same decision.</p>
 
     <h3>The models</h3>
     <table>
@@ -142,7 +141,7 @@
         <tr><th>Work</th><th>Models used</th><th>Where they came from</th></tr>
       </thead>
       <tbody>
-        <tr><td>The original WordPress port</td><td>Ornith 35B · Dirk</td><td>Ornith is a fine-tune of Qwen 3.6 35B; Dirk is based on Qwen 3.8 27B. Both are open-weight models, downloaded and run locally.</td></tr>
+        <tr><td>The original WordPress port</td><td>Ornith 35B · Dirk</td><td>Ornith is a fine-tune of Qwen 3.6 35B; Dirk is based on Qwen 3.8 27B, a Chinese open weight model. Both are open-weight models, downloaded and run locally.</td></tr>
         <tr><td>This EmDash build</td><td>Inkling 2 Mini · Qwen 4 35B</td><td>Inkling 2 Mini is an American open-weight model; Qwen 4 is open-weight. Same rule: local, no cloud.</td></tr>
         <tr><td>Cloud-hosted coding AI</td><td>None</td><td>Zero. No cloud model wrote, reviewed, or saw any code or content for this project. (One exception in the whole project: a single web search, sent to Google by autopilot, with no project data in it.)</td></tr>
       </tbody>
@@ -150,12 +149,12 @@
 
     <h3>What that guarantee means — and what it does not</h3>
     <div class="callout">
-      <p><strong>It means:</strong> no AI company ever hosted this site's code or content; nothing was logged by a third party; nothing was used to train anyone else's model; and the developer could stop, switch, or delete the models at any time without losing access to anything.</p>
-      <p><strong>It does not mean:</strong> the models themselves are innocent. Open-weight models were trained on public internet data before anyone downloaded them. The guarantee here is about <em>data flows</em> — nothing from this project went anywhere — not about the origin of the weights. That distinction is stated plainly because honesty about limits is the only way any guarantee here is worth anything.</p>
+      <p><strong>It means:</strong> no AI company ever hosted this site's code or content; nothing was logged by a third party; nothing was used to train anyone else's model; and I could stop, switch, or delete the models at any time without losing access to anything.</p>
+      <p><strong>It does not mean:</strong> the models themselves are innocent. Open-weight models were trained on public internet data before anyone downloaded them. Many open-weight companies are sort of like the thieves who steal from the thieves, they use distillation techniques on the bigger AI companies to train their own models. The guarantee here is about <em>data flows</em> — nothing from this project went anywhere — not about the origin of the weights.</p>
     </div>
 
     <h3>The human hours behind it</h3>
-    <p>This was not "prompt it and walk away." I stopped counting the number of hours that needed to help me do this right even outside of direct work on this site: the infrastructure, optimization, upgrades, security and privacy hardening, reviewing every document and code change, testing by hand, and a manual accessibility pass on every page.</p>
+    <p>This was not "prompt it and walk away." I stopped counting the number of hours that needed to help me do this right even outside of direct work on this site: the infrastructure, optimization, upgrades, security and privacy hardening, reviewing every document and code change, testing by hand, and a manual accessibility pass on every page. I could have gotten this done far quicker and cheaper by using a big company AI, however over the long term I want to advance the sort of AI I want my son to live with.</p>
   </section>
 
   <section id="fences" aria-labelledby="fences-h">
@@ -164,25 +163,14 @@
     <p>The AI work was run inside deliberate constraints, so that privacy and quality never depended on the AI behaving. The fences hold even if the model tries to climb them:</p>
     <ul class="plain">
       <li><strong>Sandboxed execution.</strong> AI work happened inside a restricted environment. Attempts to reach out to other AI providers, or to move work off the machine, are blocked by the environment itself — not by the model's manners. When something legitimate is blocked, the answer comes from a human, not from loosening the fence.</li>
-      <li><strong>Secrets never in AI hands.</strong> Passwords, tokens, and keys live in the owner's Cloudflare account and the local machine's secure storage. Documentation points at where secrets live; it never contains them. Deploying to the live site is an owner-only, interactive step — an agent physically cannot ship to production.</li>
+      <li><strong>Secrets never in cloud AI hands.</strong> Passwords, tokens, and keys live in the owner's Cloudflare account and the local machine's secure storage. Documentation points at where secrets live; it never contains them. Deploying to the live site is an owner-only, interactive step — an agent physically cannot ship to production.</li>
       <li><strong>Quality gates before anything ships.</strong> Every change passes automated checks (accessibility scans on every route, colour-contrast checks, performance budgets, documentation consistency) before release, and releases are recorded in the repository so history is auditable.</li>
       <li><strong>Everything documented for humans and AI alike.</strong> The repo's <code>AGENTS.md</code> is a short router; the <code>docs/</code> tree explains the system in plain language where it can; a machine-readable knowledge graph and an interactive codebase course exist so a future maintainer — human or AI — can orient without the original developer.</li>
     </ul>
   </section>
 
-  <section id="straight" aria-labelledby="straight-h">
-    <p class="kicker">Section 4</p>
-    <h2 id="straight-h">A straight word about AI — for the site owner</h2>
-    <p>You may be ethically against AI, and skeptical of it. That skepticism is reasonable, and this page will not argue you out of it. What it can do is state, precisely, what was done here — so that you can weigh the evidence yourself instead of taking anyone's word.</p>
-    <p>Most of what you are skeptical of is real. The mainstream industry mostly does the opposite of what happened on this project: it uploads your data to servers you can't see, trains on it, bills you by the word, and can't explain why it produced an answer. None of that touched this site. The models that worked on it ran on hardware bought at home, partly to reduce dependence on exactly those companies.</p>
-    <p>It would also be dishonest to pretend the AI was flawless. It made mistakes — the review process caught them.  The point is not that the AI was smart; the point is that a supervised, fenced, documented process caught its errors the way a good workshop catches a bad weld — not by trusting the machine.</p>
-    <div class="callout">
-      <p><strong>Nothing on this page asks you to like AI.</strong> It exists so you know exactly how your site was made, can verify any claim on it, and are not dependent on anyone's promises. The developer's longer project — an AI that is built to serve people rather than to feed corporate machines, the way local producers forked away from industrial dairy — lives at <a href="https://www.mirat.studio/" rel="noopener">mirat.studio</a>. Whether that fork amounts to anything is your call to make from evidence. This site is one small piece of it.</p>
-    </div>
-  </section>
-
   <section id="maintainers" aria-labelledby="maintainers-h">
-    <p class="kicker">Section 5 · For developers &amp; coding agents</p>
+    <p class="kicker">Section 4 · For developers &amp; coding agents</p>
     <h2 id="maintainers-h">For whoever maintains this next</h2>
     <p>The build is designed to be handed over. Orientation path, in order:</p>
     <ul class="plain">
