@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-07T00:12:39.275Z",
-    "gitCommitHash": "66a6aca"
+    "analyzedAt": "2026-12-07T06:22:14.376Z",
+    "gitCommitHash": "a5a9653"
   },
   "nodes": [
     {
@@ -56,9 +56,9 @@
       "name": "seed.json",
       "filePath": "seed/seed.json",
       "layer": "domain-data",
-      "lines": 2616,
+      "lines": 2622,
       "exports": [],
-      "summary": "schema in domain-data (2616 lines)",
+      "summary": "schema in domain-data (2622 lines)",
       "tags": [
         "domain-data",
         "json"
@@ -944,6 +944,21 @@
       "lines": 86,
       "exports": [],
       "summary": "scripts/check-routes-in-sync.mjs — every database entry is covered by the shared route list (scripts/lib/routes.mjs), or is an intended redirect.  Catches the two drift directions the harnesses can't see:   - a published page with no route ",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "id": "scripts/data/ensure-sidebar-order.mjs",
+      "type": "file",
+      "name": "ensure-sidebar-order.mjs",
+      "filePath": "scripts/data/ensure-sidebar-order.mjs",
+      "layer": "ops-scripts",
+      "lines": 166,
+      "exports": [],
+      "summary": "Owner-run: sets admin sidebar order (sortOrder) + priority/fallback descriptions on the live collections of an ALREADY-SEEDED EmDash instance.  The seed (seed/seed.json) only applies on first boot — it never re-applies to an initialized dat",
       "tags": [
         "ops-scripts",
         "mjs"
@@ -2512,6 +2527,7 @@
         "scripts/axe.mjs",
         "scripts/check-images.mjs",
         "scripts/check-routes-in-sync.mjs",
+        "scripts/data/ensure-sidebar-order.mjs",
         "scripts/data/ensure-visual-pages-schema.mjs",
         "scripts/data/sync-local-to-prod.mjs",
         "scripts/docs-check.mjs",

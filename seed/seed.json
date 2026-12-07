@@ -13,6 +13,7 @@
 	"collections": [
 		{
 			"slug": "posts",
+			"sortOrder": 0,
 			"label": "Posts",
 			"labelSingular": "Post",
 			"urlPattern": "/posts/{slug}",
@@ -52,9 +53,10 @@
 		},
 		{
 			"slug": "pages",
+			"sortOrder": 4,
 			"label": "Pages",
 			"labelSingular": "Page",
-			"description": "Site pages. Standard pages (headings and paragraphs) can be edited live in the browser with a click; layout-heavy pages (“hero,” bands, multi-column rows) are edited here in the form.",
+			"description": "Fallback / rollback only. Every published page is Puck-managed — edit it in Visual pages (Puck). Use this collection only to roll a page back to form-based content, or for a page that has no Puck version yet.",
 			"urlPattern": "/{slug}",
 			"supports": [
 				"drafts",
@@ -83,6 +85,7 @@
 		},
 		{
 			"slug": "copy_home",
+			"sortOrder": 1,
 			"label": "Home page copy",
 			"labelSingular": "Home page copy",
 			"description": "The words on the home page. Edit the entry named main. Layout stays code-side; only text moves here.",
@@ -530,6 +533,7 @@
 		},
 		{
 			"slug": "contact_messages",
+			"sortOrder": 2,
 			"label": "Contact Messages",
 			"labelSingular": "Contact Message",
 			"description": "Contact form submissions written by the contact-form plugin route. Machine data — browsable, not part of the site.",
@@ -584,6 +588,7 @@
 		},
 		{
 			"slug": "site_theme",
+			"sortOrder": 5,
 			"label": "Site Theme",
 			"labelSingular": "Site Theme",
 			"description": "One entry drives every colour on the site (admin: site_theme -> main -> palette). No free colour fields — pick a preset.",
@@ -626,9 +631,10 @@
 		},
 		{
 			"slug": "visual_pages",
+			"sortOrder": 3,
 			"label": "Visual pages (Puck)",
 			"labelSingular": "Visual page",
-			"description": "Drag-and-drop pages built with WCAG-locked Held in Humanity sections (emdash-plugin-puck). Served at /visual/<slug>/ with 0 KB visitor React.",
+			"description": "PRIORITY — use this to edit any page. Drag-and-drop pages built with WCAG-locked Held in Humanity sections (emdash-plugin-puck). Served at /visual/<slug>/ with 0 KB visitor React.",
 			"supports": [
 				"drafts",
 				"revisions",
