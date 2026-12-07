@@ -10,6 +10,26 @@ platform.** The only classical crypto left lives inside the EmDash framework's t
 Cloudflare's platform-managed stores — both are "track upstream / verify platform" items, not build items. Do not
 add app-level crypto; the agility story is delegation.
 
+## 0. Readiness score: 89/100 (re-scored 2026-12-06)
+
+Transparent rubric so the number is reproducible and comparable across projects (weights chosen per-repo; there is
+no external standard 0-100 PQC score). Re-score after: an owner action lands, an EmDash major release, or a
+transport change.
+
+| Dimension | Wt | Score | Why |
+|---|---|---|---|
+| External TLS key exchange | 30 | 30 | `X25519MLKEM768` (FIPS 203 hybrid) verified live on the production hostname 2026-12-06 |
+| App-level crypto hygiene | 20 | 20 | Zero hand-rolled crypto by construction; only `crypto.randomUUID()` (identifier); delegation is the agility story |
+| Symmetric / Grover safety | 15 | 15 | AES-GCM-256 sessions; at-rest is platform AES (acceptable per NIST; AES-256 class is Cloudflare's choice) |
+| Auth & signature readiness | 15 | 9 | Classical jose JWTs / Oslo hashing / ECDSA passkeys — upstream-bound (EmDash + WebAuthn ecosystem); exposures are short-lived, hence partial credit |
+| Crypto-agility & policy | 10 | 10 | No hardcoded algorithms; re-check-on-EmDash-release policy; supply-chain overrides clean |
+| Key-management hygiene | 10 | 5 | `EMDASH_ENCRYPTION_KEY` unset in production (R6) — the single open item |
+
+**94+ path:** owner sets `EMDASH_ENCRYPTION_KEY` (R6). The residual ~6 points are structurally unreachable from this
+repo — they live in EmDash upstream and the WebAuthn PQ ecosystem (track, don't chase). Re-verify TLS from the owner
+host terminal if a fresh reading is needed (sandbox DNS to the hostname is blocked): `openssl s_client
+-connect held-in-humanity.c4at.workers.dev:443 -tls1_3 -groups X25519MLKEM768`.
+
 ## 1. Inventory (risk-ranked)
 
 ### R1 — Public site transport (TLS) · Platform-managed · **already hybrid**
