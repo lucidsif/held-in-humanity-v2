@@ -57,8 +57,9 @@
   .callout p { margin: 0 0 8px; }
   .callout p:last-child { margin: 0; }
 
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
-  @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+  .people-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 14px 0; align-items: stretch; }
+  @media (max-width: 860px) { .people-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } }
+  @media (max-width: 560px) { .people-grid { grid-template-columns: 1fr; } }
   .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
   .card h3 { margin-top: 0; }
   .card ul { margin: 8px 0 0; padding-left: 20px; }
@@ -108,22 +109,22 @@
     <p class="kicker">Section 1</p>
     <h2 id="builders-h">Who built it</h2>
     <p>Three jobs: the owner's values, the accessibility experts' standard, and the developer's build. The AI did the typing, not the thinking.</p>
-    <div class="two-col">
+    <div class="people-grid">
       <div class="card">
         <h3>The owner</h3>
-        <p>Liz's values (which I share) set the architecture, not the other way round. Compassion for disabled and autistic people including herself was the top priority that drove the stack and how I worked.</p>
+        <p>Liz's values (which we share) set the architecture, not the other way round. Compassion for disabled and autistic people including herself was the top priority that drove the stack and how I worked.</p>
         <p>Every decision was filtered through the same chain: what benefits her, her business, her clients and customers, whoever works with her site next, and the sort of humanity i want my son to live in.</p>
       </div>
       <div class="card">
         <h3>The accessibility experts (C4AT)</h3>
-        <p>It was not just the owner, the developer, and the AI. The true accessibility expertise on this project came from C4AT: audits, reviews, and guidance at every step. Julia led and gave direction, J audited the work, and Marco ran the expert testing. Without them, this site would not have met the accessibility bar it meets.</p>
+        <p>The true accessibility expertise on this project came from C4AT: audits, reviews, and guidance at every step. Julia led and gave direction, J audited the work, and Marco ran the expert testing. Without them, this site would not have met the accessibility bar it meets.</p>
       </div>
-    </div>
-    <div class="card" style="margin-top: 16px;">
-      <h3>The developer (PerennialA11y)</h3>
-      <p>Eleven-plus years in software engineering, leading teams and standing in for principals and architects. Accessibility was the focus of his work long before it was standard practice.</p>
-      <p>WordPress, accessibility, and local AI were the newer terrain on this project, not the engineering. What carried over was the instinct for design, architecture and trade-offs, applied to a field he was still learning at depth.</p>
-      <p>He built this site the way he would want anything of his built: documented, tested, and handable over. The work also runs both ways; this project shaped his own products as much as his work shaped this site.</p>
+      <div class="card">
+        <h3>The developer (PerennialA11y)</h3>
+        <p>Eleven-plus years in software engineering, leading eng teams and standing in for principals and architects.</p>
+        <p>WordPress, accessibility, and local AI were the newer terrain on this project, not the engineering. What carried over was the instinct for design, architecture and trade-offs, applied to a field he was still learning at depth.</p>
+        <p>He built this site the way he would want anything of his built: documented, tested, and handable over. The work also runs both ways; this project shaped his own products as much as his work shaped this site.</p>
+      </div>
     </div>
   </section>
 
