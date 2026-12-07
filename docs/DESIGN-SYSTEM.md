@@ -11,8 +11,9 @@ A palette is a **complete set of the site's `:root` tokens** — not a few
 colors. The token registry is the 15 tokens in `src/lib/design-system.ts`
 (`navy`, `navyDeep`, `navyHover`, `cream`, `white`, `mint`, `mintSoft`,
 `teal`, `tealDeep`, `greenSoft`, `tealDeepText`, `ink`, `inkSoft`, `link`,
-`linkOnDark`). Other `:root` tokens (focus rings, `--line`, `--muted`, fonts,
-type scale, spacing, radii) are deliberately **not** part of a preset: they
+`linkOnDark`). Other `:root` tokens (focus rings, `--line`, `--muted`,
+`--teal-on-navy`, fonts, type scale, spacing, radii) are deliberately **not**
+part of a preset: they
 are neutral, measured, or layout values, and a palette should not restyle
 them.
 
@@ -31,7 +32,9 @@ renders — details in the test):
 Two values in the heritage preset are **WCAG corrections**, not WP-carryover
 values: `teal` is `#247277` (the reference `#7ac1c5` measured 1.90:1 on cream)
 and `greenSoft` is `#437a38` (reference `#defc9c` measured 1.05:1). See
-`docs/accessibility.html`.
+`docs/accessibility.html`. The reference `#7ac1c5` is not fully dropped: it
+survives as `--teal-on-navy` for navy-band H2s, where it measures 8.49:1
+(navy surfaces only — see `docs/THEME-PORT.md`, 2026-12-07).
 
 ## How it is wired
 

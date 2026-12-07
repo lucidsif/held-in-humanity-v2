@@ -80,8 +80,11 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
    build-time provider fetch. `fonts: false` in `astro.config.mjs`
    enforces the build side; the files live in `public/fonts/` (OFL
    licence).
-2. **Navy-band h1/h2 are sans mint `#defce4`** (the two SOW headline rows),
-   while h3/h4 stay serif cream. Matches the reference render.
+2. **Navy-band h2 is WP teal `#7ac1c5`** (`--teal-on-navy` — the reference
+   teal fails on cream at 1.90:1 but measures 8.49:1 on navy, so navy bands
+   use the reference colour verbatim; changed 2026-12-07, previously cream
+   `#f9f6ef` — see Follow-up fixes). Navy-hero h1 stays cream; mint remains
+   for eyebrows, links and card h3s; h3/h4 stay serif cream.
 3. **Mobile: row images go full-bleed** edge-to-edge above the copy
    (matches the 390px reference; Hestia behaves the same via its layout
    classes).
@@ -137,7 +140,7 @@ Repeatable compare/measure process: `.agents/skills/reference-fidelity-port/`.
 | Band padding | ~96px block | ~60px |
 | Body | Open Sans 400, 18px / 1.55, `#00193e` on light bands | same |
 | Headings | Open Sans 700; h1 42, h2 37, h3 27, h4 22 | h1 34, h2 30, h3 24, h4 20 |
-| Navy-band headings | h1/h2 sans mint #defce4; h3/h4 cream | same |
+| Navy-band headings | h2 teal #7ac1c5 (WP ref, 2026-12-07); h1 cream on navy heroes; h3/h4 cream | same |
 | Buttons | flat navy (16px 30px padding, 15px text), wire 2px navy, cream on navy | same, stacked |
 | Links | navy, underlined 1px, offset 3px; hover thickens underline | same |
 
@@ -328,6 +331,21 @@ the form is the page's second block and renders at 390 in every capture
 (built server and dev). Most likely a stale browser state or a pre-fix
 build on the reporter's side; the two fixes above are the only mobile
 gaps the sweep found.
+
+### Navy-band H2 → WP reference teal `#7ac1c5` (2026-12-07)
+
+The values page's 12 plate H2s rendered cream `#f9f6ef` (`.puck-band--navy h2`
+was cream) while the WP reference uses teal `#7ac1c5`. The reference teal was
+earlier rejected as a global swap because it fails on cream (1.90:1) — but on
+navy `#00193e` it measures 8.49:1, so the navy-band exception can carry the
+reference colour verbatim. Added the `--teal-on-navy: #7ac1c5` token
+(`theme.css` — navy surfaces only; deliberately **not** part of the palette
+preset registry, same class as the focus rings) and `.puck-band--navy h2`
+now uses it (`puck.css`). Blast radius: values plates + home navy-band H2s;
+H2s on cream/teal bands stay navy, body cream and mint eyebrows/links/card h3s
+untouched. Verified: contrast pairs pass (teal/navy 8.49:1, cream/navy
+16.10:1), light-band cascade unchanged, `pnpm test:offline` +
+`pnpm typecheck` + `pnpm docs:check` green.
 
 ### Values page rebuilt into the Puck layer (2026-12-04)
 

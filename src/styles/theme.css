@@ -64,6 +64,11 @@
 	   no other change. Token used ONLY by .text-color--teal-deep, never by
 	   heading-color--teal-deep. */
 	--teal-deep-text: #247277;
+	/* WP's exact headline teal, measured #7ac1c5 in the WP reference (values
+	   page H2s on navy). It fails on cream (1.90:1, see above) but passes on
+	   navy #00193e at 8.5:1, so navy-band headings use the reference colour
+	   verbatim instead of a substitute. Navy surfaces only. */
+	--teal-on-navy: #7ac1c5;
 
 	--ink: #00193e;
 	--ink-soft: #3c4858;

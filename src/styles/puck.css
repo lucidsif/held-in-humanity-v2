@@ -109,7 +109,9 @@
 	margin: 0 0 0.5rem;
 }
 .puck-band--navy { background: var(--navy); color: var(--link-on-dark); }
-.puck-band--navy h2 { color: var(--cream); }
+/* WP reference headings on navy are teal #7ac1c5 (8.5:1 — passes; the teal
+   only fails on cream backgrounds). Cream stays for body copy. */
+.puck-band--navy h2 { color: var(--teal-on-navy); }
 .puck-band--navy .puck-eyebrow { color: var(--mint); }
 .puck-band--navy .puck-rich, .puck-band--navy .puck-rich p, .puck-band--navy .puck-rich li { color: var(--cream); }
 .puck-band--navy a:not(.puck-btn) { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
