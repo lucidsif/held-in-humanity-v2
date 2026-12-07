@@ -1,7 +1,7 @@
 # Cloudflare migration — plan & status
 
 Branch: `cloudflare-migration` (off `main`, WIP as of 2026-11-29)
-Target: Cloudflare Workers (`@astrojs/cloudflare` + `@emdash-cms/cloudflare` + EmDash 1.6) + R2 + D1 + KV, domain `heldinhumanity.com`.
+Target: Cloudflare Workers (`@astrojs/cloudflare` + `@emdash-cms/cloudflare` + EmDash 1.7) + R2 + D1 + KV, domain `heldinhumanity.com`.
 
 **Source of truth for the target design:** `/Users/lucid_ego/code/perenniala11y-site` (kit). Never copy PerennialA11y-specific copy, migrations, branding, or migrations blindly — adapt.
 
@@ -182,3 +182,11 @@ Local residue (harmless, no action needed): `.git/filter-repo/` metadata and the
 
 - [x] `pnpm release --deploy` re-run once the stale `astro preview` singleton from the earlier session (PID 83075, port 61240) was stopped with `astro preview stop` — it had blocked the release script's own preview spawn on the chosen free port ("Another astro preview server is already running" → pre-flight 5/5 failure). Full pipeline green: pre-flight 5/5, `wrangler deploy` exit 0, live smoke + audit, perf gate PASS (4×100 contract, both viewports, SEO 69 noindex). Shipped content is identical to `3bfa235b` plus docs-only `e942625`; the re-run's wrangler version UUID was not captured (session output truncated past the deploy step).
 - [ ] Force-push + GitHub purge still pending (steps above, owner).
+
+### 2026-12-06 release — EmDash 1.6.0 → 1.7.0 (DEPLOYED, commit `cd6dda7`)
+
+- [x] **Dependency upgrade**: `emdash` + `@emdash-cms/cloudflare` 1.6.0 → 1.7.0 (commit `cd6dda7`; `pnpm-lock.yaml` only + the two `package.json` ranges). Install used `--ignore-scripts` (the `prepare` script is an idempotent hooks-path reconfigure). The `@tiptap/html` peer warning (Puck SSR wants a newer `@tiptap/core` than EmDash 1.7's pinned 3.32.0) is warning-only — full suite green with it.
+- [x] **D1 migrations applied by the owner** (`emdash migrate`) before the deploy — the release's own migrate step skipped them; no core 1.7 migrations were pending after. (`EMDASH_CLOUDFLARE_API_TOKEN` had to be recreated first — the old one was deleted by accident; token values never touched by agents.)
+- [x] Pre-deploy checks on 1.7.0: offline suite 76/76, typecheck 0 errors, `docs:check` pass, full suite against `astro preview` green.
+- [x] Deploy + live verification (this session): release pipeline deployed (4/4 assets uploaded), then `verify.mjs` — all pages/robots/sitemap/og-card 200, 21/21 first-party assets 200, audit "PASS: 0 SEO/Performance issues found"; perf gate PASS — mobile + desktop, 2 warm runs each, performance/accessibility/best-practices 100 everywhere, SEO 69 (noindex/staging). Version proof: the live home serves `/_astro/Header…DSUL7aGY.js`, the exact hash of the local 1.7.0 `dist/` build.
+- [ ] Docs-only `2ce8cdf` (how-it-was-built voice pass) is committed but not deployed — rides the next owner `pnpm release`.

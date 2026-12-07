@@ -47,7 +47,7 @@ owner host terminal if a fresh reading is needed (sandbox DNS to the hostname is
 
 ### R2 — Admin auth & sessions (EmDash transitive crypto) · Classical · Track upstream
 - Asset: admin UI (`/_emdash/admin`), API routes.
-- Primitives (all transitive via `emdash@1.6.0` / `@emdash-cms/*`, no direct imports in `src/` or `plugins/`):
+- Primitives (all transitive via `emdash@1.7.0` / `@emdash-cms/*`, no direct imports in `src/` or `plugins/`; versions below re-confirmed unchanged on 1.7.0 the same day):
   - `jose@6.2.15` — JWT/session tokens (classical algos; short-lived sessions in KV `SESSION`).
   - `iron-webcrypto@1.2.1` (via `h3`) — AES-GCM sealed session cookies (Grover-resistant; keep, 256-bit keys).
   - `@oslojs/crypto@1.0.1` + `@oslojs/webauthn@1.0.0` — password hashing + passkeys/WebAuthn.
