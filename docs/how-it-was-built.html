@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="How Held in Humanity was built: the developer and owner behind it, the local AI models used, the guardrails that kept client work private, and how future maintainers can take over." />
+<meta name="description" content="How Held in Humanity was built: the developer, owner, and C4AT accessibility experts behind it, the local AI models used, the guardrails that kept client work private, and how future maintainers can take over." />
 <title>How this site was built — people, AI, guardrails · Held in Humanity</title>
 <style>
   :root {
@@ -107,29 +107,33 @@
   <section id="builders" aria-labelledby="builders-h">
     <p class="kicker">Section 1</p>
     <h2 id="builders-h">Who built it</h2>
-    <p>Two people, with different jobs.</p>
+    <p>Two people with different jobs, and the accessibility experts who kept the work honest.</p>
     <div class="two-col">
       <div class="card">
         <h3>The owner</h3>
-        <p>Liz's values set the architecture, not the other way round. Accessibility, and support for disabled and autistic people, sit above every other consideration — that priority drove the stack, the design tokens, the testing bar, and the release gates.</p>
-        <p>Every decision was filtered through the same chain: what benefits her, her business, her clients and customers, whoever works with her site next, and humanity.</p>
+        <p>Liz's values (which I share) set the architecture, not the other way round. Compassion for disabled and autistic people including herself was the top priority that drove the stack and how I worked.</p>
+        <p>Every decision was filtered through the same chain: what benefits her, her business, her clients and customers, whoever works with her site next, and the sort of humanity i want my son to live in.</p>
       </div>
       <div class="card">
         <h3>The developer</h3>
-        <p>Eleven-plus years in software engineering, over 25,000 hours across the full stack. He has led engineering teams, standing in for principals and architects, and championed accessibility long before it was standard practice. The products he has shipped reach hundreds of thousands of small-business owners — and through them, hundreds of millions of end users.</p>
-        <p>WordPress and accessibility were the newer terrain on this project — not the engineering. What carried over was the instinct for design, architecture and trade-offs, applied to a field he was still learning at depth.</p>
+        <p>Eleven-plus years in software engineering, over 25,000 hours across the full stack. He has led engineering teams, standing in for principals and architects, and championed accessibility long before it was standard practice. The products he has shipped reached hundreds of thousands of small-business owners and hundreds of millions of end users.</p>
+        <p>WordPress, accessibility, and local AI were the newer terrain on this project — not the engineering. What carried over was the instinct for design, architecture and trade-offs, applied to a field he was still learning at depth.</p>
         <p>He built this site the way he would want anything of his built: documented, tested, and handable over. The work also runs both ways — this project shaped his own products as much as his work shaped this site.</p>
       </div>
+    </div>
+    <div class="card" style="margin-top: 16px;">
+      <h3>The accessibility experts (C4AT)</h3>
+      <p>It was not just the owner, the developer, and the AI. The true accessibility expertise on this project came from C4AT: audits, reviews, and guidance at every step. Julia led and gave direction, J audited the work, and Marco ran the expert testing. Without them, this site would not have met the accessibility bar it meets.</p>
     </div>
   </section>
 
   <section id="ai" aria-labelledby="ai-h">
     <p class="kicker">Section 2</p>
     <h2 id="ai-h">AI — used, and deliberately not used</h2>
-    <p>AI assistance was used heavily on this project. It was also fenced off with one hard rule: <strong>nothing about this project left the developer's own machine.</strong> No client content, code, or business data was ever sent to a cloud AI service.</p>
+    <p>AI assistance was used heavily on this project. It was also fenced off with one hard rule: <strong>nothing about this project left the developer's own machine.</strong> No client code or business data was ever sent to a cloud AI service.</p>
 
     <h3>The hardware</h3>
-    <p>The developer invested in a Mac Studio with an M3 Ultra chip, at home. That machine exists to run AI models privately — the reason is privacy and control, not novelty. Environmental impact and sovereignty (owning the tools you work with) were part of the same decision.</p>
+    <p>The developer invested in a Mac Studio with an M3 Ultra chip, at home. That machine exists to run AI models privately — the reason is privacy and control, not novelty. Environmental impact, sovereignty (owning the tools you work with), and supporting more ethical and responsible AI companies were part of the same decision.</p>
 
     <h3>The models</h3>
     <table>
@@ -150,7 +154,7 @@
     </div>
 
     <h3>The human hours behind it</h3>
-    <p>This was not "prompt it and walk away." Thousands of hours of direct work sit behind the site: the infrastructure, optimization, upgrades, security and privacy hardening, reviewing every document and code change, testing by hand, and a manual accessibility pass on every page — not a scanner run once. The AI drafted; a human designed, decided, and verified. Where the AI got things wrong, the review loop is exactly why it got caught (see <a href="#straight">the straight word below</a>).</p>
+    <p>This was not "prompt it and walk away." I stopped counting the number of hours that needed to help me do this right even outside of direct work on this site: the infrastructure, optimization, upgrades, security and privacy hardening, reviewing every document and code change, testing by hand, and a manual accessibility pass on every page.</p>
   </section>
 
   <section id="fences" aria-labelledby="fences-h">
@@ -168,9 +172,9 @@
   <section id="straight" aria-labelledby="straight-h">
     <p class="kicker">Section 4</p>
     <h2 id="straight-h">A straight word about AI — for the site owner</h2>
-    <p>You are ethically against AI, and skeptical of it. That skepticism is reasonable, and this page will not argue you out of it. What it can do is state, precisely, what was done here — so that you can weigh the evidence yourself instead of taking anyone's word.</p>
+    <p>You may be ethically against AI, and skeptical of it. That skepticism is reasonable, and this page will not argue you out of it. What it can do is state, precisely, what was done here — so that you can weigh the evidence yourself instead of taking anyone's word.</p>
     <p>Most of what you are skeptical of is real. The mainstream industry mostly does the opposite of what happened on this project: it uploads your data to servers you can't see, trains on it, bills you by the word, and can't explain why it produced an answer. None of that touched this site. The models that worked on it ran on hardware bought at home, partly to reduce dependence on exactly those companies.</p>
-    <p>It would also be dishonest to pretend the AI was flawless. It made mistakes — the review process caught them. A "font problem" turned out to be a screenshot glitch, not the real design. A form was verified against the original site before being "restored" that never existed on the page in question. The point is not that the AI was smart; the point is that a supervised, fenced, documented process caught its errors the way a good workshop catches a bad weld — not by trusting the machine.</p>
+    <p>It would also be dishonest to pretend the AI was flawless. It made mistakes — the review process caught them.  The point is not that the AI was smart; the point is that a supervised, fenced, documented process caught its errors the way a good workshop catches a bad weld — not by trusting the machine.</p>
     <div class="callout">
       <p><strong>Nothing on this page asks you to like AI.</strong> It exists so you know exactly how your site was made, can verify any claim on it, and are not dependent on anyone's promises. The developer's longer project — an AI that is built to serve people rather than to feed corporate machines, the way local producers forked away from industrial dairy — lives at <a href="https://www.mirat.studio/" rel="noopener">mirat.studio</a>. Whether that fork amounts to anything is your call to make from evidence. This site is one small piece of it.</p>
     </div>
