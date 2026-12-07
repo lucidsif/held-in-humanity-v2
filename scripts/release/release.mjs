@@ -155,8 +155,45 @@ async function waitForServer(url, timeoutMs = 30000) {
 }
 
 // ---------- PRE ----------
+// Prefer /usr/local/sbin/devserver when present: it tracks the preview, so the
+// server shows in the T3 active-servers panel and can always be stopped —
+// unlike a raw `npx astro preview`, whose detached daemon survives SIGTERM on
+// the wrapper and becomes an invisible orphan (2026-12-06 incident, pid 99084).
+const DEVSERVER = "/usr/local/sbin/devserver";
 let previewChild = null;
+let previewDevserverPort = null;
+
+function portAvailable(port) {
+	return new Promise((res) => {
+		const srv = createServer();
+		srv.once("error", () => res(false));
+		srv.listen(port, "127.0.0.1", () => srv.close(() => res(true)));
+	});
+}
+
+// First bindable port from `devserver ports` (its list is permitted+free ports).
+async function devserverFreePort() {
+	if (!fs.existsSync(DEVSERVER)) return null;
+	try {
+		const r = spawnSync(DEVSERVER, ["ports"], { cwd: ROOT, encoding: "utf8", timeout: 15_000 });
+		if (r.status !== 0) return null;
+		for (const p of (r.stdout || "").trim().split(/\s+/).slice(0, 20)) {
+			if (/^\d+$/.test(p) && (await portAvailable(Number(p)))) return Number(p);
+		}
+	} catch {}
+	return null;
+}
+
 function cleanupPreview() {
+	if (previewDevserverPort) {
+		// devserver-tracked: `stop` kills the tracked process and attributes the
+		// port holder, so no orphan can survive this run.
+		try {
+			spawnSync(DEVSERVER, ["stop", String(previewDevserverPort)], { cwd: ROOT, stdio: "ignore", timeout: 30_000 });
+		} catch {}
+		previewDevserverPort = null;
+		return;
+	}
 	if (previewChild && previewChild.exitCode === null) {
 		previewChild.kill("SIGTERM");
 		previewChild = null;
@@ -199,26 +236,44 @@ async function preflight() {
 	if (base) {
 		console.log(`Using already-running preview server: ${base}`);
 	} else {
-		const port = await freePort();
-		base = `http://127.0.0.1:${port}`;
-		console.log(`Starting astro preview on ${base} ...`);
-		previewChild = spawn("npx", ["astro", "preview", "--port", String(port), "--host", "127.0.0.1"], {
-			cwd: ROOT,
-			stdio: ["ignore", "pipe", "pipe"],
-		});
-		// Drain the child's output into the run log + terminal: an undrained
-		// pipe both hides the real startup error and can wedge the child.
-		for (const [stream, out] of [[previewChild.stdout, process.stdout], [previewChild.stderr, process.stderr]]) {
-			stream.on("data", (b) => {
-				out.write(b);
+		const devPort = await devserverFreePort();
+		if (devPort) {
+			base = `http://127.0.0.1:${devPort}`;
+			console.log(`Starting astro preview via devserver on ${base} ...`);
+			const r = spawnSync(
+				DEVSERVER,
+				["start", "--port", String(devPort), "--", "npx", "astro", "preview", "--port", String(devPort), "--host", "127.0.0.1"],
+				{ cwd: ROOT, stdio: "inherit", timeout: 120_000 },
+			);
+			if (r.status === 0) {
+				previewDevserverPort = devPort;
+			} else {
+				console.log("devserver start failed — falling back to a direct npx astro preview.");
+			}
+		}
+		if (!previewDevserverPort) {
+			const port = await freePort();
+			base = `http://127.0.0.1:${port}`;
+			console.log(`Starting astro preview on ${base} ...`);
+			previewChild = spawn("npx", ["astro", "preview", "--port", String(port), "--host", "127.0.0.1"], {
+				cwd: ROOT,
+				stdio: ["ignore", "pipe", "pipe"],
 			});
+			// Drain the child's output into the run log + terminal: an undrained
+			// pipe both hides the real startup error and can wedge the child.
+			for (const [stream, out] of [[previewChild.stdout, process.stdout], [previewChild.stderr, process.stderr]]) {
+				stream.on("data", (b) => {
+					out.write(b);
+				});
+			}
 		}
 		if (!(await waitForServer(base))) {
 			cleanupPreview();
 			throw new Error(
 				`preview server never came up on ${base} — check the run log above; a stale daemon\n` +
-					`(\`npx astro preview status\`) can block a new server. Workaround: verify\n` +
-					`against a running one with --base <url>.`,
+					`can block a new server. Diagnose with \`devserver orphans\` (or\n` +
+					`\`npx astro preview status\`). Workaround: verify against a running\n` +
+					`one with --base <url>.`,
 			);
 		}
 	}
