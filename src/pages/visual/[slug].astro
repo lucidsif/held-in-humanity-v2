@@ -5,6 +5,7 @@ import { decodeSlug, getEmDashEntry } from "emdash";
 import Base from "../../layouts/Base.astro";
 import PuckRenderer from "../../components/PuckRenderer.astro";
 import { isEntryEditing, setCacheHint } from "../../utils/editing";
+import { visualPageMeta } from "../../lib/visual-page";
 import puckCss from "../../styles/puck.css?raw";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -19,11 +20,18 @@ if (!entry) {
 
 const editing = isEntryEditing(entry);
 setCacheHint(Astro, cacheHint, editing);
+
+// This route renders the visual_pages entry it already holds, so meta is
+// converged with hasContent: true (editing stays ungated, as before).
+const { title, description } = visualPageMeta(
+	{ entry, hasContent: true },
+	{ slug, fallbackTitle: slug, fallbackDescription: null },
+);
 ---
 
 <Base
-	title={entry.data.title || slug}
-	description={entry.data.description || null}
+	title={title}
+	description={description}
 	content={{ collection: "visual_pages", id: entry.data.id, slug }}
 	editing={editing}
 >

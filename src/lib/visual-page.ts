@@ -2,6 +2,7 @@
 // Returns `{ entry, puckData, hasContent }` when a published Puck layout exists for the slug,
 // so any page view can render 0 KB SSR Puck markup instead of native copy_* content.
 import { getEmDashEntry } from "emdash";
+import { isEntryEditing } from "../utils/editing";
 
 interface PageLike {
 	request: Request;
@@ -42,4 +43,30 @@ export async function loadVisualPage(Astro: PageLike, slug: string, isEditingNat
 	} catch {
 		return { entry: null, puckData: null, hasContent: false };
 	}
+}
+
+export interface VisualPageMeta {
+	title: string;
+	description: string | null;
+	editing: boolean;
+	slug: string;
+}
+
+// Converged metadata from a `loadVisualPage()` result: title/description come
+// from the visual_pages entry, falling back to caller-supplied values (slug /
+// site tagline). `editing` keeps the callers' existing semantics —
+// `isEntryEditing(entry)` gated on hasContent, so a visual page without Puck
+// content is never in editing mode. Routes that render an entry they already
+// hold (visual/[slug].astro) pass hasContent: true.
+export function visualPageMeta(
+	result: Pick<VisualPageResult, "entry" | "hasContent">,
+	fallbacks: { slug: string; fallbackTitle: string; fallbackDescription: string | null },
+): VisualPageMeta {
+	const data = result.entry?.data;
+	return {
+		title: data?.title || fallbacks.fallbackTitle,
+		description: data?.description || fallbacks.fallbackDescription,
+		editing: result.hasContent ? isEntryEditing(result.entry) : false,
+		slug: fallbacks.slug,
+	};
 }

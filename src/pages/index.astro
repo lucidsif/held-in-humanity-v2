@@ -1,22 +1,17 @@
 ---
-import { getSiteSettings, getEmDashEntry } from "emdash";
+import { getEmDashEntry, getSiteSettings } from "emdash";
 import Base from "../layouts/Base.astro";
-import Cta from "../components/Cta.astro";
-import RichCopy from "../components/RichCopy.astro";
-import RichInline from "../components/RichInline.astro";
-import EditableImage from "../components/EditableImage.astro";
-import { resolveStarterSiteIdentity } from "../utils/site-identity";
-import { loadCopy } from "../lib/copy";
-import { ctaNode } from "../lib/cta";
 import PuckRenderer from "../components/PuckRenderer.astro";
 import { loadVisualPage } from "../lib/visual-page";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { isEntryEditing, setCacheHint } from "../utils/editing";
 import { isFlatContent } from "../utils/content-shape";
 import puckCss from "../styles/puck.css?raw";
 
-// The home page renders from the Puck layout when a published visual_pages
-// entry with slug "home" exists (the preferred editor surface). Otherwise it
-// renders the native fallback — the same copy and the same sections.
+// Puck visual content for the home page is the source of truth (visual_pages,
+// slug "home"). The legacy copy_home typed-copy fallback is removed — when no
+// Puck home exists, the native pages/homepage-2 rollback content renders; if
+// neither exists the page 404s honestly rather than rendering stale copy.
 const { entry: visualEntry, puckData, hasContent } = await loadVisualPage(Astro, "home");
 
 const settings = await getSiteSettings();
@@ -38,28 +33,16 @@ const orgJsonLd = {
 const visualEditing = hasContent ? isEntryEditing(visualEntry) : false;
 const baseProps = { title: siteTitle, description: siteTagline, canonical, image: imageUrl, jsonLd: orgJsonLd };
 
-// Native fallback — only loaded when the Puck home is absent, so a site with
-// only a published Puck home never fails loudly here (see docs/visual-editor.html).
-// Chain of native sources, most-preferred first:
-//   1. copy_home (typed home copy — the pre-Puck typed-editor surface)
-//   2. the native pages entry "homepage-2" (the WP-derived front-page rollback
-//      content — the only home source present in production)
-// If neither exists the page 404s honestly rather than rendering stale copy.
-let copy = null;
+// Native rollback fallback — loaded only when the Puck home is absent.
 let native = null;
 if (!hasContent) {
-	const copyProbe = await getEmDashEntry("copy_home", "main").then((r) => r?.entry ?? null).catch(() => null);
-	if (copyProbe) {
-		copy = await loadCopy(Astro, "copy_home");
-	} else {
-		const { entry, cacheHint } = await getEmDashEntry("pages", "homepage-2");
-		if (!entry) {
-			return Astro.rewrite("/404");
-		}
-		const nativeEditing = isEntryEditing(entry);
-		setCacheHint(Astro, cacheHint, nativeEditing);
-		native = { entry, editing: nativeEditing, flat: isFlatContent(entry.data.content) };
+	const { entry, cacheHint } = await getEmDashEntry("pages", "homepage-2");
+	if (!entry) {
+		return Astro.rewrite("/404");
 	}
+	const nativeEditing = isEntryEditing(entry);
+	setCacheHint(Astro, cacheHint, nativeEditing);
+	native = { entry, editing: nativeEditing, flat: isFlatContent(entry.data.content) };
 }
 
 // Lazy-load the native renderer so its styles reach only pages that render it —
@@ -76,123 +59,6 @@ if (native) {
 	<Base {...baseProps} content={{ collection: "visual_pages", id: visualEntry!.data.id, slug: "home" }} editing={visualEditing}>
 		<style set:html={puckCss} />
 		<PuckRenderer data={puckData} />
-	</Base>
-) : copy ? (
-	<Base {...baseProps}>
-	<div class="page-content">
-		{/* Hero */}
-		<section class="band band--cream band--hero">
-			<div class="container">
-				<div class="row-2col row-2col--image-right row-2col--hero" style="--media-w:560px;--row-gap:24px">
-					<div class="row-copy">
-						<RichInline copy={copy} field="hero_eyebrow" as="p" />
-						<RichInline copy={copy} field="hero_title" as="h1" />
-						<p>&nbsp;</p>
-						<p>&nbsp;</p>
-						<Cta node={ctaNode(copy, "hero", "wire")} />
-					</div>
-					<EditableImage copy={copy} field="hero_image" class="row-media" loading="eager" decoding="async" fetchpriority="high" />
-				</div>
-			</div>
-		</section>
-
-		{/* What I do */}
-		<section class="band band--cream band--center band--narrow">
-			<div class="container band-inner">
-				<RichCopy copy={copy} field="intro_p1" />
-				<RichCopy copy={copy} field="intro_p2" />
-				<RichInline copy={copy} field="intro_h2" as="h2" />
-				<ul {...copy.edit("intro_bullets")}>
-					{copy.list("intro_bullets").map((item) => <li>{item}</li>)}
-				</ul>
-				<Cta node={ctaNode(copy, "intro", "flat")} />
-			</div>
-		</section>
-
-		{/* About */}
-		<section class="band band--navy">
-			<div class="container">
-				<div class="row-2col row-2col--image-left row--heading-mint" style="--media-w:318px;--media-h:312px;--row-gap:32px">
-					<div class="row-copy">
-						<RichInline copy={copy} field="about_h2" as="h2" />
-						<RichCopy copy={copy} field="about_p1" />
-						<RichCopy copy={copy} field="about_p2" />
-						<RichCopy copy={copy} field="about_p3" />
-						<Cta node={ctaNode(copy, "about", "flat")} />
-					</div>
-					<EditableImage copy={copy} field="about_image" class="row-media" loading="lazy" decoding="async" />
-				</div>
-			</div>
-		</section>
-
-		{/* Services */}
-		<section class="band band--cream">
-			<div class="container band-inner">
-				<div class="cards">
-					<RichInline copy={copy} field="services_heading" as="h2" class="cards__title" />
-					<div class="cards__grid">
-						{[0, 1, 2].map((i) => (
-							<div class="card">
-								<RichInline copy={copy} field={`card_${i + 1}_heading`} as="h3" class="card__title" />
-								<RichCopy copy={copy} field={`card_${i + 1}_body`} />
-								<EditableImage copy={copy} field={`card_${i + 1}_image`} class="card__media" loading="lazy" decoding="async" />
-								<a class="btn btn--flat" href={copy.t(`card_${i + 1}_cta_href`)} {...copy.edit(`card_${i + 1}_cta_label`)}>
-									{copy.t(`card_${i + 1}_cta_label`)}
-								</a>
-							</div>
-						))}
-					</div>
-				</div>
-			</div>
-		</section>
-
-		{/* Shifting the Paradigm */}
-		<section class="band band--navy">
-			<div class="container">
-				<div class="row-2col row-2col--image-right" style="--media-w:440px;--media-h:402px;--row-gap:110px">
-					<div class="row-copy">
-						<RichInline copy={copy} field="paradigm_h2" as="h2" />
-						<RichCopy copy={copy} field="paradigm_p1" />
-						<RichCopy copy={copy} field="paradigm_p2" />
-						<RichCopy copy={copy} field="paradigm_p3" />
-					</div>
-					<EditableImage copy={copy} field="paradigm_image" class="row-media" loading="lazy" decoding="async" />
-				</div>
-			</div>
-		</section>
-
-		{/* FAQs */}
-		<section class="band band--cream band--center band--narrow">
-			<div class="container band-inner">
-				<RichInline copy={copy} field="faq_h2" as="h2" />
-				<RichInline copy={copy} field="faq_h3" as="h3" />
-				<RichCopy copy={copy} field="faq_p" />
-				<Cta node={ctaNode(copy, "faq", "flat")} />
-			</div>
-		</section>
-
-		{/* Practices */}
-		<section class="band band--navy">
-			<div class="container">
-				<div class="row-2col row-2col--image-left row--heading-mint" style="--media-w:378px;--row-gap:122px">
-					<div class="row-copy">
-						<RichInline copy={copy} field="practices_h2" as="h2" />
-						<RichCopy copy={copy} field="practices_p" />
-						<RichInline copy={copy} field="practices_list_h3" as="h3" />
-						<ul {...copy.edit("practices_bullets")}>
-							{copy.list("practices_bullets").map((item) => <li>{item}</li>)}
-						</ul>
-						<RichInline copy={copy} field="practices_not_h3" as="h3" />
-						<ul {...copy.edit("practices_not_bullets")}>
-							{copy.list("practices_not_bullets").map((item) => <li>{item}</li>)}
-						</ul>
-						<Cta node={ctaNode(copy, "practices", "flat")} />
-					</div>
-					<EditableImage copy={copy} field="practices_image" class="row-media" loading="lazy" decoding="async" />
-				</div>
-			</div>
-		</section>
-	</div>
 	</Base>
 ) : (
 	<Base

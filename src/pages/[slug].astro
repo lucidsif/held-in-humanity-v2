@@ -7,7 +7,7 @@ import PuckRenderer from "../components/PuckRenderer.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { isEntryEditing, setCacheHint } from "../utils/editing";
 import { isFlatContent } from "../utils/content-shape";
-import { loadVisualPage } from "../lib/visual-page";
+import { loadVisualPage, visualPageMeta } from "../lib/visual-page";
 import puckCss from "../styles/puck.css?raw";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -36,9 +36,10 @@ const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
 
 const imageUrl = new URL("/og-card.png", Astro.url.origin).toString();
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, ""), Astro.url.origin).toString();
-const visualEditing = hasContent ? isEntryEditing(visualEntry) : false;
-const visualTitle = visualEntry?.data?.title || slug;
-const visualDescription = visualEntry?.data?.description || siteTagline;
+const { title: visualTitle, description: visualDescription, editing: visualEditing } = visualPageMeta(
+	{ entry: visualEntry, hasContent },
+	{ slug, fallbackTitle: slug, fallbackDescription: siteTagline },
+);
 
 // Native fallback — loaded only when the Puck page is absent.
 let page: any = null;
