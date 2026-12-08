@@ -6,7 +6,8 @@
 // via the schema API (PUT /schema/collections/<slug> accepts sortOrder and description).
 //
 // Desired sidebar (keep in sync with seed/seed.json):
-//   0 posts  1 copy_home  2 contact_messages  3 visual_pages  4 pages  5 site_theme
+//   0 posts  2 contact_messages  3 visual_pages  4 pages  5 site_theme
+// (slot 1 is unused — copy_home was retired; the numbers are deliberately not renumbered.)
 // i.e. Visual pages (Puck) sits right below Contact Messages and above Pages, and the
 // two page collections say which one to prioritize (visual_pages) and which is the
 // fallback (pages).
@@ -23,7 +24,6 @@ const PROD_DEFAULT = "https://held-in-humanity.c4at.workers.dev";
 // ---- Desired sidebar state (single source of truth — keep in sync with seed/seed.json) ----
 const DESIRED = {
 	posts:            { sortOrder: 0 },
-	copy_home:        { sortOrder: 1 },
 	contact_messages: { sortOrder: 2 },
 	visual_pages: {
 		sortOrder: 3,

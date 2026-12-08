@@ -15,6 +15,11 @@
 // It NEVER deletes anything, never drops fields or entries, and never reorders fields.
 // Change the DESIRED constants here if the shape should change — never just the live DB.
 //
+// It also owns the collection's admin sidebar `group` (DESIRED_GROUP below):
+// `copy_home` used to supply the "Page copy" section and is retired (seed no
+// longer declares it); without the group here, visual_pages — and the Docs
+// plugin, which sits in the same section — would file under Uncategorized.
+//
 // Usage (owner terminal, with production EMDASH_TOKEN exported):
 //   pnpm run content:ensure-visual-pages-schema            # dry run — read + report only
 //   pnpm run content:ensure-visual-pages-schema --apply   # create missing pieces + apply
@@ -25,6 +30,10 @@ const COLLECTION = "visual_pages";
 // ---- Desired shape (single source of truth — keep in sync with seed/seed.json) ----
 const DESIRED_DESCRIPTION = "Drag-and-drop pages built with WCAG-locked Held in Humanity sections (emdash-plugin-puck). Served at /visual/<slug>/ with 0 KB visitor React.";
 const DESIRED_SUPPORTS = ["drafts", "revisions", "no-scheduling"];
+// The admin sidebar section this collection files under. Persistent schema state
+// (validated/persisted by the installed EmDash schema API); owned here since the
+// copy_home retirement so the section survives on visual_pages alone.
+const DESIRED_GROUP = "Page copy";
 const DESIRED_TITLE_FIELD = "title";
 const DESIRED_FIELDS = {
 	title: { label: "Page title (browser tab)", type: "string", required: true, validation: { maxLength: 60 } },
@@ -161,6 +170,9 @@ if (!collection) {
 	if (JSON.stringify(collection.supports ?? []) !== JSON.stringify(DESIRED_SUPPORTS)) {
 		plan.push(`UPDATE collection: supports ${JSON.stringify(collection.supports ?? [])} -> ${JSON.stringify(DESIRED_SUPPORTS)}`);
 	}
+	if (collection.group !== DESIRED_GROUP) {
+		plan.push(`UPDATE collection: group ${JSON.stringify(collection.group ?? null)} -> ${JSON.stringify(DESIRED_GROUP)}`);
+	}
 }
 
 console.log(`${args.apply ? "APPLY" : "DRY RUN"}: ensure visual_pages schema (${args.url})`);
@@ -183,6 +195,7 @@ try {
 			labelSingular: "Visual page",
 			description: DESIRED_DESCRIPTION,
 			supports: DESIRED_SUPPORTS,
+			group: DESIRED_GROUP,
 			routable: true,
 			hasSeo: false,
 		});
@@ -219,15 +232,19 @@ try {
 		console.log(`  applied: update field "${slug}" -> ${JSON.stringify(patch)}`);
 	}
 
-	// Collection-level: titleField (after fields exist) + supports.
-	if (!collection || collection.titleField !== DESIRED_TITLE_FIELD || JSON.stringify(collection.supports ?? []) !== JSON.stringify(DESIRED_SUPPORTS)) {
+	// Collection-level: titleField (after fields exist) + supports + sidebar group.
+	if (!collection
+		|| collection.titleField !== DESIRED_TITLE_FIELD
+		|| JSON.stringify(collection.supports ?? []) !== JSON.stringify(DESIRED_SUPPORTS)
+		|| collection.group !== DESIRED_GROUP) {
 		const res = await api(args.url, token, "PUT", `/schema/collections/${enc(COLLECTION)}`, {
 			titleField: DESIRED_TITLE_FIELD,
 			supports: DESIRED_SUPPORTS,
+			group: DESIRED_GROUP,
 		});
 		assert(res?.success !== false, `collection update failed: ${JSON.stringify(res)}`);
 		done.push("UPDATE collection");
-		console.log(`  applied: update collection (titleField=${DESIRED_TITLE_FIELD}, supports=${JSON.stringify(DESIRED_SUPPORTS)})`);
+		console.log(`  applied: update collection (titleField=${DESIRED_TITLE_FIELD}, supports=${JSON.stringify(DESIRED_SUPPORTS)}, group=${JSON.stringify(DESIRED_GROUP)})`);
 	}
 } catch (err) {
 	console.error(`failed: ${err.message}`);

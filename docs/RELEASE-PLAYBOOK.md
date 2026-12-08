@@ -57,6 +57,18 @@ The gate runs both viewports by default; `--preset mobile` or `--preset desktop`
 2. Re-run `pnpm build` if the deploy overwrote `dist/`, then commit the docs update with an explicit pathspec.
 3. If anything fails, fix the cause and restart at step 1 — a live site is a user-visible surface, not a sandbox.
 
+## One-off live data op — retire `copy_home` (owner)
+
+The legacy typed-copy home collection is superseded by the Puck home page and removed from `seed/seed.json` — but a seed never re-applies to an initialized database, so the live collection (local D1 **and** production D1) must be dropped by hand, once per environment:
+
+```bash
+pnpm run content:retire-copy-home                                  # dry run — lists the entries it will destroy
+pnpm run content:retire-copy-home --apply                           # production (EMDASH_TOKEN exported)
+pnpm run content:retire-copy-home --url http://127.0.0.1:3000 --apply  # local dev
+```
+
+The script is idempotent and ordered: it first ensures `visual_pages` carries the admin sidebar group `"Page copy"` (delegating to `content:ensure-visual-pages-schema`, the owner of that state — without the group, Visual pages and the Docs page file under Uncategorized once copy_home is gone), then `DELETE`s the collection with `force=true` (EmDash refuses to drop a collection with content; the legacy "main" entry is the content being retired). Verify in the admin afterwards: copy_home gone, Visual pages + Docs still under "Page copy".
+
 ## What is NOT part of a release
 
 - **Apex deploy** (`heldinhumanity.com`) — owner-deferred; do not initiate.
