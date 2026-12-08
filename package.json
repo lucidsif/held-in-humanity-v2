@@ -33,6 +33,7 @@
     "release:verify": "node scripts/release/verify.mjs",
     "release": "node scripts/release/release.mjs",
     "content:sync-prod": "node scripts/data/sync-local-to-prod.mjs",
+    "data:apply": "node scripts/data/sync-local-to-prod.mjs",
     "content:pull-prod": "node scripts/data/sync-local-to-prod.mjs --pull",
     "content:ensure-visual-pages-schema": "node scripts/data/ensure-visual-pages-schema.mjs",
     "content:ensure-sidebar-order": "node scripts/data/ensure-sidebar-order.mjs",
