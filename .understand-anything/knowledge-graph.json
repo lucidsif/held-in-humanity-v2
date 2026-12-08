@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-08T04:25:29.896Z",
-    "gitCommitHash": "1666d38"
+    "analyzedAt": "2026-12-08T06:14:01.958Z",
+    "gitCommitHash": "bc4d95e"
   },
   "nodes": [
     {
@@ -392,17 +392,34 @@
       "complexity": "medium"
     },
     {
+      "id": "src/lib/visual-meta.ts",
+      "type": "file",
+      "name": "visual-meta.ts",
+      "filePath": "src/lib/visual-meta.ts",
+      "layer": "domain-data",
+      "lines": 36,
+      "exports": [
+        "VisualEntryLike",
+        "VisualPageMeta",
+        "visualPageMeta"
+      ],
+      "summary": "Converged metadata for a `loadVisualPage()` result — the shared source of truth for title/description/editing across the slug routes. Kept in its own module so it is importable (and unit-testable) without pulling in \"emdash\" — see loadVisua",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "low"
+    },
+    {
       "id": "src/lib/visual-page.ts",
       "type": "file",
       "name": "visual-page.ts",
       "filePath": "src/lib/visual-page.ts",
       "layer": "domain-data",
-      "lines": 73,
+      "lines": 50,
       "exports": [
         "VisualPageResult",
-        "loadVisualPage",
-        "VisualPageMeta",
-        "visualPageMeta"
+        "loadVisualPage"
       ],
       "summary": "Shared loader for optional component-locked Puck visual pages (`visual_pages` collection). Returns `{ entry, puckData, hasContent }` when a published Puck layout exists for the slug, so any page view can render 0 KB SSR Puck markup instead ",
       "tags": [
@@ -496,9 +513,9 @@
       "name": "index.astro",
       "filePath": "src/pages/index.astro",
       "layer": "pages-routes",
-      "lines": 71,
+      "lines": 72,
       "exports": [],
-      "summary": "endpoint in pages-routes (71 lines)",
+      "summary": "endpoint in pages-routes (72 lines)",
       "tags": [
         "pages-routes",
         "astro"
@@ -1808,10 +1825,16 @@
       "description": "imports ./contact.ts"
     },
     {
-      "source": "src/lib/visual-page.ts",
+      "source": "src/lib/visual-meta.ts",
       "target": "src/utils/editing.ts",
       "type": "dependency",
-      "description": "imports ../utils/editing"
+      "description": "imports ../utils/editing.ts"
+    },
+    {
+      "source": "src/lib/visual-page.ts",
+      "target": "src/lib/visual-meta.ts",
+      "type": "dependency",
+      "description": "imports ./visual-meta"
     },
     {
       "source": "src/pages/404.astro",
@@ -2391,6 +2414,7 @@
         "src/lib/contact.ts",
         "src/lib/design-system.ts",
         "src/lib/rich.ts",
+        "src/lib/visual-meta.ts",
         "src/lib/visual-page.ts",
         "src/live.config.ts",
         "src/utils/content-normalize.ts",
