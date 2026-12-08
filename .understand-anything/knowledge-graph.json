@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-08T02:15:18.241Z",
-    "gitCommitHash": "68c011e"
+    "analyzedAt": "2026-12-08T04:20:00.818Z",
+    "gitCommitHash": "fa799f6"
   },
   "nodes": [
     {
@@ -56,9 +56,9 @@
       "name": "seed.json",
       "filePath": "seed/seed.json",
       "layer": "domain-data",
-      "lines": 2622,
+      "lines": 1677,
       "exports": [],
-      "summary": "schema in domain-data (2622 lines)",
+      "summary": "schema in domain-data (1677 lines)",
       "tags": [
         "domain-data",
         "json"
@@ -121,21 +121,6 @@
       "lines": 43,
       "exports": [],
       "summary": "*",
-      "tags": [
-        "ui-components",
-        "astro"
-      ],
-      "complexity": "low"
-    },
-    {
-      "id": "src/components/EditableImage.astro",
-      "type": "file",
-      "name": "EditableImage.astro",
-      "filePath": "src/components/EditableImage.astro",
-      "layer": "ui-components",
-      "lines": 47,
-      "exports": [],
-      "summary": "Renders a typed image field from a copy collection: the annotated wrapper carries EmDash's data-emdash-ref + data-copy-kind=\"image\", so the inline toolbar opens the image popover on click (browse / upload / alt text). Visitors get a plain <",
       "tags": [
         "ui-components",
         "astro"
@@ -250,36 +235,6 @@
       "complexity": "high"
     },
     {
-      "id": "src/components/RichCopy.astro",
-      "type": "file",
-      "name": "RichCopy.astro",
-      "filePath": "src/components/RichCopy.astro",
-      "layer": "ui-components",
-      "lines": 18,
-      "exports": [],
-      "summary": "Renders a Portable Text copy field: live <PortableText> editor island in edit mode, or sanitized block HTML (<p>, <ul>) with zero client JS for visitors.",
-      "tags": [
-        "ui-components",
-        "astro"
-      ],
-      "complexity": "low"
-    },
-    {
-      "id": "src/components/RichInline.astro",
-      "type": "file",
-      "name": "RichInline.astro",
-      "filePath": "src/components/RichInline.astro",
-      "layer": "ui-components",
-      "lines": 27,
-      "exports": [],
-      "summary": "Renders a Portable Text heading or inline label: live <PortableText> rich-text editor island in edit mode, or sanitized inline HTML (strong, em, links, no <p> wrapper) with zero client JS for visitors. See docs/visual-editor.html (typed-cop",
-      "tags": [
-        "ui-components",
-        "astro"
-      ],
-      "complexity": "low"
-    },
-    {
       "id": "src/layouts/Base.astro",
       "type": "file",
       "name": "Base.astro",
@@ -369,47 +324,6 @@
       "complexity": "medium"
     },
     {
-      "id": "src/lib/copy.ts",
-      "type": "file",
-      "name": "copy.ts",
-      "filePath": "src/lib/copy.ts",
-      "layer": "domain-data",
-      "lines": 291,
-      "exports": [
-        "CopyFieldType",
-        "Copy",
-        "ImageValue",
-        "localMediaUrl",
-        "imageOf",
-        "makeCopy",
-        "loadCopy"
-      ],
-      "summary": "Editable page copy: reads each page's `main` entry from EmDash. The v1 scoped pattern: one typed collection per page (copy_home, ...), single-locale (en). Design rules: docs/visual-editor.html. Never silently renders stale text: a missing o",
-      "tags": [
-        "domain-data",
-        "ts"
-      ],
-      "complexity": "high"
-    },
-    {
-      "id": "src/lib/cta.ts",
-      "type": "file",
-      "name": "cta.ts",
-      "filePath": "src/lib/cta.ts",
-      "layer": "domain-data",
-      "lines": 29,
-      "exports": [
-        "CtaNode",
-        "ctaNode"
-      ],
-      "summary": "Shared CTA helper for typed-copy pages: builds the Cta.astro node (align + one item) with the label field's edit attributes so the inline toolbar can live-edit the button text. The href stays form-edited as a separate typed field (it is sho",
-      "tags": [
-        "domain-data",
-        "ts"
-      ],
-      "complexity": "low"
-    },
-    {
       "id": "src/lib/design-system.ts",
       "type": "file",
       "name": "design-system.ts",
@@ -441,16 +355,16 @@
       "name": "puck-sanitize.ts",
       "filePath": "src/lib/puck-sanitize.ts",
       "layer": "visual-editor",
-      "lines": 73,
+      "lines": 266,
       "exports": [
         "sanitizePuckHtml"
       ],
-      "summary": "Strict sanitizer for Puck `richtext` HTML rendered server-side in Astro (0 KB visitor JS). Keeps only safe inline/block formatting (p, br, strong, em, s, code, ul, ol, li, blockquote, a[href]) and validates every link href through allowedHr",
+      "summary": "Strict sanitizer for Puck `richtext` HTML rendered server-side in Astro (0 KB visitor JS) and inside the admin Puck preview canvas (src/puck/config.tsx). Keeps only safe inline/block formatting (p, br, strong, em, s, code, ul, ol, li, block",
       "tags": [
         "visual-editor",
         "ts"
       ],
-      "complexity": "low"
+      "complexity": "high"
     },
     {
       "id": "src/lib/rich.ts",
@@ -483,10 +397,12 @@
       "name": "visual-page.ts",
       "filePath": "src/lib/visual-page.ts",
       "layer": "domain-data",
-      "lines": 46,
+      "lines": 73,
       "exports": [
         "VisualPageResult",
-        "loadVisualPage"
+        "loadVisualPage",
+        "VisualPageMeta",
+        "visualPageMeta"
       ],
       "summary": "Shared loader for optional component-locked Puck visual pages (`visual_pages` collection). Returns `{ entry, puckData, hasContent }` when a published Puck layout exists for the slug, so any page view can render 0 KB SSR Puck markup instead ",
       "tags": [
@@ -533,9 +449,9 @@
       "name": "[slug].astro",
       "filePath": "src/pages/[slug].astro",
       "layer": "pages-routes",
-      "lines": 95,
+      "lines": 96,
       "exports": [],
-      "summary": "endpoint in pages-routes (95 lines)",
+      "summary": "endpoint in pages-routes (96 lines)",
       "tags": [
         "pages-routes",
         "astro"
@@ -580,14 +496,14 @@
       "name": "index.astro",
       "filePath": "src/pages/index.astro",
       "layer": "pages-routes",
-      "lines": 206,
+      "lines": 71,
       "exports": [],
-      "summary": "endpoint in pages-routes (206 lines)",
+      "summary": "endpoint in pages-routes (71 lines)",
       "tags": [
         "pages-routes",
         "astro"
       ],
-      "complexity": "medium"
+      "complexity": "low"
     },
     {
       "id": "src/pages/posts/[slug].astro",
@@ -640,7 +556,7 @@
       "name": "[slug].astro",
       "filePath": "src/pages/visual/[slug].astro",
       "layer": "pages-routes",
-      "lines": 33,
+      "lines": 41,
       "exports": [],
       "summary": "Public SSR route for Puck visual pages (/visual/<slug>/). Renders Puck JSON directly in Astro for 0 KB client React and WCAG 2.2 AA by construction.",
       "tags": [
@@ -690,7 +606,7 @@
       "name": "docs.mjs",
       "filePath": "src/plugins/docs.mjs",
       "layer": "admin-plugins",
-      "lines": 183,
+      "lines": 184,
       "exports": [
         "createPlugin",
         "docs"
@@ -741,7 +657,7 @@
       "name": "config.tsx",
       "filePath": "src/puck/config.tsx",
       "layer": "visual-editor",
-      "lines": 1044,
+      "lines": 1048,
       "exports": [
         "SurfaceToken",
         "ScaleToken",
@@ -993,9 +909,24 @@
       "name": "ensure-visual-pages-schema.mjs",
       "filePath": "scripts/data/ensure-visual-pages-schema.mjs",
       "layer": "ops-scripts",
-      "lines": 241,
+      "lines": 258,
       "exports": [],
       "summary": "Owner-run: registers the visual_pages collection in an ALREADY-SEEDED EmDash instance.  The seed (seed/seed.json) only applies on first boot — it never re-applies to an initialized database, and the CLI's `schema create` / `add-field` under",
+      "tags": [
+        "ops-scripts",
+        "mjs"
+      ],
+      "complexity": "high"
+    },
+    {
+      "id": "scripts/data/retire-copy-home.mjs",
+      "type": "file",
+      "name": "retire-copy-home.mjs",
+      "filePath": "scripts/data/retire-copy-home.mjs",
+      "layer": "ops-scripts",
+      "lines": 180,
+      "exports": [],
+      "summary": "Owner-run: retires the legacy `copy_home` typed-copy collection from a running EmDash instance.  `copy_home` was the original typed-copy home page. It is superseded by the Puck-managed `visual_pages` home page and has been removed from seed",
       "tags": [
         "ops-scripts",
         "mjs"
@@ -1769,12 +1700,6 @@
       "description": "imports ../lib/contact-form-client"
     },
     {
-      "source": "src/components/EditableImage.astro",
-      "target": "src/lib/copy.ts",
-      "type": "dependency",
-      "description": "imports ../lib/copy"
-    },
-    {
       "source": "src/components/FlatPageContent.astro",
       "target": "src/components/PageContentBlock.astro",
       "type": "dependency",
@@ -1859,18 +1784,6 @@
       "description": "imports ../utils/media-dimensions"
     },
     {
-      "source": "src/components/RichCopy.astro",
-      "target": "src/lib/copy.ts",
-      "type": "dependency",
-      "description": "imports ../lib/copy"
-    },
-    {
-      "source": "src/components/RichInline.astro",
-      "target": "src/lib/copy.ts",
-      "type": "dependency",
-      "description": "imports ../lib/copy"
-    },
-    {
       "source": "src/layouts/Base.astro",
       "target": "src/lib/design-system.ts",
       "type": "dependency",
@@ -1895,28 +1808,10 @@
       "description": "imports ./contact.ts"
     },
     {
-      "source": "src/lib/copy.ts",
-      "target": "seed/seed.json",
+      "source": "src/lib/visual-page.ts",
+      "target": "src/utils/editing.ts",
       "type": "dependency",
-      "description": "imports ../../seed/seed.json"
-    },
-    {
-      "source": "src/lib/copy.ts",
-      "target": "src/lib/rich.ts",
-      "type": "dependency",
-      "description": "imports ./rich.ts"
-    },
-    {
-      "source": "src/lib/cta.ts",
-      "target": "src/lib/copy.ts",
-      "type": "dependency",
-      "description": "imports ./copy"
-    },
-    {
-      "source": "src/lib/puck-sanitize.ts",
-      "target": "src/lib/rich.ts",
-      "type": "dependency",
-      "description": "imports ./rich.ts"
+      "description": "imports ../utils/editing"
     },
     {
       "source": "src/pages/404.astro",
@@ -1998,48 +1893,6 @@
     },
     {
       "source": "src/pages/index.astro",
-      "target": "src/components/Cta.astro",
-      "type": "dependency",
-      "description": "imports ../components/Cta.astro"
-    },
-    {
-      "source": "src/pages/index.astro",
-      "target": "src/components/RichCopy.astro",
-      "type": "dependency",
-      "description": "imports ../components/RichCopy.astro"
-    },
-    {
-      "source": "src/pages/index.astro",
-      "target": "src/components/RichInline.astro",
-      "type": "dependency",
-      "description": "imports ../components/RichInline.astro"
-    },
-    {
-      "source": "src/pages/index.astro",
-      "target": "src/components/EditableImage.astro",
-      "type": "dependency",
-      "description": "imports ../components/EditableImage.astro"
-    },
-    {
-      "source": "src/pages/index.astro",
-      "target": "src/utils/site-identity.ts",
-      "type": "dependency",
-      "description": "imports ../utils/site-identity"
-    },
-    {
-      "source": "src/pages/index.astro",
-      "target": "src/lib/copy.ts",
-      "type": "dependency",
-      "description": "imports ../lib/copy"
-    },
-    {
-      "source": "src/pages/index.astro",
-      "target": "src/lib/cta.ts",
-      "type": "dependency",
-      "description": "imports ../lib/cta"
-    },
-    {
-      "source": "src/pages/index.astro",
       "target": "src/components/PuckRenderer.astro",
       "type": "dependency",
       "description": "imports ../components/PuckRenderer.astro"
@@ -2049,6 +1902,12 @@
       "target": "src/lib/visual-page.ts",
       "type": "dependency",
       "description": "imports ../lib/visual-page"
+    },
+    {
+      "source": "src/pages/index.astro",
+      "target": "src/utils/site-identity.ts",
+      "type": "dependency",
+      "description": "imports ../utils/site-identity"
     },
     {
       "source": "src/pages/index.astro",
@@ -2123,6 +1982,12 @@
       "description": "imports ../../utils/editing"
     },
     {
+      "source": "src/pages/visual/[slug].astro",
+      "target": "src/lib/visual-page.ts",
+      "type": "dependency",
+      "description": "imports ../../lib/visual-page"
+    },
+    {
       "source": "src/plugins/contact.mjs",
       "target": "src/lib/contact.ts",
       "type": "dependency",
@@ -2133,6 +1998,12 @@
       "target": "src/puck/config.tsx",
       "type": "dependency",
       "description": "imports ./config"
+    },
+    {
+      "source": "src/puck/config.tsx",
+      "target": "src/lib/puck-sanitize.ts",
+      "type": "dependency",
+      "description": "imports ../lib/puck-sanitize"
     },
     {
       "source": "src/puck/config.tsx",
@@ -2488,15 +2359,12 @@
         "src/components/Cards.astro",
         "src/components/ContactForm.astro",
         "src/components/Cta.astro",
-        "src/components/EditableImage.astro",
         "src/components/FlatPageContent.astro",
         "src/components/Footer.astro",
         "src/components/Header.astro",
         "src/components/PageContent.astro",
         "src/components/PageContentBlock.astro",
         "src/components/PageContentListItem.astro",
-        "src/components/RichCopy.astro",
-        "src/components/RichInline.astro",
         "src/layouts/Base.astro",
         "src/scripts/disclosure-nav.ts"
       ]
@@ -2521,8 +2389,6 @@
         "src/lib/contact-form-client.ts",
         "src/lib/contact-server.ts",
         "src/lib/contact.ts",
-        "src/lib/copy.ts",
-        "src/lib/cta.ts",
         "src/lib/design-system.ts",
         "src/lib/rich.ts",
         "src/lib/visual-page.ts",
@@ -2558,6 +2424,7 @@
         "scripts/check-routes-in-sync.mjs",
         "scripts/data/ensure-sidebar-order.mjs",
         "scripts/data/ensure-visual-pages-schema.mjs",
+        "scripts/data/retire-copy-home.mjs",
         "scripts/data/sync-local-to-prod.mjs",
         "scripts/docs-check.mjs",
         "scripts/dump-blocks.mjs",

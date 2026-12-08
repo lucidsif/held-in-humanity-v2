@@ -9,6 +9,7 @@
 import type { Config } from "@puckeditor/core";
 import { mediaField } from "emdash-plugin-puck/fields";
 import React from "react";
+import { sanitizePuckHtml } from "../lib/puck-sanitize";
 import { imageDims } from "../utils/media-dimensions";
 
 export type SurfaceToken = "default" | "teal" | "navy" | "card";
@@ -454,7 +455,10 @@ function sectionMods(opts: { textScale?: ScaleToken; spacing?: SpaceToken; width
 function RichValue({ value, className }: { value: Editable; className?: string }) {
 	if (typeof value === "string") {
 		if (/<[a-z][\s\S]*>/i.test(value)) {
-			return <div className={cx("puck-rich", className)} dangerouslySetInnerHTML={{ __html: value }} />;
+			// The canvas renders this raw, so sanitize here too: a richtext value is whatever the
+			// editor stored (pasted HTML, a migrated doc), not just what this session typed.
+			// Same client-safe sanitizer the Astro renderer runs before publish.
+			return <div className={cx("puck-rich", className)} dangerouslySetInnerHTML={{ __html: sanitizePuckHtml(value) }} />;
 		}
 		const paras = value.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 		return (
