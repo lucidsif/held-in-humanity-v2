@@ -143,9 +143,10 @@ function buildDefinition(options) {
 		capabilities: [],
 		admin: {
 			entry: options.adminEntry,
-			// group "Page copy" matches the copy_home collection's group, so the admin
-			// nav puts Docs in the Content section (vendor GROUP_RANK places plugin
-			// pages after collections inside a shared group folder).
+			// group "Page copy" is owned by the visual_pages collection (it used to match
+			// the retired copy_home collection), so the admin nav puts Docs in the
+			// Content section (vendor GROUP_RANK places plugin pages after collections
+			// inside a shared group folder).
 			pages: [{ path: "/", label: "Docs", icon: "book-open", group: "Page copy" }],
 		},
 		routes: {

@@ -386,26 +386,23 @@
 
         <div class="split">
           <div>
-            <p class="panel-title">Real Code · src/pages/index.astro:20-57</p>
+            <p class="panel-title">Real Code · src/pages/index.astro:36-57</p>
             <pre><code>const { entry: visualEntry, puckData, hasContent } =
 	await loadVisualPage(Astro, "home");
 
-// Home fallback chain: copy_home (typed) → homepage-2 (native) → 404
+// Native rollback fallback — loaded only when the Puck home is absent.
+let native = null;
 if (!hasContent) {
-	const copyProbe = await getEmDashEntry(
-		"copy_home", "main").then((r) =&gt; r?.entry ?? null)
-		.catch(() =&gt; null);
-	if (copyProbe) {
-		copy = await loadCopy(Astro, "copy_home");
-	} else {
-		const { entry } = await getEmDashEntry("pages", "homepage-2");
-		if (!entry) return Astro.rewrite("/404");
+	const { entry, cacheHint } = await getEmDashEntry("pages", "homepage-2");
+	if (!entry) {
+		return Astro.rewrite("/404");
 	}
+	// ... renders via PageContent/FlatPageContent (lazy-imported)
 }</code></pre>
           </div>
           <div>
             <p class="panel-title">Plain English</p>
-            <p>The home page is the most fragile page in the site: it renders a Puck entry when one is published; otherwise it falls back to the typed <code>copy_home</code> entry, then the WP-derived <code>homepage-2</code> native entry, and finally an honest 404. <code>loadVisualPage</code> returns <code>{ entry, puckData, hasContent }</code> — <code>hasContent</code> is true only when the Puck JSON actually contains items.</p>
+            <p>The home page is the most fragile page in the site: it renders the Puck entry (the single source of truth) when one is published; otherwise it falls back to the WP-derived <code>homepage-2</code> native entry, and finally an honest 404. (The old typed <code>copy_home</code> middle step was retired — one editor, one truth.) <code>loadVisualPage</code> returns <code>{ entry, puckData, hasContent }</code> — <code>hasContent</code> is true only when the Puck JSON actually contains items.</p>
           </div>
         </div>
 
@@ -429,7 +426,7 @@ if (!hasContent) {
           <fieldset class="q" data-q="m2q2" data-ans="a">
             <legend>2. Why does the home page 404 instead of rendering a guess?</legend>
             <div class="opts">
-              <label class="opt"><input type="radio" name="m2q2" value="a"><span>Because a home page with no Puck entry AND no native fallback (copy_home or homepage-2) would show stale or wrong copy — an honest 404 beats fake content</span></label>
+              <label class="opt"><input type="radio" name="m2q2" value="a"><span>Because a home page with no Puck entry AND no native fallback (homepage-2) would show stale or wrong copy — an honest 404 beats fake content</span></label>
               <label class="opt"><input type="radio" name="m2q2" value="b"><span>Because the build is static and cannot represent the home route</span></label>
               <label class="opt"><input type="radio" name="m2q2" value="c"><span>Because the seed file refuses to load at home</span></label>
             </div>

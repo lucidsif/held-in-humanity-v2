@@ -15,7 +15,7 @@
  *   --url <base>       site base URL (default: the workers.dev site)
  *
  * The token needs the `search:manage` permission (the admin login token has
- * it). Collections without searchable fields (copy_home, contact_messages,
+ * it). Collections without searchable fields (contact_messages,
  * site_theme, visual_pages) are reported as skipped, not errors.
  */
 
