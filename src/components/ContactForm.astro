@@ -8,6 +8,14 @@
 // the native `required` (+ a visual * that is aria-hidden so it's not read
 // twice), and the submission result is announced through a role="status"
 // (aria-live="polite") region so screen-reader users hear success or the error.
+//
+// a11y #10 follow-up (2026-12 VoiceOver report: the region announced
+// "undefined" before the success message): the submit button is never
+// disabled mid-flight — disabling the focused button drops focus to <body>,
+// which races the live-region update and is the classic garbled-announcement
+// trigger (Safari/VoiceOver). Double-posts are blocked by the `submitting`
+// guard instead, and every status write goes through src/lib/contact-form-
+// client.ts, whose tests pin that no response shape can yield a non-string.
 ---
 <section class="contact-form-wrap">
 	<form class="contact-form" method="post" action="/_emdash/api/plugins/contact-form/submit">
@@ -82,39 +90,40 @@
 		<div class="cf-actions">
 			<button type="submit" class="btn btn--submit">Submit</button>
 		</div>
-		<p id="cf-status" class="cf-status" role="status" aria-live="polite"></p>
+		<p id="cf-status" class="cf-status" role="status" aria-live="polite" aria-atomic="true"></p>
 	</form>
 </section>
 
 <script>
+	import { SENDING_TEXT, SUCCESS_TEXT, NETWORK_ERROR_TEXT, readErrorText, isSuccess } from "../lib/contact-form-client";
+
 	const form = document.querySelector<HTMLFormElement>(".contact-form");
 	const status = document.getElementById("cf-status");
 	if (form && status) {
+		// In-flight guard, not button.disabled: disabling the focused submit
+		// button moves focus to <body> mid-announcement (see header note).
+		let submitting = false;
 		form.addEventListener("submit", async (e) => {
 			e.preventDefault();
-			const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-			if (btn) btn.disabled = true;
-			status.textContent = "Sending…";
+			if (submitting) return;
+			submitting = true;
+			status.textContent = SENDING_TEXT;
 			try {
 				const res = await fetch("/_emdash/api/plugins/contact-form/submit", {
 					method: "POST",
 					body: new FormData(form),
 				});
-				const data = (await res.json().catch(() => ({}))) as {
-					success?: boolean;
-					error?: { code?: string; message?: string } | string;
-				};
-				const errorMessage = typeof data.error === "string" ? data.error : data.error?.message;
-				if (res.ok && data.success) {
-					status.textContent = "Thanks — your message has been sent. We'll be in touch soon.";
+				const data: unknown = await res.json().catch(() => ({}));
+				if (isSuccess(data, res.ok)) {
+					status.textContent = SUCCESS_TEXT;
 					form.reset();
 				} else {
-					status.textContent = errorMessage || "Something went wrong. Please email us directly.";
+					status.textContent = readErrorText(data);
 				}
 			} catch {
-				status.textContent = "Something went wrong sending your message. Please email us directly.";
+				status.textContent = NETWORK_ERROR_TEXT;
 			} finally {
-				if (btn) btn.disabled = false;
+				submitting = false;
 			}
 		});
 	}

@@ -16,8 +16,8 @@
       "Cloudflare Workers",
       "Puck 0.23"
     ],
-    "analyzedAt": "2026-12-07T16:53:37.997Z",
-    "gitCommitHash": "7fb785b"
+    "analyzedAt": "2026-12-08T02:08:52.414Z",
+    "gitCommitHash": "7809ccf"
   },
   "nodes": [
     {
@@ -103,7 +103,7 @@
       "name": "ContactForm.astro",
       "filePath": "src/components/ContactForm.astro",
       "layer": "ui-components",
-      "lines": 123,
+      "lines": 132,
       "exports": [],
       "summary": "Contact form — posts to the EmDash contact-form plugin route at POST /_emdash/api/plugins/contact-form/submit (sandboxed — see plugins/contact-form/README.md; src/plugins/contact.mjs is the retired native fallback). Rendered on the /contact",
       "tags": [
@@ -293,6 +293,28 @@
         "astro"
       ],
       "complexity": "medium"
+    },
+    {
+      "id": "src/lib/contact-form-client.ts",
+      "type": "file",
+      "name": "contact-form-client.ts",
+      "filePath": "src/lib/contact-form-client.ts",
+      "layer": "domain-data",
+      "lines": 44,
+      "exports": [
+        "SENDING_TEXT",
+        "SUCCESS_TEXT",
+        "SERVER_ERROR_TEXT",
+        "NETWORK_ERROR_TEXT",
+        "readErrorText",
+        "isSuccess"
+      ],
+      "summary": "The contact form's client-side status text rules — the pure half of the submit handler in src/components/ContactForm.astro. No DOM, no fetch: every string that can ever land in the role=\"status\" region is produced here, so tests/contact-for",
+      "tags": [
+        "domain-data",
+        "ts"
+      ],
+      "complexity": "low"
     },
     {
       "id": "src/lib/contact-server.ts",
@@ -1741,6 +1763,12 @@
       "description": "imports ../utils/media-dimensions"
     },
     {
+      "source": "src/components/ContactForm.astro",
+      "target": "src/lib/contact-form-client.ts",
+      "type": "dependency",
+      "description": "imports ../lib/contact-form-client"
+    },
+    {
       "source": "src/components/EditableImage.astro",
       "target": "src/lib/copy.ts",
       "type": "dependency",
@@ -2490,6 +2518,7 @@
       "description": "EmDash loaders, copy/contact rules, media dimensions, seed schema, identity",
       "nodes": [
         "seed/seed.json",
+        "src/lib/contact-form-client.ts",
         "src/lib/contact-server.ts",
         "src/lib/contact.ts",
         "src/lib/copy.ts",
