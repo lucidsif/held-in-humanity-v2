@@ -6,7 +6,9 @@ This file is the router: hard rules + facts below; details live in `docs/` (inde
 ## Hard rules
 
 - **Deploy is owner-only and interactive.** `pnpm release` / `pnpm release --deploy` only. Never run
-  `pnpm run deploy` or `wrangler deploy`; non-interactive runs never deploy.
+  `pnpm run deploy` or `wrangler deploy`; non-interactive runs never deploy. The carded broker release
+  (`emdash_release` via publish-broker, owner taps the card) is the other sanctioned owner-interactive path —
+  see `docs/RELEASE-PLAYBOOK.md` §2b (token lives in the Login Keychain as `held-in-humanity-emdash-token`).
 - **Never edit production content by hand** — the admin UI (`http://127.0.0.1:3000/_emdash/admin`) is the editing surface.
 - **Never touch secrets** — report paths, never values.
 - Agents may: code, docs, tests, local dev, local verification. That's all.

@@ -33,6 +33,20 @@ pnpm run deploy    # = CLOUDFLARE_ENV=production astro build && wrangler deploy
 
 Never from an assistant session — wrangler login, R2/D1/KV, and DNS are the owner's surface. `pnpm run deploy` overwrites `dist/` with the production build; re-run `pnpm build` afterward if local previewing is needed.
 
+## 2b. Carded release — publish-broker (owner-tap alternative to §2)
+
+The owner-initiated path: the owner tells an agent "release for me". The agent stages the `emdash_release` plan via publish-broker (prepare → **one owner card** → execute). The broker builds the production bundle host-side, runs `wrangler deploy --env production`, then injects the production `EMDASH_TOKEN` — read straight from the macOS Login Keychain, never written to disk or the environment — into the `data:apply` step (`node scripts/data/sync-local-to-prod.mjs`, run after deploy), scrubs secrets from all output, and smoke-checks the registered `smokeUrl`. The owner's card tap *is* the owner-interactive confirmation the hard rule requires, and the card shows the exact commit SHA being shipped.
+
+**Token policy (machine-wide, every EmDash project):**
+
+- One Login Keychain item per project, deterministically named `<repoId>-emdash-token` — for this repo:
+  `security add-generic-password -U -a "$USER" -s held-in-humanity-emdash-token -w` (paste the token at the prompt; `-U` updates on rotation).
+- Never a plaintext token file, shell-rc export, or agent env var for the production token.
+- The broker pins repo → service inside each repo's closed `cloudflare.emdash` registration, so an agent in another project cannot read this token even by name.
+- Audit stored names without values: `security dump-keychain 2>/dev/null | grep -B 8 'emdash-token' | grep '"svce"'`.
+
+**Prerequisites:** repo enrolled in publish-broker (`held-in-humanity-emdash`) with `emdash_release` in its allowed actions and the `cloudflare.emdash` block (`keychainService: held-in-humanity-emdash-token`, `dataApplyScript: "data:apply"`, `expectedDataApplyCmd` pinned to the sync command, `smokeUrl`, `applyOrder: after_deploy`); `package.json` defines `data:apply`; work merged to a clean `main`. Manual scripts still need `EMDASH_TOKEN` exported in the owner's terminal — the Keychain path is for the carded release only.
+
 ## 3. Live verification (read-only; any role)
 
 ```bash
